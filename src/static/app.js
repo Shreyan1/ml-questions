@@ -2,6 +2,7 @@
    The page works without this file; it only adds interactivity. */
 (function () {
   var d = document;
+  var B = d.documentElement.getAttribute('data-base') || ''; // site path prefix on a GitHub project page
   var table = d.getElementById('qs');
   var form = d.getElementById('f');
   if (!table || !form) return;
@@ -201,16 +202,31 @@
   var hd = form.elements.hidedone;
   if (hd && !form.contains(hd)) hd.addEventListener('change', function () { fromForm(); apply(); });
 
-  // ---- "Go to #": jump to a question by its number ----
+  // ---- "Go to #": jump to a question by its number. Digits only; Go stays greyed out until the number exists. ----
+  function target(box) {
+    var n = /^\d+$/.test(box.value) ? parseInt(box.value, 10) : 0;
+    return n >= 1 && n <= rows.length ? rows.filter(function (x) { return x.o === n; })[0] : null;
+  }
   function goTo(box) {
-    box = box && box.nodeType ? box : form.elements['goto'];
-    var n = parseInt(box.value, 10);
-    var r = rows.filter(function (x) { return x.o === n; })[0];
-    if (!r) { alert('There is no question number ' + (box.value || '(blank)') + '. Please enter a number from 1 to ' + rows.length + '.'); box.focus(); return; }
+    var r = target(box);
+    if (!r) return;
     if (location.hash === '#' + r.el.id) openHash(); else location.hash = r.el.id;
   }
-  d.getElementById('go').addEventListener('click', function () { goTo(form.elements['goto']); });
-  form.elements['goto'].addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); goTo(form.elements['goto']); } });
+  function wireGo(box, btn) {
+    if (!box || !btn) return;
+    box.maxLength = String(rows.length).length;
+    var check = function () { btn.disabled = !target(box); };
+    box.addEventListener('input', function (e) {
+      e.stopPropagation(); // not a filter: keep it out of the form's search/filter handler
+      var v = box.value.replace(/\D+/g, '');
+      if (v !== box.value) box.value = v;
+      check();
+    });
+    box.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); goTo(box); } });
+    btn.addEventListener('click', function () { goTo(box); });
+    check();
+  }
+  wireGo(form.elements['goto'], d.getElementById('go'));
 
   // ---- floating "Go to" box: appears once the reader has scrolled past the first 20 questions ----
   var fl = d.getElementById('float'), fin = d.getElementById('fgoto'), threshold = Infinity, ticking = false;
@@ -225,8 +241,7 @@
   }
   if (fl) {
     d.getElementById('ftop').addEventListener('click', function () { window.scrollTo(0, 0); fin.blur(); });
-    d.getElementById('fgo').addEventListener('click', function () { goTo(fin); });
-    fin.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); goTo(fin); } });
+    wireGo(fin, d.getElementById('fgo'));
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', function () { measure(); onScroll(); });
   }
@@ -275,7 +290,7 @@
     var box = dt.querySelector('.ans'), tr = dt.closest('tr');
     if (!box || box.getAttribute('data-loaded')) { if (then) then(); return; }
     box.setAttribute('data-loaded', '1');
-    fetch('/a/' + tr.dataset.id + '.html').then(function (r) { return r.ok ? r.text() : null; }).then(function (html) {
+    fetch(B + '/a/' + tr.dataset.id + '.html').then(function (r) { return r.ok ? r.text() : null; }).then(function (html) {
       if (html) box.innerHTML = html; else box.removeAttribute('data-loaded');
       if (then) then();
     }).catch(function () { box.removeAttribute('data-loaded'); });
@@ -335,7 +350,7 @@
   function preloadAnswers() {
     if (preloading) return;
     preloading = true;
-    fetch('/answers.json', { priority: 'low' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (all) {
+    fetch(B + '/answers.json', { priority: 'low' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (all) {
       if (!all) return;
       var queue = rows.slice();
       (function step(deadline) {

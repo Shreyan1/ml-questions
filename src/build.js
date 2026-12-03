@@ -12,7 +12,13 @@ const T = require('./lib/templates');
 
 const DIST = path.join(ROOT, 'dist');
 
+// Site path prefix: '' on a custom domain, '/ml-questions' on a GitHub project page (from baseUrl).
+let BASE = '';
+// Root-relative links in HTML ("/q/x/") get the prefix, so the same templates work in both places.
+// Idempotent: a link that already starts with the prefix is left alone.
+const rebase = (s) => (BASE ? s.replace(/((?:href|src|srcset|action)=")\/(?!\/)/g, (m, a, i) => (s.startsWith(BASE.slice(1) + '/', i + m.length) ? m : `${a}${BASE}/`)) : s);
 function write(rel, content) {
+  if (rel.endsWith('.html')) content = rebase(content);
   const p = path.join(DIST, rel);
   fs.mkdirSync(path.dirname(p), { recursive: true });
   fs.writeFileSync(p, content);
@@ -22,6 +28,7 @@ const kb = (n) => `${(n / 1024).toFixed(1)} KB`;
 
 function main() {
   const cfg = loadConfig();
+  BASE = cfg.basePath = new URL(cfg.baseUrl).pathname.replace(/\/+$/, '');
   const { questions, source } = loadQuestions();
 
   const { errors, warnings } = validate(questions, cfg);
@@ -93,7 +100,7 @@ function main() {
 
   // Answers live in small files fetched when a question is opened, so the main page stays light.
   const bundle = {};
-  for (const q of qs) { const frag = T.answerFragment(ctx, q); bundle[q.id] = frag; write(`a/${q.id}.html`, frag); }
+  for (const q of qs) { const frag = rebase(T.answerFragment(ctx, q)); bundle[q.id] = frag; write(`a/${q.id}.html`, frag); }
   // All answers in one file, preloaded in the background after the page has loaded.
   write('answers.json', JSON.stringify(bundle));
 
@@ -109,13 +116,14 @@ function main() {
   write('robots.txt', T.robots(cfg));
   write('llms.txt', T.llmsTxt(cfg, qs, topics, date));
   write('llms-full.txt', T.llmsFullTxt(cfg, qs, date));
-  // GitHub Pages: the custom domain, and no Jekyll processing.
-  write('CNAME', new URL(cfg.baseUrl).hostname + '\n');
+  // GitHub Pages: the custom domain (none for a *.github.io address), and no Jekyll processing.
+  const host = new URL(cfg.baseUrl).hostname;
+  if (!host.endsWith('.github.io')) write('CNAME', host + '\n');
   write('.nojekyll', '');
 
   // ---- report ----
   console.log(`Built ${qs.length} questions from ${source} into dist/ (${hash(index)})`);
-  console.log(`  index.html: ${kb(Buffer.byteLength(index))} (CSS and JS inlined; maths is MathML; answers load from /a/<id>.html)`);
+  console.log(`  index.html: ${kb(Buffer.byteLength(index))} (CSS and JS inlined; maths is MathML; answers load from a/<id>.html)`);
   console.log(`  ${sharePages ? qs.length : 0} share pages in dist/q/, plus 404.html, random/, sitemap.xml, robots.txt`);
   if (warnings.length) console.log(`  ${warnings.length} warning(s) above.`);
 }

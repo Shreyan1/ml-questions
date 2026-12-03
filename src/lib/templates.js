@@ -35,7 +35,7 @@ function page(ctx, o) {
   const url = cfg.baseUrl.replace(/\/$/, '') + (o.path || '/');
   const head = [
     '<!DOCTYPE html>',
-    `<html lang="en-IN"${o.js ? ' class="nojs"' : ''}>`,
+    `<html lang="en-IN"${o.js ? ' class="nojs"' : ''}${cfg.basePath ? ` data-base="${esc(cfg.basePath)}"` : ''}>`,
     '<head>',
     '<meta charset="utf-8">',
     // No viewport meta tag: phones show the full desktop page, zoomed out, as 1990s sites did.
@@ -234,8 +234,8 @@ ${cfg.promo && cfg.promo.enabled ? `<td valign="top" class="mu-cell">\n${promo(c
 </div>
 <div class="frow">
 <label>Search <input type="search" name="q" size="32" autocomplete="off"></label>
-<label>Go to # <input type="text" name="goto" id="goto" size="4" inputmode="numeric" autocomplete="off" aria-label="Go to question number"></label>
-<button type="button" class="w95-btn" id="go">Go</button>
+<label>Go to # <input type="text" name="goto" id="goto" size="4" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Go to question number"></label>
+<button type="button" class="w95-btn" id="go" disabled>Go</button>
 </div>
 </form>
 <p>Showing <span id="shown">${total}</span> of ${total} questions.<span class="js noprint"> You have marked <span id="ndone">0</span> of ${total} done.
@@ -253,8 +253,8 @@ ${rows}
 <noscript><p class="small">JavaScript is off, so sorting, filtering and search are unavailable. Every question and answer is still readable above.</p></noscript>
 <div id="float" class="w95-float js noprint" hidden>
 <button type="button" class="w95-btn" id="ftop">Top</button>
-<label>Go to # <input type="text" id="fgoto" size="4" inputmode="numeric" autocomplete="off" aria-label="Go to question number"></label>
-<button type="button" class="w95-btn" id="fgo">Go</button>
+<label>Go to # <input type="text" id="fgoto" size="4" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Go to question number"></label>
+<button type="button" class="w95-btn" id="fgo" disabled>Go</button>
 </div>
 ${footer(cfg, date)}`;
 
@@ -381,7 +381,7 @@ function randomPage(ctx, ids) {
     path: '/random/', title: `A random question | ${cfg.title}`, noindex: true,
     body: `<p>Taking you to a random question…</p>
 <noscript><p>JavaScript is off, so a random question can't be picked. <a href="/">Browse all questions</a>.</p></noscript>
-<script>var ids=${JSON.stringify(ids)};location.replace(ids.length?'/#q-'+ids[Math.floor(Math.random()*ids.length)]:'/');</script>`,
+<script>var ids=${JSON.stringify(ids)};var b=${JSON.stringify((cfg.basePath || '') + '/')};location.replace(ids.length?b+'#q-'+ids[Math.floor(Math.random()*ids.length)]:b);</script>`,
   });
 }
 
@@ -458,18 +458,19 @@ ${urls.map((u) => `<url><loc>${esc(base + u)}</loc><lastmod>${iso}</lastmod></ur
 
 function robots(cfg) {
   const base = cfg.baseUrl.replace(/\/$/, '');
+  const p = cfg.basePath || '';
   const ai = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot-Extended', 'CCBot', 'Bingbot', 'Googlebot'];
   return `# Core Machine Learning Questions: every page here is free to read and to index.
 # A plain-text guide for language models is at ${base}/llms.txt (and the full text at ${base}/llms-full.txt).
 
 User-agent: *
-Allow: /
-Disallow: /a/
-Disallow: /answers.json
-Disallow: /random/
-Disallow: /share/
+Allow: ${p}/
+Disallow: ${p}/a/
+Disallow: ${p}/answers.json
+Disallow: ${p}/random/
+Disallow: ${p}/share/
 
-${ai.map((b) => `User-agent: ${b}\nAllow: /\nDisallow: /a/\nDisallow: /answers.json\nDisallow: /random/\nDisallow: /share/`).join('\n\n')}
+${ai.map((b) => `User-agent: ${b}\nAllow: ${p}/\nDisallow: ${p}/a/\nDisallow: ${p}/answers.json\nDisallow: ${p}/random/\nDisallow: ${p}/share/`).join('\n\n')}
 
 Sitemap: ${base}/sitemap.xml
 `;
