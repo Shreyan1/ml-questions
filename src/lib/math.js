@@ -43,25 +43,21 @@ function findClose(s, from, display) {
   return -1;
 }
 
-// Returns HTML. errors[] collects KaTeX parse problems (used by the validator).
+// Returns HTML with maths as MathML, which every modern browser draws natively, so the site ships no
+// maths JavaScript, CSS or fonts. errors[] collects KaTeX parse problems (used by the validator).
 function renderMath(src, errors) {
   return tokenize(src).map((t) => {
     if (t.type === 'text') return esc(t.value);
     try {
-      return katex.renderToString(t.value, { displayMode: t.type === 'display', throwOnError: true, output: 'html', strict: 'ignore' });
+      const html = katex.renderToString(t.value, { displayMode: t.type === 'display', throwOnError: true, output: 'mathml', strict: 'ignore' });
+      // Drop the TeX source annotation (saves bytes) and KaTeX's wrapper spans.
+      const m = html.match(/<math[\s\S]*<\/math>/);
+      const math = (m ? m[0] : html).replace(/<annotation[\s\S]*?<\/annotation>/, '').replace(/<\/?semantics>/g, '').replace(' xmlns="http://www.w3.org/1998/Math/MathML"', '');
+      return t.type === 'display' ? `<span class="mathd">${math}</span>` : math;
     } catch (e) {
       if (errors) errors.push(`${e.message} in "${t.value}"`);
       return `<code>${esc(t.value)}</code>`;
     }
-  }).join('');
-}
-
-// Light version for the big single page: TeX stays as text in <span class="m">, and KaTeX renders it in the
-// browser (question titles on load, answers when opened). Keeps index.html small at 1000+ questions.
-function lazyMath(src) {
-  return tokenize(src).map((t) => {
-    if (t.type === 'text') return esc(t.value);
-    return `<span class="m${t.type === 'display' ? ' d' : ''}">${esc(t.value)}</span>`;
   }).join('');
 }
 
@@ -92,4 +88,4 @@ function plain(src) {
   return tokenize(src).map((t) => (t.type === 'text' ? t.value : texToText(t.value))).join('').replace(/\s+/g, ' ').trim();
 }
 
-module.exports = { esc, renderMath, lazyMath, hasMath, plain };
+module.exports = { esc, renderMath, hasMath, plain };

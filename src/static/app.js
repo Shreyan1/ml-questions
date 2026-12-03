@@ -16,8 +16,8 @@
   function saveDone() { try { localStorage.setItem(STORE, JSON.stringify(Object.keys(done))); } catch (e) {} }
 
   // ---- rows ----
-  // Search covers the question, subtopic, key idea and steps, read from the page itself
-  // (before KaTeX renders, so maths is searchable as its TeX source).
+  // Search starts with the question and subtopic (in the page); the key idea and steps join the search
+  // text as the answers arrive in the background.
   function text(el) { return el ? el.textContent : ''; }
   var rows = [].map.call(tbody.rows, function (tr) {
     var ds = tr.dataset, q = text(tr.querySelector('summary'));
@@ -25,7 +25,7 @@
       el: tr, id: ds.id, topic: ds.topic, level: ds.level, length: ds.length, nature: ds.nature,
       o: +ds.o, t: +ds.t, lv: +ds.lv, ln: +ds.ln, na: +ds.na,
       q: q.toLowerCase(),
-      s: [q, ds.sub, text(tr.querySelector('.k')), text(tr.querySelector('.st'))].join(' ').toLowerCase().replace(/\s+/g, ' '),
+      s: (q + ' ' + ds.sub).toLowerCase().replace(/\s+/g, ' '),
       box: tr.querySelector('input[type=checkbox]')
     };
   });
@@ -96,11 +96,13 @@
     [].forEach.call(table.tHead.querySelectorAll('th[data-k]'), function (th) {
       var on = th.getAttribute('data-k') === state.sort;
       th.setAttribute('aria-sort', on ? (state.dir === 'asc' ? 'ascending' : 'descending') : 'none');
-      th.querySelector('span').textContent = on ? (state.dir === 'asc' ? ' ▲' : ' ▼') : '';
+      var shown = on && !(state.sort === 'num' && state.dir === 'asc'); // no arrow for the default order
+      th.querySelector('span').textContent = shown ? (state.dir === 'asc' ? ' ▲' : ' ▼') : '';
     });
     d.getElementById('shown').textContent = shown;
     d.getElementById('ndone').textContent = ndone;
     retro.forEach(function (r) { r.sync(); });
+    if (typeof measure === 'function') { measure(); onScroll(); }
     toUrl(state);
   }
 
@@ -193,9 +195,41 @@
   });
 
   // ---- events ----
-  form.addEventListener('input', function () { fromForm(); apply(); });
+  form.addEventListener('input', function () { fromForm(); if (state.q) preloadAnswers(); apply(); });
   form.addEventListener('change', function () { fromForm(); apply(); });
   form.addEventListener('submit', function (e) { e.preventDefault(); });
+  var hd = form.elements.hidedone;
+  if (hd && !form.contains(hd)) hd.addEventListener('change', function () { fromForm(); apply(); });
+
+  // ---- "Go to #": jump to a question by its number ----
+  function goTo(box) {
+    box = box && box.nodeType ? box : form.elements['goto'];
+    var n = parseInt(box.value, 10);
+    var r = rows.filter(function (x) { return x.o === n; })[0];
+    if (!r) { alert('There is no question number ' + (box.value || '(blank)') + '. Please enter a number from 1 to ' + rows.length + '.'); box.focus(); return; }
+    if (location.hash === '#' + r.el.id) openHash(); else location.hash = r.el.id;
+  }
+  d.getElementById('go').addEventListener('click', function () { goTo(form.elements['goto']); });
+  form.elements['goto'].addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); goTo(form.elements['goto']); } });
+
+  // ---- floating "Go to" box: appears once the reader has scrolled past the first 20 questions ----
+  var fl = d.getElementById('float'), fin = d.getElementById('fgoto'), threshold = Infinity, ticking = false;
+  function measure() {
+    var vis = rows.filter(function (r) { return !r.el.hidden; });
+    threshold = vis.length > 20 ? vis[20].el.getBoundingClientRect().top + window.scrollY : Infinity;
+  }
+  function onScroll() {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function () { ticking = false; if (fl) fl.hidden = window.scrollY < threshold; });
+  }
+  if (fl) {
+    d.getElementById('ftop').addEventListener('click', function () { window.scrollTo(0, 0); fin.blur(); });
+    d.getElementById('fgo').addEventListener('click', function () { goTo(fin); });
+    fin.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); goTo(fin); } });
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', function () { measure(); onScroll(); });
+  }
 
   table.tHead.addEventListener('click', function (e) {
     var a = e.target.closest('th[data-k] a');
@@ -219,7 +253,7 @@
   function each(fn) { rows.forEach(function (r) { if (!r.el.hidden) { var dt = r.el.querySelector('details'); if (dt) fn(dt); } }); }
   d.getElementById('expand').addEventListener('click', function (e) {
     e.preventDefault();
-    each(function (dt) { dt.open = true; math(dt); });
+    each(function (dt) { dt.open = true; });
   });
   d.getElementById('collapse').addEventListener('click', function (e) { e.preventDefault(); each(function (dt) { dt.open = false; }); });
   d.getElementById('reset').addEventListener('click', function (e) { e.preventDefault(); state = defaults(); toForm(); apply(); });
@@ -236,20 +270,16 @@
     });
   });
 
-  // ---- math: KaTeX (self-hosted, deferred) renders <span class="m">TeX</span> ----
-  // Question titles render on load; an answer renders the first time it is opened,
-  // which keeps the page fast with 1000+ questions.
-  function math(root) {
-    if (!window.katex) return;
-    [].forEach.call(root.querySelectorAll('span.m:not(.r)'), function (el) {
-      try { katex.render(el.textContent, el, { displayMode: / d\b/.test(el.className), throwOnError: false }); } catch (e) {}
-      el.className += ' r';
-    });
+  // ---- answers: fetched from /a/<id>.html the first time a question is opened ----
+  function loadAnswer(dt, then) {
+    var box = dt.querySelector('.ans'), tr = dt.closest('tr');
+    if (!box || box.getAttribute('data-loaded')) { if (then) then(); return; }
+    box.setAttribute('data-loaded', '1');
+    fetch('/a/' + tr.dataset.id + '.html').then(function (r) { return r.ok ? r.text() : null; }).then(function (html) {
+      if (html) box.innerHTML = html; else box.removeAttribute('data-loaded');
+      if (then) then();
+    }).catch(function () { box.removeAttribute('data-loaded'); });
   }
-  function mathStart() {
-    [].forEach.call(table.querySelectorAll('summary, details[open]'), math);
-  }
-  if (window.katex) mathStart(); else d.addEventListener('DOMContentLoaded', mathStart);
 
   // ---- single-page navigation: /#q-<id> opens and scrolls to that question ----
   function openHash() {
@@ -258,18 +288,18 @@
     if (!tr) return;
     if (tr.hidden) { state = defaults(); toForm(); apply(); }   // make sure it is visible
     var dt = tr.querySelector('details');
-    if (dt) dt.open = true;
+    if (dt) { dt.open = true; loadAnswer(dt, function () { tr.scrollIntoView(); }); }
     tr.scrollIntoView();
   }
   window.addEventListener('hashchange', openHash);
 
-  // Opening a question renders its maths. It does not change the address bar (otherwise a refresh
+  // Opening a question loads its answer. It does not change the address bar (otherwise a refresh
   // would reopen it); links come from the "#" number and "Link to this question". Closing the
   // question that a shared link opened clears that link, so a refresh doesn't reopen it.
   tbody.addEventListener('toggle', function (e) {
     var dt = e.target;
     if (dt.tagName !== 'DETAILS') return;
-    if (dt.open) { math(dt); return; }
+    if (dt.open) { loadAnswer(dt); return; }
     if (location.hash === '#' + dt.closest('tr').id) {
       try { history.replaceState(null, '', location.pathname + location.search); } catch (x) {}
     }
@@ -293,6 +323,33 @@
       form.elements.q.focus();
     }
   });
+
+  // ---- background preload: once the page has loaded, fetch every answer in one file and fit them into
+  // the closed questions in small batches during idle time, so clicking a question is instant. ----
+  var idle = window.requestIdleCallback || function (fn) { return setTimeout(function () { fn({ timeRemaining: function () { return 8; } }); }, 30); };
+  var preloading = false;
+  function searchText(r, box) {
+    var k = box.querySelector('.k'), st = box.querySelector('.st');
+    r.s = (r.q + ' ' + r.el.dataset.sub + ' ' + (k ? k.textContent : '') + ' ' + (st ? st.textContent : '')).toLowerCase().replace(/\s+/g, ' ');
+  }
+  function preloadAnswers() {
+    if (preloading) return;
+    preloading = true;
+    fetch('/answers.json', { priority: 'low' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (all) {
+      if (!all) return;
+      var queue = rows.slice();
+      (function step(deadline) {
+        while (queue.length && deadline.timeRemaining() > 2) {
+          var r = queue.shift(), box = r.el.querySelector('.ans');
+          if (box && !box.getAttribute('data-loaded') && all[r.id]) { box.innerHTML = all[r.id]; box.setAttribute('data-loaded', '1'); }
+          if (box && box.getAttribute('data-loaded')) searchText(r, box);
+        }
+        if (queue.length) idle(step); else if (state.q) apply();
+      })({ timeRemaining: function () { return 8; } });
+    }).catch(function () { preloading = false; });
+  }
+  function schedulePreload() { idle(preloadAnswers, { timeout: 1500 }); }
+  if (d.readyState === 'complete') schedulePreload(); else window.addEventListener('load', schedulePreload);
 
   toForm();
   apply();

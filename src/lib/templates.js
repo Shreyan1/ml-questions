@@ -1,5 +1,5 @@
 // HTML templates. Plain template strings, no framework.
-const { esc, renderMath: md, lazyMath, plain } = require('./math');
+const { esc, renderMath: md, plain } = require('./math');
 
 function clip(s, n) {
   s = String(s || '');
@@ -35,13 +35,13 @@ function page(ctx, o) {
   const url = cfg.baseUrl.replace(/\/$/, '') + (o.path || '/');
   const head = [
     '<!DOCTYPE html>',
-    `<html lang="en"${o.js ? ' class="nojs"' : ''}>`,
+    `<html lang="en-IN"${o.js ? ' class="nojs"' : ''}>`,
     '<head>',
     '<meta charset="utf-8">',
     // No viewport meta tag: phones show the full desktop page, zoomed out, as 1990s sites did.
     `<title>${esc(o.title)}</title>`,
     o.description ? `<meta name="description" content="${esc(o.description)}">` : '',
-    o.noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${esc(url)}">`,
+    o.noindex ? '<meta name="robots" content="noindex">' : `<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">\n<link rel="canonical" href="${esc(url)}">`,
     `<meta name="author" content="${esc(cfg.author)}">`,
     o.og ? [
       `<meta property="og:type" content="${o.og.type || 'website'}">`,
@@ -49,15 +49,15 @@ function page(ctx, o) {
       `<meta property="og:title" content="${esc(o.og.title || o.title)}">`,
       `<meta property="og:description" content="${esc(o.description || '')}">`,
       `<meta property="og:url" content="${esc(url)}">`,
+      '<meta property="og:locale" content="en_IN">',
       '<meta name="twitter:card" content="summary">',
       `<meta name="twitter:title" content="${esc(o.og.title || o.title)}">`,
       `<meta name="twitter:description" content="${esc(o.description || '')}">`,
       cfg.x && cfg.x.handle ? `<meta name="twitter:site" content="@${esc(cfg.x.handle)}">\n<meta name="twitter:creator" content="@${esc(cfg.x.handle)}">` : '',
     ].filter(Boolean).join('\n') : '',
-    o.katex === 'inline' ? `<style>${ctx.katexCss}</style>` : o.katex ? `<link rel="stylesheet" href="${ctx.katexHref}">` : '',
+    o.jsonld ? `<script type="application/ld+json">${JSON.stringify(o.jsonld).replace(/</g, '\\u003c')}</script>` : '',
     `<style>${ctx.css}</style>`,
     o.js ? `<script>document.documentElement.className='js'</script>` : '',
-    o.katexJs ? `<script defer src="${ctx.katexJsHref}"></script>` : '',
     analytics(cfg),
     '</head>',
     o.bodyClass ? `<body class="${o.bodyClass}">` : '<body>',
@@ -115,18 +115,23 @@ function marker(q) {
   return '';
 }
 
-function answer(q, md) {
+function answer(q, md, headings) {
   if (q.status === 'draft' || !q.approach) return '<p><i>Answer coming soon.</i></p>';
   const a = q.approach;
+  // On share pages each part gets a real <h2> (clearer structure for search engines and answer engines);
+  // inside the main table it stays a bold lead-in.
+  const sec = (title, cls, body) => (headings
+    ? `<h2>${title}</h2>\n${body.startsWith('<') ? body : `<p${cls ? ` class="${cls}"` : ''}>${body}</p>`}`
+    : (body.startsWith('<') ? `<p><b>${title}.</b></p>\n${body}` : `<p${cls ? ` class="${cls}"` : ''}><b>${title}.</b> ${body}</p>`));
   const parts = [];
-  if (a.asked) parts.push(`<p><b>What's being asked.</b> ${md(a.asked)}</p>`);
-  if (a.key_idea) parts.push(`<p class="k"><b>Key idea.</b> ${md(a.key_idea)}</p>`);
-  if (a.steps && a.steps.length) parts.push(`<p><b>Steps.</b></p>\n<ol class="st">\n${a.steps.map((s) => `<li>${md(s)}</li>`).join('\n')}\n</ol>`);
-  if (a.pitfalls && a.pitfalls.length) parts.push(`<p><b>Common mistakes.</b></p>\n<ul>\n${a.pitfalls.map((s) => `<li>${md(s)}</li>`).join('\n')}\n</ul>`);
-  if (a.answer_length_hint) parts.push(`<p><b>How long your answer should be.</b> ${md(a.answer_length_hint)}</p>`);
+  if (a.asked) parts.push(sec("What's being asked", '', md(a.asked)));
+  if (a.key_idea) parts.push(sec('Key idea', 'k', md(a.key_idea)));
+  if (a.steps && a.steps.length) parts.push(sec('Steps', '', `<ol class="st">\n${a.steps.map((x) => `<li>${md(x)}</li>`).join('\n')}\n</ol>`));
+  if (a.pitfalls && a.pitfalls.length) parts.push(sec('Common mistakes', '', `<ul>\n${a.pitfalls.map((x) => `<li>${md(x)}</li>`).join('\n')}\n</ul>`));
+  if (a.answer_length_hint) parts.push(sec('How long your answer should be', '', md(a.answer_length_hint)));
   if (q.links && q.links.length) {
-    parts.push(`<p><b>Read this.</b></p>\n<ul>\n${q.links.map((l) =>
-      `<li><a href="${esc(l.url)}">${md(l.title)}</a>${l.note ? `: ${md(l.note)}` : ''}</li>`).join('\n')}\n</ul>`);
+    parts.push(sec('Read this', '', `<ul>\n${q.links.map((l) =>
+      `<li><a href="${esc(l.url)}">${md(l.title)}</a>${l.note ? `: ${md(l.note)}` : ''}</li>`).join('\n')}\n</ul>`));
   }
   return parts.join('\n');
 }
@@ -146,11 +151,22 @@ function smallCaps(title) {
   return title.split(/\s+/).map((w) => `<span class="b">${esc(w[0].toUpperCase())}</span>${esc(w.slice(1).toUpperCase())}`).join(' ');
 }
 
-function footer(cfg, date) {
-  return `<hr>
+// Footer: a navy banner matching the header, under a rainbow divider bar.
+function footer(cfg, date, o = {}) {
+  const links = [
+    '<a href="/">Home</a>',
+    '<a href="/random/">A random question</a>',
+    '<a href="#top">Back to top</a>',
+    xShare(`${cfg.title}: ${cfg.description}`, cfg.baseUrl, 'Share on X'),
+    xFollow(cfg),
+  ].filter(Boolean).join(' | ');
+  return `<div class="rainbow-bar footer-bar" role="presentation"></div>
+<table class="banner footer" width="100%" border="0" cellspacing="0" cellpadding="8" bgcolor="#000080"><tr><td class="center">
+<p class="small noprint">${links}</p>
 <address>${esc(cfg.title)}, by <a href="${esc(cfg.authorUrl)}">${esc(cfg.author)}</a>${cfg.x ? ` (<a href="${esc(cfg.x.url)}">@${esc(cfg.x.handle)}</a> on X)` : ''}</address>
 <p class="small">Last modified: ${esc(date.human)}<br>
-Copyright &copy; ${date.iso.slice(0, 4)} ${esc(cfg.author)}</p>`;
+Copyright &copy; ${date.iso.slice(0, 4)} ${esc(cfg.author)}</p>
+</td></tr></table>`;
 }
 
 // ---------------- main page ----------------
@@ -166,21 +182,12 @@ function indexPage(ctx, data) {
 
   const th = (k, label) => `<th data-k="${k}"><a href="?sort=${k}">${label}</a><span></span></th>`;
   const rows = qs.map((q) => {
-    const c = (h, x) => `<td class="c" data-h="${h}"><abbr title="${esc(x.name)}">${esc(x.code)}</abbr></td>`;
-    const nav = [
-      q._prev ? `<a href="#q-${q._prev.id}">Previous in ${esc(q.topic)}</a>` : `Previous in ${esc(q.topic)}: none`,
-      q._next ? `<a href="#q-${q._next.id}">Next in ${esc(q.topic)}</a>` : `Next in ${esc(q.topic)}: none`,
-    ].join(' | ');
-    const qUrl = cfg.sharePages !== false ? `${cfg.baseUrl.replace(/\/$/, '')}/q/${q.id}/` : `${cfg.baseUrl.replace(/\/$/, '')}/#q-${q.id}`;
-    const share = (cfg.sharePages !== false ? ` | <a href="/q/${q.id}/">Share page</a>` : '') + ` | ${xShare(clip(plain(q.question), 200), qUrl, 'Share on X')}`;
+    const c = (h, x) => `<td class="c"><abbr title="${esc(x.name)}">${esc(x.code)}</abbr></td>`;
     return `<tr id="q-${q.id}" data-id="${q.id}" data-st="${q.status}" data-topic="${q._topic.slug}" data-level="${q._level.slug}" data-length="${q._length.slug}" data-nature="${q._nature.slug}" data-o="${q._num}" data-t="${q._topic.index}" data-lv="${q._level.index}" data-ln="${q._length.index}" data-na="${q._nature.index}" data-sub="${esc(q.subtopic)}">
 <td class="x js"><input type="checkbox" aria-label="Mark as done"></td>
 <td class="n"><a href="#q-${q.id}" title="Link to this question">${q._num}</a></td>
-<td class="q"><details><summary>${lazyMath(q.question)}${marker(q)}</summary>
-<blockquote class="ans">
-${answer(q, lazyMath)}
-<p class="small noprint">${nav}<br><a href="#q-${q.id}">Link to this question</a>${share}</p>
-</blockquote></details></td>
+<td class="q"><details><summary>${md(q.question)}${marker(q)}</summary>
+<blockquote class="ans"><p><a href="/q/${q.id}/">Read the answer</a></p></blockquote></details></td>
 <td class="t">${esc(q.topic)}</td>
 ${c('Level', q._level)}
 ${c('Length', q._length)}
@@ -190,12 +197,14 @@ ${c('Nature', q._nature)}
 
   const half = Math.ceil(used.length / 2);
   const topicList = (list) => `<ul>\n${list.map((t) => `<li><a href="/?topic=${t.slug}#questions" data-topic="${t.slug}">${esc(t.name)}</a> (${t.count})</li>`).join('\n')}\n</ul>`;
-  const body = `<p class="center small noprint">${xShare(`${cfg.title}: ${cfg.description}`, cfg.baseUrl, 'Share this page on X')} | ${xFollow(cfg)}</p>
+  const body = `<table class="banner" id="top" width="100%" border="0" cellspacing="0" cellpadding="8" bgcolor="#000080"><tr><td>
+<p class="center small noprint">${xShare(`${cfg.title}: ${cfg.description}`, cfg.baseUrl, 'Share this page on X')} | ${xFollow(cfg)}</p>
 <h1 class="title">${smallCaps(cfg.title)}</h1>
 <p class="center">${esc(cfg.description)}<br>
 by <a href="${esc(cfg.authorUrl)}">${esc(cfg.author)}</a>${cfg.x ? ` (<a href="${esc(cfg.x.url)}">@${esc(cfg.x.handle)}</a> on X)` : ''}<br>
 <span class="small">Last updated ${esc(date.human)}</span></p>
-<hr>
+</td></tr></table>
+<div class="rainbow-bar" role="presentation"></div>
 <div class="noprint">
 <table class="top" width="100%" border="0" cellspacing="0" cellpadding="0">
 <tr><td valign="top">
@@ -217,30 +226,65 @@ ${cfg.promo && cfg.promo.enabled ? `<td valign="top" class="mu-cell">\n${promo(c
 
 <h2 id="questions">Questions</h2>
 <form id="f" class="js" action="/" role="search">
+<div class="frow">
 <label>Topic <select name="topic"><option value="">All</option>${opt(used.map((t) => ({ slug: t.slug, label: t.name })))}</select></label>
 <label>Level <select name="level"><option value="">All</option>${opt(levels)}</select></label>
 <label>Length <select name="length"><option value="">All</option>${opt(lengths)}</select></label>
 <label>Nature <select name="nature"><option value="">All</option>${opt(natures)}</select></label>
-<label>Search <input type="search" name="q" size="28" autocomplete="off"></label>
-<label><input type="checkbox" name="hidedone"> Hide done</label>
+</div>
+<div class="frow">
+<label>Search <input type="search" name="q" size="32" autocomplete="off"></label>
+<label>Go to # <input type="text" name="goto" id="goto" size="4" inputmode="numeric" autocomplete="off" aria-label="Go to question number"></label>
+<button type="button" class="w95-btn" id="go">Go</button>
+</div>
 </form>
 <p>Showing <span id="shown">${total}</span> of ${total} questions.<span class="js noprint"> You have marked <span id="ndone">0</span> of ${total} done.
 <a href="#" id="expand">Expand all</a> | <a href="#" id="collapse">Collapse all</a> | <a href="#" id="reset">Reset</a></span></p>
 <p class="small">${legendText(E)}</p>
 
+<p class="tablebar js"><label><input type="checkbox" name="hidedone" form="f"> Hide done</label></p>
 <table id="qs" border="1" cellpadding="4" cellspacing="2">
+<colgroup><col class="w-x"><col class="w-n"><col><col class="w-t"><col class="w-c"><col class="w-len"><col class="w-c"></colgroup>
 <thead><tr><th class="x js">Done</th>${th('num', '#')}${th('question', 'Question')}${th('topic', 'Topic')}${th('level', 'Level')}${th('length', 'Length')}${th('nature', 'Nature')}</tr></thead>
 <tbody>
 ${rows}
 </tbody>
 </table>
 <noscript><p class="small">JavaScript is off, so sorting, filtering and search are unavailable. Every question and answer is still readable above.</p></noscript>
+<div id="float" class="w95-float js noprint" hidden>
+<button type="button" class="w95-btn" id="ftop">Top</button>
+<label>Go to # <input type="text" id="fgoto" size="4" inputmode="numeric" autocomplete="off" aria-label="Go to question number"></label>
+<button type="button" class="w95-btn" id="fgo">Go</button>
+</div>
 ${footer(cfg, date)}`;
 
   return page(ctx, {
-    path: '/', title: cfg.title, description: cfg.description, js: true, katex: anyMath ? 'inline' : false, katexJs: anyMath,
+    path: '/', title: cfg.title, description: cfg.description, js: true,
+    jsonld: {
+      '@context': 'https://schema.org',
+      '@graph': [
+        { '@type': 'WebSite', '@id': `${cfg.baseUrl.replace(/\/$/, '')}/#website`, url: `${cfg.baseUrl.replace(/\/$/, '')}/`, name: cfg.title, description: cfg.description, inLanguage: 'en-IN', author: { '@id': `${cfg.baseUrl.replace(/\/$/, '')}/#author` } },
+        { '@type': 'Person', '@id': `${cfg.baseUrl.replace(/\/$/, '')}/#author`, name: cfg.author, url: cfg.authorUrl, ...(cfg.x ? { sameAs: [cfg.x.url] } : {}) },
+        { '@type': 'CollectionPage', url: `${cfg.baseUrl.replace(/\/$/, '')}/`, name: cfg.title, description: cfg.description, inLanguage: 'en-IN', isAccessibleForFree: true,
+          about: used.map((t) => ({ '@type': 'Thing', name: t.name })),
+          mainEntity: { '@type': 'ItemList', numberOfItems: total, itemListOrder: 'https://schema.org/ItemListOrderAscending',
+            itemListElement: used.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: `${t.name} (${t.count} questions)`, url: `${cfg.baseUrl.replace(/\/$/, '')}/?topic=${t.slug}` })) } },
+      ],
+    },
     og: { type: 'website', title: cfg.title }, body,
   });
+}
+
+// ---------------- answer fragment: /a/<id>.html, fetched when a question is opened ----------------
+function answerFragment(ctx, q) {
+  const { cfg } = ctx;
+  const nav = [
+    q._prev ? `<a href="#q-${q._prev.id}">Previous in ${esc(q.topic)}</a>` : `Previous in ${esc(q.topic)}: none`,
+    q._next ? `<a href="#q-${q._next.id}">Next in ${esc(q.topic)}</a>` : `Next in ${esc(q.topic)}: none`,
+  ].join(' | ');
+  const qUrl = cfg.sharePages !== false ? `${cfg.baseUrl.replace(/\/$/, '')}/q/${q.id}/` : `${cfg.baseUrl.replace(/\/$/, '')}/#q-${q.id}`;
+  const share = (cfg.sharePages !== false ? ` | <a href="/q/${q.id}/">Share page</a>` : '') + ` | ${xShare(clip(plain(q.question), 200), qUrl, 'Share on X')}`;
+  return `${answer(q, md)}\n<p class="small noprint">${nav}<br><a href="#q-${q.id}">Link to this question</a>${share}</p>\n`;
 }
 
 // ---------------- per-question page ----------------
@@ -255,20 +299,68 @@ function questionPage(ctx, data, q, prev, next) {
   const nav = (label, x) => `${label} in ${esc(q.topic)}: ${x ? `<a href="/q/${x.id}/">${md(x.question)}</a>` : 'none'}`;
   const status = q.status === 'sample' ? ' Sample entry.' : q.status === 'draft' ? ' Draft.' : '';
 
-  const body = `<p class="center noprint"><a href="/">${esc(cfg.title)}</a><br>
+  const body = `<table class="banner noprint" id="top" width="100%" border="0" cellspacing="0" cellpadding="6" bgcolor="#000080"><tr><td>
+<p class="center"><a href="/" class="home">${esc(cfg.title)}</a><br>
 <span class="small"><a href="/#q-${q.id}">See it in the full list</a> | <a href="/?topic=${q._topic.slug}#questions">All ${esc(q.topic)} questions</a> | <a href="/random/">A random question</a><br>
 ${xShare(clip(plain(q.question), 200), `${cfg.baseUrl.replace(/\/$/, '')}/q/${q.id}/`, 'Share this question on X')} | ${xFollow(cfg)}</span></p>
-<hr>
+</td></tr></table>
+<div class="rainbow-bar" role="presentation"></div>
 <h1 class="q">${md(q.question)}</h1>
 <p class="small">${esc(q.topic)}, ${esc(q.subtopic)}<br>
 Level ${tag('level', q._level)}. Length ${tag('length', q._length)}. Nature ${tag('nature', q._nature)}.${status}</p>
-${answer(q, md)}
+${answer(q, md, true)}
 <p class="noprint">${nav('Previous', prev)}<br>
 ${nav('Next', next)}</p>
 ${footer(cfg, date)}`;
 
+  const base = cfg.baseUrl.replace(/\/$/, '');
+  const pageUrl = `${base}/q/${q.id}/`;
+  const a = q.approach || {};
+  const answerText = q.status === 'draft' || !q.approach ? '' : [
+    plain(a.key_idea || ''),
+    (a.steps || []).map((x, i) => `${i + 1}. ${plain(x)}`).join(' '),
+  ].join(' ').trim();
+  const jsonld = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'LearningResource',
+        '@id': `${pageUrl}#resource`,
+        url: pageUrl,
+        name: plain(q.question),
+        description: desc,
+        inLanguage: 'en-IN',
+        isAccessibleForFree: true,
+        learningResourceType: 'Practice question with a worked answer guide',
+        educationalLevel: `${q._level.code} ${q._level.name}`,
+        teaches: q.subtopic,
+        about: [{ '@type': 'Thing', name: q.topic }, { '@type': 'Thing', name: q.subtopic }],
+        keywords: [q.topic, q.subtopic, q.level, q.nature, 'machine learning', 'interview question', 'exam question'].join(', '),
+        dateModified: date.iso,
+        author: { '@id': `${base}/#author` },
+        isPartOf: { '@id': `${base}/#website` },
+        mainEntity: {
+          '@type': 'Question',
+          name: plain(q.question),
+          text: plain(q.question),
+          eduQuestionType: q.nature === 'Theoretical' ? 'Conceptual' : 'Derivation or calculation',
+          ...(answerText ? { acceptedAnswer: { '@type': 'Answer', text: answerText, url: pageUrl, author: { '@id': `${base}/#author` } } } : {}),
+        },
+        ...(q.links && q.links.length ? { citation: q.links.map((l) => ({ '@type': 'CreativeWork', name: plain(l.title), url: l.url })) } : {}),
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: cfg.title, item: `${base}/` },
+          { '@type': 'ListItem', position: 2, name: q.topic, item: `${base}/?topic=${q._topic.slug}` },
+          { '@type': 'ListItem', position: 3, name: clip(plain(q.question), 110), item: pageUrl },
+        ],
+      },
+      { '@type': 'Person', '@id': `${base}/#author`, name: cfg.author, url: cfg.authorUrl, ...(cfg.x ? { sameAs: [cfg.x.url] } : {}) },
+    ],
+  };
   return page(ctx, {
-    path: `/q/${q.id}/`, title, description: desc, katex: q._math, bodyClass: 'doc',
+    path: `/q/${q.id}/`, title, description: desc, bodyClass: 'doc', jsonld,
     og: { type: 'article', title: clip(plain(q.question), 110) }, body,
   });
 }
@@ -304,6 +396,56 @@ function sharePage(ctx) {
   });
 }
 
+// /llms.txt, following llmstxt.org: a short guide for language models, with links grouped by topic.
+function llmsTxt(cfg, qs, topics, date) {
+  const base = cfg.baseUrl.replace(/\/$/, '');
+  const used = topics.filter((t) => t.count > 0);
+  const lines = [
+    `# ${cfg.title}`,
+    '',
+    `> ${cfg.description} ${qs.length} questions across ${used.length} topics, from beginner (L1) to expert (L5), each with what the question is really testing, the key idea, numbered steps, common mistakes, how long the answer should be, and the best free reading (including NPTEL and MIT OpenCourseWare lectures). Written for students in India and everywhere else; free to read. Maintained by ${cfg.author} (${cfg.authorUrl}${cfg.x ? `, ${cfg.x.url}` : ''}). Last updated ${date.human}.`,
+    '',
+    'Every question has its own page at /q/<id>/ with the full worked answer. The complete text of every question and answer, in Markdown, is at /llms-full.txt.',
+    '',
+    'Levels: L1 Beginner, L2 Elementary, L3 Intermediate, L4 Advanced, L5 Expert. Nature: Th = theoretical, Mat = mathematical, Th+Mat = both.',
+    '',
+    '## Site',
+    '',
+    `- [All questions](${base}/): the full list, sortable and filterable by topic, level, length and nature`,
+    `- [Full text for language models](${base}/llms-full.txt): every question and worked answer in Markdown`,
+    `- [Sitemap](${base}/sitemap.xml)`,
+    '',
+  ];
+  for (const t of used) {
+    lines.push(`## ${t.name}`, '');
+    for (const q of qs.filter((x) => x.topic === t.name)) {
+      lines.push(`- [${plain(q.question).replace(/[\[\]]/g, '')}](${base}/q/${q.id}/): ${q._level.code} ${q.level}, ${q.length}, ${q.nature}; ${q.subtopic}`);
+    }
+    lines.push('');
+  }
+  return lines.join('\n');
+}
+
+// /llms-full.txt: every question and answer as Markdown (maths kept as TeX between $ signs).
+function llmsFullTxt(cfg, qs, date) {
+  const base = cfg.baseUrl.replace(/\/$/, '');
+  const out = [`# ${cfg.title}: full text`, '', `> ${cfg.description} By ${cfg.author} (${cfg.authorUrl}). ${qs.length} questions. Last updated ${date.human}. Maths is written in TeX between $ signs.`, ''];
+  let topic = '';
+  for (const q of qs) {
+    if (q.topic !== topic) { topic = q.topic; out.push(`## ${topic}`, ''); }
+    const a = q.approach || {};
+    out.push(`### ${q.question}`, '', `Page: ${base}/q/${q.id}/  `, `Subtopic: ${q.subtopic}. Level: ${q._level.code} ${q.level}. Length: ${q.length}. Nature: ${q.nature}.`, '');
+    if (q.status === 'draft' || !q.approach) { out.push('Answer coming soon.', ''); continue; }
+    if (a.asked) out.push(`**What's being asked.** ${a.asked}`, '');
+    if (a.key_idea) out.push(`**Key idea.** ${a.key_idea}`, '');
+    if (a.steps && a.steps.length) out.push('**Steps.**', '', ...a.steps.map((x, i) => `${i + 1}. ${x}`), '');
+    if (a.pitfalls && a.pitfalls.length) out.push('**Common mistakes.**', '', ...a.pitfalls.map((x) => `- ${x}`), '');
+    if (a.answer_length_hint) out.push(`**How long your answer should be.** ${a.answer_length_hint}`, '');
+    if (q.links && q.links.length) out.push('**Read this.**', '', ...q.links.map((l) => `- [${l.title}](${l.url})${l.note ? `: ${l.note}` : ''}`), '');
+  }
+  return out.join('\n');
+}
+
 function sitemap(cfg, qs, iso) {
   const base = cfg.baseUrl.replace(/\/$/, '');
   const urls = ['/', ...qs.map((q) => `/q/${q.id}/`)];
@@ -315,7 +457,22 @@ ${urls.map((u) => `<url><loc>${esc(base + u)}</loc><lastmod>${iso}</lastmod></ur
 }
 
 function robots(cfg) {
-  return `User-agent: *\nAllow: /\nDisallow: /random/\nDisallow: /share/\n\nSitemap: ${cfg.baseUrl.replace(/\/$/, '')}/sitemap.xml\n`;
+  const base = cfg.baseUrl.replace(/\/$/, '');
+  const ai = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot-Extended', 'CCBot', 'Bingbot', 'Googlebot'];
+  return `# Core Machine Learning Questions: every page here is free to read and to index.
+# A plain-text guide for language models is at ${base}/llms.txt (and the full text at ${base}/llms-full.txt).
+
+User-agent: *
+Allow: /
+Disallow: /a/
+Disallow: /answers.json
+Disallow: /random/
+Disallow: /share/
+
+${ai.map((b) => `User-agent: ${b}\nAllow: /\nDisallow: /a/\nDisallow: /answers.json\nDisallow: /random/\nDisallow: /share/`).join('\n\n')}
+
+Sitemap: ${base}/sitemap.xml
+`;
 }
 
-module.exports = { indexPage, questionPage, notFoundPage, randomPage, sharePage, sitemap, robots };
+module.exports = { indexPage, questionPage, answerFragment, notFoundPage, randomPage, sharePage, sitemap, robots, llmsTxt, llmsFullTxt };

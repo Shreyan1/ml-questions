@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Tiny local static server for dist/ (mimics Cloudflare Pages: /path/ -> /path/index.html, 404.html fallback).
+// Tiny local static server for dist/ (mimics GitHub Pages: /path/ -> /path/index.html, 404.html fallback).
 // Usage: npm run serve   (PORT=8080 by default)
 const http = require('http');
 const fs = require('fs');
@@ -21,5 +21,6 @@ http.createServer((req, res) => {
   let status = 200;
   if (!fs.existsSync(file)) { status = 404; file = path.join(DIST, '404.html'); }
   res.writeHead(status, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' });
-  fs.createReadStream(file).pipe(res);
+  // A rebuild can delete files mid-request; answer with an error instead of crashing.
+  fs.createReadStream(file).on('error', () => { if (!res.headersSent) res.writeHead(503); res.end('Rebuilding, refresh in a moment.'); }).pipe(res);
 }).listen(PORT, () => console.log(`Serving dist/ at http://localhost:${PORT}  (Ctrl+C to stop)`));

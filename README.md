@@ -125,103 +125,67 @@ inside the cell (Alt+Enter in Excel, Ctrl+Enter in Google Sheets). Links go in `
 
 ## How it stays fast
 
-- **Single page.** `index.html` includes its own CSS and JS (about 10 KB) plus KaTeX's CSS (22 KB). The questions are the rest.
-- **Math.** KaTeX is self-hosted in `dist/assets/` (no CDN). On the main page, math is stored as TeX and rendered in the
-  browser: question titles render on load, and each answer renders the first time you open it. This keeps the page light
-  even with 1,000 questions. Without JavaScript, the main page shows the TeX source, while share pages are
-  pre-rendered at build time and show formulas with no JavaScript at all.
-- **Caching.** KaTeX files are versioned and cached for a year (`dist/_headers`).
-- **Speed.** A 1,000-question build takes under a second.
+- **The page is just the question list.** `index.html` holds the table of 693 questions with its CSS and JS inlined.
+  That is about 100 KB over the network with Brotli. It has no fonts, no frameworks, and only three tiny GIFs with
+  their sizes set.
+- **Answers load in the background.** Once the page has appeared, `answers.json`, holding every answer, is fetched at
+  low priority and fitted into the closed questions in small batches during idle time. By the time anyone clicks, the
+  answer is already there. If someone clicks sooner, that one answer is fetched from `/a/<id>.html` straight away.
+- **Maths is MathML.** Formulas are converted to MathML at build time, which every current browser draws natively.
+  No maths JavaScript, CSS or fonts are downloaded. (KaTeX is only a build-time tool, in `devDependencies`.)
+- **The table has a fixed layout** with set column widths, so the browser lays it out without measuring every cell.
+  It's the same trick 1990s pages used so Netscape could draw long tables as they arrived.
+- **Search** covers question titles straight away, and the key ideas and steps once the answers have arrived.
+- **GitHub Pages** serves everything from its CDN with gzip compression.
+- **No JavaScript:** the table still shows every question, and each question's share page has the full answer.
 
----
+## Deploy: GitHub Pages + mlqs.shreyanbasuray.com
 
-## Deploy: Cloudflare Pages + mlqs.shreyanbasuray.com
+Everything runs on GitHub, like your main site and `machine-unlearning`. On every push to `main`, the workflow in
+`.github/workflows/pages.yml` validates the data, builds the site and publishes `dist/` to GitHub Pages. If the data has
+an error, the build fails and the live site stays as it was (the error is in the **Actions** tab). The build writes a
+`CNAME` file for `mlqs.shreyanbasuray.com`.
 
-The plan: code lives in a GitHub repo; Cloudflare Pages rebuilds the site on every push to `main`; GoDaddy (where
-shreyanbasuray.com's DNS is) gets one new `CNAME` record. **Nothing else in your DNS changes.** Your main site
-(the four GitHub Pages `A` records on `@`) and `machine-unlearning` (CNAME → `shreyan1.github.io`) are not touched.
+**Nothing else in your DNS changes.** Your main site (the four GitHub Pages `A` records on `@`) and `machine-unlearning`
+(CNAME → `shreyan1.github.io`) are untouched.
 
-### 1. Put the code on GitHub
+### 1. Turn on GitHub Pages (once)
 
-Create an **empty** repository on GitHub (no README), e.g. `ml-questions`. Then, in this folder:
+Repo **Settings → Pages**:
+- **Source:** `GitHub Actions`.
+- **Custom domain:** `mlqs.shreyanbasuray.com` → **Save**.
 
-```bash
-git init -b main
-```
+The repo must be public for Pages on the free plan.
 
-```bash
-git add -A && git commit -m "Initial site"
-```
+### 2. Add the DNS record at GoDaddy
 
-```bash
-git remote add origin https://github.com/<your-username>/ml-questions.git
-```
+Go to https://dcc.godaddy.com/domains → **shreyanbasuray.com** → **DNS** → **Add New Record**:
 
-```bash
-git push -u origin main
-```
+| Type | Name | Value | TTL |
+|---|---|---|---|
+| `CNAME` | `mlqs` | `shreyan1.github.io` | 1 Hour (default) |
 
-### 2. Create the Cloudflare Pages project
+Save, and don't touch any other record.
 
-1. Log in at https://dash.cloudflare.com (a free account is enough; your domain does **not** need to move to Cloudflare).
-2. Go to **Workers & Pages → Create → Pages → Connect to Git** (wording may read "Import an existing Git repository").
-3. Authorize GitHub and pick the `ml-questions` repository.
-4. Settings:
-   - **Project name:** `mlqs` (this gives `mlqs.pages.dev`; if taken, Cloudflare picks a variant, so use whatever it shows)
-   - **Production branch:** `main`
-   - **Framework preset:** `None`
-   - **Build command:** `npm run build`
-   - **Build output directory:** `dist`
-   - **Environment variable (optional):** `NODE_VERSION` = `20` (the repo's `.nvmrc` already asks for Node 20)
-5. Click **Save and Deploy**. When it finishes, open the `https://<project>.pages.dev` URL it shows and check the site.
+### 3. Check that HTTPS is issued
 
-From now on, every push to `main` rebuilds and deploys automatically (about a minute). If the data has an error, the build
-fails and the previous version stays live. The build log shows the validator's message.
-
-### 3. Attach mlqs.shreyanbasuray.com
-
-Do these in this order: Cloudflare first, then GoDaddy. A CNAME pointing at Pages before the domain is added to the
-project gives a 522 error.
-
-**In Cloudflare:**
-
-1. Open the Pages project → **Custom domains** → **Set up a custom domain**.
-2. Enter `mlqs.shreyanbasuray.com` → **Continue**.
-3. Because the DNS is not on Cloudflare, it asks you to add a CNAME record yourself. Leave the page open.
-
-**In GoDaddy:**
-
-1. Go to https://dcc.godaddy.com/domains → click **shreyanbasuray.com** → the **DNS** tab (DNS Records).
-2. Click **Add New Record** and enter:
-
-   | Type | Name | Value | TTL |
-   |---|---|---|---|
-   | `CNAME` | `mlqs` | `<project>.pages.dev` (e.g. `mlqs.pages.dev`) | 1 Hour (default) |
-
-3. Save. Do **not** edit or delete any other record.
-
-**Back in Cloudflare:** click **Check DNS records** (or **Activate domain**). The status moves from *Verifying* to
-*Active*, usually within 5–30 minutes. GoDaddy changes can occasionally take a few hours.
-
-### 4. Check that HTTPS is issued
-
-Cloudflare issues the certificate automatically once the CNAME is found. Your domain has no CAA records, so nothing blocks it.
+GitHub checks the DNS and issues a free Let's Encrypt certificate. This usually takes a few minutes, and can take up to an hour.
 
 ```bash
 dig +short CNAME mlqs.shreyanbasuray.com
 ```
 
-This should print `<project>.pages.dev.`
+This should print `shreyan1.github.io.`
 
 ```bash
 curl -sI https://mlqs.shreyanbasuray.com | head -1
 ```
 
-This should print `HTTP/2 200`. If you get a certificate error, the certificate is still being issued: wait 15 minutes and retry.
-In the dashboard, **Custom domains** should show `mlqs.shreyanbasuray.com` as **Active** with SSL enabled.
-Finally, open the site in a browser and check for the padlock.
+This should print `HTTP/2 200`.
 
-Also check that the other sites still load:
+Back in **Settings → Pages**, tick **Enforce HTTPS** once it becomes available.
+
+Also check the other sites still load:
 
 ```bash
 curl -sI https://shreyanbasuray.com | head -1
@@ -231,7 +195,17 @@ curl -sI https://shreyanbasuray.com | head -1
 curl -sI https://machine-unlearning.shreyanbasuray.com | head -1
 ```
 
----
+### Search engines and AI assistants
+
+- **Every question has its own page** (`/q/<id>/`) with the full answer as plain HTML, and `<h2>` headings for each part.
+- **Structured data:** each question page has schema.org JSON-LD (`LearningResource` with a `Question` and `acceptedAnswer`,
+  level, topic, citations and breadcrumbs). The home page has `WebSite`, `Person` and `CollectionPage`.
+- **`sitemap.xml`** lists every question page. **`robots.txt`** welcomes search engines and the main AI crawlers (GPTBot,
+  ClaudeBot, PerplexityBot, Google-Extended and others), and points to the sitemap and to `llms.txt`.
+- **`/llms.txt`** follows llmstxt.org: a summary and a link to every question, grouped by topic.
+  **`/llms-full.txt`** has every question and answer as Markdown.
+- **Telling search engines:** submit the sitemap in Google Search Console and Bing Webmaster Tools (add the site there,
+  then submit `https://mlqs.shreyanbasuray.com/sitemap.xml`).
 
 ## After deploying: checklist
 
@@ -250,12 +224,15 @@ Open https://mlqs.shreyanbasuray.com and check:
 - [ ] **Promo box:** the black-and-white Machine Unlearning promo box sits beside the topics and links to machine-unlearning.shreyanbasuray.com.
 - [ ] **X:** "Share this page on X" (top) and "Share on X" (inside an answer) open X's compose box with the text and link filled in. "Follow @shreyanbr on X" opens your profile.
 - [ ] **Done:** tick a box. "You have marked 1 of 152 done" appears. Reload and it is still ticked. Tick "Hide done" and it disappears.
-- [ ] **KaTeX:** question #9 (SVM) shows a proper fraction in its title. Your browser's Network tab shows KaTeX loading from `mlqs.shreyanbasuray.com/assets/…` and nothing from a CDN.
+- [ ] **Speed and maths:** the question list appears at once, and question #9 (SVM) shows a proper fraction in its title. In the Network tab, `answers.json` loads after the page, and no maths library, font or CDN file is downloaded. Opening any question is instant.
+- [ ] **NPTEL:** open the SVM question. Its reading list includes the NPTEL lecture (IIT Madras, Week 4) and an MIT OCW lecture.
 - [ ] **Share page:** open `https://mlqs.shreyanbasuray.com/q/svm-margin-derivation/`. It shows the full answer with rendered math, tags linking to filtered views, and previous/next.
 - [ ] **Share card:** paste that share link into the X post composer (or https://www.opengraph.xyz) and confirm the title and description appear.
 - [ ] **Mobile:** open the site on a phone. The text reflows, each question appears with its tags on a line below, there is no sideways scrolling, and the dropdowns are the phone's native pickers.
 - [ ] **Print:** filter to a topic, click "Expand all", then print (Ctrl/Cmd+P). The preview shows only the filtered questions and answers, without checkboxes, filters or navigation, and links print as plain black text.
 - [ ] **No JavaScript:** disable JavaScript in your browser and reload. Every question and answer is still readable (math as TeX source), and share pages still show rendered math.
+- [ ] **Floating Go to:** scroll past question 20, and a small grey box appears at the bottom right with Top, a number field and Go.
+- [ ] **llms.txt:** `https://mlqs.shreyanbasuray.com/llms.txt` and `/llms-full.txt` open as plain text.
 - [ ] **404:** open `https://mlqs.shreyanbasuray.com/nope`. You get the plain "Page not found" page.
 - [ ] **SEO:** `https://mlqs.shreyanbasuray.com/sitemap.xml` lists `/` plus every `/q/<id>/`, and `/robots.txt` points to the sitemap.
 - [ ] **Other sites:** https://shreyanbasuray.com and https://machine-unlearning.shreyanbasuray.com still load.
@@ -274,6 +251,7 @@ src/static/style.css     the whole look (inlined into each page)
 src/static/app.js        sort/filter/search/URL state/done/random/Windows 95 dropdowns (inlined into index.html)
 src/static/img/          dice and arrow GIFs (drawn by src/tools/make-gifs.js)
 src/serve.js             local static server
+.github/workflows/pages.yml  builds and publishes to GitHub Pages on every push to main
 src/check-links.js       optional link checker
 dist/                    build output (not committed)
 ```

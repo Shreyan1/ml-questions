@@ -58,6 +58,14 @@ function validate(questions, config) {
     enumCheck('nature', NATURES);
     enumCheck('status', STATUSES);
 
+    // control characters (tab, newline, form feed...) in text usually mean a LaTeX backslash was lost,
+    // e.g. "\theta" written in a JS string becomes a tab + "heta".
+    const fieldTexts = [q.question, q.subtopic];
+    if (q.approach && typeof q.approach === 'object') for (const v of Object.values(q.approach)) fieldTexts.push(...(Array.isArray(v) ? v : [v]));
+    for (const t of fieldTexts) {
+      if (typeof t === 'string' && /[\u0000-\u001f]/.test(t)) { err(`contains a control character (a lost LaTeX backslash?) near "${t.match(/.{0,12}[\u0000-\u001f].{0,12}/)[0].replace(/[\u0000-\u001f]/g, '\u2423')}"`); break; }
+    }
+
     // math in question
     const mathErr = [];
     renderMath(q.question, mathErr);

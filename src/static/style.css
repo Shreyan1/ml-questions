@@ -55,7 +55,10 @@ summary{cursor:pointer;list-style:none}
 summary::-webkit-details-marker{display:none}
 summary:before{content:"[+] "}
 details[open]>summary:before{content:"[\2212] "}
-.katex-display{margin:6px 0;overflow-x:auto;overflow-y:hidden}
+/* maths is native MathML */
+math{font-size:1.05em}
+.mathd{display:block;margin:6px 0;overflow-x:auto;overflow-y:hidden}
+.mathd math{display:block}
 
 /* ---- form controls, all in the same Windows style ---- */
 #f label{white-space:nowrap}
@@ -88,8 +91,6 @@ input[type=checkbox]:focus{outline:1px dotted #000;outline-offset:1px}
   summary{break-after:avoid}
 }
 
-/* Without JavaScript the main page shows TeX source between $ signs. */
-.nojs span.m:before,.nojs span.m:after{content:"$"}
 
 /* ---- "made for PCs" notice: a Windows 95 dialog (phones and tablets only; added by a small script) ---- */
 .w95{position:fixed;left:8vw;top:22vh;width:84vw;z-index:100;background:var(--face);color:#000;border:2px solid;border-color:var(--light) #000 #000 var(--light);box-shadow:inset -1px -1px 0 var(--shadow),inset 1px 1px 0 #dfdfdf;font:3.2vw var(--ui)}
@@ -103,3 +104,53 @@ input[type=checkbox]:focus{outline:1px dotted #000;outline-offset:1px}
 .w95-ok:focus{outline:1px dotted #000;outline-offset:-5px}
 .w95-ok:active,.w95-x:active{border-color:#000 var(--light) var(--light) #000}
 @media print{.w95{display:none}}
+
+/* ---- navy header banner: a full-width <table bgcolor="#000080"> cell, the commonest 1990s header ---- */
+.banner{background:#000080;color:#fff;margin-bottom:0}
+.banner a{color:#FFFF00}
+.banner a:visited{color:#FFCC66}
+.banner a:active{color:#f00}
+.banner a.home{font-weight:bold;font-size:18px}
+/* the classic rainbow divider bar, as a flat striped strip */
+.rainbow-bar{height:6px;margin:0 0 12px;background:linear-gradient(90deg,#f00 0 16.66%,#f90 0 33.33%,#ff0 0 50%,#0c0 0 66.66%,#00f 0 83.33%,#90f 0)}
+
+/* ---- title: medium yellow (web-safe #FFCC00) on the navy banner ---- */
+.banner h1.title{color:#FFCC00}
+
+/* ---- footer: the same navy banner as the header ---- */
+.footer-bar{margin:24px 0 0}
+.banner.footer address{margin:4px 0;color:#fff}
+.banner.footer p{margin:6px 0}
+
+@media print{.banner{background:none;color:#000}.banner a,.banner h1.title,.banner.footer address{color:#000}.rainbow-bar{display:none}}
+
+/* ---- Windows 95 push button (Go) and the small bar above the table ---- */
+.w95-btn{min-width:44px;height:22px;padding:0 8px;margin:0;vertical-align:middle;background:var(--face);color:#000;border:2px solid;border-color:var(--light) #000 #000 var(--light);box-shadow:inset -1px -1px 0 var(--shadow);border-radius:0;font:13px var(--ui);cursor:default}
+.w95-btn:active{border-color:#000 var(--light) var(--light) #000;box-shadow:inset 1px 1px 0 var(--shadow)}
+.w95-btn:focus{outline:1px dotted #000;outline-offset:-5px}
+#goto{-webkit-appearance:none;appearance:none;height:22px;box-sizing:border-box;padding:1px 4px;background:#fff;color:#000;border:2px solid;border-color:var(--shadow) var(--light) var(--light) var(--shadow);border-radius:0;font:13px var(--ui);vertical-align:middle;text-align:right}
+.tablebar{text-align:right;margin:4px 0 2px}
+@media print{.tablebar{display:none}}
+
+/* filter rows: the second row (Search, Go to #) sits a little below the first */
+#f .frow+.frow{margin-top:10px}
+/* Windows 95 text fields show only the caret when focused, never a modern focus ring */
+#f input[type=search]:focus,#goto:focus{outline:none;box-shadow:none;border-color:var(--shadow) var(--light) var(--light) var(--shadow)}
+
+/* Fixed table layout with set column widths: the browser lays out the 693-row table from the first rows
+   instead of measuring every cell first (the same trick 1990s pages used so Netscape could draw long tables
+   as they arrived). */
+#qs{table-layout:fixed}
+#qs col.w-x{width:46px}
+#qs col.w-n{width:40px}
+#qs col.w-t{width:150px}
+#qs col.w-c{width:62px}
+#qs col.w-len{width:84px}
+#qs td.t{overflow-wrap:anywhere}
+
+/* ---- floating "Go to" box (bottom right, after the first 20 questions): a raised Windows 95 panel ---- */
+.w95-float{position:fixed;right:16px;bottom:16px;z-index:50;padding:6px 8px;background:var(--face);color:#000;border:2px solid;border-color:var(--light) #000 #000 var(--light);box-shadow:inset -1px -1px 0 var(--shadow),inset 1px 1px 0 #dfdfdf;font:13px var(--ui);white-space:nowrap}
+.w95-float label{margin:0 4px 0 8px}
+#fgoto{-webkit-appearance:none;appearance:none;height:22px;box-sizing:border-box;padding:1px 4px;background:#fff;color:#000;border:2px solid;border-color:var(--shadow) var(--light) var(--light) var(--shadow);border-radius:0;font:13px var(--ui);vertical-align:middle;text-align:right}
+#fgoto:focus{outline:none}
+@media print{.w95-float{display:none!important}}

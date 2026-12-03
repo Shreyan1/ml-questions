@@ -11,8 +11,6 @@ const { validate } = require('./validate');
 const T = require('./lib/templates');
 
 const DIST = path.join(ROOT, 'dist');
-const KATEX_DIR = path.join(path.dirname(require.resolve('katex/package.json')), 'dist');
-const KATEX_VERSION = require('katex/package.json').version;
 
 function write(rel, content) {
   const p = path.join(DIST, rel);
@@ -78,16 +76,6 @@ function main() {
     .replace(/\/\*[\s\S]*?\*\//g, '').replace(/\n\s*/g, '').trim();
   const appJs = fs.readFileSync(path.join(__dirname, 'static', 'app.js'), 'utf8');
 
-  // KaTeX: only woff2 fonts (every current browser supports them), self-hosted.
-  const kdir = `assets/katex-${KATEX_VERSION}`;
-  const katexCssRaw = fs.readFileSync(path.join(KATEX_DIR, 'katex.min.css'), 'utf8')
-    .replace(/,url\(fonts\/[^)]+\.(?:woff|ttf)\) format\("(?:woff|truetype)"\)/g, '');
-  write(`${kdir}/katex.min.css`, katexCssRaw);
-  write(`${kdir}/katex.min.js`, fs.readFileSync(path.join(KATEX_DIR, 'katex.min.js')));
-  for (const f of fs.readdirSync(path.join(KATEX_DIR, 'fonts'))) {
-    if (f.endsWith('.woff2')) write(`${kdir}/fonts/${f}`, fs.readFileSync(path.join(KATEX_DIR, 'fonts', f)));
-  }
-
   // 1990s-style GIFs (dice, promo arrows), drawn by src/tools/make-gifs.js.
   const imgDir = path.join(__dirname, 'static', 'img');
   for (const f of fs.readdirSync(imgDir)) write(`assets/img/${f}`, fs.readFileSync(path.join(imgDir, f)));
@@ -96,16 +84,18 @@ function main() {
     cfg,
     css,
     appJs,
-    katexHref: `/${kdir}/katex.min.css`,
-    katexJsHref: `/${kdir}/katex.min.js`,
-    // Inlined into index.html, so font URLs must be absolute.
-    katexCss: katexCssRaw.replace(/url\(fonts\//g, `url(/${kdir}/fonts/`),
   };
   const data = { qs, topics, E: ENUMS, date, anyMath: qs.some((q) => q._math) };
 
   // ---- pages ----
-  const index = T.indexPage(ctx, data);
+  const index = T.indexPage(ctx, data).replace(/>\n+</g, '>\n<').replace(/\n\s+\n/g, '\n');
   write('index.html', index);
+
+  // Answers live in small files fetched when a question is opened, so the main page stays light.
+  const bundle = {};
+  for (const q of qs) { const frag = T.answerFragment(ctx, q); bundle[q.id] = frag; write(`a/${q.id}.html`, frag); }
+  // All answers in one file, preloaded in the background after the page has loaded.
+  write('answers.json', JSON.stringify(bundle));
 
   const sharePages = cfg.sharePages !== false;
   if (sharePages) for (const q of qs) write(`q/${q.id}/index.html`, T.questionPage(ctx, data, q, q._prev, q._next));
@@ -117,12 +107,15 @@ function main() {
   write('share/index.html', T.sharePage(ctx));
   write('sitemap.xml', T.sitemap(cfg, sharePages ? qs : [], date.iso));
   write('robots.txt', T.robots(cfg));
-  // Cloudflare Pages headers: long cache for versioned KaTeX assets.
-  write('_headers', `/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n`);
+  write('llms.txt', T.llmsTxt(cfg, qs, topics, date));
+  write('llms-full.txt', T.llmsFullTxt(cfg, qs, date));
+  // GitHub Pages: the custom domain, and no Jekyll processing.
+  write('CNAME', new URL(cfg.baseUrl).hostname + '\n');
+  write('.nojekyll', '');
 
   // ---- report ----
   console.log(`Built ${qs.length} questions from ${source} into dist/ (${hash(index)})`);
-  console.log(`  index.html: ${kb(Buffer.byteLength(index))} (CSS + JS + KaTeX CSS inlined; katex.min.js and fonts are cached files)`);
+  console.log(`  index.html: ${kb(Buffer.byteLength(index))} (CSS and JS inlined; maths is MathML; answers load from /a/<id>.html)`);
   console.log(`  ${sharePages ? qs.length : 0} share pages in dist/q/, plus 404.html, random/, sitemap.xml, robots.txt`);
   if (warnings.length) console.log(`  ${warnings.length} warning(s) above.`);
 }
