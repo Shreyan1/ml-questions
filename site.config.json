@@ -1,0 +1,41 @@
+{
+  "title": "Core Machine Learning Questions",
+  "description": "Core ML interview and exam questions, each with the best way to answer it and the best free reading.",
+  "author": "Shreyan Basu Ray",
+  "authorUrl": "https://shreyanbasuray.com",
+  "x": {
+    "handle": "shreyanbr",
+    "url": "https://x.com/shreyanbr"
+  },
+  "baseUrl": "https://mlqs.shreyanbasuray.com",
+  "sharePages": true,
+  "topics": [
+    "Foundations",
+    "Probability and statistics",
+    "Linear algebra and optimisation",
+    "Supervised learning",
+    "Unsupervised learning",
+    "Deep learning",
+    "Sequence models and transformers",
+    "Reinforcement learning",
+    "Probabilistic models",
+    "Learning theory",
+    "ML systems and evaluation"
+  ],
+  "analytics": {
+    "provider": "",
+    "cloudflareToken": "",
+    "plausibleDomain": ""
+  },
+  "promo": {
+    "enabled": true,
+    "url": "https://machine-unlearning.shreyanbasuray.com/",
+    "badge": "FREE!",
+    "kicker": "New course",
+    "title": "Machine Unlearning, explained simply",
+    "byline": "An open-access course by Shreyan Basu Ray.",
+    "text": "Learn how to make a trained AI model forget someone’s data, and how to check that it really did.",
+    "extra": "Explainers, quizzes and runnable notebooks.",
+    "cta": "Click here!"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "core-ml-questions",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Core Machine Learning Questions: a static, 1998-style question bank.",
+  "type": "commonjs",
+  "scripts": {
+    "validate": "node src/validate.js",
+    "build": "node src/build.js",
+    "serve": "node src/serve.js",
+    "dev": "node src/build.js && node src/serve.js",
+    "check-links": "node src/check-links.js",
+    "export-csv": "node src/export-csv.js",
+    "make-gifs": "node src/tools/make-gifs.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "katex": "0.16.11"
+  }
+}

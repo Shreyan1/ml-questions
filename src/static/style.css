@@ -1,0 +1,105 @@
+/* Core ML Questions. Inlined into every page at build time.
+   ONE look throughout: a late-1990s page as Netscape showed it on Windows.
+   - Page text: Times New Roman, 16px, normal line height. Small text 13px. Nothing else.
+   - Form controls only: the Windows system font (MS Sans Serif / Arial), as browsers drew them then.
+   - Links: #0000EE, visited #551A8B, active red. Always underlined.
+   - One bevel recipe for everything (table, controls, checkboxes, the promo box):
+       face #c0c0c0, light edge #fff, shadow edge #808080; raised = light top-left, sunken = dark top-left.
+   - Highlight colour (selected item): navy #000080 with white text.
+   The page takes 90% of the window, centred, like Berkshire's <center><table width="90%">. */
+:root{--face:#c0c0c0;--light:#fff;--shadow:#808080;--sel:#000080;--ui:"MS Sans Serif","Microsoft Sans Serif",Arial,Helvetica,sans-serif}
+body{width:90%;margin:8px auto;color:#000;background:#fff;font:16px/normal "Times New Roman",Times,serif}
+a{color:#0000EE;text-decoration:underline}
+a:visited{color:#551A8B}
+a:active{color:#f00}
+h1.title{text-align:center;font-size:18px;margin:12px 0 4px}
+h1.title .b{font-size:32px}
+h1.q{font-size:1.5em}
+h2{font-size:1.5em;margin:.83em 0 .4em}
+.center{text-align:center}
+.small{font-size:13px}
+abbr{text-decoration:none}
+blockquote{margin:6px 0 10px 40px}
+[hidden]{display:none!important}
+.nojs .js{display:none!important}
+
+/* ---- bevels ---- */
+.raised{border:2px solid;border-color:var(--light) var(--shadow) var(--shadow) var(--light)}
+.sunken{border:2px solid;border-color:var(--shadow) var(--light) var(--light) var(--shadow)}
+
+/* ---- topics and the promo box beside them ---- */
+table.topics{width:100%}
+table.topics ul{margin:0}
+.dice{vertical-align:middle;border:0}
+.mu-cell{width:270px;padding-left:16px}
+.mu{width:260px}
+.mu-box{display:block;position:relative;margin-top:22px;padding:14px 10px 10px;background:#fff;color:#000;text-align:center;text-decoration:none;font-size:15px;border:2px solid;border-color:var(--light) var(--shadow) var(--shadow) var(--light);box-shadow:0 0 0 1px #000}
+.mu-box:visited{color:#000}
+.mu-burst{position:absolute;top:-28px;left:-22px;transform:rotate(-14deg)}
+.mu-kick{font-weight:bold}
+.mu-title{font-weight:bold;font-size:18px;text-decoration:underline}
+.mu-by{font-style:italic}
+.mu-text{display:inline-block;margin:4px 0}
+.mu-cta{font-weight:bold;font-size:16px;text-decoration:underline}
+.mu-arr{vertical-align:middle}
+.mu-flip{transform:scaleX(-1)}
+.mu-label{font-size:13px;text-align:center}
+
+/* ---- the question table: <table border=1 cellpadding=4 cellspacing=2> with Windows bevels ---- */
+#qs{width:100%;border:1px solid;border-color:var(--light) var(--shadow) var(--shadow) var(--light)}
+#qs th,#qs td{border:1px solid;border-color:var(--shadow) var(--light) var(--light) var(--shadow)}
+#qs th{background:var(--face);white-space:nowrap;border-color:var(--light) var(--shadow) var(--shadow) var(--light)}
+#qs td{vertical-align:top}
+#qs td.n,#qs td.c{white-space:nowrap;text-align:center}
+summary{cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:before{content:"[+] "}
+details[open]>summary:before{content:"[\2212] "}
+.katex-display{margin:6px 0;overflow-x:auto;overflow-y:hidden}
+
+/* ---- form controls, all in the same Windows style ---- */
+#f label{white-space:nowrap}
+.rs{position:relative;display:inline-block;vertical-align:middle}
+.js .rs-native{display:none}
+.rs-btn{display:inline-flex;align-items:stretch;min-width:120px;height:22px;padding:0;margin:0;background:#fff;color:#000;border:2px solid;border-color:var(--shadow) var(--light) var(--light) var(--shadow);border-radius:0;font:13px var(--ui);text-align:left;cursor:default}
+.rs-btn:focus{outline:1px dotted #000;outline-offset:1px}
+.rs-val{flex:1;padding:1px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:16px}
+.rs-btn:focus .rs-val{background:var(--sel);color:#fff}
+.rs-arr{position:relative;width:16px;background:var(--face);border:2px solid;border-color:var(--light) var(--shadow) var(--shadow) var(--light);box-sizing:border-box}
+.rs-arr:after{content:"";position:absolute;left:50%;top:50%;margin:-2px 0 0 -4px;border:4px solid transparent;border-top:4px solid #000;border-bottom:0}
+.rs-list{position:absolute;left:0;top:100%;z-index:10;min-width:100%;max-height:260px;overflow-y:auto;margin:0;padding:0;list-style:none;background:#fff;border:1px solid #000;font:13px var(--ui);white-space:nowrap}
+.rs-list li{padding:1px 6px;cursor:default}
+.rs-list li.on{background:var(--sel);color:#fff}
+#f input[type=search]{-webkit-appearance:none;appearance:none;height:22px;box-sizing:border-box;padding:1px 4px;background:#fff;color:#000;border:2px solid;border-color:var(--shadow) var(--light) var(--light) var(--shadow);border-radius:0;font:13px var(--ui);vertical-align:middle}
+#f input[type=search]::-webkit-search-cancel-button{display:none}
+input[type=checkbox]{-webkit-appearance:none;appearance:none;width:13px;height:13px;margin:0 3px;vertical-align:-2px;background:#fff;border:2px solid;border-color:var(--shadow) var(--light) var(--light) var(--shadow);border-radius:0;box-sizing:content-box;cursor:default}
+input[type=checkbox]:checked{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7'%3E%3Cpath d='M0 3l2 2 5-5v2L2 7 0 5z'/%3E%3C/svg%3E") center/9px 9px no-repeat}
+input[type=checkbox]:focus{outline:1px dotted #000;outline-offset:1px}
+
+/* No phone layout on purpose: like a 1990s site, phones get the full desktop page, zoomed out. */
+
+/* ---- print: a plain revision sheet ---- */
+@media print{
+  body{width:auto;margin:0;font-size:11pt}
+  a,a:visited{color:#000;text-decoration:none}
+  .noprint,#f,#qs .x{display:none!important}
+  #qs th{background:none}
+  summary:before{content:""!important}
+  summary{break-after:avoid}
+}
+
+/* Without JavaScript the main page shows TeX source between $ signs. */
+.nojs span.m:before,.nojs span.m:after{content:"$"}
+
+/* ---- "made for PCs" notice: a Windows 95 dialog (phones and tablets only; added by a small script) ---- */
+.w95{position:fixed;left:8vw;top:22vh;width:84vw;z-index:100;background:var(--face);color:#000;border:2px solid;border-color:var(--light) #000 #000 var(--light);box-shadow:inset -1px -1px 0 var(--shadow),inset 1px 1px 0 #dfdfdf;font:3.2vw var(--ui)}
+.w95-bar{display:flex;align-items:center;justify-content:space-between;margin:0.6vw;padding:0.6vw 0.6vw 0.6vw 1.6vw;background:var(--sel);color:#fff;font-weight:bold}
+.w95-x{width:6vw;height:5.4vw;padding:0;background:var(--face);color:#000;border:2px solid;border-color:var(--light) #000 #000 var(--light);border-radius:0;font:bold 3.6vw/1 var(--ui);cursor:default}
+.w95-body{display:flex;align-items:flex-start;gap:3vw;padding:4vw 4vw 2vw}
+.w95-body p{margin:0;line-height:1.3}
+.w95-i{flex:none;width:7.5vw;height:7.5vw;border-radius:50%;background:#fff;border:0.6vw solid var(--sel);color:var(--sel);font:bold 5.4vw/7.5vw "Times New Roman",Times,serif;text-align:center}
+.w95-btns{text-align:center;padding:1vw 0 4vw}
+.w95-ok{min-width:24vw;padding:1.2vw 3vw;background:var(--face);color:#000;border:2px solid;border-color:var(--light) #000 #000 var(--light);box-shadow:inset -1px -1px 0 var(--shadow);border-radius:0;font:3.2vw var(--ui);cursor:default}
+.w95-ok:focus{outline:1px dotted #000;outline-offset:-5px}
+.w95-ok:active,.w95-x:active{border-color:#000 var(--light) var(--light) #000}
+@media print{.w95{display:none}}
