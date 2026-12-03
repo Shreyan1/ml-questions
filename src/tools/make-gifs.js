@@ -127,11 +127,32 @@ function arrowFrame(colour, dx) {
   return c.px;
 }
 
+// ---------- favicon: a yellow question mark on a navy square, like the header banner ----------
+function faviconFrame() {
+  const c = canvas(16, 16);
+  c.rect(0, 0, 16, 16, 11);
+  const Q = [
+    '.#####.',
+    '##...##',
+    '##...##',
+    '.....##',
+    '....##.',
+    '...##..',
+    '...##..',
+    '.......',
+    '...##..',
+    '...##..',
+  ];
+  Q.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === '#') c.set(4 + x, 3 + y, 5); }));
+  return c.px;
+}
+
 fs.mkdirSync(OUT, { recursive: true });
 const files = {
   'dice.gif': gif(32, 32, poses.map((p, i) => dieFrame(p, bounce[i])), 14),
   'dice-still.gif': gif(32, 32, [dieFrame(poses[0], 0)], 0),
   'arrow.gif': gif(24, 16, [0, 2, 3, 2].map((dx) => arrowFrame(1, dx)), 18),
+  'favicon.gif': gif(16, 16, [faviconFrame()], 0),
 };
 for (const [name, buf] of Object.entries(files)) {
   fs.writeFileSync(path.join(OUT, name), buf);

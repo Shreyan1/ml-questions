@@ -320,14 +320,25 @@
     }
   }, true);
 
-  // A random question, picked from finished ones (or samples while none are finished).
-  var rnd = d.getElementById('random');
+  // A random question from the current view (filters and "Hide done" apply; the whole list if nothing
+  // is visible). It works like a shuffled deck: no question comes up again until every question in the
+  // view has had its turn. The deck is shared with /random/ through sessionStorage.
+  var rnd = d.getElementById('random'), lastRandom = null;
   if (rnd) rnd.addEventListener('click', function (e) {
-    var pool = rows.filter(function (r) { return r.el.dataset.st === 'done'; });
-    if (!pool.length) pool = rows.filter(function (r) { return r.el.dataset.st === 'sample'; });
+    var answered = function (r) { return r.el.dataset.st === 'done' || r.el.dataset.st === 'sample'; };
+    var pool = rows.filter(function (r) { return !r.el.hidden && answered(r); });
+    if (!pool.length) pool = rows.filter(answered);
     if (!pool.length) return;
     e.preventDefault();
-    var r = pool[Math.floor(Math.random() * pool.length)];
+    var seen = {};
+    try { (JSON.parse(sessionStorage.getItem('mlqs-seen')) || []).forEach(function (id) { seen[id] = 1; }); } catch (x) {}
+    var fresh = pool.filter(function (r) { return !seen[r.id]; });
+    if (!fresh.length) { seen = {}; fresh = pool.filter(function (r) { return r !== lastRandom; }); if (!fresh.length) fresh = pool; }
+    var r = fresh[Math.floor(Math.random() * fresh.length)];
+    seen[r.id] = 1;
+    try { sessionStorage.setItem('mlqs-seen', JSON.stringify(Object.keys(seen))); } catch (x) {}
+    if (lastRandom && lastRandom !== r) { var od = lastRandom.el.querySelector('details'); if (od) od.open = false; }
+    lastRandom = r;
     if (location.hash === '#q-' + r.id) openHash(); else location.hash = 'q-' + r.id;
   });
 

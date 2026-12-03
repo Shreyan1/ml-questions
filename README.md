@@ -96,10 +96,8 @@ stop at the end of every step and pitfall.
 **Math.** Use `$...$` for inline math and `$$...$$` for display math. In JSON, every backslash is written twice:
 `\frac` becomes `"\\frac"`. Write `\\$` for a literal dollar sign. LaTeX mistakes show up as warnings in `npm run validate`.
 
-**What's in the file now.** 152 questions: 132 `done`, 18 `sample` (the original examples, marked "(Sample)" on the
-page) and 2 `draft` (`data-leakage`, `bagging-vs-boosting`, waiting for answers). The `done` questions were written by
-AI agents, checked by a second, independent model (Gemini via `agy`) and by a reading scout who checked each answer
-against its sources; every error they found was fixed. Still, read them before you rely on them, and edit freely.
+**What's in the file now.** 693 questions, all `done`, across the 11 topics. Each answer was checked against its
+sources and every error found was fixed. Still, read them before you rely on them, and edit freely.
 
 ### Prefer a spreadsheet? Use CSV instead
 
@@ -191,7 +189,7 @@ Open https://shreyan1.github.io/ml-questions/ and check:
 
 - [ ] **Header:** the title, description, "by Shreyan Basu Ray" (links to shreyanbasuray.com) and "Last updated" with today's date.
 - [ ] **Sort:** click **Level** and the rows go L1 → L5, with ▲ beside the header. Click again for L5 → L1 (▼). Do the same for **Length** (One-liner → Long), **Nature** (Th → Mat → Th+Mat) and **Topic** (the config order, not alphabetical).
-- [ ] **Filter:** open the Level dropdown (Windows 95 style: white list, navy highlight) and pick L5 Expert. "Showing N of 152 questions" updates and the address bar shows `?level=expert`. Try the keyboard too: arrows, Enter, Escape.
+- [ ] **Filter:** open the Level dropdown (Windows 95 style: white list, navy highlight) and pick L5 Expert. "Showing N of 693 questions" updates and the address bar shows `?level=expert`. Try the keyboard too: arrows, Enter, Escape.
 - [ ] **Search:** type `jensen`. Only questions mentioning Jensen's inequality in the question, key idea or steps remain.
 - [ ] **URL state:** copy the address with a filter, sort and search, open it in a private window, and the same view appears.
 - [ ] **Topics index:** click "Deep Learning" under Topics. The table filters to it.
@@ -201,12 +199,12 @@ Open https://shreyan1.github.io/ml-questions/ and check:
 - [ ] **Random:** the tumbling dice beside "A random question" opens one. `https://shreyan1.github.io/ml-questions/random/` does the same.
 - [ ] **Promo box:** the black-and-white Machine Unlearning promo box sits beside the topics and links to machine-unlearning.shreyanbasuray.com.
 - [ ] **X:** "Share this page on X" (top) and "Share on X" (inside an answer) open X's compose box with the text and link filled in. "Follow @shreyanbr on X" opens your profile.
-- [ ] **Done:** tick a box. "You have marked 1 of 152 done" appears. Reload and it is still ticked. Tick "Hide done" and it disappears.
+- [ ] **Done:** tick a box. "You have marked 1 of 693 done" appears. Reload and it is still ticked. Tick "Hide done" and it disappears.
 - [ ] **Speed and maths:** the question list appears at once, and question #9 (SVM) shows a proper fraction in its title. In the Network tab, `answers.json` loads after the page, and no maths library, font or CDN file is downloaded. Opening any question is instant.
 - [ ] **NPTEL:** open the SVM question. Its reading list includes the NPTEL lecture (IIT Madras, Week 4) and an MIT OCW lecture.
 - [ ] **Share page:** open `https://shreyan1.github.io/ml-questions/q/svm-margin-derivation/`. It shows the full answer with rendered math, tags linking to filtered views, and previous/next.
 - [ ] **Share card:** paste that share link into the X post composer (or https://www.opengraph.xyz) and confirm the title and description appear.
-- [ ] **Mobile:** open the site on a phone. The text reflows, each question appears with its tags on a line below, there is no sideways scrolling, and the dropdowns are the phone's native pickers.
+- [ ] **Phones:** open the site on a phone. It shows the full desktop page (zoomed out, as in the 1990s) and a Windows 95 "Notice" box saying the site is kept for personal computers. OK closes it, and it does not come back during that visit.
 - [ ] **Print:** filter to a topic, click "Expand all", then print (Ctrl/Cmd+P). The preview shows only the filtered questions and answers, without checkboxes, filters or navigation, and links print as plain black text.
 - [ ] **No JavaScript:** disable JavaScript in your browser and reload. Every question and answer is still readable (math as TeX source), and share pages still show rendered math.
 - [ ] **Floating Go to:** scroll past question 20, and a small grey box appears at the bottom right with Top, a number field and Go. Both Go to boxes take digits only, and Go stays greyed out until the number is between 1 and the last question.

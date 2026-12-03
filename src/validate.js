@@ -44,6 +44,7 @@ function validate(questions, config) {
 
     // required strings
     for (const f of ['topic', 'subtopic', 'question']) if (!isStr(q[f])) err(`missing "${f}"`);
+    if (isStr(q.question) && !q.question.trim().endsWith('?')) err('question must end with "?" (ask it as a question, e.g. "What is ...?" rather than "Find ...")');
     if (isStr(q.topic) && !topics.includes(q.topic)) {
       err(`topic "${q.topic}" is not in site.config.json "topics". Allowed: ${topics.join(', ')}`);
     }

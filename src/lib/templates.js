@@ -38,6 +38,7 @@ function page(ctx, o) {
     `<html lang="en-IN"${o.js ? ' class="nojs"' : ''}${cfg.basePath ? ` data-base="${esc(cfg.basePath)}"` : ''}>`,
     '<head>',
     '<meta charset="utf-8">',
+    '<link rel="icon" href="/assets/img/favicon.gif" type="image/gif">',
     // No viewport meta tag: phones show the full desktop page, zoomed out, as 1990s sites did.
     `<title>${esc(o.title)}</title>`,
     o.description ? `<meta name="description" content="${esc(o.description)}">` : '',
@@ -381,7 +382,11 @@ function randomPage(ctx, ids) {
     path: '/random/', title: `A random question | ${cfg.title}`, noindex: true,
     body: `<p>Taking you to a random question…</p>
 <noscript><p>JavaScript is off, so a random question can't be picked. <a href="/">Browse all questions</a>.</p></noscript>
-<script>var ids=${JSON.stringify(ids)};var b=${JSON.stringify((cfg.basePath || '') + '/')};location.replace(ids.length?b+'#q-'+ids[Math.floor(Math.random()*ids.length)]:b);</script>`,
+<script>var ids=${JSON.stringify(ids)},b=${JSON.stringify((cfg.basePath || '') + '/')},s=[];
+try{s=JSON.parse(sessionStorage.getItem('mlqs-seen'))||[]}catch(e){}
+var f=ids.filter(function(i){return s.indexOf(i)<0});if(!f.length){s=[];f=ids}
+var id=f[Math.floor(Math.random()*f.length)];s.push(id);try{sessionStorage.setItem('mlqs-seen',JSON.stringify(s))}catch(e){}
+location.replace(id?b+'#q-'+id:b);</script>`,
   });
 }
 
