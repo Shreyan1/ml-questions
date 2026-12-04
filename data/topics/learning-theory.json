@@ -302,7 +302,12 @@
         "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf#page=146",
         "note": "Free PDF. Theorem 11.1 (p. 146): the validation-set bound |L_V(h) − L_D(h)| ≤ √(log(2/δ)/(2m_v)), which is exactly this calculation; Hoeffding itself is Lemma 4.5 (p. 56)."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "finite-hypothesis-class-sample-complexity",
@@ -347,14 +352,19 @@
         "url": "https://nptel.ac.in/courses/106105152",
         "note": "Week 7: Sample Complexity: Finite Hypothesis Space, which derives the sample size needed for a consistent learner over a finite class."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "uniform-convergence-erm-agnostic",
     "topic": "Learning theory",
     "subtopic": "Uniform convergence",
     "question": "In the agnostic setting, why does empirical risk minimisation (ERM) return a hypothesis within $\\epsilon$ of the best in $H$ when every $h\\in H$ satisfies $|L_S(h) - L_D(h)|\\le\\epsilon/2$? What sample complexity does this give for finite $H$, and how does the excess risk split into approximation and estimation error?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Medium",
     "nature": "Mathematical",
     "status": "done",
@@ -391,7 +401,12 @@
         "url": "https://nptel.ac.in/courses/117108048",
         "note": "Module 7: Empirical Risk Minimization and Consistency of Empirical Risk Minimization, which cover why ERM works when empirical and true risks converge uniformly."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "rademacher-complexity-intuition",
@@ -430,7 +445,12 @@
         "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf#page=375",
         "note": "Free PDF. Section 26.1 (pp. 375–383): Rademacher complexity as correlation with random signs, its generalisation bound, and the linear-class bounds in 26.2."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "double-descent",
@@ -469,7 +489,12 @@
         "url": "https://arxiv.org/abs/2303.14151",
         "note": "Section 4, Mathematical Intuition from Ordinary Linear Regression: shows the peak comes from tiny singular values of X at p ≈ n, and the minimum-norm solution beyond it."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "sauer-lemma-growth-function",
@@ -509,7 +534,12 @@
         "url": "https://nptel.ac.in/courses/117108048",
         "note": "Module 7: Complexity of Learning problems and VC-Dimension, which links VC dimension to how many labellings a class can realise."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "pac-realisable-vs-agnostic-settings",
@@ -653,7 +683,12 @@
         "url": "https://nptel.ac.in/courses/117108048",
         "note": "Module 7: VC-Dimension Examples, which compute VC dimension for simple classes."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "halving-algorithm-mistake-count-1000",
@@ -687,7 +722,12 @@
         "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
         "note": "Section 21.1 (Halving algorithm, Theorem 21.3): the proof that it makes at most $\\log_2|H|$ mistakes in the realisable case."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "conjunctions-boolean-sample-complexity",
@@ -726,7 +766,12 @@
         "url": "https://nptel.ac.in/courses/106105152",
         "note": "Week 7: Sample Complexity: Finite Hypothesis Space, which gives the sample bound for a finite class such as conjunctions."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "perceptron-mistake-bound-numerical-scaling",
@@ -769,7 +814,12 @@
         "url": "https://nptel.ac.in/courses/117108048",
         "note": "Module 6: Perceptron - Learning Algorithm and convergence proof, which gives the bound on mistakes in terms of margin and data radius."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "weighted-majority-two-rounds-worked",
@@ -808,7 +858,12 @@
         "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
         "note": "Section 21.2.1: the Weighted-Majority algorithm in the same setting, with pseudocode."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "sauer-bound-numerical-d3-m10",
@@ -842,7 +897,12 @@
         "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
         "note": "Section 6.5.1 (Lemma 6.10): the Sauer–Shelah lemma and the growth function, with the sum of binomial coefficients."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "adaboost-rounds-needed-gamma-0-1",
@@ -952,7 +1012,12 @@
         "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
         "note": "Section 6.3.4 (finite classes): the counting argument that $\\mathrm{VCdim}(H)\\le\\log_2|H|$."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "vc-dimension-axis-aligned-rectangles",
@@ -991,7 +1056,12 @@
         "url": "https://nptel.ac.in/courses/117108048",
         "note": "Module 7: VC-Dimension Examples, which show how to find a shattered set and prove an upper bound."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "perceptron-mistake-bound-proof-novikoff",
@@ -1036,7 +1106,12 @@
         "url": "https://nptel.ac.in/courses/117108048",
         "note": "Module 6: Perceptron - Learning Algorithm and convergence proof, which proves the convergence theorem for separable data."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "online-mistake-lower-bound-vc-dimension",
@@ -1070,7 +1145,12 @@
         "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
         "note": "Section 21.1.1: Littlestone dimension, Lemma 21.6 (the adversary lower bound) and Theorem 21.9 ($\\mathrm{VCdim}\\le\\mathrm{Ldim}$)."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "weighted-majority-mistake-bound-derivation",
@@ -1110,7 +1190,12 @@
         "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
         "note": "Section 21.2.1: the Weighted-Majority algorithm and its regret bound (Theorem 21.11)."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "sauer-sum-bound-em-over-d-power-d",
@@ -1145,7 +1230,12 @@
         "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
         "note": "Section 6.5.1 (Lemma 6.10): Sauer’s lemma and the bound by $(em/d)^d$, with the binomial-theorem trick."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "margin-generalisation-bound-numerical-svm",
@@ -1220,7 +1310,12 @@
         "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
         "note": "Section 26.2 (Lemma 26.10): the Rademacher complexity of a norm-bounded linear class, with the Jensen step."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "vc-dimension-disks-in-plane",
@@ -1260,7 +1355,12 @@
         "url": "https://nptel.ac.in/courses/117108048",
         "note": "Module 7: VC-Dimension Examples, which show how to find a shattered set and prove an upper bound."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "hedge-regret-bound-derivation",
@@ -1300,7 +1400,12 @@
         "url": "https://www.theoryofcomputing.org/articles/v008a006/v008a006.pdf",
         "note": "Section 2.1 (Theorem 2.3): the Hedge bound, with the potential-function analysis of the multiplicative weights version in section 2."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "uniform-stability-implies-generalisation",
@@ -1340,7 +1445,12 @@
         "url": "https://www.jmlr.org/papers/volume2/bousquet02a/bousquet02a.pdf",
         "note": "The original paper: definition of uniform stability and the bound for regularised algorithms (see section 5.2 on RKHS regularisation)."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "representer-theorem-proof-rkhs",
@@ -1380,7 +1490,12 @@
         "url": "https://alex.smola.org/papers/2001/SchHerSmo01.pdf",
         "note": "The generalised representer theorem with a proof for RKHS and strictly increasing penalties, as in the question."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "thresholds-vc-one-but-infinite-mistakes",
@@ -1415,7 +1530,12 @@
         "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
         "note": "Section 21.1.1 (Example 21.4 and Theorem 21.9): thresholds have VC dimension 1 but infinite Littlestone dimension."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "rademacher-complexity-rkhs-ball-trace-bound",
@@ -1449,7 +1569,12 @@
         "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
         "note": "Section 26.2 (Lemma 26.10): the Rademacher complexity of a norm ball in a Hilbert space, which is exactly the RKHS case through the kernel."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "no-free-lunch-theorem-proof",
@@ -1485,7 +1610,12 @@
         "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
         "note": "Section 5.1 (Theorem 5.1): the full proof over all labellings of a $2m$-point set, including the pairing argument and the conversion to a probability bound."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "rademacher-generalisation-bound-symmetrisation",
@@ -1525,7 +1655,12 @@
         "url": "https://www.jmlr.org/papers/volume3/bartlett02a/bartlett02a.pdf",
         "note": "Theorem 8 and its proof: the Rademacher generalisation bound for bounded losses."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "massart-lemma-vc-generalisation-bound",
@@ -1560,7 +1695,12 @@
         "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
         "note": "Section 26.1.1 (Lemma 26.8): Massart’s lemma with its proof, used with the growth function to bound the Rademacher complexity of a VC class."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "regret-lower-bound-sqrt-t-two-experts",
@@ -1595,7 +1735,12 @@
         "url": "https://www.theoryofcomputing.org/articles/v008a006/v008a006.pdf",
         "note": "Section 4 (Theorem 4.1): the probabilistic-method lower bound $\\Omega(\\sqrt{T\\ln n})$ for any algorithm, with random costs independent of the algorithm."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "markov-chebyshev-vs-hoeffding-bounds-numeric",
@@ -1631,7 +1776,12 @@
         "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
         "note": "Appendix B on concentration: Markov, Chebyshev and Hoeffding inequalities with proofs."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "leave-one-out-error-unbiased-estimate-proof",
@@ -1672,7 +1822,12 @@
         "url": "https://scikit-learn.org/stable/modules/cross_validation.html#leave-one-out-loo",
         "note": "The leave-one-out section, with a note on its high variance."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "structural-risk-minimisation-penalised-bound-numeric",
@@ -1716,7 +1871,7 @@
     "topic": "Learning theory",
     "subtopic": "PAC-Bayes",
     "question": "A PAC-Bayes bound says that, with probability at least $1-\\delta$ over $m$ examples, every posterior $Q$ satisfies $L(Q)\\le\\hat L(Q)+\\sqrt{\\frac{\\text{KL}(Q\\|P)+\\ln(2\\sqrt m/\\delta)}{2m}}$. Take $P=\\mathcal N(0,I_{100})$ and $Q=\\mathcal N(w,I_{100})$ with $\\|w\\|^2=100$. Compute the KL, and the bound for $m=10000$, $\\delta=0.05$ and $\\hat L(Q)=0.08$. Why does the bound beat a naive one for a large network?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Medium",
     "nature": "Both",
     "status": "done",
@@ -1746,7 +1901,12 @@
         "url": "https://arxiv.org/abs/1307.2118",
         "note": "Clear statement of the PAC-Bayes bound with the KL term and a derivation."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "online-gradient-descent-regret-bound-derivation",
@@ -1783,7 +1943,12 @@
         "url": "https://arxiv.org/abs/1909.05207",
         "note": "Chapter 3 on online gradient descent: the telescoping proof and the choice of step size giving a square-root-of-T bound."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "cover-theorem-linearly-separable-dichotomies-count",
@@ -1820,14 +1985,19 @@
         "url": "http://www.inference.org.uk/itprnn/book.pdf",
         "note": "Chapter 40, capacity of a single neuron: Cover counting of linearly separable labellings and the capacity of 2N."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "mcdiarmid-bounded-differences-uniform-deviation-concentration",
     "topic": "Learning theory",
     "subtopic": "Concentration inequalities",
     "question": "State McDiarmid's bounded-differences inequality. For a loss in $[0,1]$ and a hypothesis class $\\mathcal H$, show that $\\Phi(S)=\\sup_{h}\\big(L(h)-\\hat L_S(h)\\big)$ satisfies bounded differences with constant $1/m$. Hence, how do you show that, with probability at least $1-\\delta$, $\\Phi\\le E[\\Phi]+\\sqrt{\\frac{\\ln(1/\\delta)}{2m}}$, and what is the deviation term for $m=2000$ and $\\delta=0.01$?",
-    "level": "Expert",
+    "level": "Advanced",
     "length": "Long",
     "nature": "Mathematical",
     "status": "done",
@@ -1857,6 +2027,11 @@
         "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
         "note": "Chapter 26 on Rademacher complexities: McDiarmid inequality and its use to concentrate the worst-case gap."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   }
 ]

@@ -116,7 +116,12 @@
         "url": "https://nptel.ac.in/courses/106105152",
         "note": "Week 1, Evaluation and Cross-Validation: covers why held-out data and validation sets are needed for honest evaluation."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "data-leakage",
@@ -154,7 +159,12 @@
         "url": "https://www.kaggle.com/code/alexisbcook/data-leakage",
         "note": "A short notebook on target leakage and train–test contamination, with a credit-card example where a leaky feature inflates accuracy."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "empirical-risk-minimisation",
@@ -195,7 +205,12 @@
         "url": "https://nptel.ac.in/courses/117108048",
         "note": "Module 7, Empirical Risk Minimization: sets out the ERM principle and when it is consistent."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "parametric-vs-nonparametric",
@@ -231,7 +246,12 @@
         "url": "https://nptel.ac.in/courses/117108048",
         "note": "Modules 3 to 5, parametric estimation and nonparametric density estimation: contrasts fixed-form parametric models with Parzen windows and nearest neighbours."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "learning-curve-diagnosis",
@@ -275,7 +295,12 @@
         "url": "https://nptel.ac.in/courses/106106184",
         "note": "Week 7, Train error vs test error and True error and model complexity: shows how to read the train and test gap as over- or underfitting."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "k-fold-cv-choosing-k",
@@ -352,7 +377,12 @@
         "url": "https://hastie.su.domains/ElemStatLearn/",
         "note": "Free PDF. Section 2.5, Local Methods in High Dimensions (pp. 22–23): the same edge-length calculation e_p(r) = r^{1/p}, with Figure 2.6 and the boundary-effect argument."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "l1-soft-thresholding-sparsity",
@@ -397,14 +427,19 @@
         "url": "https://nptel.ac.in/courses/106106139",
         "note": "Week 2, Shrinkage Methods: covers ridge and lasso penalties and why the L1 penalty gives sparse solutions."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "bayes-optimal-predictor",
     "topic": "Foundations",
     "subtopic": "Statistical decision theory",
     "question": "Why is the predictor that minimises the expected squared loss the conditional mean $\\mathbb{E}[Y\\mid X=x]$, and why is the classifier that minimises the expected 0-1 loss $\\arg\\max_k P(Y=k\\mid X=x)$?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Medium",
     "nature": "Mathematical",
     "status": "done",
@@ -437,7 +472,12 @@
         "url": "https://nptel.ac.in/courses/106106139",
         "note": "Week 1, Statistical Decision Theory for regression and classification: derives the conditional mean and the Bayes classifier as minimisers of expected loss."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "no-free-lunch-theorem",
@@ -487,7 +527,7 @@
     "topic": "Foundations",
     "subtopic": "Model selection",
     "question": "For least-squares linear regression with hat matrix $H=X(X^\\top X)^{-1}X^\\top$, how do you prove that the leave-one-out residual is $y_i-\\hat y_{(-i)}=\\dfrac{y_i-\\hat y_i}{1-h_{ii}}$, so that leave-one-out cross-validation needs only one fit?",
-    "level": "Expert",
+    "level": "Advanced",
     "length": "Long",
     "nature": "Mathematical",
     "status": "done",
@@ -520,7 +560,12 @@
         "url": "https://hastie.su.domains/ElemStatLearn/",
         "note": "Free PDF. Section 7.10.1 (p. 244), equations (7.50)–(7.52): the shortcut for any linear smoother and the GCV approximation."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "semi-supervised-vs-self-supervised",
@@ -556,7 +601,12 @@
         "url": "https://lilianweng.github.io/posts/2019-11-10-self-supervised/",
         "note": "The opening sections explain how pretext tasks create labels from the data itself, with many worked examples."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "online-vs-batch-learning",
@@ -592,7 +642,12 @@
         "url": "https://scikit-learn.org/stable/computing/scaling_strategies.html",
         "note": "The out-of-core learning section shows incremental learning with partial_fit on mini-batches, with practical limits."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "inductive-bias-definition",
@@ -633,7 +688,12 @@
         "url": "https://nptel.ac.in/courses/106105152",
         "note": "Week 1, Hypothesis Space and Inductive Bias: defines inductive bias and why learning needs it."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "missing-data-mcar-mar-mnar",
@@ -712,7 +772,12 @@
         "url": "https://ocw.mit.edu/courses/6-867-machine-learning-fall-2006/resources/lec6/",
         "note": "Lecture 6, Active learning: covers choosing which examples to label next, building on Lecture 5."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "find-s-algorithm-trace",
@@ -746,7 +811,12 @@
         "url": "https://www.diochnos.com/teaching/CS5970/2021F/LT_Version_Spaces.pdf",
         "note": "The Find-S slides give the algorithm and a trace on the EnjoySport example, including why its output can be overly general."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "hypothesis-space-size-boolean-conjunctions",
@@ -787,7 +857,12 @@
         "url": "https://nptel.ac.in/courses/106105152",
         "note": "Week 1, Hypothesis Space and Inductive Bias: covers hypothesis spaces and how their size is counted."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "aic-bic-model-comparison-numeric",
@@ -829,7 +904,12 @@
         "url": "https://ocw.mit.edu/courses/6-867-machine-learning-fall-2006/resources/lec10/",
         "note": "Lecture 10, Model selection criteria: covers AIC and BIC penalised-likelihood criteria."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "standardisation-vs-minmax-scaling",
@@ -866,7 +946,12 @@
         "url": "https://probml.github.io/pml-book/book1.html",
         "note": "Section 10.2.8 (Standardization) explains why scaling matters for optimisation and regularisation."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "polynomial-feature-dimension-count",
@@ -974,7 +1059,12 @@
         "url": "https://cseweb.ucsd.edu/~elkan/posonly.pdf",
         "note": "Sections 2 and 3 derive p(y=1|x) = p(s=1|x)/c from the labelling frequency c, which is exactly the Bayes step needed here."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "candidate-elimination-version-space",
@@ -1008,7 +1098,12 @@
         "url": "https://www.diochnos.com/teaching/CS5970/2021F/LT_Version_Spaces.pdf",
         "note": "The candidate elimination slides define the S and G boundaries and trace how each training example updates them."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "preference-vs-restriction-bias",
@@ -1091,7 +1186,12 @@
         "url": "https://ocw.mit.edu/courses/6-867-machine-learning-fall-2006/resources/lec10/",
         "note": "Lecture 10, Model selection criteria: compares the AIC and BIC criteria."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "mdl-principle-two-part-code",
@@ -1132,7 +1232,12 @@
         "url": "https://nptel.ac.in/courses/106106139",
         "note": "Week 7, Minimum Description Length and Exploratory Analysis: introduces MDL as a model-selection principle."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "categorical-encoding-collinearity",
@@ -1163,7 +1268,12 @@
         "url": "https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.OneHotEncoder.html",
         "note": "The drop parameter documentation explains how dropping one category avoids perfectly collinear indicator columns in unregularised models."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "mean-imputation-variance-shrinkage",
@@ -1200,7 +1310,12 @@
         "url": "https://scikit-learn.org/stable/modules/impute.html",
         "note": "Shows SimpleImputer in practice, and why multivariate imputers are preferred when variance matters."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "curse-of-dimensionality-distance-concentration",
@@ -1238,7 +1353,12 @@
         "url": "https://www.microsoft.com/en-us/research/wp-content/uploads/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf",
         "note": "Section 1.4 shows how Gaussian mass moves into a thin shell in high dimensions."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "occams-razor-formal-justification",
@@ -1286,7 +1406,7 @@
     "topic": "Foundations",
     "subtopic": "Feature engineering",
     "question": "A colleague standardises all features using the mean and standard deviation of the entire dataset, selects the 20 features most correlated with the label $y$, and then runs 5-fold cross-validation to tune and report the accuracy of a classifier. Is the resulting CV accuracy unbiased, how do you fix the pipeline, and how badly can full-dataset feature screening distort pure random noise?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Medium",
     "nature": "Both",
     "status": "done",
@@ -1316,14 +1436,19 @@
         "url": "https://scikit-learn.org/stable/modules/cross_validation.html",
         "note": "The pipelines and data transformation sections show preprocessing refitted inside each fold."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "missing-data-ipw-bias-correction",
     "topic": "Foundations",
     "subtopic": "Missing data",
     "question": "When data are missing at random (MAR), suppose an outcome $Y$ is observed only when $R = 1$, where the observation probability $\\pi(X) = P(R = 1 \\mid X, Y) = P(R = 1 \\mid X) > 0$ depends only on fully observed covariates $X$. Why is the unweighted complete-case sample mean biased for $\\mathbb{E}[Y]$, and how do you prove that the inverse-probability-weighted (IPW) estimator $\\hat\\mu_{\\mathrm{IPW}} = \\frac{1}{n}\\sum_{i=1}^n \\frac{R_i Y_i}{\\pi(X_i)}$ is unbiased?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Medium",
     "nature": "Mathematical",
     "status": "done",
@@ -1353,7 +1478,12 @@
         "url": "https://stefvanbuuren.name/fimd/sec-MCAR.html",
         "note": "Section 1.2 sets up MCAR, MAR and MNAR, which the unbiasedness argument depends on."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "nested-cv-model-selection-bias",
@@ -1389,7 +1519,12 @@
         "url": "https://scikit-learn.org/stable/auto_examples/model_selection/plot_nested_cross_validation_iris.html",
         "note": "A short code example that measures the optimistic gap directly."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "validation-set-sizing-and-selection-optimism",
@@ -1427,7 +1562,12 @@
         "url": "https://probml.github.io/pml-book/book1.html",
         "note": "Sections 4.5.4 and 4.5.5 give the practical view of validation sets and cross-validation."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "bic-laplace-approximation-derivation",
@@ -1472,7 +1612,12 @@
         "url": "https://ocw.mit.edu/courses/6-867-machine-learning-fall-2006/resources/lec10/",
         "note": "Lecture 10, Model selection criteria: covers BIC as an approximation to the Bayesian marginal likelihood."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "training-error-optimism-degrees-of-freedom",
@@ -1511,14 +1656,19 @@
         "url": "https://www.stat.cmu.edu/~larry/=sml/stein.pdf",
         "note": "Short notes on Stein's lemma and why the divergence gives the degrees of freedom."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "stratified-vs-uniform-cv-variance",
     "topic": "Foundations",
     "subtopic": "Model selection",
     "question": "A binary classification population has positive-class proportion $p \\in (0, 1)$, and a fixed classifier has true error rates $e_1$ on positives and $e_0$ on negatives. How do the bias and variance of the validation error estimate compare between $m$ i.i.d. validation draws (simple random sampling) and $m$ stratified validation draws ($m_1 = mp$ positives and $m_0 = m(1-p)$ negatives, assumed integers), and when does stratification reduce variance the most?",
-    "level": "Expert",
+    "level": "Advanced",
     "length": "Long",
     "nature": "Mathematical",
     "status": "done",
@@ -1531,7 +1681,7 @@
         "Analyse stratified sampling: draw $m_1 = mp$ positives and $m_0 = m(1-p)$ negatives independently, compute class error rates $\\hat e_1$ and $\\hat e_0$, and form $\\hat e_{\\text{strat}} = p\\hat e_1 + (1 - p)\\hat e_0$ (which equals the overall average $\\frac{1}{m}(m_1\\hat e_1 + m_0\\hat e_0)$). It is also unbiased: $\\mathbb{E}[\\hat e_{\\text{strat}}] = p e_1 + (1 - p)e_0 = \\mu$.",
         "Compute the stratified variance using independence between the two class strata: $$\\operatorname{Var}(\\hat e_{\\text{strat}}) = p^2 \\frac{e_1(1 - e_1)}{mp} + (1 - p)^2 \\frac{e_0(1 - e_0)}{m(1 - p)} = \\frac{1}{m}\\big[p e_1(1 - e_1) + (1 - p)e_0(1 - e_0)\\big].$$",
         "Take the difference: $$\\operatorname{Var}(\\hat e_{\\text{SRS}}) - \\operatorname{Var}(\\hat e_{\\text{strat}}) = \\frac{p(1 - p)(e_1 - e_0)^2}{m} \\ge 0.$$",
-        "Interpret: stratification never increases variance (for proportional allocation) and achieves the largest absolute variance reduction when both $|e_1 - e_0|$ and $p(1 - p)$ are large (and even under strong class imbalance with small $p$, it removes most of the relative variance when $e_0 \\ll e_1$). In $k$-fold CV, stratified folds keep every fold's class ratio near $p$, preventing unlucky folds with almost no positive examples."
+        "Interpret: stratification never increases variance (for proportional allocation) and achieves the largest absolute variance reduction when both $|e_1 - e_0|$ and $p(1 - p)$ are large (under strong class imbalance with small $p$ and $e_0 \\approx 0$, the share of the variance it removes is only about $e_1$, so it matters most when the positive-class error is large). In $k$-fold CV, stratified folds keep every fold's class ratio near $p$, preventing unlucky folds with almost no positive examples."
       ],
       "pitfalls": [
         "Forgetting the $(1-p)$ or $p$ squaring when computing $\\operatorname{Var}(p\\hat e_1 + (1-p)\\hat e_0) = p^2\\operatorname{Var}(\\hat e_1) + (1-p)^2\\operatorname{Var}(\\hat e_0)$.",
@@ -1550,7 +1700,12 @@
         "url": "https://scikit-learn.org/stable/modules/cross_validation.html",
         "note": "The stratified iterators section shows StratifiedKFold in use."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "one-standard-error-rule",
@@ -1585,7 +1740,12 @@
         "url": "https://scikit-learn.org/stable/auto_examples/model_selection/plot_grid_search_refit_callable.html",
         "note": "A worked example of choosing the simplest model whose cross-validated score is within one standard deviation of the best."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "kfold-cv-variance-correlated-folds",

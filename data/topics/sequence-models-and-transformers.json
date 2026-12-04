@@ -295,7 +295,12 @@
         "url": "https://jalammar.github.io/illustrated-gpt2/",
         "note": "Part 2, 'The Illustrated Masked Self-Attention' and 'GPT-2 Masked Self-Attention': pictures of the score matrix before and after the upper-triangular -inf mask and the renormalised softmax rows."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "self-attention-complexity",
@@ -334,7 +339,12 @@
         "url": "https://arxiv.org/abs/1706.03762",
         "note": "Section 4 'Why Self-Attention' and Table 1: per-layer complexity O(n^2 d) for self-attention vs O(n d^2) for recurrence, and when self-attention is cheaper."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "multi-head-attention-param-count",
@@ -378,7 +388,12 @@
         "url": "https://arxiv.org/abs/1706.03762",
         "note": "Sections 3.2.2 'Multi-Head Attention' and 3.3 'Position-wise Feed-Forward Networks': the base settings d_model = 512, h = 8, d_k = 64 and d_ff = 2048 used in this question."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "perplexity-computation",
@@ -421,7 +436,12 @@
         "url": "https://nptel.ac.in/courses/106105158",
         "note": "Week 2, Lecture: Evaluation of Language Models, Basic Smoothing, which defines perplexity and how to compute it for a test sequence."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "bpe-tokenisation-worked",
@@ -461,7 +481,12 @@
         "url": "https://web.stanford.edu/~jurafsky/slp3/2.pdf",
         "note": "Section 2.4 'Subword Tokenization: Byte-Pair Encoding': the BPE learner (Fig. 2.6), the encoder that applies merges in learned order, and byte-level BPE with no unknown tokens."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "rnn-bptt-vanishing-gradient",
@@ -507,7 +532,12 @@
         "url": "https://nptel.ac.in/courses/106106184",
         "note": "Week 11, Lectures: Backpropagation through time; The problem of Exploding and Vanishing Gradients, which derive the unrolled gradient and why it vanishes or explodes."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "lstm-cell-state-gradient-flow",
@@ -551,7 +581,12 @@
         "url": "https://docs.pytorch.org/docs/stable/generated/torch.nn.LSTM.html",
         "note": "The weight and bias shapes (4*hidden_size rows, separate bias_ih and bias_hh), which explains the 117,760 parameter count with two bias vectors."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "seq2seq-attention-context-vector",
@@ -595,7 +630,12 @@
         "url": "https://nptel.ac.in/courses/106106184",
         "note": "Week 12, Lecture: Attention Mechanism, which motivates attention for encoder-decoder models and builds the context vector."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "sinusoidal-and-rotary-positional-encoding",
@@ -634,14 +674,19 @@
         "url": "https://arxiv.org/abs/2104.09864",
         "note": "Section 3.2 (3.2.1 2-D case, 3.2.2 general block-diagonal R) shows q_m^T k_n = q^T R_{n-m} k; Section 3.3 'Properties of RoPE' covers long-term decay and use with linear attention."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "kv-cache-memory-and-cost",
     "topic": "Sequence models and transformers",
     "subtopic": "Inference",
     "question": "What is the KV cache in autoregressive transformer decoding? How does it change the cost of generating each token, and how much memory does it need for a 32-layer model with $d_{\\text{model}} = 4096$, a context of 4096 tokens, and fp16 values?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Medium",
     "nature": "Both",
     "status": "done",
@@ -673,14 +718,19 @@
         "url": "https://kipp.ly/p/transformer-inference-arithmetic",
         "note": "'kv cache' and 'capacity' sections: 2 * 2 * n_layers * n_heads * d_head bytes per token in fp16 (k and v, 2 bytes each), a worked capacity budget against weight memory, and why small-batch decoding is memory-bandwidth-bound."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "linear-attention-kernel-view",
     "topic": "Sequence models and transformers",
     "subtopic": "Efficient attention",
     "question": "How can softmax attention be written as a kernel smoother? Why does replacing $\\exp(q^\\top k)$ by a feature-map kernel $\\phi(q)^\\top\\phi(k)$ reduce the cost from $O(n^2 d)$ to $O(n d^2)$? How can causal linear attention be computed as an RNN, and what is lost?",
-    "level": "Expert",
+    "level": "Advanced",
     "length": "Medium",
     "nature": "Mathematical",
     "status": "done",
@@ -714,7 +764,12 @@
         "url": "https://d2l.ai/chapter_attention/windowed-linear-attention.html",
         "note": "Section 10.6.2.1 'Kernelizing the Score', 10.6.2.3 'Capacity and Sharpness' and 10.6.2.4 'Recall Under Each Mechanism': what the fixed-size state loses compared with softmax."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "word2vec-skipgram-vs-cbow-difference",
@@ -758,7 +813,12 @@
         "url": "https://nptel.ac.in/courses/106106184",
         "note": "Week 9, Lectures: Continuous bag of words model; Skip-gram model, which cover both architectures and what each predicts."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "ngram-smoothing-why-needed",
@@ -796,7 +856,12 @@
         "url": "https://nptel.ac.in/courses/106105158",
         "note": "Week 2, Lectures: N-Gram Language Models; Evaluation of Language Models, Basic Smoothing, which show why unseen n-grams get zero probability and how smoothing fixes it."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "gru-gates-vs-lstm-overview",
@@ -878,7 +943,12 @@
         "url": "https://arxiv.org/abs/1904.09751",
         "note": "The introduction and its figures show that maximisation-based decoding such as beam search gives dull, repetitive text."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "bert-mlm-vs-gpt-causal-lm-objective",
@@ -916,7 +986,12 @@
         "url": "https://d2l.ai/chapter_natural-language-processing-pretraining/bert.html",
         "note": "Shows the masked language modelling input and loss, with code, and compares with left-to-right models."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "bigram-add-one-smoothing-hand-computation",
@@ -956,7 +1031,12 @@
         "url": "https://nptel.ac.in/courses/106105158",
         "note": "Week 2, Lectures: N-Gram Language Models; Evaluation of Language Models, Basic Smoothing, which cover bigram estimation and add-one smoothing."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "bleu-clipped-precision-brevity-penalty",
@@ -996,7 +1076,12 @@
         "url": "https://d2l.ai/chapter_recurrent-modern/seq2seq.html",
         "note": "The BLEU section gives the formula with the brevity penalty and a short implementation."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "self-attention-three-token-hand-computation",
@@ -1036,7 +1121,12 @@
         "url": "https://d2l.ai/chapter_attention/attention-scoring.html",
         "note": "Scaled dot-product attention with the reason for dividing by $\\sqrt{d}$."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "softmax-temperature-numerical-effect",
@@ -1075,7 +1165,12 @@
         "url": "https://arxiv.org/abs/1904.09751",
         "note": "The decoding sections discuss sampling with temperature and why top-$k$ and nucleus truncation are used alongside it."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "lora-trainable-parameter-count",
@@ -1109,7 +1204,12 @@
         "url": "https://arxiv.org/abs/2106.09685",
         "note": "Section 4.1 defines $\\Delta W=BA$ and the parameter saving; section 4.2 applies it to the query and value matrices."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "rnn-two-step-forward-and-gradient",
@@ -1153,7 +1253,12 @@
         "url": "https://nptel.ac.in/courses/106106184",
         "note": "Week 11, Lectures: Recurrent Neural Networks; Backpropagation through time, which cover the unrolled forward pass and the gradient through time."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "sinusoidal-positional-encoding-values-d4",
@@ -1192,7 +1297,12 @@
         "url": "https://d2l.ai/chapter_attention/positional-information.html",
         "note": "Explains the formula dimension by dimension, with a binary-digit analogy and code."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "layer-norm-single-token-numerical",
@@ -1237,7 +1347,12 @@
         "url": "https://nptel.ac.in/courses/106105215",
         "note": "Week 10, Lecture: Layer, Instance, Group Normalization, which covers computing layer-normalisation statistics per example."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "skipgram-negative-sampling-gradient-by-hand",
@@ -1283,7 +1398,12 @@
         "url": "https://nptel.ac.in/courses/106106184",
         "note": "Week 9, Lectures: Skip-gram model; Contrastive estimation, which cover the skip-gram objective and negative-sampling style training."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "skipgram-full-softmax-gradient-numeric",
@@ -1329,7 +1449,12 @@
         "url": "https://nptel.ac.in/courses/106106184",
         "note": "Week 9, Lectures: Skip-gram model; Skip-gram model (Contd.), which cover the softmax over the vocabulary and its gradient."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "glove-objective-from-ratios-derivation",
@@ -1374,7 +1499,12 @@
         "url": "https://nptel.ac.in/courses/106106184",
         "note": "Week 9, Lecture: GloVe representations, which motivates the GloVe objective from co-occurrence statistics."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "luong-dot-attention-numerical-context",
@@ -1459,7 +1589,12 @@
         "url": "https://arxiv.org/abs/1406.1078",
         "note": "The paper that introduced the GRU; section 2.3 gives the reset and update gate equations (note its convention for $z$)."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "transformer-layer-flops-attention-vs-ffn",
@@ -1499,7 +1634,12 @@
         "url": "https://lilianweng.github.io/posts/2023-01-27-the-transformer-family-v2/",
         "note": "Discusses the $O(n^2d)$ attention cost against the rest of the layer and how to reduce it."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "gpt2-small-parameter-count",
@@ -1540,7 +1680,12 @@
         "url": "https://jalammar.github.io/illustrated-gpt2/",
         "note": "Shows the GPT-2 small, medium, large and XL configurations (layers and width) and where the parameters sit."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "top-k-top-p-sampling-worked-example",
@@ -1615,7 +1760,12 @@
         "url": "https://huggingface.co/learn/llm-course/chapter6/6",
         "note": "States the score $c(ab)/(c(a)c(b))$ and works through the merges on a small corpus."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "bert-mlm-80-10-10-masking-rule",
@@ -1670,7 +1820,7 @@
         "Gradient for $B$: $\\partial L/\\partial B=s\\,g\\,(Ax)^\\top$, an outer product of size $d\\times r$. It is non-zero when $A\\ne0$.",
         "Gradient for $A$: $\\partial L/\\partial A=s\\,B^\\top g\\,x^\\top$. At $B=0$ it is $0$, so $A$ does not move at step one. After $B$ becomes non-zero, $A$ starts to learn.",
         "Why not both zero: then $\\partial L/\\partial B=0$ too and nothing would ever move. So $A$ is random (for example Gaussian) and $B$ is zero.",
-        "Scaling: with random $A$, the size of $BAx$ grows with rank $r$. Dividing by $r$ keeps the update magnitude roughly the same when $r$ changes, so $\\alpha$ can be fixed and the learning rate need not be re-tuned for each $r$."
+        "Scaling: with random $A$, the size of $BAx$ grows with rank $r$. Dividing by $r$ is the original LoRA heuristic for keeping the update size similar when $r$ changes, so $\\alpha$ can stay fixed. Kalajdzievski (2023) shows that $\\alpha/r$ actually shrinks the updates at large ranks, and that $\\alpha/\\sqrt r$ keeps them stable."
       ],
       "pitfalls": [
         "Initialising both $A$ and $B$ to random values, which perturbs the pre-trained model at step zero.",
@@ -1690,7 +1840,12 @@
         "url": "https://arxiv.org/abs/2312.03732",
         "note": "Analyses what the scaling factor does as the rank changes, and argues for $\\alpha/\\sqrt r$."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "rnn-gradient-norm-bound-and-clipping",
@@ -1736,7 +1891,12 @@
         "url": "https://nptel.ac.in/courses/106106184",
         "note": "Week 11, Lecture: The problem of Exploding and Vanishing Gradients, which bounds the gradient through time and motivates clipping."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "pre-ln-vs-post-ln-gradient-flow",
@@ -1776,7 +1936,12 @@
         "url": "https://arxiv.org/abs/2004.08249",
         "note": "A second view: the residual branch dependency in post-LN, which amplifies small parameter changes."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "compute-optimal-model-and-tokens-numerical",
@@ -1811,7 +1976,12 @@
         "url": "https://arxiv.org/abs/2203.15556",
         "note": "Sections 1 and 3 give $C\\approx6ND$ and the result that parameters and tokens should scale equally, about 20 tokens per parameter."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "in-context-learning-induction-heads-mechanism",
@@ -1851,7 +2021,12 @@
         "url": "https://transformer-circuits.pub/2021/framework/index.html",
         "note": "The section on two-layer attention-only models shows the previous-token head plus induction head circuit step by step."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "beam-search-length-normalisation-worked",
@@ -1898,7 +2073,7 @@
     "topic": "Sequence models and transformers",
     "subtopic": "Attention",
     "question": "Let $a=\\mathrm{softmax}(s)$ be attention weights over scores $s$. Derive the Jacobian $\\partial a_i/\\partial s_j$ and the backward rule $\\partial L/\\partial s=a\\odot\\big(g-(a^\\top g)\\mathbf{1}\\big)$ where $g=\\partial L/\\partial a$. For $a=(0.7,0.2,0.1)$ and $g=(1,0,-1)$, compute $\\partial L/\\partial s$, and again for the peaky $a=(0.98,0.01,0.01)$. What does this say about saturated attention?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Long",
     "nature": "Mathematical",
     "status": "done",
@@ -1931,7 +2106,12 @@
         "url": "https://arxiv.org/abs/1706.03762",
         "note": "Section 3.2.1 and its footnote explain why large dot products push the softmax into small-gradient regions."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "grouped-query-attention-kv-cache-size",
@@ -1972,14 +2152,19 @@
         "url": "https://arxiv.org/abs/1911.02150",
         "note": "Introduces multi-query attention and analyses the memory bandwidth of the key and value cache."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "cross-entropy-perplexity-lower-bound-bits-per-character",
     "topic": "Sequence models and transformers",
     "subtopic": "Evaluation",
     "question": "Show that the cross-entropy of a model $q$ on text from the true distribution $p$ equals $H(p)+\\mathrm{KL}(p\\Vert q)$, so perplexity can never go below $2^{H(p)}$. Why can the perplexities of two models with different tokenisers not be compared directly, and how do you convert to bits per character? For a model with perplexity $20$ per token and $4.5$ characters per token, what is the bits per character?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Long",
     "nature": "Both",
     "status": "done",
@@ -2012,14 +2197,19 @@
         "url": "https://thegradient.pub/understanding-evaluation-metrics-for-language-models/",
         "note": "Explains bits per character and why perplexity cannot be compared across tokenisers."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "sgns-implicit-shifted-pmi-factorisation",
     "topic": "Sequence models and transformers",
     "subtopic": "Word embeddings",
     "question": "How do you show that skip-gram with negative sampling, with $K$ negatives per positive pair, has an optimum at $w^\\top c=\\mathrm{PMI}(w,c)-\\log K$ for each (word, context) pair, so it implicitly factorises a shifted PMI matrix (Levy and Goldberg). What assumptions do you need?",
-    "level": "Expert",
+    "level": "Advanced",
     "length": "Long",
     "nature": "Mathematical",
     "status": "done",
@@ -2048,14 +2238,19 @@
         "url": "https://proceedings.neurips.cc/paper_files/paper/2014/file/b78666971ceae55a8e87efb7cbfd9ad4-Paper.pdf",
         "note": "Section 3.1 derives the optimum $w\\cdot c=\\mathrm{PMI}(w,c)-\\log k$ exactly as in this question."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "chinchilla-loss-law-optimal-allocation-derivation",
     "topic": "Sequence models and transformers",
     "subtopic": "Scaling laws",
     "question": "Assume the loss follows $L(N,D)=E+\\dfrac{A}{N^{\\alpha}}+\\dfrac{B}{D^{\\beta}}$ and training compute is $C=6ND$. Derive the compute-optimal $N^\\star(C)$ and $D^\\star(C)$ and their scaling exponents. What do $\\alpha=0.34$ and $\\beta=0.28$ imply?",
-    "level": "Expert",
+    "level": "Advanced",
     "length": "Long",
     "nature": "Mathematical",
     "status": "done",
@@ -2089,14 +2284,19 @@
         "url": "https://arxiv.org/abs/2001.08361",
         "note": "The earlier scaling-law study, whose different allocation conclusion is what Chinchilla revised."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "absolute-discounting-normalisation-and-kneser-ney-continuation",
     "topic": "Sequence models and transformers",
     "subtopic": "Language modelling",
     "question": "Interpolated absolute discounting uses $P(w\\mid v)=\\dfrac{\\max(c(vw)-d,0)}{c(v)}+\\lambda(v)P_{\\text{low}}(w)$ with $0<d<1$. Choose $\\lambda(v)$ so that the distribution sums to $1$, and prove it. Then explain why Kneser–Ney replaces the lower-order unigram by the continuation probability $P_{\\text{cont}}(w)=\\dfrac{N_{1+}(\\bullet w)}{N_{1+}(\\bullet\\bullet)}$, and check that this also sums to $1$. If $c(v)=10$ with $4$ distinct followers and $d=0.75$, what is $\\lambda(v)$?",
-    "level": "Expert",
+    "level": "Intermediate",
     "length": "Long",
     "nature": "Both",
     "status": "done",
@@ -2130,7 +2330,12 @@
         "url": "https://nptel.ac.in/courses/106105158",
         "note": "Week 3, Lecture: Language Modeling: Advance Smoothing Models, which covers discounting and Kneser-Ney smoothing."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "self-attention-permutation-equivariance-and-causal-mask-position-leak",
@@ -2171,7 +2376,12 @@
         "url": "https://arxiv.org/abs/1810.00825",
         "note": "Section 3 uses the permutation-equivariance of self-attention without positional encodings."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "lstm-gru-rnn-parameter-count",
@@ -2250,7 +2460,12 @@
         "url": "https://distill.pub/2017/ctc/",
         "note": "Collapse rule, alignment counting and the dynamic-programming loss."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "alibi-linear-bias-attention-weights",
@@ -2285,7 +2500,12 @@
         "url": "https://arxiv.org/abs/2108.12409",
         "note": "Section 3 defines the bias and the geometric slopes; Section 4 shows extrapolation."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "online-softmax-recurrence-flash-attention",
@@ -2326,7 +2546,12 @@
         "url": "https://arxiv.org/abs/2205.14135",
         "note": "Section 3.1 applies the recurrence to tiled attention."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "unigram-lm-tokeniser-viterbi-segmentation",
@@ -2361,7 +2586,12 @@
         "url": "https://arxiv.org/abs/1804.10959",
         "note": "Section 3 defines the unigram language model, Viterbi segmentation and vocabulary pruning."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "speculative-decoding-acceptance-correctness",
@@ -2398,7 +2628,12 @@
         "url": "https://arxiv.org/abs/2211.17192",
         "note": "Section 2 gives the accept/residual rule with the correctness proof and the expected-tokens formula."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "moe-top-k-routing-load-balance-numeric",
@@ -2411,7 +2646,7 @@
     "status": "done",
     "approach": {
       "asked": "Whether you understand how sparse routing gives many parameters at a fixed per-token compute, and how the auxiliary loss pushes the router towards balanced use.",
-      "key_idea": "The layer output is $y = \\sum_{i\\in\\text{top-}k} g_i\\,E_i(x)$ with gates from a softmax over the selected logits. Parameters grow with the number of experts, but per-token compute grows only with $k$. The auxiliary loss $N\\sum_i f_i P_i$ (token fraction times mean router probability) is minimal, equal to $1$, when use is uniform.",
+      "key_idea": "The layer output is $y = \\sum_{i\\in\\text{top-}k} g_i\\,E_i(x)$ with gates from a softmax over the selected logits. Parameters grow with the number of experts, but per-token compute grows only with $k$. The auxiliary loss $N\\sum_i f_i P_i$ (token fraction times mean router probability) equals $1$ when use is uniform, which is the balanced target (when $P$ tracks $f$, as it does in training, it cannot go lower).",
       "steps": [
         "Top 2 of logits $(2, 1, 0.5, -1)$ are $2$ and $1$. Softmax over just these gives $e^2 = 7.389$ and $e^1 = 2.718$, total $10.107$, so gates $(0.731, 0.269)$. Taking the softmax over all four and renormalising the top two gives the same numbers, since the common denominator cancels.",
         "One expert: $2\\times1024\\times4096 = 8{,}388{,}608$ parameters ($\\approx8.4$M). The 4 experts hold $33{,}554{,}432$ ($\\approx33.6$M), plus a router with $1024\\times4 = 4096$ weights, about $33.6$M in total.",
@@ -2438,7 +2673,12 @@
         "url": "https://arxiv.org/abs/1701.06538",
         "note": "Section 2 defines top-k gating over a sparse mixture of experts."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "bahdanau-additive-attention-numeric",

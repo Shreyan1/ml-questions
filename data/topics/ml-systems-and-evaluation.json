@@ -34,6 +34,45 @@
     ]
   },
   {
+    "id": "confusion-matrix-four-cells",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Classification metrics",
+    "question": "What is a confusion matrix for a binary classifier, and what do its four cells mean? A spam filter checks 100 emails, 20 of which are spam. It flags 18 emails as spam, and 15 of those really are spam. What goes in each cell?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can sort every prediction into one of four boxes, which is the starting point for accuracy, precision and recall.",
+      "key_idea": "A confusion matrix is a 2×2 table that counts predictions by their true class and their predicted class. The four cells are true positives (TP: flagged and really positive), false positives (FP: flagged but really negative), false negatives (FN: not flagged but really positive) and true negatives (TN: not flagged and really negative).",
+      "steps": [
+        "Draw the table. In scikit-learn (a popular Python library) the rows are the true class and the columns are the predicted class. Some books swap them, so always read the labels.",
+        "Name the cells in words. \"True\" or \"false\" says whether the prediction was right; \"positive\" or \"negative\" says what the model predicted.",
+        "Fill in the spam numbers. The filter flagged 18 and 15 of them are spam, so $TP=15$ and $FP=18-15=3$. There are 20 spam emails and 15 were caught, so $FN=20-15=5$.",
+        "Everything else is a correctly ignored normal email: $TN=100-15-3-5=77$. Check: $15+3+5+77=100$.",
+        "Say why the table helps. It keeps the two kinds of mistake apart: 3 false alarms and 5 missed spam emails. A single accuracy number would mix them together."
+      ],
+      "pitfalls": [
+        "Swapping FP and FN. A false positive is a false alarm; a false negative is a miss.",
+        "Reading the table with the wrong orientation. Check which side holds the true class before reading off the cells.",
+        "Forgetting the true negatives. They are usually the largest cell, and accuracy counts them."
+      ],
+      "answer_length_hint": "About 2 minutes: the 2×2 table, the four names, then 15, 3, 5 and 77."
+    },
+    "links": [
+      {
+        "title": "Google Machine Learning Crash Course: Thresholds and the confusion matrix",
+        "url": "https://developers.google.com/machine-learning/crash-course/classification/thresholding",
+        "note": "The \"Confusion matrix\" section names the four outcomes (TP, FP, FN, TN) for a spam filter. It puts the predictions in rows, the opposite way round to scikit-learn."
+      }
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
+  },
+  {
     "id": "what-is-an-ab-test-and-significance",
     "topic": "ML systems and evaluation",
     "subtopic": "Online experiments",
@@ -106,7 +145,12 @@
         "url": "https://huyenchip.com/2022/02/07/data-distribution-shifts-and-monitoring.html#train-serving-skew",
         "note": "Section ‘Production data differing from training data’: separates skew present from day one from shifts that happen over time."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "stratified-k-fold-purpose",
@@ -142,7 +186,12 @@
         "url": "https://nptel.ac.in/courses/106106139",
         "note": "Week 7, Evaluation and Evaluation Measures II - Bootstrapping and Cross Validation, which covers k-fold cross-validation and its use for estimating performance."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "roc-auc-vs-pr-auc",
@@ -186,7 +235,12 @@
         "url": "https://nptel.ac.in/courses/106106139",
         "note": "Week 7, 2 Class Evaluation Measures and The ROC Curve, which cover precision, recall and how ROC curves are constructed and read."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "accuracy-vs-f1-vs-auc",
@@ -233,7 +287,12 @@
         "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0118432",
         "note": "Open access. Evidence for why ROC-AUC can look flattering when positives are rare, and why PR curves are preferred there."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "covariate-drift-vs-concept-drift",
@@ -271,7 +330,12 @@
         "url": "https://arxiv.org/abs/1810.11953",
         "note": "Section 3: dimensionality reduction plus two-sample tests (KS, MMD) for detecting input drift, and how to judge whether a detected shift actually hurts."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "precision-at-k-ndcg",
@@ -310,7 +374,12 @@
         "url": "https://scikit-learn.org/stable/modules/model_evaluation.html#ndcg",
         "note": "Section ‘Normalized Discounted Cumulative Gain’: DCG@K and normalisation by the ideal ranking; ndcg_score uses the 1/log₂(i + 1) discount and is handy for checking hand calculations."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "time-series-cross-validation",
@@ -348,7 +417,12 @@
         "url": "https://scikit-learn.org/stable/modules/cross_validation.html#time-series-split",
         "note": "Section ‘Cross validation of time series data’: why shuffled k-fold leaks, and TimeSeriesSplit with its gap and max_train_size options."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "calibration-ece-temperature-scaling",
@@ -426,7 +500,12 @@
         "url": "https://www.evanmiller.org/how-not-to-run-an-ab-test.html",
         "note": "Shows with simulations why peeking and stopping at the first p < 0.05 inflates false positives, and why the sample size must be fixed in advance."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "decision-threshold-with-costs",
@@ -466,7 +545,12 @@
         "url": "https://scikit-learn.org/stable/modules/classification_threshold.html",
         "note": "Why 0.5 is rarely right and how to pick a threshold on validation data with a cost-based score, using TunedThresholdClassifierCV."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "offline-vs-online-metrics",
@@ -503,9 +587,14 @@
       {
         "title": "Li, Chu, Langford and Wang, Unbiased Offline Evaluation of Contextual-Bandit-Based News Article Recommendation (WSDM, 2011)",
         "url": "https://arxiv.org/abs/1003.5956",
-        "note": "Section 3: the replay method on randomly logged traffic, and the comparison showing offline replay matching online bucket results."
+        "note": "Section 3: the replay method on randomly logged traffic; Section 4 shows offline replay matching online bucket results."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "demographic-parity-vs-equalised-odds",
@@ -572,7 +661,12 @@
         "url": "https://miguelhernan.org/whatifbook",
         "note": "Part I, chapters 1–2: causal effects, confounding and why randomisation gives exchangeability; free book PDF."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "shadow-vs-canary-deployment",
@@ -608,7 +702,12 @@
         "url": "https://martinfowler.com/bliki/CanaryRelease.html",
         "note": "Short explanation of routing a small share of live traffic to a new version."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "roc-auc-ranked-scores-numeric",
@@ -646,7 +745,12 @@
         "url": "https://nptel.ac.in/courses/106106139",
         "note": "Week 7, The ROC Curve, which shows how to build the curve from ranked scores and read off the area."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "f-beta-score-confusion-matrix",
@@ -684,7 +788,12 @@
         "url": "https://nptel.ac.in/courses/106106139",
         "note": "Week 7, 2 Class Evaluation Measures, which covers precision, recall and F-measures from the confusion matrix."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "binary-log-loss-confidence-numeric",
@@ -748,7 +857,12 @@
         "url": "https://gmd.copernicus.org/articles/7/1247/2014/",
         "note": "Open-access paper comparing RMSE and MAE, including outlier sensitivity and the bound between them."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "mrr-and-map-ranking-numeric",
@@ -781,7 +895,12 @@
         "url": "https://scikit-learn.org/stable/modules/model_evaluation.html",
         "note": "Sections on average precision and label ranking average precision, the building blocks of MAP."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "group-k-fold-patient-leakage",
@@ -802,7 +921,7 @@
       ],
       "pitfalls": [
         "Splitting randomly by image or recording when groups exist in medical data, user click logs, or video frames from the same clip.",
-        "Using group $k$-fold without checking group sizes; if one hospital or patient has half the data, folds become unbalanced unless you use stratified group $k$-fold."
+        "Using group $k$-fold without checking group sizes; if one hospital or patient has half the data, folds become unbalanced, because a group is never split. Stratified group $k$-fold balances the class ratios, but it cannot fix this."
       ],
       "answer_length_hint": "3–5 sentences."
     },
@@ -812,7 +931,12 @@
         "url": "https://scikit-learn.org/stable/modules/cross_validation.html",
         "note": "Section on cross-validation iterators for grouped data (GroupKFold, StratifiedGroupKFold) and why groups must not be split."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "ab-test-sample-ratio-mismatch",
@@ -849,7 +973,12 @@
         "url": "https://ocw.mit.edu/courses/18-650-statistics-for-applications-fall-2016/resources/lecture-6-testing-goodness-of-fit/",
         "note": "Testing goodness of fit, which covers the chi-squared goodness-of-fit test used to check an observed split against an expected one."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "unstructured-vs-structured-pruning",
@@ -950,7 +1079,12 @@
         "url": "https://www.statlearning.com/s/ISLR-Seventh-Printing.pdf",
         "note": "Section 3.1.3 for $R^2$ and section 6.1.3 for adjusted $R^2$, with the formulas."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "preprocessing-leakage-in-pipeline",
@@ -981,7 +1115,12 @@
         "url": "https://scikit-learn.org/stable/common_pitfalls.html",
         "note": "Section on data leakage: why scaling and feature selection must be fitted inside a Pipeline."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "nested-cross-validation-design",
@@ -1018,7 +1157,12 @@
         "url": "https://scikit-learn.org/stable/auto_examples/model_selection/plot_nested_cross_validation_iris.html",
         "note": "Runnable example of the inner and outer loops and the optimistic bias of non-nested scores."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "ab-test-multiple-metrics-bonferroni",
@@ -1093,7 +1237,12 @@
         "url": "https://scikit-learn.org/stable/modules/model_evaluation.html",
         "note": "Section on brier_score_loss: definition and use for probabilistic classifiers."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "fairness-metrics-confusion-matrix-numeric",
@@ -1157,7 +1306,12 @@
         "url": "https://scikit-learn.org/stable/modules/permutation_importance.html",
         "note": "The algorithm, why to use held-out data, and the section on misleading results with correlated features."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "int8-affine-quantisation-numeric",
@@ -1193,9 +1347,14 @@
       {
         "title": "A white paper on neural network quantization (Nagel et al.)",
         "url": "https://arxiv.org/abs/2106.08295",
-        "note": "Section 2.1: uniform affine quantisation, with scale, zero-point and rounding error."
+        "note": "Section 2.2: uniform affine quantisation, with scale, zero-point and rounding error."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "lime-vs-pdp-extrapolation",
@@ -1237,14 +1396,19 @@
         "url": "https://arxiv.org/abs/1602.04938",
         "note": "Section 3: the LIME objective with proximity-weighted surrogate fitting."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "shapley-values-three-feature-numeric",
     "topic": "ML systems and evaluation",
     "subtopic": "Interpretability",
     "question": "What are the Shapley value formula and its four uniqueness axioms, and for a 3-feature model $F = \\{1, 2, 3\\}$ with coalition values $v(\\emptyset)=10$, $v(\\{1\\})=14$, $v(\\{2\\})=12$, $v(\\{3\\})=11$, $v(\\{1,2\\})=20$, $v(\\{1,3\\})=15$, $v(\\{2,3\\})=13$ and $v(\\{1,2,3\\})=25$, what are the exact Shapley attributions $\\phi_1, \\phi_2, \\phi_3$ (verifying efficiency)?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Long",
     "nature": "Mathematical",
     "status": "done",
@@ -1277,7 +1441,12 @@
         "url": "https://arxiv.org/abs/1705.07874",
         "note": "Connects Shapley values to feature attribution (SHAP)."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "knowledge-distillation-temperature-loss",
@@ -1310,7 +1479,12 @@
         "url": "https://arxiv.org/abs/1503.02531",
         "note": "Section 2: temperature softmax, the gradient of the soft loss and why it is scaled by $T^2$."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "psi-drift-numerical",
@@ -1343,14 +1517,19 @@
         "url": "https://arxiv.org/abs/2206.11344",
         "note": "Defines the population stability index, its usual thresholds, and their limits."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "cuped-variance-reduction-derivation",
     "topic": "ML systems and evaluation",
     "subtopic": "Online experiments",
     "question": "In online A/B testing, CUPED reduces metric variance by replacing the outcome $Y$ with $Y_{\\mathrm{cuped}} = Y - \\theta(X - \\mathbb{E}[X])$, where $X$ is a pre-experiment covariate unaffected by treatment. How do you show that $\\mathbb{E}[Y_{\\mathrm{cuped}}] = \\mathbb{E}[Y]$ (unbiasedness), derive the variance-minimising $\\theta^*$, and prove that the minimum variance is $\\operatorname{Var}(Y)(1 - \\rho^2)$ where $\\rho = \\operatorname{Corr}(X, Y)$?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Long",
     "nature": "Mathematical",
     "status": "done",
@@ -1362,7 +1541,7 @@
         "Write the variance as a quadratic in $\\theta$ (using pooled data across both arms): $\\operatorname{Var}(Y_{\\mathrm{cuped}}) = \\operatorname{Var}(Y - \\theta X) = \\operatorname{Var}(Y) - 2\\theta\\operatorname{Cov}(X, Y) + \\theta^2\\operatorname{Var}(X)$.",
         "Differentiate with respect to $\\theta$ and set to zero: $\\frac{d}{d\\theta}\\operatorname{Var}(Y_{\\mathrm{cuped}}) = -2\\operatorname{Cov}(X, Y) + 2\\theta\\operatorname{Var}(X) = 0$, yielding $\\theta^* = \\frac{\\operatorname{Cov}(X, Y)}{\\operatorname{Var}(X)}$ (the second derivative $2\\operatorname{Var}(X) > 0$ confirms a minimum).",
         "Substitute $\\theta^*$ back: $\\operatorname{Var}(Y_{\\mathrm{cuped}}^*) = \\operatorname{Var}(Y) - \\frac{\\operatorname{Cov}(X, Y)^2}{\\operatorname{Var}(X)} = \\operatorname{Var}(Y)\\left(1 - \\frac{\\operatorname{Cov}(X, Y)^2}{\\operatorname{Var}(X)\\operatorname{Var}(Y)}\\right) = \\operatorname{Var}(Y)(1 - \\rho^2)$.",
-        "Interpret: if pre-experiment spend correlates with experiment spend at $\\rho = 0.8$, variance drops by $1 - 0.64 = 0.36$, cutting required sample size or test duration by nearly two-thirds (estimate $\\theta^*$ on pooled data to preserve unbiasedness)."
+        "Interpret: if pre-experiment spend correlates with experiment spend at $\\rho = 0.8$, variance falls to $1 - 0.64 = 0.36$ of its original value, cutting required sample size or test duration by nearly two-thirds (estimate $\\theta^*$ on pooled data to preserve unbiasedness)."
       ],
       "pitfalls": [
         "Using a post-treatment covariate for $X$ (such as concurrent session count), which can be affected by the treatment and bias the treatment effect estimate.",
@@ -1376,7 +1555,12 @@
         "url": "https://www.exp-platform.com/Documents/2013-02-CUPED-ImprovingSensitivityOfControlledExperiments.pdf",
         "note": "The original CUPED paper: the control-variate adjustment, optimal $\\theta$ and the $1-\\rho^2$ variance reduction."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "simpsons-paradox-backdoor-adjustment",
@@ -1409,7 +1593,12 @@
         "url": "https://ftp.cs.ucla.edu/pub/stat_ser/r350.pdf",
         "note": "Section 3.3 (confounding and the back-door criterion) and the discussion of Simpson’s paradox."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "brier-score-murphy-decomposition",
@@ -1442,7 +1631,12 @@
         "url": "https://arxiv.org/abs/0806.0813",
         "note": "Generalises the reliability, resolution and uncertainty decomposition of proper scores such as the Brier score."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "fairness-impossibility-theorem-proof",
@@ -1480,7 +1674,12 @@
         "url": "https://arxiv.org/abs/1609.05807",
         "note": "Companion impossibility result for calibration and balance conditions."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "doubly-robust-ips-unbiasedness-proof",
@@ -1514,7 +1713,12 @@
         "url": "https://arxiv.org/abs/1103.4601",
         "note": "Defines the IPS and doubly robust estimators and proves bias bounds when either model is correct."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "accuracy-confidence-interval-test-size",

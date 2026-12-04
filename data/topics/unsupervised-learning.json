@@ -151,7 +151,12 @@
         "url": "https://nptel.ac.in/courses/106106184",
         "note": "Week 5: Principal Component Analysis and its Interpretations, which covers PCA as maximum variance, with the eigenvector derivation."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "kmeans-convergence",
@@ -195,7 +200,12 @@
         "url": "https://nptel.ac.in/courses/106106139",
         "note": "Week 10: Partitional Clustering, which covers the k-means objective, the alternating updates and why they depend on initialisation."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "pca-standardise-features",
@@ -231,7 +241,12 @@
         "url": "https://scikit-learn.org/stable/auto_examples/preprocessing/plot_scaling_importance.html",
         "note": "Section on PCA: the first principal component on raw vs standardised wine data, showing the largest-range feature taking over PC1."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "choosing-number-of-clusters",
@@ -274,7 +289,12 @@
         "url": "https://scikit-learn.org/stable/auto_examples/cluster/plot_kmeans_silhouette_analysis.html",
         "note": "Worked silhouette plots for k = 2..6 showing how to read mean silhouette and per-cluster silhouette widths when choosing k."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "pca-covariance-eigendecomposition-numeric",
@@ -356,7 +376,12 @@
         "url": "https://probml.github.io/pml-book/book1.html",
         "note": "Free PDF. Section 21.3.4 (The K-means++ algorithm), p. 725: short textbook summary of D^2 seeding and why it beats uniform random initialisation."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "hierarchical-clustering-linkage",
@@ -401,7 +426,12 @@
         "url": "https://nptel.ac.in/courses/106106139",
         "note": "Week 10: Hierarchical Clustering, which covers agglomerative merging and the single, complete and average linkage criteria."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "silhouette-score-computation",
@@ -439,7 +469,12 @@
         "url": "https://scikit-learn.org/stable/auto_examples/cluster/plot_kmeans_silhouette_analysis.html",
         "note": "Per-sample silhouette plots showing how to interpret values near 1, near 0 and negative."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "gaussian-anomaly-detection-mahalanobis",
@@ -524,7 +559,12 @@
         "url": "https://scikit-learn.org/stable/auto_examples/cluster/plot_cluster_comparison.html",
         "note": "The 'noisy circles' row shows centroid-based methods cutting nested rings with a straight boundary while DBSCAN recovers them."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "pca-via-svd",
@@ -568,7 +608,12 @@
         "url": "https://nptel.ac.in/courses/106106184",
         "note": "Week 5: Singular Value Decomposition and the PCA lectures, which connect the SVD of the data matrix to principal components."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "tsne-sigma-perplexity",
@@ -608,7 +653,12 @@
         "url": "https://distill.pub/2016/misread-tsne/",
         "note": "Interactive intuition: what too-small and too-large perplexity do to the embedding (fragmented clusters vs merged blobs)."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "kmeans-as-gmm-limit",
@@ -652,7 +702,12 @@
         "url": "https://nptel.ac.in/courses/106106139",
         "note": "Week 11: Gaussian Mixture Models and Expectation Maximization, which cover soft EM assignments, the case that k-means hardens."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "kernel-pca-derivation",
@@ -692,7 +747,12 @@
         "url": "https://scikit-learn.org/stable/auto_examples/decomposition/plot_kernel_pca.html",
         "note": "Concentric circles that linear PCA cannot separate become linearly separable along the first RBF kernel-PCA component; also shows the approximate pre-image reconstruction."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "linear-autoencoder-vs-pca",
@@ -710,7 +770,7 @@
         "Write the loss over all centred samples (rows of $X_c$): $\\lVert X_c - X_cW_1^\\top W_2^\\top\\rVert_F^2$, where $\\lVert\\cdot\\rVert_F^2$ is the sum of squared entries. Note that $W_2W_1$ has rank at most $k$, because it passes through $k$ numbers.",
         "Apply Eckart–Young: among all rank-$k$ matrices, the truncated SVD $U_kS_kV_k^\\top$ is closest to $X_c$, and it equals $X_cV_kV_k^\\top$. So the loss is minimised when $W_2W_1 = V_kV_k^\\top$. Baldi and Hornik (1989) showed this is the global minimum and the other stationary points are saddles, so gradient descent can find it.",
         "Show the non-uniqueness. For any invertible $k\\times k$ matrix $A$, the pair $(W_2A^{-1}, AW_1)$ gives the same product $W_2W_1$ and so the same reconstruction. The code spans the PCA subspace, but its axes need not be orthogonal or ordered by variance.",
-        "Say how to recover the actual principal directions: orthonormalise the columns of $W_2$ and run PCA on the $k$-dimensional codes, or add constraints such as tied weights $W_2 = W_1^\\top$ with orthonormal rows.",
+        "Say how to recover the actual principal directions: orthonormalise the columns of $W_2$ and run PCA on the $k$-dimensional codes. Tied weights $W_2 = W_1^\\top$ with orthonormal rows are not enough on their own: any rotation of the rows gives the same loss, so they give an orthonormal basis of the subspace, not the ordered directions.",
         "Nonlinear autoencoder: a nonlinear encoder and decoder can follow curved surfaces in the data (for example a spiral) that would need many linear components. The price is a non-convex loss, harder training, and a result that is not unique or as easy to interpret as PCA."
       ],
       "pitfalls": [
@@ -736,7 +796,12 @@
         "url": "https://nptel.ac.in/courses/106106184",
         "note": "Week 6: Link between PCA and Autoencoders, which covers why a linear autoencoder spans the PCA subspace."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "spectral-clustering-laplacian-components",
@@ -776,7 +841,12 @@
         "url": "https://ocw.mit.edu/courses/6-867-machine-learning-fall-2006/resources/lec18/",
         "note": "Lecture 18: Spectral clustering, Markov models, which covers the graph Laplacian and clustering with its eigenvectors."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "tsne-gradient-derivation",
@@ -811,7 +881,12 @@
         "url": "https://www.jmlr.org/papers/volume9/vandermaaten08a/vandermaaten08a.pdf",
         "note": "Original paper. Appendix A derives the t-SNE gradient step by step (via d_ij and Z); Section 3.2 explains the crowding problem and Section 3.3 explains why the heavy-tailed Student-t kernel fixes it (with gradient plots in Figure 1)."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "kmedoids-vs-kmeans-outlier-robustness",
@@ -845,7 +920,12 @@
         "url": "https://arxiv.org/abs/1810.05691",
         "note": "Sections 1–2 define the k-medoids objective, the PAM build and swap steps and their cost, with comparisons to k-means."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "agnes-vs-diana-hierarchical",
@@ -932,7 +1012,12 @@
         "url": "https://nptel.ac.in/courses/106106139",
         "note": "Week 10: Density Based Clustering, which covers core, border and noise points and cluster formation."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "kmodes-categorical-hand-run",
@@ -967,7 +1052,12 @@
         "url": "https://www.cse.ust.hk/~qyang/537/Papers/huang98extensions.pdf",
         "note": "Sections 3–4 define simple matching dissimilarity, modes, the frequency-based mode update and the k-modes algorithm."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "minibatch-kmeans-centre-update-numeric",
@@ -1007,7 +1097,12 @@
         "url": "https://scikit-learn.org/stable/modules/clustering.html",
         "note": "Section 2.3.2 on mini-batch k-means describes the same update and its speed-quality trade-off."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "pam-swap-cost-1d-numeric",
@@ -1041,7 +1136,12 @@
         "url": "https://arxiv.org/abs/1810.05691",
         "note": "Sections 1–2 define the k-medoids objective, the PAM build and swap steps and their cost, with comparisons to k-means."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "rand-index-purity-numeric",
@@ -1074,9 +1174,14 @@
       {
         "title": "scikit-learn user guide: clustering",
         "url": "https://scikit-learn.org/stable/modules/clustering.html",
-        "note": "Section 2.3.10 on performance evaluation defines the Rand index and the adjusted Rand index by pair counting, and explains why chance correction is needed."
+        "note": "The \"Clustering performance evaluation\" section defines the Rand index and the adjusted Rand index by pair counting, and explains why chance correction is needed."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "davies-bouldin-index-numeric",
@@ -1109,9 +1214,14 @@
       {
         "title": "scikit-learn user guide: clustering",
         "url": "https://scikit-learn.org/stable/modules/clustering.html",
-        "note": "The Davies–Bouldin index subsection in 2.3.10 gives the scatter, centroid separation and ratio formulas, and says a lower value is better."
+        "note": "The Davies–Bouldin index subsection of \"Clustering performance evaluation\" gives the scatter, centroid separation and ratio formulas, and says a lower value is better."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "dbscan-hand-run-border-point-1d",
@@ -1155,7 +1265,12 @@
         "url": "https://nptel.ac.in/courses/106106139",
         "note": "Week 10: Density Based Clustering, which covers the DBSCAN procedure for labelling points."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "linkage-four-point-single-complete-average",
@@ -1239,7 +1354,12 @@
         "url": "https://scikit-learn.org/stable/modules/clustering.html",
         "note": "Section 2.3.6 explains Ward linkage as minimising the within-cluster variance increase."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "gmm-em-one-iteration-1d-numeric",
@@ -1284,7 +1404,12 @@
         "url": "https://nptel.ac.in/courses/106106139",
         "note": "Week 11: Gaussian Mixture Models and Expectation Maximization, which cover one full E-step and M-step."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "gmm-em-m-step-derivation",
@@ -1328,7 +1453,12 @@
         "url": "https://nptel.ac.in/courses/106106139",
         "note": "Week 11: Expectation Maximization, which covers the M-step updates for weights, means and covariances."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "spectral-clustering-four-node-graph-fiedler",
@@ -1368,7 +1498,12 @@
         "url": "https://ocw.mit.edu/courses/6-867-machine-learning-fall-2006/resources/lec18/",
         "note": "Lecture 18: Spectral clustering, which covers the Laplacian and splitting a graph with its eigenvector."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "som-single-update-step-numeric",
@@ -1410,7 +1545,7 @@
     "topic": "Unsupervised learning",
     "subtopic": "BIRCH",
     "question": "BIRCH summarises a sub-cluster by a clustering feature $\\mathrm{CF}=(N,\\mathrm{LS},\\mathrm{SS})$. Why are these three numbers enough, and what are the CFs and radius when $\\{1,2,3\\}$ is merged with $\\{7,9\\}$? If the threshold is $T=3$, is the merge allowed?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Long",
     "nature": "Both",
     "status": "done",
@@ -1441,21 +1576,26 @@
       {
         "title": "scikit-learn user guide: clustering",
         "url": "https://scikit-learn.org/stable/modules/clustering.html",
-        "note": "Section 2.3.9 on BIRCH explains the CF tree, the threshold and the global clustering step."
+        "note": "The BIRCH section explains the CF tree, the threshold and the global clustering step."
       },
       {
         "title": "NPTEL: Introduction to Machine Learning (IIT Madras, Prof. Balaraman Ravindran)",
         "url": "https://nptel.ac.in/courses/106106139",
         "note": "Week 10: The BIRCH Algorithm, which covers clustering features and how they merge and give radius."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "optics-reachability-core-distance-numeric",
     "topic": "Unsupervised learning",
     "subtopic": "OPTICS",
     "question": "In OPTICS with $\\varepsilon=3$ and $\\text{minPts}=3$ (counting the point itself) on the 1-D points $\\{0,2,4,6,7,7.2,7.4,7.6\\}$, compute the core distance of points 4, 6 and 7.2 and the reachability distances of 6 from 4, of 7.0 from 6, and of 7.4 from 7.2. Why does OPTICS handle this data better than one DBSCAN run?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Long",
     "nature": "Both",
     "status": "done",
@@ -1486,16 +1626,21 @@
       {
         "title": "scikit-learn user guide: clustering",
         "url": "https://scikit-learn.org/stable/modules/clustering.html",
-        "note": "Section 2.3.8 on OPTICS describes the ordering, the reachability plot and how it differs from one DBSCAN run."
+        "note": "The OPTICS section describes the ordering, the reachability plot and how it differs from one DBSCAN run."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "cure-representatives-shrink-factor",
     "topic": "Unsupervised learning",
     "subtopic": "CURE",
     "question": "CURE represents each cluster by several well-scattered representative points that are shrunk towards the cluster centroid by a factor $\\alpha$. In 2-D, a cluster with centroid $(4,3)$ has a representative at $(10,0)$. With $\\alpha=0.2$, where does it go? Why does the shrinking help, and what happens at $\\alpha=0$ and $\\alpha=1$?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Medium",
     "nature": "Both",
     "status": "done",
@@ -1527,14 +1672,19 @@
         "url": "https://nptel.ac.in/courses/106106139",
         "note": "Week 10: The CURE Algorithm, which covers representative points and shrinking towards the centroid."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "gap-statistic-choose-k-rule",
     "topic": "Unsupervised learning",
     "subtopic": "Choosing k",
     "question": "The gap statistic compares $\\log W_k$ (the log within-cluster dispersion) with its expectation under a reference null with no cluster structure. For $k=1,\\dots,5$ suppose $\\log W_k = 5.00,\\,4.20,\\,3.90,\\,3.75,\\,3.70$, the reference expectations are $5.40,\\,4.75,\\,4.48,\\,4.20,\\,3.95$, and all $s_k=0.05$. Compute the gaps and choose $k$ by the standard \"one standard error\" rule. Why not pick the $k$ with the largest gap?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Medium",
     "nature": "Both",
     "status": "done",
@@ -1562,7 +1712,12 @@
         "url": "https://web.mit.edu/r/current/lib/R/library/cluster/html/clusGap.html",
         "note": "Defines the gap statistic against reference data and the one-standard-error rule (firstSEmax) for choosing k."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "kmeans-trace-formulation-spectral-relaxation",
@@ -1598,7 +1753,12 @@
         "url": "https://ranger.uta.edu/~chqding/papers/KmeansPCA1.pdf",
         "note": "Sections 2–3 write the k-means objective as a trace over normalised indicator vectors and show the relaxation gives the top k-1 principal directions for centred data."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "normalised-cut-relaxation-generalised-eigenproblem",
@@ -1636,14 +1796,19 @@
       {
         "title": "von Luxburg: A tutorial on spectral clustering",
         "url": "https://arxiv.org/pdf/0711.0189",
-        "note": "Section 5.1 gives a clear step-by-step relaxation of RatioCut and Ncut with the indicator vectors used here."
+        "note": "Section 5.1 gives a clear step-by-step relaxation of RatioCut, and Section 5.3 does the same for Ncut, with the indicator vectors used here."
       },
       {
         "title": "MIT OCW: 6.867 Machine Learning",
         "url": "https://ocw.mit.edu/courses/6-867-machine-learning-fall-2006/resources/lec18/",
         "note": "Lecture 18: Spectral clustering, which covers graph cuts and their eigenvector relaxation."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "dbscan-star-single-linkage-mutual-reachability",
@@ -1684,7 +1849,12 @@
         "url": "https://arxiv.org/abs/1705.07321",
         "note": "Section 2 defines core distance, mutual reachability and the link between DBSCAN* and single linkage."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "isolation-forest-why-short-paths",
@@ -1850,7 +2020,12 @@
         "url": "https://nptel.ac.in/courses/106106184",
         "note": "Week 5: Principal Component Analysis and its Interpretations, which cover eigenvalues as variance along each component."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "pca-first-component-from-four-points",
@@ -1895,7 +2070,12 @@
         "url": "https://nptel.ac.in/courses/106106184",
         "note": "Week 5: PCA: Practical Example, which works through covariance and the first principal component."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "matrix-factorisation-sgd-single-step",
@@ -1929,7 +2109,12 @@
         "url": "https://d2l.ai/chapter_recommender-systems/mf.html",
         "note": "The model r-hat = p^T q, the regularised squared loss and the gradient-based training loop on observed ratings."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "classical-mds-three-points-double-centring",
@@ -2004,7 +2189,12 @@
         "url": "https://nptel.ac.in/courses/117108048",
         "note": "Module 5: Nonparametric estimation, Parzen Windows, which covers kernel density estimates and the effect of bandwidth."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "one-class-svm-nu-property-numeric",
@@ -2043,7 +2233,12 @@
         "url": "https://scikit-learn.org/stable/modules/outlier_detection.html",
         "note": "The \"One-class SVM\" part shows how nu and the kernel are used in practice."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "pca-minimum-reconstruction-error-equivalence",
@@ -2089,7 +2284,12 @@
         "url": "https://nptel.ac.in/courses/106106184",
         "note": "Week 5: PCA: Interpretation 2 and 3, which cover PCA as minimising reconstruction error."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "factor-analysis-vs-pca-parameter-count",
@@ -2129,7 +2329,12 @@
         "url": "https://publications.aston.ac.uk/id/eprint/38367/1/NCRG_97_010.pdf",
         "note": "Section 2 contrasts factor analysis (diagonal noise) with PCA (isotropic noise)."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "ica-whitening-kurtosis-gaussian-ambiguity",
@@ -2169,7 +2374,12 @@
         "url": "https://cs229.stanford.edu/notes2022fall/main_notes.pdf",
         "note": "Chapter 13 explains the ICA ambiguities in a short, self-contained way."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "isomap-geodesic-distance-half-circle",
@@ -2204,7 +2414,12 @@
         "url": "https://scikit-learn.org/stable/modules/manifold.html",
         "note": "The \"Isomap\" subsection describes the neighbourhood graph, shortest-path distances and the embedding step, with the complexity trade-offs."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "isolation-forest-anomaly-score-numeric",
@@ -2239,7 +2454,12 @@
         "url": "https://cs.nju.edu.cn/zhouzh/zhouzh.files/publication/icdm08b.pdf",
         "note": "The definitions of c(n) and the anomaly score, and the interpretation of scores near 0.5 and 1."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "als-user-vector-closed-form-regularised",
@@ -2279,14 +2499,19 @@
         "url": "https://d2l.ai/chapter_recommender-systems/mf.html",
         "note": "The latent-factor model and regularised loss that ALS minimises."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "probabilistic-pca-ml-solution",
     "topic": "Unsupervised learning",
     "subtopic": "Probabilistic PCA",
     "question": "Probabilistic PCA models $x = Wz + \\mu + \\epsilon$ with $z\\sim N(0,I_q)$ and $\\epsilon\\sim N(0,\\sigma^2I_d)$. The maximum-likelihood solution is $W_{ML} = U_q(\\Lambda_q - \\sigma^2I)^{1/2}R$ and $\\sigma^2_{ML} = \\frac1{d-q}\\sum_{j>q}\\lambda_j$. (a) For $d = 4$ and sample covariance eigenvalues $6, 3, 0.6, 0.4$, find $\\sigma^2_{ML}$ and the scale of each column of $W_{ML}$ for $q = 2$. (b) Why does the covariance of the model match the data in the top $q$ directions? (c) How does PPCA relate to ordinary PCA as $\\sigma^2\\to0$?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Long",
     "nature": "Both",
     "status": "done",
@@ -2320,7 +2545,12 @@
         "url": "https://www.microsoft.com/en-us/research/wp-content/uploads/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf",
         "note": "The same derivation in textbook form, with the posterior over the latent variable."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "lle-reconstruction-weights-derivation",
@@ -2361,7 +2591,12 @@
         "url": "https://scikit-learn.org/stable/modules/manifold.html",
         "note": "The \"Locally linear embedding\" subsection gives a short summary of the two stages."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "umap-membership-strengths-vs-tsne",
@@ -2401,14 +2636,19 @@
         "url": "https://umap-learn.readthedocs.io/en/latest/how_umap_works.html",
         "note": "An intuitive walk-through of local connectivity, symmetrisation and the optimisation."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "vae-kl-term-closed-form-reparameterisation",
     "topic": "Unsupervised learning",
     "subtopic": "Autoencoders",
     "question": "A variational autoencoder's encoder outputs, for a 1-D latent code, a mean $\\mu = 1$ and standard deviation $\\sigma = 0.5$. (a) Compute $\\mathrm{KL}\\big(N(\\mu,\\sigma^2)\\,\\Vert\\,N(0,1)\\big)$. (b) Draw $z$ by the reparameterisation trick if the noise sample is $\\varepsilon = 0.8$. (c) Why do we need this trick, and what role does the KL term play compared with a plain autoencoder?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Medium",
     "nature": "Both",
     "status": "done",
@@ -2434,7 +2674,7 @@
       {
         "title": "Kingma and Welling: Auto-encoding variational Bayes",
         "url": "https://arxiv.org/abs/1312.6114",
-        "note": "Section 2.3 gives the reparameterisation trick and Appendix B the closed-form Gaussian KL."
+        "note": "Section 2.4 gives the reparameterisation trick and Appendix B the closed-form Gaussian KL."
       },
       {
         "title": "Doersch: Tutorial on variational autoencoders",
@@ -2446,7 +2686,12 @@
         "url": "https://nptel.ac.in/courses/106106201",
         "note": "Week 6: Variational Autoencoders, which cover the KL term and the reparameterisation trick."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "fastica-fixed-point-kurtosis-derivation",
@@ -2487,7 +2732,12 @@
         "url": "https://www.cs.helsinki.fi/u/ahyvarin/papers/NN00new.pdf",
         "note": "Section 6 presents FastICA for one unit and several units (deflation and symmetric)."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "ky-fan-trace-maximisation-pca-proof",
@@ -2523,7 +2773,12 @@
         "url": "https://www.cs.columbia.edu/~djhsu/coms4772-f16/lectures/notes-pca.pdf",
         "note": "Topic 5, Theorem 5.2 and its proof: the trace of U^T M U is maximised by the top-k eigenvectors."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "apriori-frequent-itemsets-and-rule-lift-numeric",
@@ -2595,7 +2850,12 @@
         "url": "https://scikit-learn.org/stable/modules/clustering.html#mean-shift",
         "note": "The mean-shift section gives the update as a mean of points in the bandwidth window and explains why it finds modes."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "truncated-svd-best-rank-one-approximation-numeric",
@@ -2637,7 +2897,12 @@
         "url": "https://nptel.ac.in/courses/106106184",
         "note": "Week 5: Singular Value Decomposition, which covers singular values and low-rank approximation."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "gmm-likelihood-singularity-collapse-onto-a-point",
@@ -2673,7 +2938,12 @@
         "url": "https://www.microsoft.com/en-us/research/wp-content/uploads/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf",
         "note": "Section 9.2.1 and Figure 9.7: why the Gaussian mixture likelihood has singularities, and how to avoid them."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "total-scatter-decomposition-within-between-kmeans",
@@ -2709,7 +2979,12 @@
         "url": "https://hastie.su.domains/ElemStatLearn/",
         "note": "Chapter 14, section 14.3 on cluster analysis: total, within-cluster and between-cluster point scatter, T = W(C) + B(C)."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "pca-whitening-numeric-covariance-to-identity",
