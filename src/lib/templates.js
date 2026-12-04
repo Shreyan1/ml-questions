@@ -182,8 +182,7 @@ function footer(cfg, date, o = {}) {
 <table class="banner footer" width="100%" border="0" cellspacing="0" cellpadding="8" bgcolor="#000080"><tr><td class="center">
 <p class="small noprint">${links}</p>
 <address>${esc(cfg.title)}, by <a href="${esc(cfg.authorUrl)}">${esc(cfg.author)}</a>${cfg.x ? ` (<a href="${esc(cfg.x.url)}">@${esc(cfg.x.handle)}</a> on X)` : ''}</address>
-<p class="small">Last modified: ${esc(date.human)}<br>
-Copyright &copy; ${date.iso.slice(0, 4)} ${esc(cfg.author)}</p>
+<p class="small">Last modified: ${esc(date.human)}</p>
 </td></tr></table>`;
 }
 
