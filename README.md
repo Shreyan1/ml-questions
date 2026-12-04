@@ -4,7 +4,10 @@ A one-page question bank of core ML questions, each with the best way to answer 
 It deliberately looks like a late-1990s web page as Netscape showed it on Windows: Times New Roman, blue underlined
 links, bevelled tables, Windows 95-style dropdowns, a tumbling clip-art dice and an old-style promo box.
 
-Live at **https://ml-questions.shreyanbasuray.com/**
+Live at **https://ml-questions.shreyanbasuray.com/** (the old `shreyan1.github.io/ml-questions/` address redirects there).
+
+It is for students first: every topic runs from L1 (one idea, school maths) to L5 (graduate proofs), easy questions come
+first, and every answer has been checked. See "Levels and lengths" below for what each level promises.
 
 - **One page.** `index.html` holds everything: sorting, filters, search, expandable answers, "mark as done", a random
   question, and previous/next within each topic. Its CSS and JS are inline, and it has no framework or runtime dependencies.
@@ -12,7 +15,7 @@ Live at **https://ml-questions.shreyanbasuray.com/**
   the site rebuilds. No code changes are needed.
 - **Works without JavaScript.** All questions and answers are plain HTML. JavaScript only adds sort, filter, search and URL state.
 - **Share pages.** Every question also gets `/q/<id>/`, a small static page with its own title, description and
-  Open Graph tags, so links shared on X get a proper card.
+  Open Graph tags, so links shared on X or WhatsApp get a large card: a screenshot of the site in a 1990s Netscape window.
 
 ---
 
@@ -131,8 +134,9 @@ stop at the end of every step and pitfall.
 **Math.** Use `$...$` for inline math and `$$...$$` for display math. In JSON, every backslash is written twice:
 `\frac` becomes `"\\frac"`. Write `\\$` for a literal dollar sign. LaTeX mistakes show up as warnings in `npm run validate`.
 
-**What's in the data now.** 799 questions, all `done`, across 12 topics, from L1 to L5 in every topic. Each answer was checked against its
-sources and every error found was fixed. Still, read them before you rely on them, and edit freely.
+**What's in the data now.** 799 questions, all `done`, across 12 topics, from L1 to L5 in every topic. Every topic has
+at least 15% L1 and 40% L1–L2 questions. Each answer was checked against its sources by an independent reviewer and every
+error found was fixed; 546 answers carry a `review` record. Still, read them before you rely on them, and edit freely.
 
 ### Prefer a spreadsheet? Use CSV instead
 
@@ -159,8 +163,8 @@ inside the cell (Alt+Enter in Excel, Ctrl+Enter in Google Sheets). Links go in `
 ## How it stays fast
 
 - **The page is just the question list.** `index.html` holds the table of every question with its CSS and JS inlined.
-  That is about 100 KB over the network with Brotli. It has no fonts, no frameworks, and only three tiny GIFs with
-  their sizes set.
+  That is about 155 KB gzipped for 799 questions. It has no fonts, no frameworks, and only three tiny GIFs with their
+  sizes set.
 - **Answers load in the background, only where you are.** Answers are also bundled in chunks of 40 questions per topic
   (`answers/<topic>-<n>.json`, about 50 KB gzipped each). A chunk is fetched at low priority when its questions come
   near the screen, and fitted into the closed questions during idle time, so by the time anyone clicks, the answer is
