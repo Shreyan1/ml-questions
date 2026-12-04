@@ -4,7 +4,10 @@ A one-page question bank of core ML questions, each with the best way to answer 
 It deliberately looks like a late-1990s web page as Netscape showed it on Windows: Times New Roman, blue underlined
 links, bevelled tables, Windows 95-style dropdowns, a tumbling clip-art dice and an old-style promo box.
 
-Live at **https://shreyan1.github.io/ml-questions/**
+Live at **https://ml-questions.shreyanbasuray.com/** (the old `shreyan1.github.io/ml-questions/` address redirects there).
+
+It is for students first: every topic runs from L1 (one idea, school maths) to L5 (graduate proofs), easy questions come
+first, and every answer has been checked. See "Levels and lengths" below for what each level promises.
 
 - **One page.** `index.html` holds everything: sorting, filters, search, expandable answers, "mark as done", a random
   question, and previous/next within each topic. Its CSS and JS are inline, and it has no framework or runtime dependencies.
@@ -12,7 +15,7 @@ Live at **https://shreyan1.github.io/ml-questions/**
   the site rebuilds. No code changes are needed.
 - **Works without JavaScript.** All questions and answers are plain HTML. JavaScript only adds sort, filter, search and URL state.
 - **Share pages.** Every question also gets `/q/<id>/`, a small static page with its own title, description and
-  Open Graph tags, so links shared on X get a proper card.
+  Open Graph tags, so links shared on X or WhatsApp get a large card: a screenshot of the site in a 1990s Netscape window.
 
 ---
 
@@ -131,8 +134,9 @@ stop at the end of every step and pitfall.
 **Math.** Use `$...$` for inline math and `$$...$$` for display math. In JSON, every backslash is written twice:
 `\frac` becomes `"\\frac"`. Write `\\$` for a literal dollar sign. LaTeX mistakes show up as warnings in `npm run validate`.
 
-**What's in the data now.** 799 questions, all `done`, across 12 topics, from L1 to L5 in every topic. Each answer was checked against its
-sources and every error found was fixed. Still, read them before you rely on them, and edit freely.
+**What's in the data now.** 799 questions, all `done`, across 12 topics, from L1 to L5 in every topic. Every topic has
+at least 15% L1 and 40% L1–L2 questions. Each answer was checked against its sources by an independent reviewer and every
+error found was fixed; 546 answers carry a `review` record. Still, read them before you rely on them, and edit freely.
 
 ### Prefer a spreadsheet? Use CSV instead
 
@@ -149,18 +153,18 @@ inside the cell (Alt+Enter in Excel, Ctrl+Enter in Google Sheets). Links go in `
 | `title`, `description`, `author`, `authorUrl` | Header text and meta tags |
 | `x` | Your X handle and profile URL (header, footer, "Follow" link, X card tags) |
 | `promo` | The promo box beside the topics: `enabled`, `url`, `badge` (starburst text), `kicker`, `title`, `byline`, `text`, `extra`, `cta`. Set `"enabled": false` to hide it |
-| `baseUrl` | `https://shreyan1.github.io/ml-questions`, used for canonical links, Open Graph tags, the sitemap and the path prefix of every link |
+| `baseUrl` | `https://ml-questions.shreyanbasuray.com`, used for canonical links, Open Graph tags and the sitemap. A path in it (e.g. `https://shreyan1.github.io/ml-questions`) becomes the prefix of every link |
 | `sharePages` | `true` builds `/q/<id>/` share pages; `false` makes the site truly one file |
 | `topics` | The allowed topics, in display order (sentence case) |
-| `analytics` | Off by default. For Cloudflare Web Analytics set `"provider": "cloudflare"` and `"cloudflareToken"`; for Plausible set `"provider": "plausible"` and `"plausibleDomain": "mlqs.shreyanbasuray.com"` |
+| `analytics` | Off by default. For Cloudflare Web Analytics set `"provider": "cloudflare"` and `"cloudflareToken"`; for Plausible set `"provider": "plausible"` and `"plausibleDomain": "ml-questions.shreyanbasuray.com"` |
 
 ---
 
 ## How it stays fast
 
 - **The page is just the question list.** `index.html` holds the table of every question with its CSS and JS inlined.
-  That is about 100 KB over the network with Brotli. It has no fonts, no frameworks, and only three tiny GIFs with
-  their sizes set.
+  That is about 155 KB gzipped for 799 questions. It has no fonts, no frameworks, and only three tiny GIFs with their
+  sizes set.
 - **Answers load in the background, only where you are.** Answers are also bundled in chunks of 40 questions per topic
   (`answers/<topic>-<n>.json`, about 50 KB gzipped each). A chunk is fetched at low priority when its questions come
   near the screen, and fitted into the closed questions during idle time, so by the time anyone clicks, the answer is
@@ -176,7 +180,7 @@ inside the cell (Alt+Enter in Excel, Ctrl+Enter in Google Sheets). Links go in `
 
 ## Deploy: GitHub Pages
 
-Live at **https://shreyan1.github.io/ml-questions/** for now. Everything runs on GitHub. On every push to `main`, the
+Live at **https://ml-questions.shreyanbasuray.com/**. Everything runs on GitHub. On every push to `main`, the
 workflow in `.github/workflows/pages.yml` runs the tests, builds the site, checks that no published question URL would
 disappear, and publishes `dist/` to GitHub Pages. If any step fails, the live site stays as it was (the error is in the
 **Actions** tab).
@@ -201,26 +205,28 @@ which: the build prefixes every link with its path, and writes a `CNAME` file on
 
 Repo **Settings → Pages → Source:** `GitHub Actions`. The repo must be public for Pages on the free plan.
 
-### Later: moving to your own domain
+### Custom domain: ml-questions.shreyanbasuray.com
 
-When you want it at, say, `mlqs.shreyanbasuray.com`:
+The site lives at the root of `ml-questions.shreyanbasuray.com`. Setting it up took three steps, in this order:
 
-1. Set `"baseUrl": "https://shreyan1.github.io/ml-questions/"` in `site.config.json`, then commit and push.
-2. Repo **Settings → Pages → Custom domain:** `mlqs.shreyanbasuray.com` → **Save**.
-3. At GoDaddy (https://dcc.godaddy.com/domains → **shreyanbasuray.com** → **DNS** → **Add New Record**), add one
-   record and touch nothing else. Your main site and `machine-unlearning` stay as they are:
+1. At GoDaddy (https://dcc.godaddy.com/domains → **shreyanbasuray.com** → **DNS** → **Add New Record**), one record,
+   touching nothing else (the `A` records serve the main site, `www` and `machine-unlearning` serve the other sites, and
+   the `MX`, `secureserver` and `_domainkey` records run email):
 
    | Type | Name | Value | TTL |
    |---|---|---|---|
-   | `CNAME` | `mlqs` | `shreyan1.github.io` | 1 Hour (default) |
+   | `CNAME` | `ml-questions` | `shreyan1.github.io` | 1 Hour |
 
-4. Wait for HTTPS (minutes, up to an hour), then tick **Enforce HTTPS** in **Settings → Pages**. Check with:
+   Wait until `dig +short ml-questions.shreyanbasuray.com CNAME` prints `shreyan1.github.io.`
+2. `"baseUrl": "https://ml-questions.shreyanbasuray.com"` in `site.config.json`, pushed to `main`. With no path in the
+   address, links have no `/ml-questions` prefix.
+3. Repo **Settings → Pages → Custom domain:** `ml-questions.shreyanbasuray.com` → **Save**, then, once the certificate
+   is ready (minutes, up to an hour), tick **Enforce HTTPS**. Because the site deploys with GitHub Actions, this setting
+   (not the `CNAME` file the build writes) is what GitHub uses.
 
-   ```bash
-   curl -sI https://shreyan1.github.io/ml-questions/ | head -1
-   ```
-
-   It should print `HTTP/2 200`. The old `shreyan1.github.io/ml-questions/` address then redirects to the new one.
+Do steps 2 and 3 within a minute or two of each other: in between, links on one of the two addresses point to the
+wrong path. Old `shreyan1.github.io/ml-questions/...` links redirect to the new domain, so shared links keep working.
+After the switch, `npm run build && npm run make-og` retakes the share card so its Location bar shows the new address.
 
 ### Search engines and AI assistants
 
@@ -232,11 +238,11 @@ When you want it at, say, `mlqs.shreyanbasuray.com`:
 - **`/llms.txt`** follows llmstxt.org: a summary and a link to every question, grouped by topic.
   **`/llms-full.txt`** has every question and answer as Markdown.
 - **Telling search engines:** submit the sitemap in Google Search Console and Bing Webmaster Tools (add the site there,
-  then submit `https://shreyan1.github.io/ml-questions/sitemap.xml`).
+  then submit `https://ml-questions.shreyanbasuray.com/sitemap.xml`).
 
 ## After deploying: checklist
 
-Open https://shreyan1.github.io/ml-questions/ and check:
+Open https://ml-questions.shreyanbasuray.com/ and check:
 
 - [ ] **Header:** the title, description, "by Shreyan Basu Ray" (links to shreyanbasuray.com) and "Last updated" with today's date.
 - [ ] **Sort:** click **Level** and the rows go L1 → L5, with ▲ beside the header. Click again for L5 → L1 (▼). Do the same for **Length** (One-liner → Long), **Nature** (Th → Mat → Th+Mat) and **Topic** (the config order, not alphabetical).
@@ -245,24 +251,24 @@ Open https://shreyan1.github.io/ml-questions/ and check:
 - [ ] **URL state:** copy the address with a filter, sort and search, open it in a private window, and the same view appears.
 - [ ] **Topics index:** click "Deep Learning" under Topics. The table filters to it.
 - [ ] **Expand:** click a question. The `[+]` turns into `[−]`, the answer opens and its formulas render. Refreshing the page does not reopen it.
-- [ ] **Question links:** open `https://shreyan1.github.io/ml-questions/#q-elbo-derivation` in a new tab. It scrolls to that question and opens it.
+- [ ] **Question links:** open `https://ml-questions.shreyanbasuray.com/#q-elbo-derivation` in a new tab. It scrolls to that question and opens it.
 - [ ] **Previous / Next:** inside an open answer, "Next in Foundations" jumps to the next question in the topic.
-- [ ] **Random:** the tumbling dice beside "A random question" opens one. `https://shreyan1.github.io/ml-questions/random/` does the same.
+- [ ] **Random:** the tumbling dice beside "A random question" opens one. `https://ml-questions.shreyanbasuray.com/random/` does the same.
 - [ ] **Promo box:** the black-and-white Machine Unlearning promo box sits beside the topics and links to machine-unlearning.shreyanbasuray.com.
 - [ ] **X:** "Share this page on X" (top) and "Share on X" (inside an answer) open X's compose box with the text and link filled in. "Follow @shreyanbr on X" opens your profile.
 - [ ] **Done:** tick a box. "You have marked 1 of 799 done" appears. Reload and it is still ticked. Tick "Hide done" and it disappears.
 - [ ] **Speed and maths:** the question list appears at once, and question #9 (SVM) shows a proper fraction in its title. In the Network tab, only `answers/foundations-0.json` loads after the page (more chunks load as you scroll), and no maths library, font or CDN file is downloaded. Opening any question is instant.
 - [ ] **NPTEL:** open the SVM question. Its reading list includes the NPTEL lecture (IIT Madras, Week 4) and an MIT OCW lecture.
-- [ ] **Share page:** open `https://shreyan1.github.io/ml-questions/q/svm-margin-derivation/`. It shows the full answer with rendered math, tags linking to filtered views, and previous/next.
+- [ ] **Share page:** open `https://ml-questions.shreyanbasuray.com/q/svm-margin-derivation/`. It shows the full answer with rendered math, tags linking to filtered views, and previous/next.
 - [ ] **Share card:** paste that share link into the X post composer (or https://www.opengraph.xyz) and confirm the large card shows the Netscape-window screenshot, with the title and description.
 - [ ] **Icon:** the browser tab shows the yellow "?" on navy in a grey Windows 95 bevel; on a phone, "Add to Home Screen" uses the large version.
 - [ ] **Phones:** open the site on a phone. It shows the full desktop page (zoomed out, as in the 1990s) and a Windows 95 "Notice" box saying the site is kept for personal computers. OK closes it, and it does not come back during that visit.
 - [ ] **Print:** filter to a topic, click "Expand all", then print (Ctrl/Cmd+P). The preview shows only the filtered questions and answers, without checkboxes, filters or navigation, and links print as plain black text.
 - [ ] **No JavaScript:** disable JavaScript in your browser and reload. Every question and answer is still readable (math as TeX source), and share pages still show rendered math.
 - [ ] **Floating Go to:** scroll past question 20, and a small grey box appears at the bottom right with Top, a number field and Go. Both Go to boxes take digits only, and Go stays greyed out until the number is between 1 and the last question.
-- [ ] **llms.txt:** `https://shreyan1.github.io/ml-questions/llms.txt` and `/llms-full.txt` open as plain text.
-- [ ] **404:** open `https://shreyan1.github.io/ml-questions/nope`. You get the plain "Page not found" page.
-- [ ] **SEO:** `https://shreyan1.github.io/ml-questions/sitemap.xml` lists `/` plus every `/q/<id>/`, and `/robots.txt` points to the sitemap.
+- [ ] **llms.txt:** `https://ml-questions.shreyanbasuray.com/llms.txt` and `/llms-full.txt` open as plain text.
+- [ ] **404:** open `https://ml-questions.shreyanbasuray.com/nope`. You get the plain "Page not found" page.
+- [ ] **SEO:** `https://ml-questions.shreyanbasuray.com/sitemap.xml` lists `/` plus every `/q/<id>/`, and `/robots.txt` points to the sitemap.
 - [ ] **Other sites:** https://shreyanbasuray.com and https://machine-unlearning.shreyanbasuray.com still load.
 
 ---
