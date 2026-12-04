@@ -75,7 +75,12 @@
         "url": "https://nptel.ac.in/courses/106106143",
         "note": "Week 1, Introduction to Immediate RL and Bandit Optimalities, which introduce the exploration and exploitation trade-off."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "rl-discount-factor",
@@ -116,7 +121,12 @@
         "url": "https://nptel.ac.in/courses/106106143",
         "note": "Week 3, Returns, Value Functions and MDPs, which covers discounted returns and why they are used."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "mdp-definition",
@@ -160,14 +170,19 @@
         "url": "https://nptel.ac.in/courses/106106143",
         "note": "Week 3, Returns, Value Functions and MDPs, and Week 4, MDP Modelling, which define the components of an MDP and the objective being optimised."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "reinforce-policy-gradient",
     "topic": "Reinforcement learning",
     "subtopic": "Policy gradients",
     "question": "How do you derive the REINFORCE policy-gradient estimator, and why does subtracting a baseline not introduce bias?",
-    "level": "Expert",
+    "level": "Intermediate",
     "length": "Long",
     "nature": "Mathematical",
     "status": "done",
@@ -205,7 +220,12 @@
         "url": "https://nptel.ac.in/courses/106106143",
         "note": "Week 3, REINFORCE, and Week 9, Policy Gradient Approach, which derive the likelihood-ratio gradient estimator and discuss baselines."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "value-iteration-two-state-mdp",
@@ -228,7 +248,7 @@
         "Comment: the greedy action in A switched from stay to go at iteration 3, and the max-norm error shrinks by at least a factor $\\gamma = 0.9$ per sweep."
       ],
       "pitfalls": [
-        "Reading the optimal policy off early iterates. After two sweeps the greedy action in A is still the wrong one.",
+        "Reading the optimal policy off early iterates. The second sweep still picks \"stay\" in A, the wrong action; the choice switches to \"go\" only in the third sweep.",
         "Forgetting $\\gamma$ on the next-state value, or applying it to the immediate reward.",
         "Using a value updated earlier in the same sweep without saying so. That is in-place (Gauss–Seidel) value iteration: valid, but the intermediate numbers differ."
       ],
@@ -250,7 +270,12 @@
         "url": "https://nptel.ac.in/courses/106106143",
         "note": "Week 5, Value Iteration, which covers the update rule and its convergence."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "q-learning-update-off-policy",
@@ -294,7 +319,12 @@
         "url": "https://nptel.ac.in/courses/106106143",
         "note": "Week 6, Q-Learning, which covers the update rule and why it is off-policy."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "bellman-expectation-vs-optimality",
@@ -338,7 +368,12 @@
         "url": "https://nptel.ac.in/courses/106106143",
         "note": "Week 4, Bellman Equation and Bellman Optimality Equation, which derive both and contrast them."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "td-vs-monte-carlo",
@@ -382,7 +417,12 @@
         "url": "https://nptel.ac.in/courses/106106143",
         "note": "Week 5, Monte Carlo, and Week 6, TD(0), which cover the two estimators side by side."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "sarsa-vs-q-learning-cliff-walking",
@@ -426,14 +466,19 @@
         "url": "https://nptel.ac.in/courses/106106143",
         "note": "Week 6, TD(0) Control and Q-Learning, which cover SARSA and Q-learning as on-policy and off-policy control."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "ppo-clipped-objective",
     "topic": "Reinforcement learning",
     "subtopic": "Policy gradients",
     "question": "Write PPO's clipped surrogate objective. With $\\epsilon = 0.2$, evaluate the per-sample objective, and say whether it has a non-zero gradient, when (a) $A = +1$, $r = 1.5$; (b) $A = -1$, $r = 0.5$; (c) $A = -1$, $r = 1.5$. What is the clipping for?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Medium",
     "nature": "Both",
     "status": "done",
@@ -465,7 +510,12 @@
         "url": "https://spinningup.openai.com/en/latest/algorithms/ppo.html",
         "note": "‘Key Equations’ section: rewrites the clipped objective separately for A > 0 and A < 0 and explains in words why the clip removes the incentive to move far."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "bellman-operator-contraction",
@@ -510,7 +560,12 @@
         "url": "https://nptel.ac.in/courses/106106143",
         "note": "Week 4, Banach Fixed Point Theorem and Convergence Proof, which prove the contraction property and what it implies for value iteration."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "rl-on-policy-vs-off-policy-learning-definition",
@@ -549,7 +604,12 @@
         "url": "https://nptel.ac.in/courses/106106143",
         "note": "Week 6, Off Policy MC and Q-Learning, which contrast learning about a target policy from behaviour-policy data."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "rl-model-free-vs-model-based-trade-off",
@@ -583,7 +643,12 @@
         "url": "http://incompleteideas.net/book/RLbook2020.pdf",
         "note": "Sections 8.1–8.2 (pages 159–166) define models and planning, and show Dyna mixing real and simulated experience."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "rl-rlhf-three-stage-pipeline",
@@ -655,7 +720,12 @@
         "url": "https://nptel.ac.in/courses/106106143",
         "note": "Week 3, Returns, Value Functions and MDPs, which define the state-value and action-value functions."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "rl-discounted-return-backward-recursion",
@@ -732,7 +802,12 @@
         "url": "https://nptel.ac.in/courses/106106143",
         "note": "Week 3, Returns, Value Functions and MDPs, which cover infinite-horizon discounted returns."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "rl-epsilon-greedy-action-probabilities-expected-reward",
@@ -771,7 +846,12 @@
         "url": "https://nptel.ac.in/courses/106106143",
         "note": "Week 1, Value Function Based Methods, which covers epsilon-greedy action selection."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "rl-incremental-mean-vs-constant-step-size-update",
@@ -810,7 +890,12 @@
         "url": "https://nptel.ac.in/courses/106106143",
         "note": "Week 1, Value Function Based Methods, which covers incremental value estimates and step sizes."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "rl-td0-state-value-update-one-step",
@@ -848,7 +933,12 @@
         "url": "https://nptel.ac.in/courses/106106143",
         "note": "Week 6, TD(0), which covers the one-step TD update."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "rl-sarsa-vs-q-learning-same-transition-update",
@@ -887,7 +977,12 @@
         "url": "https://nptel.ac.in/courses/106106143",
         "note": "Week 6, TD(0) Control and Q-Learning, which cover the SARSA and Q-learning updates."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "rl-iterative-policy-evaluation-corridor-three-sweeps",
@@ -927,7 +1022,12 @@
         "url": "https://nptel.ac.in/courses/106106143",
         "note": "Week 5, Dynamic Programming, which covers iterative policy evaluation sweeps."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "rl-ucb1-arm-selection-three-arms",
@@ -1006,7 +1106,12 @@
         "url": "http://incompleteideas.net/book/RLbook2020.pdf",
         "note": "Section 8.2, Dyna (page 161), explains the Dyna-Q algorithm and its planning loop with a worked maze."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "rl-monte-carlo-first-visit-vs-every-visit-returns",
@@ -1046,7 +1151,12 @@
         "url": "https://nptel.ac.in/courses/106106143",
         "note": "Week 5, Monte Carlo, which covers Monte Carlo value estimation from episodes."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "rl-policy-iteration-two-state-by-hand-trace",
@@ -1091,7 +1201,12 @@
         "url": "https://ocw.mit.edu/courses/6-231-dynamic-programming-and-stochastic-control-fall-2015/resources/mit6_231f15_lec16/",
         "note": "Lecture 16, Review of Computational Theory of Discounted Problems, which covers value and policy iteration for discounted problems."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "rl-value-iteration-stochastic-mdp-three-sweeps",
@@ -1131,7 +1246,12 @@
         "url": "https://nptel.ac.in/courses/106106143",
         "note": "Week 5, Value Iteration, which covers the update on stochastic MDPs."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "rl-policy-evaluation-matrix-form-linear-solve",
@@ -1171,7 +1291,12 @@
         "url": "https://nptel.ac.in/courses/106106143",
         "note": "Week 4, Bellman Equation, which covers the Bellman equation as a linear system."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "rl-expected-sarsa-update-epsilon-greedy-numeric",
@@ -1246,7 +1371,12 @@
         "url": "https://nptel.ac.in/courses/106106143",
         "note": "Week 6, Off Policy MC, which covers importance sampling for off-policy Monte Carlo."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "rl-n-step-returns-compute-and-bias-variance",
@@ -1321,7 +1451,12 @@
         "url": "https://nptel.ac.in/courses/106106143",
         "note": "Week 7, Eligibility Traces and Backward View of Eligibility Traces, which cover TD(lambda) updates."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "rl-reinforce-softmax-bandit-gradient-step",
@@ -1366,7 +1501,12 @@
         "url": "https://nptel.ac.in/courses/106106143",
         "note": "Week 3, REINFORCE, which covers the policy-gradient update on bandit problems."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "rl-gae-advantage-numeric-three-steps",
@@ -1402,7 +1542,12 @@
         "url": "https://arxiv.org/pdf/1506.02438",
         "note": "Section 3 defines the TD errors and the $\\gamma\\lambda$-weighted sum used in this question."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "rl-thompson-sampling-beta-bernoulli-posteriors",
@@ -1442,7 +1587,12 @@
         "url": "https://nptel.ac.in/courses/106106143",
         "note": "Week 2, Thompson Sampling, which covers posterior sampling for bandits."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "rl-double-dqn-target-vs-dqn-target-numeric",
@@ -1517,7 +1667,12 @@
         "url": "https://nptel.ac.in/courses/106106143",
         "note": "Week 8, Function Approximation and Linear Parameterization, which cover linear value-function updates."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "rl-deadly-triad-divergence-two-state-linear-example",
@@ -1553,7 +1708,12 @@
         "url": "http://incompleteideas.net/book/RLbook2020.pdf",
         "note": "Section 11.2 (page 260) contains this $w, 2w$ two-state divergence example, and Section 11.3 (page 264) names the deadly triad."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "rl-policy-gradient-reward-to-go-causality-proof",
@@ -1599,7 +1759,12 @@
         "url": "https://nptel.ac.in/courses/106106143",
         "note": "Week 9, Policy Gradient Approach and REINFORCE (cont'd), which derive the policy-gradient estimator."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "rl-trpo-natural-gradient-step-from-kl-constraint",
@@ -1635,7 +1800,12 @@
         "url": "https://arxiv.org/pdf/1502.05477",
         "note": "Appendix C derives the step $\\sqrt{2\\delta/(s^\\top A s)}\\,s$ with $s = A^{-1}g$ by conjugate gradient, and Section 6 covers the practical algorithm."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "rl-ucb1-logarithmic-regret-proof-sketch",
@@ -1681,7 +1851,12 @@
         "url": "https://nptel.ac.in/courses/106106143",
         "note": "Week 2, UCB 1 Theorem and Concentration Bounds, which prove the logarithmic regret bound."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "rl-prioritised-replay-sampling-probabilities-and-is-weights",
@@ -1717,7 +1892,12 @@
         "url": "https://arxiv.org/pdf/1511.05952",
         "note": "Sections 3.3 and 3.4 give the sampling probabilities and the importance-sampling weights, with annealing of $\\beta$."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "rl-duelling-network-identifiability-mean-subtraction",
@@ -1752,14 +1932,19 @@
         "url": "https://arxiv.org/pdf/1511.06581",
         "note": "Section 3 explains the identifiability problem and the max and mean aggregators."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "rl-gae-telescoping-lambda-limits-bias-variance",
     "topic": "Reinforcement learning",
     "subtopic": "Actor–critic",
     "question": "Show that generalised advantage estimation $\\hat A_t = \\sum_{l\\ge0}(\\gamma\\lambda)^l\\delta_{t+l}$, with $\\delta_t = r_{t+1} + \\gamma V(s_{t+1}) - V(s_t)$, equals $\\delta_t$ when $\\lambda = 0$ and the Monte Carlo advantage $G_t - V(s_t)$ when $\\lambda = 1$. How do these limits explain the bias–variance role of $\\lambda$? How do you check your claim on rewards $(1,0,2)$ and values $(3,2,1)$ with $\\gamma = 0.9$?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Long",
     "nature": "Mathematical",
     "status": "done",
@@ -1788,14 +1973,19 @@
         "url": "https://arxiv.org/pdf/1506.02438",
         "note": "Section 3 derives the $\\lambda = 0$ and $\\lambda = 1$ limits and the bias–variance trade-off."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "rl-reward-model-bradley-terry-loss-and-gradient",
     "topic": "Reinforcement learning",
     "subtopic": "RLHF",
     "question": "In RLHF, a reward model gives scores $r_c = 2.0$ to the human-preferred answer and $r_r = 0.5$ to the rejected one. Under the Bradley–Terry model, $P(\\text{chosen preferred}) = \\sigma(r_c - r_r)$. Compute this probability, the loss $-\\log\\sigma(r_c - r_r)$, and the gradients with respect to $r_c$ and $r_r$. What happens when the scores are the other way round, and why does the loss depend only on the difference?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Medium",
     "nature": "Both",
     "status": "done",
@@ -1824,14 +2014,19 @@
         "url": "https://arxiv.org/pdf/1706.03741",
         "note": "Section 2.2.3 states the Bradley–Terry preference model and the cross-entropy loss for the reward model."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "rl-optimal-baseline-minimum-variance-softmax-example",
     "topic": "Reinforcement learning",
     "subtopic": "Policy gradients",
     "question": "For the policy-gradient estimate $\\hat g = (R - b)\\,\\nabla_\\theta\\log\\pi_\\theta(a)$, derive the constant baseline $b^*$ that minimises variance. Then take a one-state problem with $\\pi(a_1) = \\sigma(\\theta) = 0.8$, $\\pi(a_2) = 0.2$, rewards $R(a_1) = 1$ and $R(a_2) = 0$. Compute $b^*$ and the variance for $b = 0$, $b^*$ and $b = \\mathbb{E}[R]$. Is the average reward the best baseline?",
-    "level": "Expert",
+    "level": "Advanced",
     "length": "Long",
     "nature": "Mathematical",
     "status": "done",
@@ -1860,7 +2055,12 @@
         "url": "https://jmlr.org/papers/volume5/greensmith04a/greensmith04a.pdf",
         "note": "The analysis of the optimal baseline derives the variance-minimising constant baseline and shows why the average reward is not optimal."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "rl-kl-regularised-reward-maximisation-closed-form-solution",
@@ -1896,7 +2096,12 @@
         "url": "https://arxiv.org/pdf/2305.18290",
         "note": "Appendix A.1 derives the optimum of the KL-constrained objective, and Section 4 turns it into the DPO loss."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "rl-performance-difference-lemma-proof",
@@ -1932,7 +2137,12 @@
         "url": "https://nanjiang.cs.illinois.edu/files/cs542f22/note1.pdf",
         "note": "States and proves the performance difference lemma and uses it to prove policy improvement."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "rl-linear-td-fixed-point-projected-bellman-two-state-example",
@@ -1979,14 +2189,19 @@
         "url": "https://nptel.ac.in/courses/106106143",
         "note": "Week 8, LSTD and LSTDQ, which cover the linear TD fixed point."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "rl-policy-improvement-theorem-proof",
     "topic": "Reinforcement learning",
     "subtopic": "Dynamic programming",
     "question": "State and prove the policy improvement theorem. If $q_\\pi(s,\\pi'(s))\\ge v_\\pi(s)$ for every state $s$, why does it follow that $v_{\\pi'}(s)\\ge v_\\pi(s)$ for every $s$? How does this justify greedy policy improvement in policy iteration?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Long",
     "nature": "Mathematical",
     "status": "done",
@@ -2026,7 +2241,12 @@
         "url": "https://ocw.mit.edu/courses/6-231-dynamic-programming-and-stochastic-control-fall-2015/resources/mit6_231f15_lec15/",
         "note": "Lecture 15, Review of Basic Theory of Discounted Problems, which covers the monotonicity and contraction properties behind policy improvement."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "rl-potential-based-reward-shaping-policy-invariance",

@@ -131,7 +131,7 @@ stop at the end of every step and pitfall.
 **Math.** Use `$...$` for inline math and `$$...$$` for display math. In JSON, every backslash is written twice:
 `\frac` becomes `"\\frac"`. Write `\\$` for a literal dollar sign. LaTeX mistakes show up as warnings in `npm run validate`.
 
-**What's in the data now.** 798 questions, all `done`, across 12 topics, from L1 to L5 in every topic. Each answer was checked against its
+**What's in the data now.** 799 questions, all `done`, across 12 topics, from L1 to L5 in every topic. Each answer was checked against its
 sources and every error found was fixed. Still, read them before you rely on them, and edit freely.
 
 ### Prefer a spreadsheet? Use CSV instead
@@ -240,7 +240,7 @@ Open https://shreyan1.github.io/ml-questions/ and check:
 
 - [ ] **Header:** the title, description, "by Shreyan Basu Ray" (links to shreyanbasuray.com) and "Last updated" with today's date.
 - [ ] **Sort:** click **Level** and the rows go L1 → L5, with ▲ beside the header. Click again for L5 → L1 (▼). Do the same for **Length** (One-liner → Long), **Nature** (Th → Mat → Th+Mat) and **Topic** (the config order, not alphabetical).
-- [ ] **Filter:** open the Level dropdown (Windows 95 style: white list, navy highlight) and pick L5 Expert. "Showing N of 798 questions" updates and the address bar shows `?level=expert`. Try the keyboard too: arrows, Enter, Escape.
+- [ ] **Filter:** open the Level dropdown (Windows 95 style: white list, navy highlight) and pick L5 Expert. "Showing N of 799 questions" updates and the address bar shows `?level=expert`. Try the keyboard too: arrows, Enter, Escape.
 - [ ] **Search:** type `jensen`. Only questions mentioning Jensen's inequality in the question, key idea or steps remain.
 - [ ] **URL state:** copy the address with a filter, sort and search, open it in a private window, and the same view appears.
 - [ ] **Topics index:** click "Deep Learning" under Topics. The table filters to it.
@@ -250,7 +250,7 @@ Open https://shreyan1.github.io/ml-questions/ and check:
 - [ ] **Random:** the tumbling dice beside "A random question" opens one. `https://shreyan1.github.io/ml-questions/random/` does the same.
 - [ ] **Promo box:** the black-and-white Machine Unlearning promo box sits beside the topics and links to machine-unlearning.shreyanbasuray.com.
 - [ ] **X:** "Share this page on X" (top) and "Share on X" (inside an answer) open X's compose box with the text and link filled in. "Follow @shreyanbr on X" opens your profile.
-- [ ] **Done:** tick a box. "You have marked 1 of 798 done" appears. Reload and it is still ticked. Tick "Hide done" and it disappears.
+- [ ] **Done:** tick a box. "You have marked 1 of 799 done" appears. Reload and it is still ticked. Tick "Hide done" and it disappears.
 - [ ] **Speed and maths:** the question list appears at once, and question #9 (SVM) shows a proper fraction in its title. In the Network tab, only `answers/foundations-0.json` loads after the page (more chunks load as you scroll), and no maths library, font or CDN file is downloaded. Opening any question is instant.
 - [ ] **NPTEL:** open the SVM question. Its reading list includes the NPTEL lecture (IIT Madras, Week 4) and an MIT OCW lecture.
 - [ ] **Share page:** open `https://shreyan1.github.io/ml-questions/q/svm-margin-derivation/`. It shows the full answer with rendered math, tags linking to filtered views, and previous/next.

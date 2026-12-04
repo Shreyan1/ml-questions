@@ -300,7 +300,12 @@
         "url": "https://nptel.ac.in/courses/106106184",
         "note": "Week 3, Lecture: Backpropagation: Computing Gradients w.r.t. the Output Units, which derives the output-layer gradient for softmax with cross-entropy."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "residual-connections",
@@ -344,7 +349,12 @@
         "url": "https://nptel.ac.in/courses/106105215",
         "note": "Week 9, Lecture: ResNet, which explains skip connections and why they ease the training of very deep networks."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "dying-relu",
@@ -380,7 +390,12 @@
         "url": "https://nptel.ac.in/courses/106106184",
         "note": "Week 8, Lecture: Better activation functions, which covers saturation and dead ReLU units and the leaky and parametric alternatives."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "learning-curves-diagnosis",
@@ -424,7 +439,12 @@
         "url": "https://nptel.ac.in/courses/106106184",
         "note": "Week 7, Lectures: Bias and Variance; Train error vs Test error, which relate training and test error curves to underfitting and overfitting."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "cross-entropy-loss-numeric",
@@ -461,7 +481,12 @@
         "url": "https://nptel.ac.in/courses/106106184",
         "note": "Week 3, Lecture: Information content, Entropy & cross entropy, which builds up cross-entropy from information content and entropy."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "backprop-computational-graph-scalar",
@@ -544,7 +569,12 @@
         "url": "https://nptel.ac.in/courses/106106184",
         "note": "Week 10, Lecture: Relation between input size, output size and filter size, which gives the output-size formula with padding and stride."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "receptive-field-stacked-convs",
@@ -625,7 +655,12 @@
         "url": "https://nptel.ac.in/courses/106106184",
         "note": "Week 7, Lecture: Dropout, which covers training-time masking and test-time scaling as an ensemble approximation."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "mse-vs-cross-entropy-classification",
@@ -670,7 +705,12 @@
         "url": "https://nptel.ac.in/courses/106106184",
         "note": "Week 3, Lecture: Output functions and loss functions, which explains why cross-entropy suits probabilistic classification outputs."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "mlp-backprop-matrix-form",
@@ -715,7 +755,12 @@
         "url": "https://nptel.ac.in/courses/106106184",
         "note": "Week 3, Lectures: Backpropagation: gradients w.r.t. output units, hidden units and parameters, which derive each layer's gradients in vector form."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "vanishing-exploding-gradients-jacobian",
@@ -760,7 +805,12 @@
         "url": "https://nptel.ac.in/courses/106105215",
         "note": "Week 8, Lecture: Vanishing and Exploding Gradient, which explains how repeated multiplication of layer derivatives shrinks or blows up gradients."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "batch-norm-forward-train-eval",
@@ -804,7 +854,12 @@
         "url": "https://nptel.ac.in/courses/106106184",
         "note": "Week 8, Lecture: Batch Normalization, which walks through the normalisation, scale and shift, and use of running statistics at test time."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "depthwise-separable-conv-cost",
@@ -843,7 +898,12 @@
         "url": "https://d2l.ai/chapter_convolutional-modern/efficient-convnets.html",
         "note": "Section 7.5.1.1 derives the same ratio 1/c_o + 1/k^2 (eq. 7.5.1) for MACs and parameters; 7.5.1.5 'Arithmetic, Accuracy, and Time' measures why wall-clock speed-up is smaller than the MAC ratio."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "label-smoothing-gradient",
@@ -882,14 +942,19 @@
         "url": "https://arxiv.org/abs/1906.02629",
         "note": "Section 3 'Implicit model calibration' (better calibrated outputs) and Section 4 'Knowledge distillation' (smoothed teachers distil worse because inter-class information is erased)."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "xavier-he-initialisation",
     "topic": "Deep learning",
     "subtopic": "Optimisation of deep networks",
     "question": "How do you derive the Xavier (Glorot) and He initialisation variances from the requirement that activation variance stays constant from layer to layer?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Long",
     "nature": "Mathematical",
     "status": "done",
@@ -927,7 +992,12 @@
         "url": "https://nptel.ac.in/courses/106106184",
         "note": "Week 8, Lecture: Better initialization strategies, which motivates variance-preserving weight initialisation."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "adamw-decoupled-weight-decay",
@@ -966,7 +1036,12 @@
         "url": "https://d2l.ai/chapter_optimization/adam.html",
         "note": "Section 9.5.3 'Decoupled Weight Decay (AdamW)': coupled L2 vs decoupled decay side by side, the decay timescale, and which parameters (biases, norm gains) are exempt."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "universal-approximation-theorem",
@@ -1009,7 +1084,12 @@
         "url": "https://nptel.ac.in/courses/106106184",
         "note": "Week 2, Lecture: Representation Power of Multilayer Network of Sigmoid Neurons, which builds the intuition for approximating arbitrary functions with a single hidden layer."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "dropout-adaptive-l2-linear",
@@ -1049,7 +1129,12 @@
         "url": "https://arxiv.org/abs/1307.1493",
         "note": "Section 2.1 'A Quadratic Approximation to the Noising Penalty': for GLMs dropout acts as an L2 penalty weighted by the curvature p_n(1-p_n) and x_nj^2, and why it favours rare but discriminative features."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "cnn-inductive-bias-translation-equivariance",
@@ -1127,7 +1212,12 @@
         "url": "https://nptel.ac.in/courses/106106184",
         "note": "Week 10, Lecture: Relation between input size, output size and filter size, which covers how padding and stride change the output size."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "transfer-learning-freeze-vs-finetune",
@@ -1168,7 +1258,12 @@
         "url": "https://nptel.ac.in/courses/106105215",
         "note": "Week 8, Lecture: Popular CNN Architecture: VGG16, Transfer Learning, which covers reusing pretrained features and fine-tuning."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "autoencoder-bottleneck-identity-trap",
@@ -1204,7 +1299,12 @@
         "url": "https://nptel.ac.in/courses/106106184",
         "note": "Week 6, Lectures: Introduction to Autoencoders; Regularization in autoencoders (Motivation), which explain why an overcomplete autoencoder can learn the identity and how regularisation prevents it."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "cnn-conv-and-pooling-hand-numerical",
@@ -1246,7 +1346,12 @@
         "url": "https://nptel.ac.in/courses/106106184",
         "note": "Week 10, Lecture: The convolution operation, which works through the sliding-filter computation on small inputs."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "one-by-one-conv-channel-projection",
@@ -1283,7 +1388,12 @@
         "url": "https://arxiv.org/abs/1312.4400",
         "note": "The original argument for 1x1 convolutions as cross-channel mixing."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "cnn-architecture-shape-flops-lenet-style",
@@ -1327,7 +1437,12 @@
         "url": "https://nptel.ac.in/courses/106106184",
         "note": "Week 10, Lecture: Relation between input size, output size and filter size, which gives the shape arithmetic needed to track sizes through a CNN."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "vgg-alexnet-resnet-densenet-evolution",
@@ -1401,7 +1516,12 @@
         "url": "https://arxiv.org/abs/1505.04597",
         "note": "Architecture section and Figure 1: the contracting and expanding paths with concatenated skip connections."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "vae-reparameterisation-trick-numerical",
@@ -1514,7 +1634,12 @@
         "url": "https://arxiv.org/abs/1511.07122",
         "note": "Dilated convolutions section: definition and exponential receptive field growth."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "conv-2d-backprop-weight-gradient",
@@ -1551,7 +1676,12 @@
         "url": "https://www.deeplearningbook.org/contents/convnets.html",
         "note": "Chapter 9: the convolution operation and its efficient computation."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "transposed-convolution-checkerboard",
@@ -1635,7 +1765,12 @@
         "url": "https://nptel.ac.in/courses/106106184",
         "note": "Week 10, Lecture: Image Classification continued (GoogLeNet and ResNet), which covers the 1x1 bottlenecks of GoogLeNet and the residual blocks of ResNet."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "densenet-vs-resnet-gradient-params",
@@ -1715,7 +1850,12 @@
         "url": "https://nptel.ac.in/courses/106106201",
         "note": "Week 6, Lecture: Variational Autoencoders: The Graphical model perspective, which covers the ELBO and the KL term between the encoder and the prior."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "gan-minimax-optimal-discriminator-js",
@@ -1759,7 +1899,12 @@
         "url": "https://nptel.ac.in/courses/106106201",
         "note": "Week 8, Lecture: Generative Adversarial Networks - The Math Behind it, which derives the optimal discriminator and what the minimax objective minimises."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "simclr-infonce-cross-entropy",
@@ -1796,7 +1941,12 @@
         "url": "https://lilianweng.github.io/posts/2021-05-31-contrastive/",
         "note": "The SimCLR and InfoNCE sections."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "gnn-message-passing-permutation-equivariance",
@@ -1875,7 +2025,12 @@
         "url": "https://nptel.ac.in/courses/106106201",
         "note": "Week 6, Lectures: Revisiting Autoencoders; Variational Autoencoders, which contrast plain autoencoders with the VAE's probabilistic latent space and ELBO."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "gan-vanishing-gradients-mode-collapse-wgan",
@@ -1912,7 +2067,12 @@
         "url": "https://lilianweng.github.io/posts/2017-08-20-gan/",
         "note": "Mode collapse and training difficulties explained."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "diffusion-forward-marginal-and-ddpm-loss",
@@ -1950,7 +2110,12 @@
         "url": "https://lilianweng.github.io/posts/2021-07-11-diffusion-models/",
         "note": "Forward diffusion section and the noise-prediction parametrisation."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "diffusion-reverse-sampling-ddpm-step",
@@ -1982,7 +2147,12 @@
         "url": "https://arxiv.org/abs/2006.11239",
         "note": "Algorithm 2 and the reverse process section: the sampling step."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "ssl-representation-collapse-solutions",
@@ -2024,7 +2194,12 @@
         "url": "https://arxiv.org/abs/2103.03230",
         "note": "Method: the redundancy reduction objective."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "gnn-oversmoothing-and-wl-expressiveness",
@@ -2061,7 +2236,12 @@
         "url": "https://arxiv.org/abs/1810.00826",
         "note": "Theory sections: GNN expressiveness bounded by the WL test."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "diffusion-ddpm-elbo-posterior-derivation",
@@ -2099,7 +2279,12 @@
         "url": "https://lilianweng.github.io/posts/2021-07-11-diffusion-models/",
         "note": "Derivation of the reverse conditional and variational bound."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "infonce-mutual-information-lower-bound",
@@ -2137,7 +2322,12 @@
         "url": "https://arxiv.org/abs/1905.06922",
         "note": "Section on InfoNCE as a multi-sample lower bound."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "gnn-1wl-expressiveness-limitation",
@@ -2174,7 +2364,12 @@
         "url": "https://arxiv.org/abs/1810.02244",
         "note": "Main theorems: equivalence with 1-WL and higher-order networks."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "mlp-layer-parameter-count",
@@ -2247,14 +2442,19 @@
         "url": "https://nptel.ac.in/courses/106106184",
         "note": "Week 2, Lectures: Linearly Separable Boolean Functions; Representation Power of a Network of Perceptrons, which show why XOR needs a hidden layer and how a small network represents it."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "relu-depth-exponential-linear-regions",
     "topic": "Deep learning",
     "subtopic": "Theory of neural networks",
     "question": "At most how many linear regions can a 1-D ReLU network with one hidden layer of $m$ units create, and how can composing $L$ hidden layers of width 2 create $2^L$ linear regions instead?",
-    "level": "Expert",
+    "level": "Advanced",
     "length": "Long",
     "nature": "Mathematical",
     "status": "done",
@@ -2286,7 +2486,12 @@
         "url": "https://arxiv.org/abs/1602.04485",
         "note": "Uses the sawtooth (tent map) composition to show that depth gives exponentially many oscillations with few units."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "backprop-two-layer-relu-mse-numeric",
@@ -2405,7 +2610,12 @@
         "url": "https://d2l.ai/chapter_multilayer-perceptrons/backprop.html",
         "note": "Matrix form of the gradients for weights and hidden activations."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "sigmoid-tanh-derivatives-zero-centred",
@@ -2480,7 +2690,12 @@
         "url": "https://nptel.ac.in/courses/106106184",
         "note": "Week 3, Lecture: Backpropagation: Computing Gradients w.r.t. the Output Units, which differentiates the softmax output with respect to the logits."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "gelu-silu-vs-relu-activations",
@@ -2517,7 +2732,12 @@
         "url": "https://arxiv.org/abs/1702.03118",
         "note": "Introduces the SiLU, $x\\sigma(x)$, and discusses its shape and derivative."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "zero-initialisation-symmetry-problem",
@@ -2629,7 +2849,12 @@
         "url": "https://arxiv.org/abs/1312.6120",
         "note": "Shows that orthogonal initial weights keep norms preserved through depth in deep linear networks."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "momentum-vs-nesterov-lookahead",
@@ -2671,7 +2896,12 @@
         "url": "https://nptel.ac.in/courses/106106184",
         "note": "Week 4, Lectures: Momentum based Gradient Descent; Nesterov Accelerated Gradient Descent, which compare the two updates and the look-ahead gradient."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "adagrad-vs-rmsprop-decay",
@@ -2713,7 +2943,12 @@
         "url": "https://nptel.ac.in/courses/106106184",
         "note": "Week 4, Lecture: Gradient Descent with Adaptive Learning Rate, which covers AdaGrad's accumulating denominator and the RMSProp fix."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "optimiser-memory-footprint-sgd-adam",
@@ -2792,7 +3027,12 @@
         "url": "https://nptel.ac.in/courses/106106184",
         "note": "Week 7, Lecture: Dataset augmentation, which covers augmentation as a regulariser for overfitting."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "l2-exclude-biases-and-norms",
@@ -2828,7 +3068,12 @@
         "url": "https://d2l.ai/chapter_linear-regression/weight-decay.html",
         "note": "How L2 regularisation shrinks the weights it is applied to."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "mc-dropout-uncertainty-and-approximation",
@@ -2870,14 +3115,19 @@
         "url": "https://nptel.ac.in/courses/106106184",
         "note": "Week 7, Lectures: Ensemble Methods; Dropout, which cover dropout as an implicit ensemble and the weight-scaling approximation at test time."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "early-stopping-implicit-l2",
     "topic": "Deep learning",
     "subtopic": "Regularisation",
     "question": "For a quadratic loss $J(w) = \\tfrac12(w - w^*)^\\top H (w - w^*)$ with symmetric positive definite Hessian $H$ (whose largest eigenvalue is $\\lambda_{\\max}(H)$), started at $w_0 = 0$ with gradient descent step size $0 < \\eta < 1/\\lambda_{\\max}(H)$, how do you show that stopping after $t$ iterations acts approximately like L2 regularisation with penalty $\\lambda \\approx \\frac{1}{\\eta t}$?",
-    "level": "Expert",
+    "level": "Advanced",
     "length": "Long",
     "nature": "Mathematical",
     "status": "done",
@@ -2903,7 +3153,12 @@
         "url": "https://www.deeplearningbook.org/contents/regularization.html",
         "note": "Section 7.8, early stopping: the quadratic-loss eigen-analysis showing that early stopping acts like L2 with $\\alpha \\approx 1/(\\eta\\tau)$."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "bias-redundant-before-batchnorm",
@@ -2976,7 +3231,12 @@
         "url": "https://nptel.ac.in/courses/106105215",
         "note": "Week 10, Lecture: Layer, Instance, Group Normalization, which contrasts the axes over which each normalisation computes its statistics."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "batch-norm-scale-invariance-and-backward",
@@ -3014,7 +3274,12 @@
         "url": "https://arxiv.org/abs/1706.05350",
         "note": "Shows that with batch norm the effective learning rate depends on the weight norm, and what L2 does then."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "bce-with-logits-numerical-stability",
@@ -3046,7 +3311,12 @@
         "url": "https://d2l.ai/chapter_linear-classification/softmax-regression-scratch.html",
         "note": "Section on the numerical stability of exponentials and the log-sum-exp trick, the same idea as the stable logit form here."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "huber-loss-vs-mse-mae",
@@ -3079,7 +3349,12 @@
         "url": "https://scikit-learn.org/stable/modules/linear_model.html",
         "note": "Section \"Huber regression\": the quadratic-then-linear loss, its threshold, and why it is robust to outliers."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "focal-loss-class-imbalance",
@@ -3111,7 +3386,12 @@
         "url": "https://arxiv.org/abs/1708.02002",
         "note": "Introduces focal loss and the $(1-p_t)^\\gamma$ factor, with the class imbalance argument and the effect of $\\gamma$."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "gradient-clipping-norm-vs-value",
@@ -3147,7 +3427,12 @@
         "url": "https://www.deeplearningbook.org/contents/optimization.html",
         "note": "Section 8.2.4, cliffs and exploding gradients, with gradient clipping."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "cosine-annealing-schedule-numeric",
@@ -3184,7 +3469,12 @@
         "url": "https://d2l.ai/chapter_optimization/lr-scheduler.html",
         "note": "Section on the cosine scheduler, with a comparison against step decay."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "learning-rate-warmup-adam-transformers",
@@ -3221,7 +3511,12 @@
         "url": "https://arxiv.org/abs/2002.04745",
         "note": "Explains why post-norm Transformers need warm-up through their gradient scale at initialisation."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "epoch-wise-double-descent-practice",
@@ -3253,14 +3548,19 @@
         "url": "https://arxiv.org/abs/1912.02292",
         "note": "Defines model-wise and epoch-wise double descent, and shows the effect of label noise and regularisation."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "gd-implicit-bias-min-norm-proof",
     "topic": "Deep learning",
     "subtopic": "Double descent and overparameterisation",
     "question": "Consider an overparameterised linear model $X w = y$ with $X \\in \\mathbb{R}^{n\\times d}$, $d > n$ and $\\operatorname{rank}(X) = n$, trained to minimise $L(w) = \\tfrac12\\lVert X w - y\\rVert_2^2$ by gradient descent from $w_0 = 0$. How do you prove that if gradient descent converges to an interpolating solution, it must converge to the unique minimum-$\\ell_2$-norm interpolator $w^* = X^\\top (X X^\\top)^{-1} y$, and what changes if $w_0 \\ne 0$?",
-    "level": "Expert",
+    "level": "Advanced",
     "length": "Long",
     "nature": "Mathematical",
     "status": "done",
@@ -3287,7 +3587,12 @@
         "url": "https://arxiv.org/abs/1611.03530",
         "note": "Section on implicit regularisation: gradient descent on an underdetermined linear system finds the minimum-norm solution."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "adam-bias-correction-two-steps-numeric",
@@ -3369,7 +3674,12 @@
         "url": "https://cs231n.github.io/neural-networks-3/",
         "note": "Section \"Gradient checks\": centred formula, relative error thresholds and common pitfalls."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "pooling-backward-max-vs-average-numeric",
@@ -3410,7 +3720,12 @@
         "url": "https://d2l.ai/chapter_convolutional-neural-networks/pooling.html",
         "note": "Max and average pooling with small worked examples."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "stacked-linear-layers-collapse-numeric",

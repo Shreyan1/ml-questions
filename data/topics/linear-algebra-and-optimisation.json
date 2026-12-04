@@ -342,7 +342,12 @@
         "url": "https://web.stanford.edu/~boyd/cvxbook/",
         "note": "Free PDF. Chapter 3, Convex functions (second-order conditions)."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "covariance-matrix-psd",
@@ -380,7 +385,12 @@
         "url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-25-symmetric-matrices-and-positive-definiteness/",
         "note": "Lecture 25: Symmetric matrices and positive definiteness, which covers why matrices of the form A^T A are positive semidefinite."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "matrix-calculus-quadratic-form",
@@ -539,7 +549,12 @@
         "url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-29-singular-value-decomposition/",
         "note": "Lecture 29: Singular value decomposition, which works through the SVD with the link to A^T A and its eigenvectors."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "adam-bias-correction",
@@ -583,14 +598,19 @@
         "url": "https://nptel.ac.in/courses/106106184",
         "note": "Week 4: Gradient Descent with Adaptive Learning Rate and Bias Correction in Adam, which derive the Adam update and why its moving averages need correcting."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "kkt-conditions-worked",
     "topic": "Linear algebra and optimisation",
     "subtopic": "Constrained optimisation",
     "question": "How do you solve $\\min_{x,y}\\,(x-2)^2+(y-2)^2$ subject to $x+y\\le2$ using the KKT conditions, and what does each condition mean?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Medium",
     "nature": "Mathematical",
     "status": "done",
@@ -623,7 +643,12 @@
         "url": "https://nptel.ac.in/courses/111104068",
         "note": "Lectures 1-42 (the series is not split by topic), which cover Lagrangian duality and the KKT conditions in a full lecture course."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "newton-vs-gradient-descent",
@@ -663,7 +688,12 @@
         "url": "https://www.deeplearningbook.org/contents/optimization.html",
         "note": "Section 8.6.1, Newton's Method: why Newton is attracted to saddle points and too costly for large networks; Sections 8.6.2–8.6.3 cover conjugate gradients and BFGS."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "sgd-batch-size-noise",
@@ -702,7 +732,12 @@
         "url": "https://arxiv.org/abs/1812.06162",
         "note": "Section 2, Theory and Predictions for the Gradient Noise Scale: the Σ/B covariance and the critical batch size."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "gd-convergence-rate-smooth-convex",
@@ -742,7 +777,12 @@
         "url": "https://arxiv.org/abs/1405.4980",
         "note": "Section 3.2 (Theorem 3.3, smooth convex rate), 3.5 (lower bounds) and 3.7 (Nesterov's acceleration, O(1/t²))."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "linear-independence-span-rank",
@@ -784,7 +824,12 @@
         "url": "https://nptel.ac.in/courses/111104137",
         "note": "Week 4 and Week 5: Linear Combination, Linear Independence and Dependence, Basis of a Finite Dimensional Vector Space and Fundamental Spaces associated with a Matrix, which cover span, independence and rank."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "orthogonal-matrix-geometry",
@@ -866,7 +911,12 @@
         "url": "https://nptel.ac.in/courses/111104137",
         "note": "Week 5: Fundamental Spaces associated with a Matrix and Rank-Nullity Theorem, which explain the null space and what it means for Ax = b."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "positive-definite-matrix-intuition",
@@ -949,7 +999,12 @@
         "url": "https://nptel.ac.in/courses/111104137",
         "note": "Week 5: Rank-Nullity Theorem, which gives the dimension count used in this problem."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "linear-system-parameter-consistency",
@@ -992,7 +1047,12 @@
         "url": "https://nptel.ac.in/courses/111104137",
         "note": "Week 3: Rank of a matrix and Solution Set of a System of Linear Equations, which give the rank conditions for unique, infinite or no solutions."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "trace-determinant-eigenvalue-gate",
@@ -1034,7 +1094,12 @@
         "url": "https://nptel.ac.in/courses/111104137",
         "note": "Week 10: Results on Eigenvalues and Eigenvectors, which cover the relationships between eigenvalues, trace and determinant."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "eigenvalues-eigenvectors-worked-2x2",
@@ -1077,7 +1142,12 @@
         "url": "https://nptel.ac.in/courses/111104137",
         "note": "Week 10 and Week 11: Examples and Introduction to Eigenvalues and Eigenvectors and Diagonalizability, which compute eigenpairs and use them for powers of a matrix."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "matrix-norms-computation",
@@ -1157,7 +1227,12 @@
         "url": "https://nptel.ac.in/courses/111104137",
         "note": "Week 2: LU Decomposition - Simplest Form, which builds L and U through elimination."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "gram-schmidt-qr-worked",
@@ -1200,7 +1275,12 @@
         "url": "https://nptel.ac.in/courses/111104137",
         "note": "Week 9: Gram-Schmidt Orthonormalization Process and Examples and Applications on QR-decomposition, which work through the process and the resulting QR factors."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "projection-matrix-idempotent-properties",
@@ -1243,7 +1323,12 @@
         "url": "https://nptel.ac.in/courses/111104137",
         "note": "Week 9: Orthogonal Projections, which covers projection onto a subspace and its matrix."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "symmetric-positive-definite-sylvester-cholesky",
@@ -1286,7 +1371,12 @@
         "url": "https://nptel.ac.in/courses/111104137",
         "note": "Week 12: Quadratic Forms and Sylvester's Law of Inertia, which cover testing when a symmetric matrix is positive definite."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "quadratic-form-classification-eigenvalues",
@@ -1329,7 +1419,12 @@
         "url": "https://nptel.ac.in/courses/111104137",
         "note": "Week 12: Quadratic Forms, which classifies a form by diagonalising its symmetric matrix and reading off the eigenvalue signs."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "diagonalisation-condition-powers",
@@ -1372,7 +1467,12 @@
         "url": "https://nptel.ac.in/courses/111104137",
         "note": "Week 11: Diagonalizability, which gives the conditions for diagonalisability and how repeated eigenvalues can break it."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "moore-penrose-pseudoinverse-worked",
@@ -1410,7 +1510,12 @@
         "url": "https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/pages/positive-definite-matrices-and-applications/left-and-right-inverses-pseudoinverse/",
         "note": "Strang's lecture on $A^+$ via the SVD."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "matrix-calculus-logdet-trace",
@@ -1448,7 +1553,12 @@
         "url": "https://mml-book.github.io/book/mml-book.pdf",
         "note": "Section 5.5 (useful identities for computing gradients), including trace and determinant derivatives."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "condition-number-ill-conditioned-system",
@@ -1486,14 +1596,19 @@
         "url": "https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/pages/positive-definite-matrices-and-applications/singular-value-decomposition/",
         "note": "The SVD that gives singular values $\\sigma_1$ and $\\sigma_n$."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "symmetric-matrix-spectral-theorem-proof",
     "topic": "Linear algebra and optimisation",
     "subtopic": "Symmetric matrices",
     "question": "How do you prove that every real symmetric matrix $A \\in \\mathbb{R}^{n \\times n}$ has only real eigenvalues and that eigenvectors corresponding to distinct eigenvalues are orthogonal?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Medium",
     "nature": "Mathematical",
     "status": "done",
@@ -1529,14 +1644,19 @@
         "url": "https://nptel.ac.in/courses/111104137",
         "note": "Week 11: Spectral Theorem for Hermitian Matrices, which proves real eigenvalues and orthogonal eigenvectors for symmetric (Hermitian) matrices."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "rank-inequalities-and-product-proof",
     "topic": "Linear algebra and optimisation",
     "subtopic": "Vector spaces and rank",
     "question": "Why does $\\operatorname{rank}(AB) \\le \\min(\\operatorname{rank}(A), \\operatorname{rank}(B))$ hold, why is $\\operatorname{rank}(A^\\top A) = \\operatorname{rank}(A)$ for every real matrix $A$, and what does this imply for the consistency of the normal equations $A^\\top A x = A^\\top b$?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Medium",
     "nature": "Both",
     "status": "done",
@@ -1572,7 +1692,12 @@
         "url": "https://nptel.ac.in/courses/111104137",
         "note": "Week 3 and Week 5: Rank of a matrix, Rank-Nullity Theorem and Fundamental Theorem of Linear Algebra, which give the tools for the rank inequalities."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "ridge-conditioning-and-eigenvalues",
@@ -1610,7 +1735,12 @@
         "url": "https://nptel.ac.in/courses/106106139",
         "note": "Week 2: Shrinkage Methods, which cover ridge regression and how the penalty shifts the eigenvalues of the normal equations."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "matrix-calculus-bilinear-and-chain-rule",
@@ -1648,14 +1778,19 @@
         "url": "https://explained.ai/matrix-calculus/",
         "note": "Sections on the Jacobian and the vector chain rule, with careful dimension tracking."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "four-fundamental-subspaces-svd",
     "topic": "Linear algebra and optimisation",
     "subtopic": "SVD and subspaces",
     "question": "What are the four fundamental subspaces of a matrix $A \\in \\mathbb{R}^{m \\times n}$ of rank $r$, how do they pair up as orthogonal complements, and how does the SVD $A = U\\Sigma V^\\top$ give an orthonormal basis for every one of them?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Medium",
     "nature": "Both",
     "status": "done",
@@ -1691,7 +1826,12 @@
         "url": "https://nptel.ac.in/courses/111104137",
         "note": "Week 5: Fundamental Spaces associated with a Matrix and Fundamental Theorem of Linear Algebra, which cover the four subspaces and their orthogonal pairing."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "rayleigh-quotient-courant-fischer",
@@ -1730,7 +1870,12 @@
         "url": "https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf",
         "note": "Appendix A.5.2 (symmetric eigenvalue decomposition), including the variational characterisation."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "eckart-young-mirsky-spectral-norm",
@@ -1769,7 +1914,12 @@
         "url": "https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/pages/positive-definite-matrices-and-applications/singular-value-decomposition/",
         "note": "The SVD as a sum of rank-one pieces, the form used in the proof."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "determinant-schur-complement-matrix-determinant-lemma",
@@ -1803,7 +1953,12 @@
         "url": "https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf",
         "note": "Appendix A.5.5 (Schur complement), with the block determinant formula."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "convex-set-vs-convex-function",
@@ -2085,7 +2240,12 @@
         "url": "https://nptel.ac.in/courses/106106184",
         "note": "Week 4: Momentum based Gradient Descent and Nesterov Accelerated Gradient Descent, which give the update rules and worked behaviour."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "rmsprop-worked-update",
@@ -2123,7 +2283,12 @@
         "url": "https://nptel.ac.in/courses/106106184",
         "note": "Week 4: Gradient Descent with Adaptive Learning Rate, which covers AdaGrad, RMSProp and why the step size must not shrink to nothing."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "hessian-convexity-eigenvalues-2d",
@@ -2203,7 +2368,12 @@
         "url": "https://cs229.stanford.edu/section/cs229-cvxopt.pdf",
         "note": "Section on the Lagrangian and equality constraints."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "convex-operations-preserving-convexity",
@@ -2240,7 +2410,12 @@
         "url": "https://nptel.ac.in/courses/111104068",
         "note": "Lectures 1-42 (the series is not split by topic), which cover operations that preserve convexity in a full lecture course."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "first-and-second-order-convexity-conditions",
@@ -2283,7 +2458,12 @@
         "url": "https://nptel.ac.in/courses/111104068",
         "note": "Lectures 1-42 (the series is not split by topic), which cover first-order and second-order characterisations of convex functions in a full lecture course."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "backtracking-armijo-line-search",
@@ -2396,7 +2576,12 @@
         "url": "https://web.stanford.edu/class/ee364b/lectures/subgrad_method_notes.pdf",
         "note": "Definition of subgradients, the subdifferential of the absolute value, and step-size rules."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "lagrangian-dual-and-weak-duality",
@@ -2439,7 +2624,12 @@
         "url": "https://nptel.ac.in/courses/111104068",
         "note": "Lectures 1-42 (the series is not split by topic), which cover the Lagrange dual function and weak duality in a full lecture course."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "learning-rate-schedules-step-cosine-invsqrt",
@@ -2480,7 +2670,12 @@
         "url": "https://d2l.ai/chapter_optimization/sgd.html",
         "note": "Why stochastic gradients are unbiased, how the noise behaves, and how the learning rate is decayed."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "hessian-classify-critical-points",
@@ -2525,7 +2720,7 @@
     "topic": "Linear algebra and optimisation",
     "subtopic": "Duality",
     "question": "What is strong duality, what does Slater's condition state, and how do you derive the Lagrange dual of $\\min_{x \\in \\mathbb{R}^2} x_1^2 + x_2^2$ subject to $x_1 + x_2 \\ge 2$ and verify that the duality gap is zero?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Long",
     "nature": "Mathematical",
     "status": "done",
@@ -2557,7 +2752,12 @@
         "url": "https://nptel.ac.in/courses/111104068",
         "note": "Lectures 1-42 (the series is not split by topic), which cover strong duality and Slater's condition in a full lecture course."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "bfgs-secant-equation-update",
@@ -2589,14 +2789,19 @@
         "url": "https://probml.github.io/pml-book/book1.html",
         "note": "Section 8.3: second-order methods, including the secant equation, BFGS and L-BFGS; the free PDF is linked from the book page."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "kkt-two-constraints-active-set",
     "topic": "Linear algebra and optimisation",
     "subtopic": "Constrained optimisation",
     "question": "Solve $\\min_{x, y} (x - 3)^2 + (y - 2)^2$ subject to $x + y \\le 2$ and $y \\ge 0$ using the KKT conditions. Which constraint is active at the optimum, and why does the unconstrained minimum fail?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Long",
     "nature": "Mathematical",
     "status": "done",
@@ -2633,7 +2838,12 @@
         "url": "https://nptel.ac.in/courses/111104068",
         "note": "Lectures 1-42 (the series is not split by topic), which cover the KKT conditions with several inequality constraints in a full lecture course."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "escaping-saddle-points-gd",
@@ -2670,7 +2880,12 @@
         "url": "https://arxiv.org/abs/1503.02101",
         "note": "Sections 1 to 3: noisy SGD escaping strict saddles in polynomial time."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "feature-scaling-condition-number-gd",
@@ -2707,7 +2922,12 @@
         "url": "https://d2l.ai/chapter_optimization/gd.html",
         "note": "Worked one-dimensional gradient descent, the effect of the learning rate, and multivariate descent and preconditioning."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "gd-strongly-convex-linear-rate-proof",
@@ -2746,7 +2966,12 @@
         "url": "https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf",
         "note": "Section 9.3: convergence of gradient descent for strongly convex functions."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "sgd-convergence-rate-convex-proof",
@@ -2780,7 +3005,12 @@
         "url": "https://arxiv.org/abs/1405.4980",
         "note": "Section 6.1: stochastic gradient descent and its O(1/sqrt(t)) rate for convex functions."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "kkt-sufficiency-convex-strong-duality-proof",
@@ -2818,7 +3048,12 @@
         "url": "https://nptel.ac.in/courses/111104068",
         "note": "Lectures 1-42 (the series is not split by topic), which cover KKT conditions and strong duality for convex problems in a full lecture course."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "power-iteration-dominant-eigenvector-worked",
@@ -2871,8 +3106,8 @@
         "Here $A$ is $2\\times3$ with rank 2, so $Ax=b$ has infinitely many solutions (a line, since the null space has dimension $3-2=1$). We want $\\min\\tfrac12\\|x\\|^2$ subject to $Ax=b$.",
         "Form the Lagrangian $\\mathcal L=\\tfrac12x^\\top x+\\lambda^\\top(b-Ax)$, where $\\lambda$ is the vector of multipliers. Setting $\\nabla_x\\mathcal L=x-A^\\top\\lambda=0$ gives $x=A^\\top\\lambda$.",
         "Substitute into the constraint: $AA^\\top\\lambda=b$, so $\\lambda=(AA^\\top)^{-1}b$ and $x^\\star=A^\\top(AA^\\top)^{-1}b$. $AA^\\top$ is invertible because $A$ has full row rank.",
-        "Compute: $AA^\\top=\\begin{pmatrix}2&1\\\\1&2\\end{pmatrix}$ with inverse $\\frac13\\begin{pmatrix}2&-1\\\\-1&2\\end{pmatrix}$. Then $\\lambda=\\frac13(4-2,\\,-2+4)=(\\tfrac23,\\tfrac23)$, and $x^\\star=A^\\top\\lambda=(\\tfrac23,;\\tfrac23+\\tfrac23,;\\tfrac23)=(\\tfrac23,\\tfrac43,\\tfrac23)$.",
-        "Check: $Ax^\\star=(\\tfrac23+\\tfrac43,;\\tfrac43+\\tfrac23)=(2,2)$. The norm squared is $\\tfrac49+\\tfrac{16}9+\\tfrac49=\\tfrac83$. Another solution, $(2,0,2)$, has norm squared 8, which is larger.",
+        "Compute: $AA^\\top=\\begin{pmatrix}2&1\\\\1&2\\end{pmatrix}$ with inverse $\\frac13\\begin{pmatrix}2&-1\\\\-1&2\\end{pmatrix}$. Then $\\lambda=\\frac13(4-2,\\,-2+4)=(\\tfrac23,\\tfrac23)$, and $x^\\star=A^\\top\\lambda=(\\tfrac23,\\,\\tfrac23+\\tfrac23,\\,\\tfrac23)=(\\tfrac23,\\tfrac43,\\tfrac23)$.",
+        "Check: $Ax^\\star=(\\tfrac23+\\tfrac43,\\,\\tfrac43+\\tfrac23)=(2,2)$. The norm squared is $\\tfrac49+\\tfrac{16}9+\\tfrac49=\\tfrac83$. Another solution, $(2,0,2)$, has norm squared 8, which is larger.",
         "Null-space check: the null space is spanned by $(1,-1,1)$, and every solution is $x^\\star+t(1,-1,1)$ with $\\|x\\|^2=\\tfrac83+3t^2$, since $x^\\star\\cdot(1,-1,1)=0$. So $t=0$ is the minimum. This is the solution gradient descent finds from $x_0=0$, and the ridge solution as $\\lambda\\to0$."
       ],
       "pitfalls": [
@@ -2888,7 +3123,12 @@
         "url": "https://web.stanford.edu/~boyd/vmls/vmls.pdf",
         "note": "Chapter 16 on constrained least squares, which covers the least-norm solution of underdetermined equations."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "conjugate-gradient-two-dimensional-worked",
@@ -2904,11 +3144,11 @@
       "key_idea": "Conjugate gradient uses search directions with $d_i^\\top Ad_j=0$ ($i\\ne j$), so each step fully removes the error along one direction. In $n$ dimensions it terminates in at most $n$ steps (exact arithmetic).",
       "steps": [
         "Start: the residual is $r_0=b-Ax_0=(1,2)$, the same as the negative gradient, and the first direction is $d_0=r_0=(1,2)$.",
-        "Step 1: $Ad_0=(4+2,;1+6)=(6,7)$, $d_0^\\top Ad_0=6+14=20$, $r_0^\\top r_0=5$. The step size is $\\alpha_0=\\frac{r_0^\\top r_0}{d_0^\\top Ad_0}=\\frac5{20}=\\frac14$. Then $x_1=\\tfrac14(1,2)=(0.25,0.5)$ and $r_1=r_0-\\alpha_0Ad_0=(1-1.5,;2-1.75)=(-0.5,0.25)$.",
-        "Make the next direction conjugate: $\\beta_0=\\frac{r_1^\\top r_1}{r_0^\\top r_0}=\\frac{0.3125}{5}=0.0625$, so $d_1=r_1+\\beta_0d_0=(-0.4375,;0.375)=(-\\tfrac7{16},\\tfrac38)$.",
+        "Step 1: $Ad_0=(4+2,\\,1+6)=(6,7)$, $d_0^\\top Ad_0=6+14=20$, $r_0^\\top r_0=5$. The step size is $\\alpha_0=\\frac{r_0^\\top r_0}{d_0^\\top Ad_0}=\\frac5{20}=\\frac14$. Then $x_1=\\tfrac14(1,2)=(0.25,0.5)$ and $r_1=r_0-\\alpha_0Ad_0=(1-1.5,\\,2-1.75)=(-0.5,0.25)$.",
+        "Make the next direction conjugate: $\\beta_0=\\frac{r_1^\\top r_1}{r_0^\\top r_0}=\\frac{0.3125}{5}=0.0625$, so $d_1=r_1+\\beta_0d_0=(-0.4375,\\,0.375)=(-\\tfrac7{16},\\tfrac38)$.",
         "Check conjugacy: $d_1^\\top Ad_0=(-\\tfrac7{16})(6)+\\tfrac38(7)=-\\tfrac{42}{16}+\\tfrac{42}{16}=0$.",
         "Step 2: $d_1^\\top Ad_1=\\tfrac{55}{64}$ and $r_1^\\top r_1=\\tfrac5{16}$, so $\\alpha_1=\\frac{5/16}{55/64}=\\frac4{11}$. Then $x_2=(0.25,0.5)+\\frac4{11}(-\\tfrac7{16},\\tfrac38)=(\\tfrac1{11},\\tfrac7{11})$.",
-        "Check: $Ax_2=(\\tfrac4{11}+\\tfrac7{11},;\\tfrac1{11}+\\tfrac{21}{11})=(1,2)=b$. So $r_2=0$ and $x_2$ is the exact minimiser. Steepest descent with exact line search would zig-zag and not finish in two steps.",
+        "Check: $Ax_2=(\\tfrac4{11}+\\tfrac7{11},\\,\\tfrac1{11}+\\tfrac{21}{11})=(1,2)=b$. So $r_2=0$ and $x_2$ is the exact minimiser. Steepest descent with exact line search would zig-zag and not finish in two steps.",
         "Why: the $n$ conjugate directions form a basis, so $x^\\star-x_0=\\sum_i c_id_i$. Each step fixes one coefficient exactly, and later steps do not undo it. For large problems we stop early, and the error falls like $\\left(\\frac{\\sqrt\\kappa-1}{\\sqrt\\kappa+1}\\right)^k$, where $\\kappa$ is the condition number."
       ],
       "pitfalls": [
@@ -2924,7 +3164,12 @@
         "url": "https://www.cs.cmu.edu/~quake-papers/painless-conjugate-gradient.pdf",
         "note": "Sections 7 to 9 derive conjugate directions and the CG recurrences, with a two-dimensional picture of why it terminates."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "sherman-morrison-rank-one-update-inverse",
@@ -2960,7 +3205,12 @@
         "url": "https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf",
         "note": "Appendix C.4 covers the matrix inversion lemma and why low-rank updates are cheap."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "steepest-descent-direction-derivation",

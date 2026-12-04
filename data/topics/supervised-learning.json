@@ -220,7 +220,12 @@
         "url": "https://nptel.ac.in/courses/106106139",
         "note": "Week 7, Ensemble Methods: lectures on bagging, committee machines and boosting."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "hinge-loss-plain-idea",
@@ -345,7 +350,12 @@
         "url": "https://nptel.ac.in/courses/106106139",
         "note": "Week 8, Random Forests I, which explains how decorrelating the trees reduces the variance of the average."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "svm-role-of-c",
@@ -430,7 +440,12 @@
         "url": "https://imbalanced-learn.org/stable/common_pitfalls.html",
         "note": "Section 'Data leakage': why resampling (random oversampling/SMOTE) must happen inside the training folds via a pipeline, not before the split."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "logistic-regression-decision-boundary",
@@ -472,7 +487,12 @@
         "url": "https://nptel.ac.in/courses/106106139",
         "note": "Week 3, Logistic Regression, which covers the sigmoid model and its linear decision boundary."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "naive-bayes-hand-computation",
@@ -517,7 +537,12 @@
         "url": "https://nptel.ac.in/courses/106106139",
         "note": "Week 8, Naive Bayes, which covers the conditional-independence assumption and how to compute class posteriors."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "decision-tree-information-gain",
@@ -604,7 +629,12 @@
         "url": "https://nptel.ac.in/courses/106106139",
         "note": "Week 4, Hingle Loss formulation of SVM Objective, which writes the SVM as hinge-loss minimisation."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "linear-regression-normal-equations",
@@ -649,7 +679,12 @@
         "url": "https://nptel.ac.in/courses/106106139",
         "note": "Week 2, Linear Regression and Multivariate Regression, which derive the least-squares solution and the normal equations."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "ridge-regression-shrinkage",
@@ -693,7 +728,12 @@
         "url": "https://nptel.ac.in/courses/106106139",
         "note": "Week 2, Shrinkage Methods, which covers ridge regression and how it shrinks coefficients."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "lasso-soft-thresholding",
@@ -737,7 +777,12 @@
         "url": "https://nptel.ac.in/courses/106106139",
         "note": "Week 2, Shrinkage Methods, which covers the lasso and why the L1 penalty gives sparse coefficients."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "kernel-trick-mercer",
@@ -781,7 +826,12 @@
         "url": "https://cs229.stanford.edu/main_notes.pdf",
         "note": "Free PDF. Section 5.4 (Properties of kernels), pp. 54-59: the explicit feature map of (x^T z + c)^2 and Mercer's theorem as the PSD-Gram-matrix condition."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "svr-epsilon-tube-support-vectors",
@@ -868,7 +918,12 @@
         "url": "https://www.deeplearningbook.org/contents/regularization.html",
         "note": "Free online. Section 7.11 (Bagging and Other Ensemble Methods): the expected squared error of an ensemble average with error variance v and covariance c, (1/k)v + ((k-1)/k)c. Fully correlated errors give no gain; uncorrelated errors shrink as 1/k."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "decision-tree-1d-depth-bounds",
@@ -909,7 +964,12 @@
         "url": "https://hastie.su.domains/ElemStatLearn/",
         "note": "Free PDF. Section 9.2.2 (Regression Trees), pp. 307-308: tree size as the complexity parameter and cost-complexity pruning, i.e. when and why a fully grown tree needs regularising."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "adaboost-weak-learner-rejection",
@@ -955,7 +1015,12 @@
         "url": "https://nptel.ac.in/courses/106106139",
         "note": "Week 7, Ensemble Methods - Boosting, which covers the AdaBoost algorithm and its weighting of weak learners."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "linear-svm-ensemble-diversity",
@@ -994,7 +1059,12 @@
         "url": "https://www.cs.cornell.edu/courses/cs4780/2018fa/lectures/lecturenote18.html",
         "note": "Bagging as variance reduction through bootstrap samples, with the argument for why averaging helps only when the classifiers are not identical."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "l1-regularised-svm",
@@ -1033,7 +1103,12 @@
         "url": "https://minds.wisc.edu/handle/1793/66043",
         "note": "Free tech report (journal version in Operations Research Letters, 1999). Theorem 2.2 (Section 2) gives the distance from a point to a plane under an arbitrary norm as |w^T x - gamma| / ||w||_dual. So minimising ||w||_1 maximises the l_infinity-distance margin."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "gradient-boosting-functional-gradient",
@@ -1079,7 +1154,12 @@
         "url": "https://nptel.ac.in/courses/106106139",
         "note": "Week 8, Gradient Boosting, which covers fitting each learner to the negative gradient of the loss."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "svm-leave-one-out-bound",
@@ -1118,7 +1198,12 @@
         "url": "https://cs229.stanford.edu/main_notes.pdf",
         "note": "Free PDF. Sections 6.5-6.6 (Lagrange duality; Optimal margin classifiers: the dual form), pp. 66-73: the KKT conditions and complementary slackness (alpha_i > 0 only for points with functional margin 1) that the proof relies on."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "bayes-classifier-minimum-error-rule",
@@ -1195,7 +1280,12 @@
         "url": "https://cs229.stanford.edu/notes2022fall/main_notes.pdf",
         "note": "Section 4.1.3, \"GDA and logistic regression\", and the start of Chapter 4 on generative learning algorithms."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "knn-choice-of-k-bias-variance",
@@ -1238,7 +1328,12 @@
         "url": "https://nptel.ac.in/courses/106105152",
         "note": "Week 3, k-Nearest Neighbour, which covers the nearest-neighbour rule and how the choice of k shapes the decision boundary."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "kernel-density-estimate-intuition",
@@ -1282,7 +1377,12 @@
         "url": "https://nptel.ac.in/courses/117108048",
         "note": "Module 5, Nonparametric estimation and Parzen windows, which covers kernel density estimates and the window width."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "bayes-threshold-one-dimensional-gaussians",
@@ -1360,7 +1460,12 @@
         "url": "https://nptel.ac.in/courses/117108048",
         "note": "Module 2, The Bayes Classifier for minimizing Risk, which covers the minimum-risk rule with a general loss matrix."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "reject-option-chow-rule-numerical",
@@ -1394,7 +1499,12 @@
         "url": "https://www.microsoft.com/en-us/research/wp-content/uploads/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf",
         "note": "Section 1.5.3, \"The reject option\" (p. 42): rejecting when the largest posterior falls below a threshold $\\theta$."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "knn-hand-classification-varying-k",
@@ -1523,7 +1633,12 @@
         "url": "https://nptel.ac.in/courses/117108048",
         "note": "Module 5, Nonparametric estimation and Parzen windows, which covers the window-based density estimate used in the calculation."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "lda-two-class-numerical-boundary",
@@ -1569,7 +1684,12 @@
         "url": "https://nptel.ac.in/courses/106106139",
         "note": "Week 3, Linear Discriminant Analysis I to III, which covers fitting LDA and its linear boundary."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "fisher-criterion-two-class-derivation",
@@ -1610,7 +1730,12 @@
         "url": "https://nptel.ac.in/courses/117108048",
         "note": "Module 6, Fisher Linear Discriminant, which derives the Fisher criterion and its optimal direction."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "gda-shared-covariance-gives-logistic-posterior",
@@ -1650,7 +1775,12 @@
         "url": "https://www.microsoft.com/en-us/research/wp-content/uploads/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf",
         "note": "Section 4.2.1, \"Continuous inputs\" (p. 198): the same result written with $\\sigma(w^\\top x+w_0)$."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "qda-one-dimensional-two-boundaries",
@@ -1690,7 +1820,12 @@
         "url": "https://scikit-learn.org/stable/modules/lda_qda.html",
         "note": "Section 1.2.2.1, \"QDA\": the QDA discriminant, with a figure showing curved boundaries."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "gaussian-naive-bayes-two-feature-numerical",
@@ -1775,7 +1910,12 @@
         "url": "https://www.microsoft.com/en-us/research/wp-content/uploads/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf",
         "note": "Section 1.4, \"The curse of dimensionality\" (p. 33): volume growth in high dimensions."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "multiple-discriminant-analysis-rank-and-dimensions",
@@ -1814,7 +1954,12 @@
         "url": "https://nptel.ac.in/courses/117108048",
         "note": "Module 6, Fisher Linear Discriminant and linear discriminant functions for the multi-class case, which cover the multi-class extension."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "gda-maximum-likelihood-estimates-derivation",
@@ -1854,7 +1999,12 @@
         "url": "https://www.microsoft.com/en-us/research/wp-content/uploads/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf",
         "note": "Section 4.2.2, \"Maximum likelihood solution\" (p. 200): the same derivation for $K$ classes."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "kde-bias-variance-optimal-bandwidth",
@@ -1896,7 +2046,12 @@
         "url": "https://stat.cmu.edu/~siva/teaching/700/lec20.pdf",
         "note": "CMU 36-700 lecture 20: the same derivation in a slightly different order, with the Taylor expansion shown."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "nearest-neighbour-asymptotic-error-cover-hart",
@@ -1942,7 +2097,12 @@
         "url": "https://nptel.ac.in/courses/117108048",
         "note": "Module 5, nearest neighbour methods, which covers the nearest-neighbour rule and how its error compares with the Bayes error."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "lda-versus-logistic-regression-sample-efficiency",
@@ -1959,7 +2119,7 @@
       "steps": [
         "Same form: if the classes are Gaussians with a shared covariance, the log-odds is exactly linear. Logistic regression fits $w,b$ directly, while LDA fits means and covariance and computes $w,b$ from them.",
         "Small $n$, Gaussian assumption true: LDA estimates $\\mu_0,\\mu_1,\\Sigma$ by simple averages. It uses information about $p(x)$ that logistic regression ignores, and has lower variance. Ng and Jordan (2001) proved this for naive Bayes (Gaussian with a diagonal covariance) versus logistic regression in $n$ features: the generative model gets close to its own asymptotic error after $O(\\log n)$ examples, whereas logistic regression needs order $n$. Their result is for the diagonal-covariance case; with a full covariance, $\\Sigma$ is singular unless there are about $d$ or more points, so full LDA has no such advantage.",
-        "Large $n$, Gaussian assumption false: logistic regression makes no assumption about $p(x\\mid y)$ and converges to the best linear boundary, so its asymptotic error is lower or equal. LDA is biased, because its fitted means and covariance are tied to the wrong model.",
+        "Large $n$, Gaussian assumption false: logistic regression makes no assumption about $p(x\\mid y)$ and converges to the linear model that is best in log-loss, so its asymptotic error is usually lower or equal. LDA is biased, because its fitted means and covariance are tied to the wrong model.",
         "Outliers and heavy tails: LDA's means and covariance are sensitive, so it can be badly shifted, while logistic regression downweights points far from the boundary.",
         "Other cases: logistic regression handles binary and categorical features more naturally. LDA copes with perfectly separable data, where logistic regression's weights diverge without regularisation.",
         "In practice they often give almost the same boundary; the better choice is settled by cross-validation."
@@ -1982,14 +2142,19 @@
         "url": "https://cs229.stanford.edu/notes2022fall/main_notes.pdf",
         "note": "Section 4.1.3, \"Discussion: GDA and logistic regression\": when each model is the better choice."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "naive-bayes-bernoulli-linear-log-odds",
     "topic": "Supervised learning",
     "subtopic": "Naive Bayes",
     "question": "Show that a naive Bayes classifier with two classes and binary features is a linear classifier in $x$, and give its weights. For $P(y=1)=0.5$, $P(x_1=1\\mid y=1)=0.8$, $P(x_1=1\\mid y=0)=0.2$, $P(x_2=1\\mid y=1)=0.6$, $P(x_2=1\\mid y=0)=0.3$, find the log-odds for $x=(1,0)$ and $x=(1,1)$. What goes wrong if feature 2 is copied twice?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Long",
     "nature": "Both",
     "status": "done",
@@ -2023,7 +2188,12 @@
         "url": "https://www.cs.cornell.edu/courses/cs4780/2018fa/lectures/lecturenote05.html",
         "note": "Cornell CS4780 lecture note 5: naive Bayes as a linear classifier, via the log-odds."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "knn-consistency-conditions-on-k",
@@ -2057,14 +2227,19 @@
         "url": "https://arxiv.org/abs/1407.0067",
         "note": "Chaudhuri and Dasgupta: the introduction and background discuss universal consistency of k-NN (Stone’s theorem), and the paper then gives finite-sample rates."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "bayes-error-gaussian-mahalanobis-distance",
     "topic": "Supervised learning",
     "subtopic": "Bayes error",
     "question": "Two classes have densities $N(\\mu_0,\\Sigma)$ and $N(\\mu_1,\\Sigma)$ with equal priors. Show that the Bayes error is $\\Phi(-\\Delta/2)$, where $\\Delta^2=(\\mu_1-\\mu_0)^\\top\\Sigma^{-1}(\\mu_1-\\mu_0)$ and $\\Phi$ is the standard normal cdf. What is its value for $\\mu_0=(0,0)$, $\\mu_1=(2,2)$, $\\Sigma=\\begin{pmatrix}1&0.5\\\\0.5&1\\end{pmatrix}$, and how does it compare with the Bhattacharyya bound?",
-    "level": "Expert",
+    "level": "Advanced",
     "length": "Long",
     "nature": "Mathematical",
     "status": "done",
@@ -2098,14 +2273,19 @@
         "url": "https://nptel.ac.in/courses/117108048",
         "note": "Module 2, Estimating Bayes Error, which covers computing the Bayes error for Gaussian class densities."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "fisher-multiclass-generalised-eigenproblem-derivation",
     "topic": "Supervised learning",
     "subtopic": "Fisher discriminant analysis",
     "question": "Derive why the directions that maximise the multi-class Fisher criterion are the leading eigenvectors of $S_W^{-1}S_B$. Start with a single direction $w$ and maximise $\\frac{w^\\top S_Bw}{w^\\top S_Ww}$. How do you show that for two classes the result reduces to $w\\propto S_W^{-1}(m_1-m_0)$?",
-    "level": "Expert",
+    "level": "Advanced",
     "length": "Long",
     "nature": "Mathematical",
     "status": "done",
@@ -2144,7 +2324,12 @@
         "url": "https://nptel.ac.in/courses/117108048",
         "note": "Module 6, Fisher Linear Discriminant and the multi-class case, which cover the Fisher criterion for several classes."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "three-nearest-neighbour-asymptotic-error",
@@ -2304,7 +2489,12 @@
         "url": "https://arxiv.org/pdf/1509.09169",
         "note": "Section 1.11.1 (p. 29), which shows with a simulation how ridge treats covariates with different variances, and discusses when to standardise."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "adaline-vs-perceptron-difference",
@@ -2341,7 +2531,12 @@
         "url": "https://nptel.ac.in/courses/117108048",
         "note": "Module 6, AdaLinE and LMS algorithm, which contrasts the LMS rule with the perceptron."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "hat-matrix-three-points-leverage",
@@ -2421,7 +2616,12 @@
         "url": "https://nptel.ac.in/courses/106106139",
         "note": "Week 2, Linear Regression, which covers fitting a line by least squares."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "perceptron-hand-run-four-points",
@@ -2466,7 +2666,12 @@
         "url": "https://nptel.ac.in/courses/106106139",
         "note": "Week 4, Separating Hyperplane Approaches - Perceptron Learning, which covers the perceptron algorithm step by step."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "lms-delta-rule-two-steps",
@@ -2505,7 +2710,12 @@
         "url": "https://nptel.ac.in/courses/117108048",
         "note": "Module 6, LMS algorithm, which covers the LMS (delta) update rule."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "subset-selection-model-counts",
@@ -2544,7 +2754,12 @@
         "url": "https://nptel.ac.in/courses/106106139",
         "note": "Week 2, Subset Selection 1, which covers best-subset and stepwise selection."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "softmax-probabilities-and-cross-entropy-numeric",
@@ -2583,7 +2798,12 @@
         "url": "https://nptel.ac.in/courses/117108048",
         "note": "Module 6, multi-class logistic regression, which covers the softmax model for several classes."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "logistic-regression-mle-gradient-hessian-newton",
@@ -2624,7 +2844,12 @@
         "url": "https://nptel.ac.in/courses/106106139",
         "note": "Week 3, Logistic Regression, which covers the likelihood and how the model is fitted."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "ridge-effective-degrees-of-freedom-numeric",
@@ -2664,7 +2889,12 @@
         "url": "https://nptel.ac.in/courses/106106139",
         "note": "Week 2, Shrinkage Methods, which covers ridge regression and its shrinkage of coefficients."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "ols-noise-variance-unbiased-n-minus-p",
@@ -2704,7 +2934,12 @@
         "url": "https://nptel.ac.in/courses/117108048",
         "note": "Module 6, Statistics of least squares method, which covers the statistical properties of the least-squares estimates."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "exponential-family-glm-canonical-links",
@@ -2739,7 +2974,12 @@
         "url": "https://cs229.stanford.edu/main_notes.pdf",
         "note": "Chapter 3 (generalised linear models, p. 30): the exponential family, then logistic and least-squares regression as special cases."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "softmax-regression-gradient-and-redundancy",
@@ -2784,7 +3024,12 @@
         "url": "https://nptel.ac.in/courses/117108048",
         "note": "Module 6, multi-class logistic regression, which covers the softmax model and its training."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "polynomial-regression-design-matrix-exact-fit",
@@ -2819,7 +3064,12 @@
         "url": "https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf",
         "note": "Section 1.1 (polynomial curve fitting, p. 4), where a degree-9 polynomial fits 10 points exactly and over-fits."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "elastic-net-lasso-augmented-data-trick",
@@ -2854,7 +3104,12 @@
         "url": "https://sites.stat.washington.edu/courses/stat527/s13/readings/zouhastie05.pdf",
         "note": "Section 2.3, Lemma 1: the augmented-data lasso reformulation, and the grouping effect."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "ridge-lasso-map-prior-correspondence",
@@ -2894,7 +3149,12 @@
         "url": "https://arxiv.org/pdf/1509.09169",
         "note": "Section 2.2 (connection to ridge regression, p. 49), which derives ridge as the posterior mode."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "loocv-hat-matrix-shortcut",
@@ -2929,7 +3189,12 @@
         "url": "https://web.stanford.edu/class/stats202/notes/Resampling/LOOCV.html",
         "note": "States the one-fit shortcut $\\text{CV}_{(n)}=\\frac1n\\sum_i\\big(\\frac{y_i-\\hat y_i}{1-h_{ii}}\\big)^2$ for least squares."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "perceptron-convergence-theorem-proof",
@@ -2974,7 +3239,12 @@
         "url": "https://ocw.mit.edu/courses/6-867-machine-learning-fall-2006/resources/lec2/",
         "note": "Lecture 2, Perceptron convergence, generalization, which gives a second treatment of the mistake bound."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "least-angle-regression-and-lasso-path",
@@ -3010,7 +3280,12 @@
         "url": "https://arxiv.org/pdf/math/0406456",
         "note": "Sections 1–3: the equiangular algorithm and its lasso modification."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "logistic-regression-separable-data-divergence",
@@ -3098,7 +3373,7 @@
     "topic": "Supervised learning",
     "subtopic": "Ridge regression",
     "question": "Take an orthonormal design ($X^\\top X = I$) with noise variance $\\sigma^2$. For one coefficient with true value $\\beta$, find the mean squared error of the ridge estimate $\\hat\\beta/(1+\\lambda)$ as a function of $\\lambda$. Show that some $\\lambda > 0$ always beats OLS, find the best $\\lambda$, and evaluate it for $\\sigma^2 = 1$, $\\beta = 2$. Why is this not a free lunch?",
-    "level": "Expert",
+    "level": "Intermediate",
     "length": "Long",
     "nature": "Mathematical",
     "status": "done",
@@ -3127,7 +3402,12 @@
         "url": "https://arxiv.org/pdf/1509.09169",
         "note": "Section 1.5.3 (mean squared error, p. 13), Theorem 1.2: some $\\lambda>0$ always gives a smaller MSE than least squares."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "lasso-kkt-conditions-lambda-max",
@@ -3167,7 +3447,12 @@
         "url": "https://arxiv.org/pdf/1206.0313",
         "note": "Section 2.1 (basic facts and the KKT conditions), written with the equicorrelation set."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "gauss-markov-theorem-proof",
@@ -3203,7 +3488,12 @@
         "url": "https://www.stat.berkeley.edu/users/census/GaussMar.pdf",
         "note": "A short matrix proof that OLS has the smallest covariance among linear unbiased estimators."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "hinge-loss-three-points",
@@ -3324,7 +3614,12 @@
         "url": "https://nptel.ac.in/courses/106106139",
         "note": "Week 8, Multiclass Classification, which covers one-vs-rest and one-vs-one strategies."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "multiclass-vs-multilabel-output-layer",
@@ -3448,7 +3743,12 @@
         "url": "https://nptel.ac.in/courses/106106139",
         "note": "Week 6, Decision Trees for Classification - Loss Functions, which covers Gini-based splitting."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "c45-gain-ratio-id-attribute",
@@ -3488,7 +3788,12 @@
         "url": "https://scikit-learn.org/stable/modules/tree.html#tree-algorithms-id3-c4-5-c5-0-and-cart",
         "note": "Where ID3, C4.5 and CART sit among tree algorithms."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "rbf-kernel-gram-matrix-numeric",
@@ -3533,7 +3838,12 @@
         "url": "https://nptel.ac.in/courses/106106139",
         "note": "Week 4, SVM Kernels, which covers kernel functions including the Gaussian kernel."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "adaboost-one-round-ten-points",
@@ -3578,7 +3888,12 @@
         "url": "https://nptel.ac.in/courses/106106139",
         "note": "Week 7, Ensemble Methods - Boosting, which covers the weight update and classifier weight in AdaBoost."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "soft-margin-svm-dual-derivation",
@@ -3623,7 +3938,12 @@
         "url": "https://nptel.ac.in/courses/106105152",
         "note": "Week 5, SVM: The Dual Formulation and SVM: Maximum Margin with Noise, which derive the soft-margin dual."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "pegasos-sgd-three-steps",
@@ -3657,7 +3977,12 @@
         "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
         "note": "Section 15.5, Implementing soft-SVM using SGD: the Pegasos update rule with step size 1/(lambda t)."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "gradient-boosting-two-rounds-stump",
@@ -3702,7 +4027,12 @@
         "url": "https://nptel.ac.in/courses/106106139",
         "note": "Week 8, Gradient Boosting, which covers boosting by fitting residuals."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "regression-tree-best-split-sse",
@@ -3832,7 +4162,12 @@
         "url": "https://nptel.ac.in/courses/117108048",
         "note": "Module 11, Risk minimization view of AdaBoost, which derives AdaBoost as exponential-loss minimisation."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "stacking-out-of-fold-leakage",
@@ -3914,7 +4249,7 @@
     "topic": "Supervised learning",
     "subtopic": "Kernel SVM numericals",
     "question": "The four XOR points $(1,1)$ and $(-1,-1)$ with label $+1$, and $(1,-1)$ and $(-1,1)$ with label $-1$, are not linearly separable. Solving the hard-margin SVM dual with the kernel $k(x,z) = (1 + x^\\top z)^2$, what are the $\\alpha_i$, the bias and the decision function?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Long",
     "nature": "Mathematical",
     "status": "done",
@@ -3953,14 +4288,19 @@
         "url": "https://nptel.ac.in/courses/106106139",
         "note": "Week 4, SVM Kernels, which covers using a polynomial kernel to separate non-linearly separable data."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "svm-asymmetric-class-costs-dual",
     "topic": "Supervised learning",
     "subtopic": "SVM with asymmetric costs",
     "question": "A soft-margin SVM uses a different penalty for each class: $\\min \\tfrac12\\lVert w\\rVert^2 + C_+\\sum_{y_i=+1}\\xi_i + C_-\\sum_{y_i=-1}\\xi_i$ with the usual constraints. What changes in the dual and in the KKT conditions? In what direction does the boundary move if $C_+ > C_-$, and how would you choose $C_\\pm$ for an imbalanced dataset?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Medium",
     "nature": "Both",
     "status": "done",
@@ -3993,7 +4333,12 @@
         "url": "https://scikit-learn.org/stable/modules/svm.html#unbalanced-problems",
         "note": "How class_weight rescales C per class and moves the decision boundary."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "xgboost-leaf-weight-and-split-gain",
@@ -4034,7 +4379,12 @@
         "url": "https://xgboost.readthedocs.io/en/stable/tutorials/model.html",
         "note": "The same derivation in a gentler step-by-step form."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "random-forest-mdi-vs-permutation-importance",
@@ -4074,14 +4424,19 @@
         "url": "https://scikit-learn.org/stable/modules/permutation_importance.html",
         "note": "Permutation importance on held-out data and its limitation with correlated features."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "information-gain-nonnegative-concavity",
     "topic": "Supervised learning",
     "subtopic": "Information gain",
     "question": "Prove that information gain from any split is non-negative, and say when it is exactly zero. Can it be zero for a split that is useful?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Medium",
     "nature": "Mathematical",
     "status": "done",
@@ -4110,7 +4465,12 @@
         "url": "https://www.inference.org.uk/itprnn/book.pdf",
         "note": "Section 2.7: Jensen's inequality for convex and concave functions, the tool needed for this proof."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "rbf-kernel-validity-schur-proof",
@@ -4156,7 +4516,12 @@
         "url": "https://nptel.ac.in/courses/117108048",
         "note": "Module 9, Mercer and positive definite kernels, which covers what makes a kernel valid."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "adaboost-training-error-bound",
@@ -4202,7 +4567,12 @@
         "url": "https://nptel.ac.in/courses/117108048",
         "note": "Module 11, AdaBoost, which covers the algorithm and its training-error behaviour."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "svm-representer-theorem-proof",
@@ -4247,7 +4617,12 @@
         "url": "https://nptel.ac.in/courses/117108048",
         "note": "Module 9, Positive Definite Kernels, RKHS and the Representer Theorem, which cover the theorem."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "kernel-ridge-regression-two-points",
@@ -4266,7 +4641,7 @@
         "Set the gradient to zero: $-2K(y-K\\alpha)+2\\lambda K\\alpha=0$. So $K\\big((K+\\lambda I)\\alpha-y\\big)=0$, and the solution $\\alpha=(K+\\lambda I)^{-1}y$ satisfies it.",
         "Build the Gram matrix. $k(0,0)=1$, $k(0,1)=1$, $k(1,1)=(1+1)^2=4$. So $K=\\begin{pmatrix}1&1\\\\1&4\\end{pmatrix}$ and $K+I=\\begin{pmatrix}2&1\\\\1&5\\end{pmatrix}$.",
         "The determinant is $2\\cdot5-1\\cdot1=9$, so $(K+I)^{-1}=\\frac19\\begin{pmatrix}5&-1\\\\-1&2\\end{pmatrix}$.",
-        "Multiply by $y=(1,3)^\\top$: $\\alpha=\\frac19(5-3,\\,-1+6)^\\top=(2/9,;5/9)^\\top$.",
+        "Multiply by $y=(1,3)^\\top$: $\\alpha=\\frac19(5-3,\\,-1+6)^\\top=(2/9,\\,5/9)^\\top$.",
         "For $x=2$ the kernel values are $k(0,2)=1$ and $k(1,2)=(1+2)^2=9$. So $\\hat f(2)=\\frac29\\cdot1+\\frac59\\cdot9=\\frac{47}{9}\\approx5.22$.",
         "The dual form is useful because we only need kernel values, not the feature map. With this kernel the features are $(1,\\sqrt2x,x^2)$; with an RBF kernel they are infinite-dimensional. The cost is solving an $n\\times n$ system, about $O(n^3)$."
       ],
@@ -4283,7 +4658,12 @@
         "url": "https://www.cs.cornell.edu/courses/cs4780/2018fa/lectures/lecturenote14.html",
         "note": "Shows how ridge regression is kernelised and gives the solution in terms of the Gram matrix."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "huber-loss-constant-fit-outlier",
@@ -4359,7 +4739,7 @@
     "topic": "Supervised learning",
     "subtopic": "Quantile regression",
     "question": "The pinball (quantile) loss for level $\\tau\\in(0,1)$ is $\\rho_\\tau(r)=\\tau r$ if $r\\ge0$ and $(\\tau-1)r$ if $r<0$, with $r=y-c$. Show that the constant $c$ minimising $\\mathbb E\\,\\rho_\\tau(Y-c)$ is the $\\tau$-quantile of $Y$. How do you check it numerically for $\\tau=0.7$ on $\\{1,2,3,4,10\\}$?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Long",
     "nature": "Both",
     "status": "done",
@@ -4389,7 +4769,12 @@
         "url": "https://scikit-learn.org/stable/modules/model_evaluation.html#pinball-loss",
         "note": "Defines the pinball loss and states that it is minimised by the conditional quantile."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "gradient-boosting-logistic-first-round",
@@ -4435,7 +4820,12 @@
         "url": "https://nptel.ac.in/courses/106106139",
         "note": "Week 8, Gradient Boosting, which covers boosting with a general loss."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "hard-margin-svm-2d-by-hand",

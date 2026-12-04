@@ -153,7 +153,12 @@
         "url": "https://nptel.ac.in/courses/106106201",
         "note": "Week 1: Can we represent the joint distribution more compactly, which shows how a Bayesian network factorises the joint and saves parameters."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "hmm-hidden-states-and-observations",
@@ -199,7 +204,7 @@
     "topic": "Probabilistic models",
     "subtopic": "Variational inference",
     "question": "How do you derive the evidence lower bound (ELBO), and what is the gap?",
-    "level": "Expert",
+    "level": "Intermediate",
     "length": "Long",
     "nature": "Both",
     "status": "done",
@@ -236,7 +241,12 @@
         "url": "https://ocw.mit.edu/courses/6-438-algorithms-for-inference-fall-2014/resources/mit6_438f14_lec17/",
         "note": "Lecture 17: Variational Inference, which derives the variational objective and its link to KL divergence."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "naive-bayes-graphical-model-posterior",
@@ -280,7 +290,12 @@
         "url": "https://nptel.ac.in/courses/106106139",
         "note": "Week 8: Naive Bayes and Bayesian Networks, which cover the conditional independence assumption and the resulting posterior."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "hmm-viterbi-by-hand",
@@ -324,7 +339,12 @@
         "url": "https://nptel.ac.in/courses/106105158",
         "note": "Week 4: Viterbi Decoding for HMM, Parameter Learning, which walks through the Viterbi recursion on an HMM."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "gaussian-conditioning",
@@ -368,7 +388,12 @@
         "url": "https://ocw.mit.edu/courses/6-438-algorithms-for-inference-fall-2014/resources/mit6_438f14_lec6/",
         "note": "Lecture 6: Gaussian Graphical Models, which covers Gaussian marginals and conditionals in covariance and information form."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "d-separation-collider",
@@ -456,7 +481,12 @@
         "url": "https://nptel.ac.in/courses/106106139",
         "note": "Week 9: Hidden Markov Models, which covers the HMM model and the forward recursion."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "em-gaussian-mixture-derivation",
@@ -502,14 +532,19 @@
         "url": "https://nptel.ac.in/courses/106106139",
         "note": "Week 11: Gaussian Mixture Models and Expectation Maximization, which cover the E-step responsibilities and M-step updates."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "em-monotonic-likelihood",
     "topic": "Probabilistic models",
     "subtopic": "EM algorithm",
     "question": "Why does an iteration of the EM algorithm never decrease the observed-data log-likelihood?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Medium",
     "nature": "Mathematical",
     "status": "done",
@@ -546,14 +581,19 @@
         "url": "https://nptel.ac.in/courses/117108048",
         "note": "Module 4: Mixture Densities, ML estimation and EM algorithm, and Convergence of EM algorithm, which cover why EM increases the likelihood."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "gaussian-process-posterior",
     "topic": "Probabilistic models",
     "subtopic": "Gaussian processes",
     "question": "What are the posterior predictive mean and variance of Gaussian process regression, and how are they derived? With one training point $x_1 = 0$, $y_1 = 1$, noise variance $\\sigma_n^2 = 0.1$ and kernel $k(x,x') = \\exp\\!\\big(-(x-x')^2/2\\big)$, what are they at $x_* = 1$?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Long",
     "nature": "Mathematical",
     "status": "done",
@@ -586,14 +626,19 @@
         "url": "https://distill.pub/2019/visual-exploration-gaussian-processes/",
         "note": "Interactive figures showing how conditioning on training points pulls the mean towards the data and shrinks the variance near it."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "metropolis-hastings-detailed-balance",
     "topic": "Probabilistic models",
     "subtopic": "MCMC",
     "question": "How does the Metropolis–Hastings acceptance probability follow from detailed balance, and why is Gibbs sampling a special case whose proposals are always accepted?",
-    "level": "Expert",
+    "level": "Advanced",
     "length": "Long",
     "nature": "Mathematical",
     "status": "done",
@@ -631,7 +676,12 @@
         "url": "https://ocw.mit.edu/courses/6-438-algorithms-for-inference-fall-2014/resources/mit6_438f14_lec18/",
         "note": "Lecture 18: Markov Chain Monte Carlo Methods, which covers Metropolis-Hastings, detailed balance and Gibbs sampling."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "mrf-vs-bayesian-network-partition-function",
@@ -919,7 +969,12 @@
         "url": "https://nptel.ac.in/courses/106106201",
         "note": "Week 1: Can we represent the joint distribution more compactly, which covers conditional probability tables and parameter counting in Bayesian networks."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "d-separation-six-independence-queries",
@@ -964,7 +1019,12 @@
         "url": "https://nptel.ac.in/courses/106106201",
         "note": "Week 2: Independencies encoded by a Bayesian Network, which covers reading conditional independences from the graph."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "variable-elimination-chain-marginal-numbers",
@@ -1008,7 +1068,12 @@
         "url": "https://nptel.ac.in/courses/106106139",
         "note": "Week 9: Variable Elimination, which covers summing out variables in turn to compute a marginal."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "metropolis-acceptance-gaussian-numbers",
@@ -1052,7 +1117,12 @@
         "url": "https://ocw.mit.edu/courses/6-438-algorithms-for-inference-fall-2014/resources/mit6_438f14_lec18/",
         "note": "Lecture 18: Markov Chain Monte Carlo Methods, which covers the Metropolis acceptance rule for unnormalised targets."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "mrf-three-node-chain-partition-function-marginals",
@@ -1097,7 +1167,12 @@
         "url": "https://nptel.ac.in/courses/106106139",
         "note": "Week 9: Undirected Graphical Models, Potential Functions, which covers computing the partition function and marginals from potentials."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "kalman-filter-scalar-one-step",
@@ -1186,7 +1261,12 @@
         "url": "https://nptel.ac.in/courses/106106139",
         "note": "Week 11: Gaussian Mixture Models and Expectation Maximization, which cover computing responsibilities and the mean, variance and weight updates."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "hmm-backward-algorithm-and-state-posterior",
@@ -1352,7 +1432,12 @@
         "url": "https://nptel.ac.in/courses/106106201",
         "note": "Week 1: Different types of reasoning encoded in a Bayesian Network, which covers explaining away in a collider structure."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "variable-elimination-ordering-star-network",
@@ -1397,7 +1482,12 @@
         "url": "https://ocw.mit.edu/courses/6-438-algorithms-for-inference-fall-2014/resources/mit6_438f14_lec7/",
         "note": "Lecture 7: Inference On Graphs: The Elimination Algorithm, which covers the cost of elimination orderings."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "sum-product-messages-three-node-chain-numbers",
@@ -1442,7 +1532,12 @@
         "url": "https://nptel.ac.in/courses/106106139",
         "note": "Week 9: Tree Width and Belief Propagation, which covers passing messages along a tree to get marginals."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "max-product-map-three-node-chain-numbers",
@@ -1487,7 +1582,12 @@
         "url": "https://ocw.mit.edu/courses/6-438-algorithms-for-inference-fall-2014/resources/mit6_438f14_lec11/",
         "note": "Lecture 11: The Max-Product Algorithm, which covers max-product messages and backtracking to a MAP assignment."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "baum-welch-transition-update-derivation",
@@ -1533,7 +1633,12 @@
         "url": "https://nptel.ac.in/courses/106105158",
         "note": "Week 4: Baum Welch Algorithm, which covers EM for HMMs and the transition and emission updates."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "kalman-gain-from-gaussian-conditioning",
@@ -1579,7 +1684,12 @@
         "url": "https://ocw.mit.edu/courses/6-438-algorithms-for-inference-fall-2014/resources/mit6_438f14_lec13/",
         "note": "Lecture 13: BP on Gaussian Hidden Markov Models: Kalman Filtering, which derives the Kalman filter updates for a linear-Gaussian model."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "em-bernoulli-mixture-m-step-derivation",
@@ -1618,7 +1728,12 @@
         "url": "https://nptel.ac.in/courses/117108048",
         "note": "Module 4: Mixture Densities, ML estimation and EM algorithm, which covers the EM derivation for mixture models."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "bayesian-linear-regression-posterior-derivation",
@@ -1658,7 +1773,12 @@
         "url": "https://gaussianprocess.org/gpml/chapters/RW2.pdf",
         "note": "Section 2.1.1 (The standard linear model): a derivation of the posterior with a general prior covariance."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "bayesian-linear-regression-predictive-variance-shrinks",
@@ -1693,7 +1813,12 @@
         "url": "https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf",
         "note": "Section 3.3.2 (Predictive distribution): the variance as noise plus parameter uncertainty, and the argument that it shrinks as data arrive."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "gp-regression-two-training-points-numbers",
@@ -1733,7 +1858,12 @@
         "url": "https://distill.pub/2019/visual-exploration-gaussian-processes/",
         "note": "The posterior distribution section: interactive conditioning on observations."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "metropolis-hastings-three-state-transition-matrix",
@@ -1779,7 +1909,12 @@
         "url": "https://ocw.mit.edu/courses/6-438-algorithms-for-inference-fall-2014/resources/mit6_438f14_lec18/",
         "note": "Lecture 18: Markov Chain Monte Carlo Methods, which covers constructing a Metropolis transition kernel that leaves the target invariant."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "gibbs-sampling-bivariate-gaussian-autocorrelation",
@@ -1824,7 +1959,12 @@
         "url": "https://ocw.mit.edu/courses/6-438-algorithms-for-inference-fall-2014/resources/mit6_438f14_lec18/",
         "note": "Lecture 18: Markov Chain Monte Carlo Methods, which covers Gibbs sampling from conditionals."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "mean-field-cavi-update-derivation",
@@ -1870,14 +2010,19 @@
         "url": "https://ocw.mit.edu/courses/6-438-algorithms-for-inference-fall-2014/resources/mit6_438f14_lec17/",
         "note": "Lecture 17: Variational Inference, which covers mean-field updates for the variational objective."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "lda-collapsed-gibbs-conditional-numbers",
     "topic": "Probabilistic models",
     "subtopic": "Topic models (LDA)",
     "question": "In collapsed Gibbs sampling for LDA, the topic $z_i$ of a word is resampled from $p(z_i = k \\mid \\mathbf{z}_{-i}, \\mathbf{w}) \\propto (n_{dk}^{-i} + \\alpha)\\,\\dfrac{n_{kw}^{-i} + \\beta}{n_k^{-i} + V\\beta}$. Where does each factor come from? What is its value for $K = 2$, $V = 3$, $\\alpha = 0.1$, $\\beta = 0.5$, with $n_{d\\cdot}^{-i} = (3, 1)$, $n_{\\cdot w}^{-i} = (4, 0)$ and $n_\\cdot^{-i} = (10, 6)$?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Long",
     "nature": "Both",
     "status": "done",
@@ -1916,7 +2061,12 @@
         "url": "https://nptel.ac.in/courses/106105158",
         "note": "Week 9: Gibbs Sampling for LDA, Applications, which covers the collapsed Gibbs conditional and its count terms."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "bayesian-linear-regression-log-evidence-derivation",
@@ -1952,7 +2102,12 @@
         "url": "https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf",
         "note": "Section 3.5.1 (Evaluation of the evidence function): the Gaussian integral and the log evidence, equation (3.86); Section 3.4 explains the role of the evidence in model comparison."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "gp-marginal-likelihood-gradient-terms",
@@ -1987,7 +2142,12 @@
         "url": "https://gaussianprocess.org/gpml/chapters/RW5.pdf",
         "note": "Section 5.4.1 (Marginal likelihood): the log marginal likelihood, its data-fit and complexity terms, and the gradient with respect to hyperparameters."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "mean-field-gaussian-underestimates-variance",
@@ -2006,7 +2166,7 @@
         "$\\ln p(z_1, z_2) = -\\frac12\\big(\\Lambda_{11}z_1^2 + 2\\Lambda_{12}z_1z_2 + \\Lambda_{22}z_2^2\\big) + \\text{const}$. Average over $q_2$ in the $q_1$ update, keeping only terms in $z_1$: $\\mathbb{E}_{q_2}[\\ln p] = -\\frac12\\Lambda_{11}z_1^2 - \\Lambda_{12}z_1\\,\\mathbb{E}[z_2] + \\text{const}$.",
         "This is a Gaussian in $z_1$ with precision $\\Lambda_{11}$ and mean $-\\Lambda_{12}\\mathbb{E}[z_2]/\\Lambda_{11} = \\rho\\,\\mathbb{E}[z_2]$. By symmetry the same holds for $q_2$. The fixed point is the true mean 0.",
         "Variance of each factor: $1/\\Lambda_{11} = 1 - \\rho^2 = 0.19$, with standard deviation $0.436$. The true marginal variance is 1.",
-        "Why: the reverse KL $\\text{KL}(q\\|p)$ is infinite if $q$ puts mass where $p$ has almost none. The target is a thin ridge along the diagonal, and an axis-aligned $q$ must stay narrow to avoid leaving the ridge. So $q$ ends up with the conditional variance, not the marginal variance.",
+        "Why: the reverse KL $\\text{KL}(q\\|p)$ heavily penalises any mass that $q$ puts where $p$ has almost none (it would be infinite where $p = 0$). The target is a thin ridge along the diagonal, and an axis-aligned $q$ must stay narrow to avoid leaving the ridge. So $q$ ends up with the conditional variance, not the marginal variance.",
         "Consequence: mean-field posteriors are over-confident. The means are right here, but credible intervals are too narrow, and the stronger the correlation, the worse it gets."
       ],
       "pitfalls": [
@@ -2032,7 +2192,12 @@
         "url": "https://ocw.mit.edu/courses/6-438-algorithms-for-inference-fall-2014/resources/mit6_438f14_lec17/",
         "note": "Lecture 17: Variational Inference, which covers the KL objective behind mean-field approximations."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "mcmc-gelman-rubin-rhat-two-chains",
@@ -2068,7 +2233,12 @@
         "url": "https://arxiv.org/abs/1903.08008",
         "note": "Section 1.1 (Monitoring convergence using multiple chains) and Section 3 (the R-hat definition): within-chain and between-chain variance, and the limits of the diagnostic."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "laplace-evidence-bic-derivation",
@@ -2103,7 +2273,12 @@
         "url": "https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf",
         "note": "Sections 4.4 and 4.4.1 (Laplace approximation, model comparison and BIC): the evidence approximation and the BIC."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "hmm-scaled-forward-algorithm-underflow",
@@ -2139,14 +2314,19 @@
         "url": "https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf",
         "note": "Section 13.2.4 (Scaling factors): the scaled forward recursion and $\\ln P(O)=\\sum_t \\ln c_t$."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "gibbs-sampling-special-case-metropolis-hastings",
     "topic": "Probabilistic models",
     "subtopic": "MCMC",
     "question": "Show that a single-site Gibbs update is a Metropolis–Hastings move that is always accepted, and that it leaves the target $p(\\mathbf{x})$ invariant. Why does a fixed-order sweep not give a reversible chain, and can you give an example where Gibbs sampling fails to converge?",
-    "level": "Expert",
+    "level": "Advanced",
     "length": "Long",
     "nature": "Mathematical",
     "status": "done",
@@ -2184,7 +2364,12 @@
         "url": "https://ocw.mit.edu/courses/6-438-algorithms-for-inference-fall-2014/resources/mit6_438f14_lec18/",
         "note": "Lecture 18: Markov Chain Monte Carlo Methods, which covers Gibbs sampling alongside Metropolis-Hastings."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "gp-weight-space-function-space-equivalence",
@@ -2224,7 +2409,12 @@
         "url": "https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf",
         "note": "Section 6.4.1 (Linear regression revisited): Bayesian linear regression as a GP with kernel $\\phi(x)^\\top\\Sigma\\phi(x')$."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "mrf-clique-factorisation-implies-separation",
@@ -2270,7 +2460,12 @@
         "url": "https://ocw.mit.edu/courses/6-438-algorithms-for-inference-fall-2014/resources/mit6_438f14_lec3/",
         "note": "Lecture 3: Undirected Graphical Models, which covers clique factorisation and its link to graph separation."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "beta-binomial-conjugate-posterior-and-predictive-numeric",
@@ -2357,7 +2552,12 @@
         "url": "https://nptel.ac.in/courses/117108048",
         "note": "Module 3: Bayesian Estimation examples, which cover the Gaussian mean with known variance and its posterior."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "markov-blanket-bayesian-network-conditional-independence",
@@ -2393,7 +2593,12 @@
         "url": "https://ermongroup.github.io/cs228-notes/representation/undirected/",
         "note": "Defines the Markov blanket and explains it for directed and undirected models."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "rejection-sampling-envelope-constant-acceptance-rate",
@@ -2416,7 +2621,7 @@
         "So the normalising constant is never needed. Only the ratio $\\tilde p/(Mq)$ is used. In high dimensions $M$ grows exponentially and the acceptance rate collapses, which is why MCMC is used."
       ],
       "pitfalls": [
-        "Choosing $M$ below the maximum of $p/q$. The samples are then biased towards the middle.",
+        "Choosing $M$ below the maximum of $p/q$. The samples are then biased away from the middle: near $x=0.5$, where $p/q>M$, the acceptance chance is capped at 1, so the peak is under-sampled.",
         "Taking the acceptance rate to be $M$ instead of $1/M$.",
         "Using an $M$ that is too large. It is still correct but wastes samples.",
         "Thinking the normalising constant of $p$ must be known."
@@ -2434,7 +2639,12 @@
         "url": "https://ermongroup.github.io/cs228-notes/inference/sampling/",
         "note": "Short treatment of rejection and importance sampling."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "importance-sampling-self-normalised-weights-effective-sample-size",
@@ -2480,7 +2690,12 @@
         "url": "https://ocw.mit.edu/courses/6-438-algorithms-for-inference-fall-2014/resources/mit6_438f14_lec19/",
         "note": "Lecture 19: Approximate Inference: Importance Sampling and Particle Filters, which covers importance weights and self-normalisation."
       }
-    ]
+    ],
+    "review": {
+      "status": "verified",
+      "date": "2026-12-04",
+      "by": "Shreyan"
+    }
   },
   {
     "id": "mcmc-effective-sample-size-ar1-and-thinning",
