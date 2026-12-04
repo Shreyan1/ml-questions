@@ -297,8 +297,11 @@
   }
 
   // ---- single-page navigation: /#q-<id> opens and scrolls to that question ----
+  var REDIRECTS = /*REDIRECTS*/{}; // retired id -> new id, from data/redirects.json (filled in at build time)
   function openHash() {
     if (location.hash.indexOf('#q-') !== 0) return;
+    var moved = REDIRECTS[location.hash.slice(3)];
+    if (moved) { try { history.replaceState(null, '', '#q-' + moved); } catch (x) { location.hash = 'q-' + moved; return; } }
     var tr = d.getElementById(location.hash.slice(1));
     if (!tr) return;
     if (tr.hidden) { state = defaults(); toForm(); apply(); }   // make sure it is visible
@@ -350,34 +353,60 @@
     }
   });
 
-  // ---- background preload: once the page has loaded, fetch every answer in one file and fit them into
-  // the closed questions in small batches during idle time, so clicking a question is instant. ----
+  // ---- background preload: answers also come in chunks of CHUNK questions per topic, in list order
+  // (answers/<topic>-<n>.json). A chunk is fetched once one of its questions comes near the screen, and
+  // fitted into the closed questions in small batches during idle time, so clicking a question is instant.
+  // Typing a search fetches every chunk, because the search also looks inside answers. With Data Saver on,
+  // nothing is preloaded until a search; a clicked question still loads on its own from /a/<id>.html. ----
+  var CHUNK = /*CHUNK*/40;
   var idle = window.requestIdleCallback || function (fn) { return setTimeout(function () { fn({ timeRemaining: function () { return 8; } }); }, 30); };
-  var preloading = false;
+  var chunkRows = {}, chunkState = {}, perTopic = {};   // chunk name -> rows; chunk name -> 'loading' | 'done'
+  rows.slice().sort(function (a, b) { return a.o - b.o; }).forEach(function (r) {
+    var n = perTopic[r.topic] = (perTopic[r.topic] || 0) + 1;
+    r.chunk = r.topic + '-' + Math.floor((n - 1) / CHUNK);
+    (chunkRows[r.chunk] = chunkRows[r.chunk] || []).push(r);
+  });
   function searchText(r, box) {
     var k = box.querySelector('.k'), st = box.querySelector('.st');
     r.s = (r.q + ' ' + r.el.dataset.sub + ' ' + (k ? k.textContent : '') + ' ' + (st ? st.textContent : '')).toLowerCase().replace(/\s+/g, ' ');
   }
-  function preloadAnswers() {
-    if (preloading) return;
-    preloading = true;
-    fetch(B + '/answers.json', { priority: 'low' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (all) {
-      if (!all) return;
-      var queue = rows.slice();
+  function loadChunk(name) {
+    if (chunkState[name] || !chunkRows[name]) return;
+    chunkState[name] = 'loading';
+    fetch(B + '/answers/' + name + '.json', { priority: 'low' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (all) {
+      if (!all) { delete chunkState[name]; return; }
+      var queue = chunkRows[name].slice();
       (function step(deadline) {
         while (queue.length && deadline.timeRemaining() > 2) {
           var r = queue.shift(), box = r.el.querySelector('.ans');
           if (box && !box.getAttribute('data-loaded') && all[r.id]) { box.innerHTML = all[r.id]; box.setAttribute('data-loaded', '1'); }
           if (box && box.getAttribute('data-loaded')) searchText(r, box);
         }
-        if (queue.length) idle(step); else if (state.q) apply();
+        if (queue.length) idle(step); else { chunkState[name] = 'done'; if (state.q) apply(); }
       })({ timeRemaining: function () { return 8; } });
-    }).catch(function () { preloading = false; });
+    }).catch(function () { delete chunkState[name]; });
   }
-  function schedulePreload() { idle(preloadAnswers, { timeout: 1500 }); }
-  if (d.readyState === 'complete') schedulePreload(); else window.addEventListener('load', schedulePreload);
+  function preloadAnswers() { Object.keys(chunkRows).forEach(loadChunk); }   // used by the search box
+  var saveData = navigator.connection && navigator.connection.saveData;
+  function startPreload() {
+    if (saveData) return;
+    if (!('IntersectionObserver' in window)) { idle(preloadAnswers, { timeout: 1500 }); return; }
+    var byEl = new Map();
+    rows.forEach(function (r) { byEl.set(r.el, r); });
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        var name = byEl.get(e.target).chunk;
+        chunkRows[name].forEach(function (r) { io.unobserve(r.el); });
+        idle(function () { loadChunk(name); }, { timeout: 1500 });
+      });
+    }, { rootMargin: '800px 0px' });
+    rows.forEach(function (r) { io.observe(r.el); });
+  }
+  if (d.readyState === 'complete') startPreload(); else window.addEventListener('load', startPreload);
 
   toForm();
   apply();
+  if (state.q) preloadAnswers();   // a search that came in the link also looks inside answers
   openHash();
 })();

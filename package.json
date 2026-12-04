@@ -7,8 +7,10 @@
   "scripts": {
     "validate": "node src/validate.js",
     "build": "node src/build.js",
+    "test": "node --test test/*.test.js",
     "serve": "node src/serve.js",
     "dev": "node src/build.js && node src/serve.js",
+    "check-ids": "node src/check-ids.js",
     "check-links": "node src/check-links.js",
     "export-csv": "node src/export-csv.js",
     "make-gifs": "node src/tools/make-gifs.js"

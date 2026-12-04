@@ -1,0 +1,12 @@
+# Keeps the GitHub Actions and the one build-time dependency (KaTeX) up to date.
+# Every update runs the Check workflow, so a KaTeX change that breaks maths rendering fails its tests.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly

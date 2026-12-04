@@ -1,0 +1,1664 @@
+[
+  {
+    "id": "bias-variance-tradeoff",
+    "topic": "Foundations",
+    "subtopic": "Bias and variance",
+    "question": "What is the bias–variance tradeoff?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand why models that are too simple and models that are too flexible both generalise badly, and how changing model complexity trades one source of error for another.",
+      "key_idea": "Expected test error = bias² + variance + irreducible noise. The irreducible noise is randomness in the labels that no model can predict. More flexible models usually have lower bias but higher variance, so in the classical picture, test error plotted against model complexity is U-shaped.",
+      "steps": [
+        "Define bias. It is the error from wrong assumptions: even the fitted model averaged over many training sets is far from the truth.",
+        "Define variance. It is how much the fitted model changes from one training set to another.",
+        "Say that more flexible models lower bias and raise variance. Sketch the U-shaped test-error curve, because it shows the tradeoff at a glance.",
+        "Give a concrete example: a degree-1 vs a degree-15 polynomial, or the number of neighbours $k$ in k-NN (k-nearest neighbours), where $k=1$ has high variance.",
+        "Name the levers. Regularisation (penalising complexity) and more data reduce variance. Ensembling, such as bagging (averaging models trained on resampled data), also reduces variance. Richer features reduce bias."
+      ],
+      "pitfalls": [
+        "Saying “bias = training error, variance = test error”. Both are properties of the estimator across many possible training sets.",
+        "Forgetting the irreducible noise term.",
+        "Claiming the U-curve always holds. Heavily over-parameterised models can break it; this is called double descent."
+      ],
+      "answer_length_hint": "3–5 sentences, plus one sketch or example."
+    },
+    "links": [
+      {
+        "title": "An Introduction to Statistical Learning (ISLR)",
+        "url": "https://www.statlearning.com/",
+        "note": "Free PDF. Section 2.2.2, The Bias-Variance Trade-Off."
+      },
+      {
+        "title": "NPTEL: Introduction to Machine Learning (IIT Madras, Prof. Balaraman Ravindran)",
+        "url": "https://nptel.ac.in/courses/106106139",
+        "note": "Week 1, Bias-Variance: explains how model complexity trades bias against variance, in the same lecture series as statistical decision theory."
+      }
+    ]
+  },
+  {
+    "id": "bias-variance-decomposition",
+    "topic": "Foundations",
+    "subtopic": "Bias and variance",
+    "question": "How do you derive the bias–variance decomposition of the expected squared error $\\mathbb{E}[(y - \\hat f(x))^2]$, where $\\hat f$ is the model fitted to a random training set?",
+    "level": "Intermediate",
+    "length": "Long",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can do the add-and-subtract trick cleanly, and be precise about which expectations are over the training set and which are over the noise.",
+      "key_idea": "Assume $y = f(x) + \\varepsilon$, where $f$ is the true function and $\\varepsilon$ is noise with $\\mathbb{E}[\\varepsilon\\mid x]=0$ and $\\operatorname{Var}(\\varepsilon\\mid x)=\\sigma^2$, drawn fresh at test time and so independent of the training set. Add and subtract the average prediction $\\bar f(x) = \\mathbb{E}_D[\\hat f(x)]$, where $\\mathbb{E}_D$ averages over training sets $D$. The cross terms vanish because $\\varepsilon$ is independent of $D$ and $\\hat f(x) - \\bar f(x)$ has mean zero.",
+      "steps": [
+        "Fix a test point $x$. State the model $y = f(x) + \\varepsilon$, and note that $\\hat f$ depends on the random training set $D$.",
+        "Write $y - \\hat f = (f - \\bar f) + (\\bar f - \\hat f) + \\varepsilon$. Adding and subtracting $\\bar f$ splits the error into pieces that are easy to average.",
+        "Square, then take expectations over $D$ and $\\varepsilon$. Show that each cross term is zero.",
+        "Arrive at $$\\mathbb{E}\\big[(y-\\hat f(x))^2\\big] = \\big(f(x)-\\bar f(x)\\big)^2 + \\mathbb{E}_D\\big[(\\hat f(x)-\\bar f(x))^2\\big] + \\sigma^2,$$ that is, bias² + variance + noise.",
+        "Interpret each term. Note that averaging over $x$ gives the overall test MSE (mean squared error)."
+      ],
+      "pitfalls": [
+        "Not saying which random variables each expectation is over.",
+        "Dropping the cross terms without justifying it by independence and zero mean.",
+        "Assuming the same decomposition holds for 0-1 loss (the misclassification rate). It does not decompose this simply."
+      ],
+      "answer_length_hint": "A half-page derivation; about 5 minutes at a whiteboard."
+    },
+    "links": [
+      {
+        "title": "The Elements of Statistical Learning (ESL)",
+        "url": "https://hastie.su.domains/ElemStatLearn/",
+        "note": "Free PDF. Section 7.3, The Bias-Variance Decomposition."
+      },
+      {
+        "title": "NPTEL: Introduction to Machine Learning (IIT Madras, Prof. Balaraman Ravindran)",
+        "url": "https://nptel.ac.in/courses/106106139",
+        "note": "Week 1, Bias-Variance: walks through the decomposition of expected squared error into bias, variance and noise."
+      },
+      {
+        "title": "MIT OCW: 6.867 Machine Learning (Fall 2006)",
+        "url": "https://ocw.mit.edu/courses/6-867-machine-learning-fall-2006/resources/lec5/",
+        "note": "Lecture 5: treats estimator bias and variance for linear regression, a second view of the same decomposition."
+      }
+    ]
+  },
+  {
+    "id": "test-set-tuning",
+    "topic": "Foundations",
+    "subtopic": "Model selection",
+    "question": "Why must you never tune hyperparameters on the test set?",
+    "level": "Beginner",
+    "length": "One-liner",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know that the test set exists to give an unbiased estimate of performance on new data.",
+      "key_idea": "Hyperparameters are settings you choose rather than learn, such as the regularisation strength. Every decision made by looking at the test set fits the model to that set, so the test score becomes optimistically biased. Tune on a validation set or with cross-validation, and use the test set only once.",
+      "steps": [
+        "Say that the test set must estimate performance on data the model has never influenced.",
+        "Explain that choosing by test score is a form of fitting, so the reported number is optimistic.",
+        "Give the fix: train / validation / test splits, or k-fold cross-validation for tuning plus a held-out test set. In k-fold cross-validation, the training data is split into $k$ parts, and each part takes a turn as the validation set."
+      ],
+      "pitfalls": [
+        "Saying it “overfits the model”. The model may be fine; it is the estimate of its performance that is biased.",
+        "Forgetting that repeatedly peeking at test results leaks information, even without explicit tuning."
+      ],
+      "answer_length_hint": "One sentence; two if asked why."
+    },
+    "links": [
+      {
+        "title": "scikit-learn User Guide: Cross-validation",
+        "url": "https://scikit-learn.org/stable/modules/cross_validation.html",
+        "note": "The opening section and the diagram of train / validation / test splits."
+      },
+      {
+        "title": "NPTEL: Introduction to Machine Learning (IIT Kharagpur, Prof. Sudeshna Sarkar)",
+        "url": "https://nptel.ac.in/courses/106105152",
+        "note": "Week 1, Evaluation and Cross-Validation: covers why held-out data and validation sets are needed for honest evaluation."
+      }
+    ]
+  },
+  {
+    "id": "data-leakage",
+    "topic": "Foundations",
+    "subtopic": "Model selection",
+    "question": "What is data leakage, and what are two examples you could plausibly meet in practice?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know that a model must only see, during training, information it will also have at prediction time, and can spot where that rule quietly breaks.",
+      "key_idea": "Data leakage is when information that will not be available at prediction time (the test labels, the future, or the target itself) gets into training or model selection. The validation score then looks better than the model really is, and the model disappoints once it is deployed.",
+      "steps": [
+        "Define it in one line: the model learns from something it should not have, so the evaluation is over-optimistic.",
+        "Example 1, preprocessing on all the data: you standardise features, fill missing values or pick the \"best\" features using the whole dataset before splitting. The test set has then shaped the training. Fit every such step on the training folds only, for instance inside a scikit-learn Pipeline.",
+        "Example 2, a feature that gives the answer away: predicting whether a patient has pneumonia with a \"took antibiotics\" column, or predicting loan default with a \"number of collection calls\" column. Both are recorded after the outcome, so they will not exist when you predict.",
+        "A third common case is time: randomly splitting time-series or repeated records of the same customer, so the model trains on the future, or on near copies of test rows. Split by time or by group instead.",
+        "Say how you catch it: a score that is suspiciously high, one feature with an outsized importance, or a big drop between validation and real use."
+      ],
+      "pitfalls": [
+        "Thinking leakage only means \"the test set was in the training set\". Most leakage is subtler: preprocessing, feature selection or tuning done on all the data.",
+        "Tuning hyperparameters on the test set and then reporting the test score as the final result. Use a separate validation set or cross-validation, and touch the test set once."
+      ],
+      "answer_length_hint": "A one-line definition and two concrete examples, each with its fix: about 4–6 sentences."
+    },
+    "links": [
+      {
+        "title": "scikit-learn User Guide: Common pitfalls and recommended practices",
+        "url": "https://scikit-learn.org/stable/common_pitfalls.html#data-leakage",
+        "note": "Section \"Data leakage\": feature selection done before the split as a worked example, and how a Pipeline keeps every step inside the training folds."
+      },
+      {
+        "title": "Kaggle Learn: Data leakage (Intermediate Machine Learning)",
+        "url": "https://www.kaggle.com/code/alexisbcook/data-leakage",
+        "note": "A short notebook on target leakage and train–test contamination, with a credit-card example where a leaky feature inflates accuracy."
+      }
+    ]
+  },
+  {
+    "id": "empirical-risk-minimisation",
+    "topic": "Foundations",
+    "subtopic": "Learning setup",
+    "question": "What is empirical risk minimisation?",
+    "level": "Beginner",
+    "length": "One-liner",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can state, in one precise sentence, the idea behind almost every training procedure.",
+      "key_idea": "We want a model $f$ with low true risk $R(f)=\\mathbb{E}_{(x,y)\\sim P}[\\ell(f(x),y)]$, the average loss on new data. Here $\\ell$ is the loss (how bad one prediction is) and $P$ is the unknown distribution the data come from. Since $P$ is unknown, we minimise the training-set average instead: $\\hat R(f)=\\frac1n\\sum_{i=1}^n \\ell(f(x_i),y_i)$, over a chosen set of models $\\mathcal F$.",
+      "steps": [
+        "Define the true (expected) risk $R(f)=\\mathbb{E}[\\ell(f(x),y)]$. This is what we really care about: performance on new data.",
+        "Say that we cannot compute it, because the data distribution $P$ is unknown. So we replace the expectation by an average over the $n$ training points and choose $\\hat f=\\arg\\min_{f\\in\\mathcal F}\\hat R(f)$.",
+        "If asked for more, give examples. Least squares is ERM with squared loss, and logistic regression is ERM with log loss. Regularisation adds a penalty, $\\hat R(f)+\\lambda\\,\\Omega(f)$, so that a low $\\hat R$ is more likely to mean a low $R$."
+      ],
+      "pitfalls": [
+        "Leaving out the model class $\\mathcal F$. Without it, a lookup table that memorises the training set gets zero empirical risk and generalises badly.",
+        "Confusing empirical risk (an average over the training data) with true risk (an expectation over new data)."
+      ],
+      "answer_length_hint": "One sentence with the formula; a second sentence if asked for an example."
+    },
+    "links": [
+      {
+        "title": "Deisenroth, Faisal and Ong, Mathematics for Machine Learning",
+        "url": "https://mml-book.github.io/book/mml-book.pdf",
+        "note": "Free PDF. Section 8.2, Empirical Risk Minimization (pp. 258–265): hypothesis class, loss, empirical risk and regularisation, set out exactly as in the answer."
+      },
+      {
+        "title": "Shalev-Shwartz and Ben-David, Understanding Machine Learning",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
+        "note": "Free PDF. Sections 2.2–2.3 (pp. 35–36): ERM, why it overfits with an unrestricted class, and why restricting the class (inductive bias) fixes it."
+      },
+      {
+        "title": "NPTEL: Pattern Recognition (IISc Bangalore, Prof. P.S. Sastry)",
+        "url": "https://nptel.ac.in/courses/117108048",
+        "note": "Module 7, Empirical Risk Minimization: sets out the ERM principle and when it is consistent."
+      }
+    ]
+  },
+  {
+    "id": "parametric-vs-nonparametric",
+    "topic": "Foundations",
+    "subtopic": "Learning setup",
+    "question": "What is the difference between a parametric and a non-parametric model, with one example of each?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know what “non-parametric” actually means and what trade-off it brings.",
+      "key_idea": "A parametric model has a fixed number of parameters, however much data you have. Linear regression with $d$ features always has $d+1$. A non-parametric model grows more complex as the data grow. k-nearest neighbours (k-NN) keeps all $n$ training points.",
+      "steps": [
+        "Parametric: assume a fixed form with a parameter vector $\\theta$ of fixed length $p$. After training you can throw the data away. Examples: linear regression, logistic regression, Gaussian naive Bayes.",
+        "Non-parametric: the number of effective parameters grows with the number of training points $n$. Examples: k-NN, kernel density estimation, decision trees grown until every leaf is pure, kernel SVMs (which keep their support vectors), Gaussian processes.",
+        "State the trade-off. Parametric models are fast and need less data, but they are biased if the assumed form is wrong. Non-parametric models are flexible, but they need more data, are slower at prediction time, and suffer more in high dimensions."
+      ],
+      "pitfalls": [
+        "Saying non-parametric means “has no parameters”. k-NN has the hyperparameter $k$, and its fitted model is the whole training set.",
+        "Calling a neural network non-parametric. A fixed architecture has a fixed (if huge) number of weights."
+      ],
+      "answer_length_hint": "3–5 sentences with two examples."
+    },
+    "links": [
+      {
+        "title": "James, Witten, Hastie and Tibshirani, An Introduction to Statistical Learning (ISLR, 2nd ed.)",
+        "url": "https://www.statlearning.com/",
+        "note": "Free PDF. Section 2.1.2, How Do We Estimate f? (p. 21), sub-headings 'Parametric Methods' and 'Non-Parametric Methods': the trade-off with a worked example."
+      },
+      {
+        "title": "NPTEL: Pattern Recognition (IISc Bangalore, Prof. P.S. Sastry)",
+        "url": "https://nptel.ac.in/courses/117108048",
+        "note": "Modules 3 to 5, parametric estimation and nonparametric density estimation: contrasts fixed-form parametric models with Parzen windows and nearest neighbours."
+      }
+    ]
+  },
+  {
+    "id": "learning-curve-diagnosis",
+    "topic": "Foundations",
+    "subtopic": "Overfitting and underfitting",
+    "question": "Your model has 2% training error and 25% validation error. What is the problem, and what would you try? What if instead both errors were about 24%?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can read training and validation errors, tell high variance from high bias, and pick fixes that match.",
+      "key_idea": "A large gap between training and validation error means high variance (overfitting). Both errors high and close together means high bias (underfitting). “High” must be judged against a reference, such as human-level error or the best error possible on the task (the Bayes error).",
+      "steps": [
+        "Case 1 (2% against 25%). The gap of 23 points shows a variance problem: the model has learnt the noise in the training set, so it does not carry over to new data.",
+        "Fixes for variance: more training data, stronger regularisation (a larger penalty $\\lambda$, dropout, weight decay), a simpler model or fewer features, early stopping, or bagging.",
+        "Case 2 (both about 24%). If a much lower error is achievable, the model cannot even fit the training set. That is high bias: the model is too simple.",
+        "Fixes for bias: a larger or more flexible model, better features, less regularisation, or training for longer. More data will not help much, because the model already fails on data it has seen.",
+        "Mention learning curves (error plotted against training-set size). With high variance the two curves are far apart but still coming together. With high bias they meet early, at a high error."
+      ],
+      "pitfalls": [
+        "Recommending more data for a high-bias model. Both curves have already flattened.",
+        "Calling an error “high” without a reference point. 24% is excellent if the best possible error is 23%.",
+        "Reporting the validation error as the final performance after using it to choose the fix."
+      ],
+      "answer_length_hint": "4–6 sentences; a sketch of the two learning curves earns extra credit."
+    },
+    "links": [
+      {
+        "title": "Ng, Advice for Applying Machine Learning (Stanford CS229 slides)",
+        "url": "https://cs229.stanford.edu/materials/ML-advice.pdf",
+        "note": "Andrew Ng's slides: the typical learning curves for high variance and for high bias, and which fixes address which."
+      },
+      {
+        "title": "scikit-learn User Guide: Validation curves and learning curves",
+        "url": "https://scikit-learn.org/stable/modules/learning_curve.html#learning-curve",
+        "note": "Section 'Learning curve': how to plot training and validation scores against training-set size and read them."
+      },
+      {
+        "title": "NPTEL: Deep Learning, Part 1 (IIT Ropar, Prof. Sudarshan Iyengar)",
+        "url": "https://nptel.ac.in/courses/106106184",
+        "note": "Week 7, Train error vs test error and True error and model complexity: shows how to read the train and test gap as over- or underfitting."
+      }
+    ]
+  },
+  {
+    "id": "k-fold-cv-choosing-k",
+    "topic": "Foundations",
+    "subtopic": "Model selection",
+    "question": "What is $k$-fold cross-validation, how do the bias and the computation cost of the error estimate change with $k$, and why are $k=5$ and $k=10$ the usual choices?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand how $k$-fold cross-validation works and how $k$ trades training-set size against computation cost.",
+      "key_idea": "You split $n$ data points into $k$ equal parts (folds), train $k$ times leaving one fold out each time, and average the $k$ validation errors: $\\text{CV}_k = \\frac{1}{k}\\sum_{j=1}^k \\text{Err}_j$. Small $k$ trains on much less than $n$ points (pessimistic bias), while very large $k$ (such as leave-one-out, $k=n$) requires many fits.",
+      "steps": [
+        "Describe the procedure: shuffle and split the dataset into $k$ equal folds. Train the model on $k - 1$ folds, evaluate its error $\\text{Err}_j$ on the held-out fold $j$, repeat so each fold is held out once, and average the $k$ scores: $\\text{CV}_k = \\frac{1}{k}\\sum_{j=1}^k \\text{Err}_j$.",
+        "Explain the bias effect: each model trains on only $\\frac{k-1}{k}$ of the data — $50\\%$ when $k=2$, $80\\%$ when $k=5$, and $90\\%$ when $k=10$. Because models usually improve with more data, a small $k$ overestimates the error of the final model trained on all $n$ points.",
+        "Explain the computation cost: $k$-fold cross-validation fits the model $k$ times, so $k=n$ (leave-one-out) costs $n$ fits, which is prohibitive for large datasets (aside from special shortcuts like ordinary least squares).",
+        "Conclude why $k=5$ or $10$ is standard: each fold trains on $80\\%$–$90\\%$ of the data (low bias) at a modest cost of $5$ or $10$ fits, while avoiding $k=n$ where nearly identical training sets share $n-2$ points and yield redundant, correlated fold errors (analysed formally at later levels)."
+      ],
+      "pitfalls": [
+        "Thinking leave-one-out ($k=n$) is always best because it uses the most training data; besides costing $n$ fits, its overlapping training sets often make the averaged error estimate noisier than $k=5$ or $10$.",
+        "Scaling features or selecting features on the whole dataset before splitting into folds, which leaks validation information into training.",
+        "Using random folds on time series or grouped data (such as multiple scans per patient), which leaks across time or groups."
+      ],
+      "answer_length_hint": "About 2–3 minutes: explain the procedure, then bias, cost and why $k=5$ or $10$ works well."
+    },
+    "links": [
+      {
+        "title": "James, Witten, Hastie and Tibshirani, An Introduction to Statistical Learning (ISLR, 2nd ed.)",
+        "url": "https://www.statlearning.com/",
+        "note": "Free PDF. Section 5.1.4, Bias-Variance Trade-Off for k-Fold Cross-Validation (p. 205): why k = 5 or 10 beats LOOCV on variance and cost."
+      },
+      {
+        "title": "Hastie, Tibshirani and Friedman, The Elements of Statistical Learning (ESL, 2nd ed.)",
+        "url": "https://hastie.su.domains/ElemStatLearn/",
+        "note": "Free PDF. Section 7.10.1, K-Fold Cross-Validation (pp. 241–244), with Figure 7.8: the learning-curve argument for the bias of small K."
+      },
+      {
+        "title": "NPTEL: Introduction to Machine Learning (IIT Madras, Prof. Balaraman Ravindran)",
+        "url": "https://nptel.ac.in/courses/106106139",
+        "note": "Week 7, Evaluation and Evaluation Measures II (Bootstrapping and Cross Validation): covers k-fold cross-validation and its error estimates."
+      }
+    ]
+  },
+  {
+    "id": "curse-of-dimensionality-volume",
+    "topic": "Foundations",
+    "subtopic": "Curse of dimensionality",
+    "question": "Data are spread uniformly in the unit hypercube $[0,1]^d$. A nearest-neighbour method uses a small cube around each point that contains 1% of the data. What edge length must that cube have for $d=1$, $10$ and $100$, and what does this say about local methods in high dimensions?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can turn the vague phrase “curse of dimensionality” into a concrete calculation and draw the right conclusion.",
+      "key_idea": "A cube with edge length $e$ inside $[0,1]^d$ has volume $e^d$, so it holds a fraction $e^d$ of uniform data. To hold a fraction $r$ we need $e=r^{1/d}$. As $d$ grows this tends to 1, so a “local” neighbourhood stops being local.",
+      "steps": [
+        "Set up the equation. A cube of edge $e$ has volume $e^d$. Setting $e^d=r$ gives $e_d(r)=r^{1/d}$.",
+        "Plug in $r=0.01$. For $d=1$: $e=0.01$. For $d=10$: $e=0.01^{1/10}=10^{-0.2}\\approx0.63$. For $d=100$: $e=10^{-0.02}\\approx0.955$.",
+        "Interpret. In 10 dimensions, to catch just 1% of the data you must cover 63% of the range of every feature. The “nearest” neighbours are far away, so averaging them is no longer a local estimate, and the bias of k-NN grows.",
+        "Give a second view. The fraction of the cube within 0.05 of its boundary is $1-(1-2\\times0.05)^d=1-0.9^d$. This is 0.1 for $d=1$, about 0.65 for $d=10$ and about 0.99997 for $d=100$. Almost every point is near an edge, where prediction becomes extrapolation.",
+        "State the consequence. To keep the same density of samples, $n$ must grow exponentially with $d$: if $n_1$ points are enough in one dimension, you need about $n_1^{\\,d}$. Remedies are feature selection, dimensionality reduction, and models with strong built-in structure. Real data usually lie near a low-dimensional curved surface (a manifold), which is why learning still works."
+      ],
+      "pitfalls": [
+        "Writing $e=r/d$ or $e=r^d$ instead of $e=r^{1/d}$.",
+        "Concluding that learning in high dimensions is hopeless. The calculation assumes uniform data, and real data are far from uniform.",
+        "Leaving out the practical symptom: distances concentrate, so the nearest and the farthest neighbour end up at almost the same distance."
+      ],
+      "answer_length_hint": "3–4 minutes: the formula, the three numbers, then two sentences of interpretation."
+    },
+    "links": [
+      {
+        "title": "Hastie, Tibshirani and Friedman, The Elements of Statistical Learning (ESL, 2nd ed.)",
+        "url": "https://hastie.su.domains/ElemStatLearn/",
+        "note": "Free PDF. Section 2.5, Local Methods in High Dimensions (pp. 22–23): the same edge-length calculation e_p(r) = r^{1/p}, with Figure 2.6 and the boundary-effect argument."
+      }
+    ]
+  },
+  {
+    "id": "l1-soft-thresholding-sparsity",
+    "topic": "Foundations",
+    "subtopic": "Regularisation",
+    "question": "For a single weight $w$ and a number $z$, solve $\\min_w \\tfrac12(w-z)^2+\\lambda|w|$ and $\\min_w \\tfrac12(w-z)^2+\\tfrac{\\lambda}{2}w^2$. Why does this show that L1 regularisation gives sparse solutions and L2 does not?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can back up the “diamond touches the axis” picture with a calculation, using subgradients where $|w|$ has a corner.",
+      "key_idea": "L1 gives soft-thresholding, $w^*=\\operatorname{sign}(z)\\max(|z|-\\lambda,0)$, which is exactly zero for every $|z|\\le\\lambda$. L2 gives proportional shrinkage, $w^*=z/(1+\\lambda)$, which is zero only when $z=0$. “Sparse” means many weights are exactly zero.",
+      "steps": [
+        "Explain the set-up. $z$ is where the weight would be with no penalty, and $\\lambda>0$ is the penalty strength. With $X^\\top X=I$ (uncorrelated, unit-scale features), lasso and ridge regression split into exactly this 1D problem for each weight.",
+        "L2. Differentiate and set to zero: $w-z+\\lambda w=0$, so $w^*=\\dfrac{z}{1+\\lambda}$. Every weight shrinks by the same factor, and none becomes exactly zero.",
+        "L1, away from zero. If $w>0$, the derivative is $w-z+\\lambda=0$, so $w=z-\\lambda$; this is only valid when $z>\\lambda$. If $w<0$, then $w=z+\\lambda$, valid only when $z<-\\lambda$.",
+        "L1, at zero. $|w|$ has a corner at 0, so it has no derivative there. Its subgradient (the set of slopes of lines touching $|w|$ from below at 0) is $[-1,1]$. The optimality condition $0\\in -z+\\lambda[-1,1]$ holds exactly when $|z|\\le\\lambda$. So $w^*=0$ for the whole interval $|z|\\le\\lambda$.",
+        "Combine the cases: $$w^*=\\operatorname{sign}(z)\\max(|z|-\\lambda,0).$$ Small values of $z$ are set exactly to zero; this is why the lasso selects features.",
+        "Add the picture. Write the problem as “minimise the loss subject to $\\lVert w\\rVert_1\\le t$”. The L1 ball is a diamond with corners on the axes, and the oval contours of the loss usually first touch it at a corner, where some weights are zero. The L2 ball is round and has no corners."
+      ],
+      "pitfalls": [
+        "Using $\\operatorname{sign}(w)$ as the derivative of $|w|$ at $w=0$. You need the subgradient $[-1,1]$.",
+        "Saying L2 makes weights “so small they become zero”. It rescales them and never gives exact zeros.",
+        "Drawing the diamond without saying why touching at a corner is likely: the corners stick out towards the contours."
+      ],
+      "answer_length_hint": "Half a page: the two 1D solutions plus the diamond-and-circle sketch."
+    },
+    "links": [
+      {
+        "title": "James, Witten, Hastie and Tibshirani, An Introduction to Statistical Learning (ISLR, 2nd ed.)",
+        "url": "https://www.statlearning.com/",
+        "note": "Free PDF. Section 6.2.2, The Lasso (p. 241): 'The Variable Selection Property of the Lasso' (Figure 6.7, diamond against circle) and 'A Simple Special Case for Ridge Regression and the Lasso' (Figure 6.10, soft-thresholding against proportional shrinkage)."
+      },
+      {
+        "title": "Hastie, Tibshirani and Friedman, The Elements of Statistical Learning (ESL, 2nd ed.)",
+        "url": "https://hastie.su.domains/ElemStatLearn/",
+        "note": "Free PDF. Section 3.4.3 (p. 69), Table 3.4 and Figure 3.11: closed-form ridge and lasso estimators for orthonormal X."
+      },
+      {
+        "title": "NPTEL: Introduction to Machine Learning (IIT Madras, Prof. Balaraman Ravindran)",
+        "url": "https://nptel.ac.in/courses/106106139",
+        "note": "Week 2, Shrinkage Methods: covers ridge and lasso penalties and why the L1 penalty gives sparse solutions."
+      }
+    ]
+  },
+  {
+    "id": "bayes-optimal-predictor",
+    "topic": "Foundations",
+    "subtopic": "Statistical decision theory",
+    "question": "Why is the predictor that minimises the expected squared loss the conditional mean $\\mathbb{E}[Y\\mid X=x]$, and why is the classifier that minimises the expected 0-1 loss $\\arg\\max_k P(Y=k\\mid X=x)$?",
+    "level": "Advanced",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can minimise an expected loss one input $x$ at a time, and know which “ideal” model each loss is aiming for.",
+      "key_idea": "Write the risk as $R(f)=\\mathbb{E}_X\\big[\\mathbb{E}[\\ell(f(X),Y)\\mid X]\\big]$ and minimise the inner part separately for each $x$. For squared loss the inner part is a parabola in the prediction $c$, lowest at $c=\\mathbb{E}[Y\\mid x]$. For 0-1 loss, predicting class $k$ costs $1-P(Y=k\\mid x)$.",
+      "steps": [
+        "Use the tower rule $\\mathbb{E}[Z]=\\mathbb{E}_X\\big[\\mathbb{E}[Z\\mid X]\\big]$ to write $R(f)=\\mathbb{E}_X\\big[\\mathbb{E}[\\ell(f(X),Y)\\mid X]\\big]$. The value $f(x)$ can be chosen separately for each $x$, so it is enough to make the inner term as small as possible at every $x$.",
+        "Squared loss. Let $m(x)=\\mathbb{E}[Y\\mid x]$ and add and subtract it: $$\\mathbb{E}[(Y-c)^2\\mid x]=\\mathbb{E}[(Y-m)^2\\mid x]+(m-c)^2.$$ The cross term $2(m-c)\\,\\mathbb{E}[Y-m\\mid x]$ is zero, because $Y-m$ has mean zero given $x$.",
+        "The first term does not depend on $c$, and the second is smallest (zero) at $c=m(x)$. So $f^*(x)=\\mathbb{E}[Y\\mid x]$. What is left, $\\operatorname{Var}(Y\\mid x)$, is noise that no model can remove.",
+        "0-1 loss. This loss is 1 for a wrong class and 0 for the right one. Predicting class $k$ gives expected loss $\\mathbb{E}[\\mathbb{1}\\{Y\\ne k\\}\\mid x]=1-P(Y=k\\mid x)$, which is smallest for the class with the largest posterior probability. So $f^*(x)=\\arg\\max_k P(Y=k\\mid x)$.",
+        "Name the result. This is the Bayes classifier, and its error $R^*=\\mathbb{E}_X\\big[1-\\max_k P(Y=k\\mid X)\\big]$ is the Bayes error. No classifier can do better.",
+        "Add a remark. The same argument with absolute loss $|Y-c|$ gives the conditional median. The loss you train with decides what your model is estimating."
+      ],
+      "pitfalls": [
+        "Minimising over all functions $f$ at once without explaining why you may do it one $x$ at a time.",
+        "Saying the Bayes classifier has zero error. Its error is zero only when the classes do not overlap.",
+        "Confusing the Bayes classifier with naive Bayes, which is one particular model that tries to approximate it."
+      ],
+      "answer_length_hint": "Half a page; about 4 minutes."
+    },
+    "links": [
+      {
+        "title": "Hastie, Tibshirani and Friedman, The Elements of Statistical Learning (ESL, 2nd ed.)",
+        "url": "https://hastie.su.domains/ElemStatLearn/",
+        "note": "Free PDF. Section 2.4, Statistical Decision Theory (pp. 18–22): conditioning on X to get the conditional mean, the conditional median for L1 loss, and the Bayes classifier for 0-1 loss."
+      },
+      {
+        "title": "NPTEL: Introduction to Machine Learning (IIT Madras, Prof. Balaraman Ravindran)",
+        "url": "https://nptel.ac.in/courses/106106139",
+        "note": "Week 1, Statistical Decision Theory for regression and classification: derives the conditional mean and the Bayes classifier as minimisers of expected loss."
+      }
+    ]
+  },
+  {
+    "id": "no-free-lunch-theorem",
+    "topic": "Foundations",
+    "subtopic": "Generalisation",
+    "question": "What does the no-free-lunch theorem say, and what does it imply for choosing a learning algorithm in practice?",
+    "level": "Advanced",
+    "length": "Medium",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand why every learner needs built-in assumptions, and can state the theorem without overclaiming.",
+      "key_idea": "Averaged over all possible target functions, with each one equally likely, every learning algorithm has the same expected error on points it has not seen. A gain on some problems is paid for by a loss on others. Learning works only because real problems are not random.",
+      "steps": [
+        "State it (Wolpert, 1996). Take any two algorithms A and B, and average over all possible target functions on a finite input space. Their expected error on inputs outside the training set (the off-training-set error) is the same.",
+        "Give the intuition. If every labelling of the unseen points is equally likely, the training set tells you nothing about them. Every prediction there is a coin toss.",
+        "Implication 1: no algorithm is best for every problem. “Gradient boosting beats k-NN” is a claim about the problems we actually meet, not about all possible problems.",
+        "Implication 2: every algorithm makes assumptions, such as smoothness, linearity, locality, or translation invariance. These are its inductive bias. Choose an algorithm whose assumptions fit your domain, and compare candidates on your data with cross-validation."
+      ],
+      "pitfalls": [
+        "Saying “all algorithms perform equally on real problems”. The average is over all possible functions, and most of those look like noise.",
+        "Dropping the words “off-training-set”. On the training points themselves, algorithms can differ.",
+        "Using the theorem as a reason not to compare models. It is exactly why you must compare them."
+      ],
+      "answer_length_hint": "Half a page; 2–3 minutes: state the off-training-set result, the coin-toss intuition, and both practical implications."
+    },
+    "links": [
+      {
+        "title": "Shalev-Shwartz and Ben-David, Understanding Machine Learning",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
+        "note": "Free PDF. Section 5.1, The No-Free-Lunch Theorem (pp. 61–63): a precise statement and proof, and Section 5.1.1 on why it forces prior knowledge."
+      },
+      {
+        "title": "Goodfellow, Bengio and Courville, Deep Learning: Machine Learning Basics",
+        "url": "https://www.deeplearningbook.org/contents/ml.html",
+        "note": "Section 5.2.1, The No Free Lunch Theorem: a short, plain-language reading of what it does and does not imply for practice."
+      },
+      {
+        "title": "NPTEL: Pattern Recognition (IISc Bangalore, Prof. P.S. Sastry)",
+        "url": "https://nptel.ac.in/courses/117108048",
+        "note": "Module 10, No Free Lunch Theorem: states the theorem and discusses what it implies for choosing a learner."
+      }
+    ]
+  },
+  {
+    "id": "loocv-shortcut-linear-regression",
+    "topic": "Foundations",
+    "subtopic": "Model selection",
+    "question": "For least-squares linear regression with hat matrix $H=X(X^\\top X)^{-1}X^\\top$, how do you prove that the leave-one-out residual is $y_i-\\hat y_{(-i)}=\\dfrac{y_i-\\hat y_i}{1-h_{ii}}$, so that leave-one-out cross-validation needs only one fit?",
+    "level": "Expert",
+    "length": "Long",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can use a rank-one update of a matrix inverse (the Sherman–Morrison formula) to turn $n$ model fits into one.",
+      "key_idea": "$H$ maps the targets to the fitted values, $\\hat y=Hy$, and $h_{ii}$ is its $i$-th diagonal entry (the leverage of point $i$). $\\hat y_{(-i)}$ is the prediction at $x_i$ from the model trained without point $i$. Removing row $i$ changes $X^\\top X$ by the rank-one term $x_ix_i^\\top$, and Sherman–Morrison inverts that change in closed form. Everything then reduces to dividing by $1-h_{ii}$.",
+      "steps": [
+        "Set up notation. $A=X^\\top X$, $b=X^\\top y$, $\\hat w=A^{-1}b$, $\\hat y_i=x_i^\\top\\hat w$ and $h_{ii}=x_i^\\top A^{-1}x_i$. Without point $i$ we have $A_{(-i)}=A-x_ix_i^\\top$ and $b_{(-i)}=b-x_iy_i$.",
+        "Quote Sherman–Morrison, which gives the inverse after a rank-one change without inverting again: $$(A-x_ix_i^\\top)^{-1}=A^{-1}+\\frac{A^{-1}x_ix_i^\\top A^{-1}}{1-h_{ii}}.$$",
+        "Predict at $x_i$ with the leave-one-out model. Write $c=x_i^\\top A^{-1}b_{(-i)}$ for short. Then $$\\hat y_{(-i)}=x_i^\\top A_{(-i)}^{-1}b_{(-i)}=c+\\frac{h_{ii}\\,c}{1-h_{ii}}=\\frac{c}{1-h_{ii}}.$$",
+        "Simplify $c$ using quantities from the full fit: $c=x_i^\\top A^{-1}b-x_i^\\top A^{-1}x_i\\,y_i=\\hat y_i-h_{ii}y_i$. So $\\hat y_{(-i)}=\\dfrac{\\hat y_i-h_{ii}y_i}{1-h_{ii}}$.",
+        "Subtract from $y_i$: $$y_i-\\hat y_{(-i)}=\\frac{y_i(1-h_{ii})-\\hat y_i+h_{ii}y_i}{1-h_{ii}}=\\frac{y_i-\\hat y_i}{1-h_{ii}}.$$ Hence $\\text{LOOCV}=\\frac1n\\sum_i\\Big(\\frac{y_i-\\hat y_i}{1-h_{ii}}\\Big)^2$, computed from a single fit.",
+        "Interpret. Each $h_{ii}$ lies between 0 and 1, and $\\sum_i h_{ii}=\\operatorname{tr}H=\\operatorname{tr}\\big((X^\\top X)^{-1}X^\\top X\\big)=d$. Points with $h_{ii}$ near 1 (high leverage) have leave-one-out residuals much larger than their training residuals. The same proof works for ridge, with $A=X^\\top X+\\lambda I$. Replacing each $h_{ii}$ by the average $\\operatorname{tr}(H)/n$ gives generalised cross-validation (GCV)."
+      ],
+      "pitfalls": [
+        "Sign errors in Sherman–Morrison. Removing a row gives $+$ and $1-h_{ii}$; adding a row gives $-$ and $1+h_{ii}$.",
+        "Forgetting that $b=X^\\top y$ also changes when point $i$ is removed.",
+        "Not noting that the formula needs $h_{ii}<1$. If $h_{ii}=1$, $A_{(-i)}$ is singular and the point cannot be predicted without itself."
+      ],
+      "answer_length_hint": "One page; 8–10 minutes."
+    },
+    "links": [
+      {
+        "title": "Ding, Linear Model and Extensions (arXiv)",
+        "url": "https://arxiv.org/abs/2401.00649",
+        "note": "Free PDF. Chapter 11, Section 11.2, Leave-one-out formulas (Theorems 11.2–11.3): the Sherman–Morrison proof that the LOO residual is the residual divided by 1 − h_ii."
+      },
+      {
+        "title": "Hastie, Tibshirani and Friedman, The Elements of Statistical Learning (ESL, 2nd ed.)",
+        "url": "https://hastie.su.domains/ElemStatLearn/",
+        "note": "Free PDF. Section 7.10.1 (p. 244), equations (7.50)–(7.52): the shortcut for any linear smoother and the GCV approximation."
+      }
+    ]
+  },
+  {
+    "id": "semi-supervised-vs-self-supervised",
+    "topic": "Foundations",
+    "subtopic": "Learning setup",
+    "question": "What is the difference between semi-supervised learning and self-supervised learning?",
+    "level": "Beginner",
+    "length": "One-liner",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can distinguish two ways of using unlabelled data without confusing their supervision signals.",
+      "key_idea": "Semi-supervised learning combines a small labelled dataset with a large unlabelled dataset to learn a specific target task directly, whereas self-supervised learning creates its own labels (pretext tasks) from unlabelled data alone to learn general representations.",
+      "steps": [
+        "Contrast with standard supervised learning (all training inputs $x_i$ have target labels $y_i$) and unsupervised learning (no labels $y_i$ exist at all, e.g., clustering).",
+        "Define semi-supervised learning: you have a small set of labelled pairs $(x_i, y_i)$ and a much larger set of unlabelled inputs $x_j$, and you use the unlabelled structure (such as clusters or smooth decision boundaries) to improve performance on those target labels $y$.",
+        "Define self-supervised learning: you have unlabelled data only, and you construct a supervised pretext task from the data itself (for example, predicting a masked word in a sentence or matching two augmented views of the same image) to pre-train useful features for later downstream tasks."
+      ],
+      "pitfalls": [
+        "Saying self-supervised learning has no loss or no labels: it uses standard supervised losses, just with labels generated automatically from the input.",
+        "Claiming semi-supervised learning always helps: if the unlabelled data distribution does not align with the label boundaries, unlabelled examples can hurt accuracy."
+      ],
+      "answer_length_hint": "One sentence contrasting the two, plus one short example of each if asked."
+    },
+    "links": [
+      {
+        "title": "Probabilistic Machine Learning: An Introduction (Murphy)",
+        "url": "https://probml.github.io/pml-book/book1.html",
+        "note": "Sections 19.2.4 (self-supervised learning) and 19.3 (semi-supervised learning, including self-training and consistency regularisation). Read these to see where each idea gets its labels."
+      },
+      {
+        "title": "Self-supervised representation learning (Lilian Weng)",
+        "url": "https://lilianweng.github.io/posts/2019-11-10-self-supervised/",
+        "note": "The opening sections explain how pretext tasks create labels from the data itself, with many worked examples."
+      }
+    ]
+  },
+  {
+    "id": "online-vs-batch-learning",
+    "topic": "Foundations",
+    "subtopic": "Learning setup",
+    "question": "When would you use online learning instead of batch (offline) learning, and what is the main trade-off?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand how streaming updates differ from training on a stored dataset and what risks streaming brings.",
+      "key_idea": "Online learning updates model parameters incrementally after each arriving example (or tiny mini-batch) and discards it, trading the stability of global batch optimisation for low memory cost and fast adaptation to changing data.",
+      "steps": [
+        "Define both setups: batch learning fits parameters on the full collected dataset at once, whereas online learning receives examples $(x_t, y_t)$ sequentially at step $t = 1, 2, \\dots$, predicts $\\hat y_t$, observes the loss, and updates the weights immediately.",
+        "Give the three situations where online learning is preferred: data arrive as a continuous stream (such as ad clicks), the dataset is too large to fit in memory or retrain from scratch, or the underlying data distribution shifts over time (concept drift).",
+        "State the main trade-off: online updates adapt quickly and use $O(1)$ data storage, but they are sensitive to noisy individual examples or outliers, sensitive to the step-size schedule, and prone to forgetting older patterns if the stream changes abruptly."
+      ],
+      "pitfalls": [
+        "Confusing mini-batch stochastic gradient descent (multiple passes over a fixed dataset) with true online learning (a single pass over a live stream where past data are not stored).",
+        "Forgetting that an online model still needs monitoring and safeguards against poisoned or corrupted incoming points."
+      ],
+      "answer_length_hint": "3–4 sentences."
+    },
+    "links": [
+      {
+        "title": "Probabilistic Machine Learning: An Introduction (Murphy)",
+        "url": "https://probml.github.io/pml-book/book1.html",
+        "note": "Section 4.4.2 (online, recursive estimation) shows how a running update replaces refitting on the full dataset."
+      },
+      {
+        "title": "scikit-learn: strategies to scale computationally",
+        "url": "https://scikit-learn.org/stable/computing/scaling_strategies.html",
+        "note": "The out-of-core learning section shows incremental learning with partial_fit on mini-batches, with practical limits."
+      }
+    ]
+  },
+  {
+    "id": "inductive-bias-definition",
+    "topic": "Foundations",
+    "subtopic": "Inductive bias",
+    "question": "What is inductive bias in machine learning, and why is it necessary for generalisation?",
+    "level": "Beginner",
+    "length": "One-liner",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know why learning from finite examples is impossible without assumptions that go beyond the observed training points.",
+      "key_idea": "Inductive bias is the set of assumptions a learning algorithm uses to choose one hypothesis over others and predict labels for unseen inputs; without it, every completion of the training table is equally valid and generalisation is impossible.",
+      "steps": [
+        "Define inductive bias: any built-in preference or constraint (such as linearity, smoothness, or favouring shorter decision trees) that guides a learner beyond strict logical deduction from the training data.",
+        "Explain why it is required: finitely many training points are consistent with vastly many different functions that agree on the training set but disagree arbitrarily on unseen inputs $x$.",
+        "Give one quick example: linear regression assumes an affine relationship $y \\approx w^\\top x + b$ (with weight vector $w$ and intercept $b$), while $k$-nearest neighbours assumes nearby points in input space share similar labels."
+      ],
+      "pitfalls": [
+        "Confusing inductive bias (design assumptions of the learning algorithm) with statistical bias (the systematic error $\\mathbb{E}[\\hat f(x)] - f(x)$) or algorithmic fairness bias.",
+        "Thinking inductive bias is a flaw to eliminate: a learner with zero inductive bias can only memorise training examples."
+      ],
+      "answer_length_hint": "One crisp sentence, plus one example if asked."
+    },
+    "links": [
+      {
+        "title": "Concept learning and version spaces (Diochnos, University of Oklahoma)",
+        "url": "https://www.diochnos.com/teaching/CS5970/2021F/LT_Version_Spaces.pdf",
+        "note": "The final slides on bias-free learning and the formal definition of inductive bias show why a learner that makes no assumptions cannot classify unseen instances."
+      },
+      {
+        "title": "Understanding Machine Learning (Shalev-Shwartz and Ben-David)",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
+        "note": "Section 2.3, \"Empirical risk minimisation with inductive bias\", explains how restricting the hypothesis class prevents overfitting."
+      },
+      {
+        "title": "NPTEL: Introduction to Machine Learning (IIT Kharagpur, Prof. Sudeshna Sarkar)",
+        "url": "https://nptel.ac.in/courses/106105152",
+        "note": "Week 1, Hypothesis Space and Inductive Bias: defines inductive bias and why learning needs it."
+      }
+    ]
+  },
+  {
+    "id": "missing-data-mcar-mar-mnar",
+    "topic": "Foundations",
+    "subtopic": "Missing data",
+    "question": "What are the three mechanisms of missing data — MCAR (Missing Completely At Random), MAR (Missing At Random) and MNAR (Missing Not At Random) — and what is an everyday example of each?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can distinguish the three reasons data go missing using concrete examples.",
+      "key_idea": "Data are missing because of pure chance (MCAR), because of other recorded columns (MAR), or because of the hidden missing value itself (MNAR). Knowing which applies tells you whether dropping incomplete rows is safe or introduces bias.",
+      "steps": [
+        "Define MCAR (Missing Completely At Random): whether a value is missing has nothing to do with any variable, observed or unobserved — for example, a sensor randomly drops 5% of readings because of occasional packet loss.",
+        "Define MAR (Missing At Random): missingness depends only on other variables you *did* record, not on the missing value itself — for example, younger respondents skip an income question less often than older respondents, and age is recorded.",
+        "Define MNAR (Missing Not At Random): missingness depends on the hidden value itself — for example, people with very high or very low incomes refuse to report their income.",
+        "Note the practical consequence: simply dropping rows with missing entries (complete-case analysis) is unbiased only under MCAR; fixing the skew under MAR or MNAR requires imputation or weighting methods covered at the next level."
+      ],
+      "pitfalls": [
+        "Misreading \"Missing At Random\" (MAR) as meaning unrelated to any variable; MAR allows dependence on observed columns.",
+        "Claiming you can tell MAR apart from MNAR from the observed table alone; because the missing values are unseen, deciding between them needs domain knowledge."
+      ],
+      "answer_length_hint": "3–4 sentences, covering one definition and one example per mechanism."
+    },
+    "links": [
+      {
+        "title": "Flexible Imputation of Missing Data (van Buuren)",
+        "url": "https://stefvanbuuren.name/fimd/sec-MCAR.html",
+        "note": "Section 1.2 defines MCAR, MAR and MNAR with intuitive examples and says what each implies for analysis."
+      },
+      {
+        "title": "scikit-learn: imputation of missing values",
+        "url": "https://scikit-learn.org/stable/modules/impute.html",
+        "note": "A short practical page on univariate and multivariate imputation and missing-value indicators."
+      }
+    ]
+  },
+  {
+    "id": "active-learning-uncertainty-sampling",
+    "topic": "Foundations",
+    "subtopic": "Learning setup",
+    "question": "What is pool-based active learning, and if a three-class classifier outputs predicted probabilities $(0.50, 0.45, 0.05)$, $(0.40, 0.30, 0.30)$ and $(0.85, 0.10, 0.05)$ for unlabelled points $A$, $B$ and $C$, which point do least-confidence and margin sampling query first?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know the active-learning loop and can compute standard uncertainty-sampling scores on a multi-class example where they disagree.",
+      "key_idea": "Pool-based active learning selectively queries a human oracle for the labels of the most informative unlabelled examples; least confidence scores $1 - p_1$ (largest uncertainty on the top class), while margin sampling scores $p_1 - p_2$ (closest race between the top two classes).",
+      "steps": [
+        "Explain pool-based active learning: you start with a small labelled set and a large pool of unlabelled examples, train a model, use an acquisition rule to pick the most informative unlabelled point(s) to label, add them to the training set, and repeat.",
+        "Compute least-confidence uncertainty $U_{\\text{LC}}(x) = 1 - \\max_k P(y=k\\mid x)$: for $A$, $1 - 0.50 = 0.50$; for $B$, $1 - 0.40 = 0.60$; for $C$, $1 - 0.85 = 0.15$. Least confidence queries $B$ first.",
+        "Compute the margin $M(x) = P(\\hat y_1\\mid x) - P(\\hat y_2\\mid x)$ between the highest and second-highest predicted probabilities (smaller margin means higher confusion): for $A$, $0.50 - 0.45 = 0.05$; for $B$, $0.40 - 0.30 = 0.10$; for $C$, $0.85 - 0.10 = 0.75$. Margin sampling queries $A$ first.",
+        "Note why they differ: least confidence ignores how the remaining probability mass is split among runner-up classes, whereas margin sampling targets points sitting right on the boundary between two competing classes."
+      ],
+      "pitfalls": [
+        "Assuming least confidence, margin sampling and entropy always pick the same point; they agree for binary classification ($K=2$) because $p_2 = 1 - p_1$, not for $K \\ge 3$.",
+        "Forgetting that uncertainty sampling can waste queries on unrepresentative outliers or noisy boundary regions unless combined with diversity or representativeness."
+      ],
+      "answer_length_hint": "3–5 sentences plus the short calculations for $A$, $B$ and $C$."
+    },
+    "links": [
+      {
+        "title": "Active learning literature survey (Settles)",
+        "url": "https://burrsettles.com/pub/settles.activelearning.pdf",
+        "note": "Section 2.3 introduces pool-based sampling and Section 3.1 covers uncertainty sampling (least confident, margin, entropy), with the formulas."
+      },
+      {
+        "title": "Probabilistic Machine Learning: An Introduction (Murphy)",
+        "url": "https://probml.github.io/pml-book/book1.html",
+        "note": "Section 19.4 gives a short decision-theoretic and information-theoretic view of active learning."
+      },
+      {
+        "title": "MIT OCW: 6.867 Machine Learning (Fall 2006)",
+        "url": "https://ocw.mit.edu/courses/6-867-machine-learning-fall-2006/resources/lec6/",
+        "note": "Lecture 6, Active learning: covers choosing which examples to label next, building on Lecture 5."
+      }
+    ]
+  },
+  {
+    "id": "find-s-algorithm-trace",
+    "topic": "Foundations",
+    "subtopic": "Concept learning",
+    "question": "Suppose a concept is a conjunction of three attributes $(\\text{Sky}, \\text{Temp}, \\text{Wind})$ with $\\text{Sky}\\in\\{\\text{Sunny}, \\text{Rainy}\\}$, $\\text{Temp}\\in\\{\\text{Warm}, \\text{Cold}\\}$ and $\\text{Wind}\\in\\{\\text{Strong}, \\text{Weak}\\}$. Given the training examples $(\\text{Sunny}, \\text{Warm}, \\text{Strong}, +)$, $(\\text{Sunny}, \\text{Warm}, \\text{Weak}, +)$, $(\\text{Rainy}, \\text{Cold}, \\text{Strong}, -)$ and $(\\text{Sunny}, \\text{Cold}, \\text{Strong}, +)$, what sequence of hypotheses does the Find-S algorithm produce, and what assumptions does it rely on?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can trace Find-S step by step and identify the limitations hidden in ignoring negative examples.",
+      "key_idea": "Find-S starts from the most specific hypothesis $\\langle\\varnothing, \\varnothing, \\varnothing\\rangle$, ignores negative examples, and minimally generalises its hypothesis on each positive example by replacing mismatched attribute values with the wildcard $?$.",
+      "steps": [
+        "Initialise $h_0 = \\langle\\varnothing, \\varnothing, \\varnothing\\rangle$, which rejects every instance.",
+        "Process example 1 $(\\text{Sunny}, \\text{Warm}, \\text{Strong}, +)$: replace each $\\varnothing$ with the observed value, giving $h_1 = \\langle\\text{Sunny}, \\text{Warm}, \\text{Strong}\\rangle$.",
+        "Process example 2 $(\\text{Sunny}, \\text{Warm}, \\text{Weak}, +)$: Wind differs ($\\text{Strong} \\neq \\text{Weak}$), so generalise Wind to $?$, giving $h_2 = \\langle\\text{Sunny}, \\text{Warm}, ?\\rangle$.",
+        "Process example 3 $(\\text{Rainy}, \\text{Cold}, \\text{Strong}, -)$: negative examples are ignored by Find-S, so $h_3 = h_2 = \\langle\\text{Sunny}, \\text{Warm}, ?\\rangle$.",
+        "Process example 4 $(\\text{Sunny}, \\text{Cold}, \\text{Strong}, +)$: Temp differs ($\\text{Warm} \\neq \\text{Cold}$), so generalise Temp to $?$ (Wind is already $?$), yielding the final hypothesis $h_4 = \\langle\\text{Sunny}, ?, ?\\rangle$.",
+        "State the assumptions and limitations: Find-S assumes the true target concept lies in the conjunctive hypothesis space and the training labels are noise-free; in general it returns only the single most specific consistent hypothesis without tracking whether other consistent hypotheses exist in the version space (even though on these four examples $\\langle\\text{Sunny}, ?, ?\\rangle$ happens to be the unique consistent conjunction, because $\\langle ?, ?, ?\\rangle$ fails on example 3)."
+      ],
+      "pitfalls": [
+        "Trying to specialise or update the hypothesis on the negative example $(\\text{Rainy}, \\text{Cold}, \\text{Strong}, -)$; Find-S simply skips negatives.",
+        "Forgetting that $\\langle\\varnothing, \\varnothing, \\varnothing\\rangle$ means \"accept nothing\" while $\\langle ?, ?, ?\\rangle$ means \"accept everything\"."
+      ],
+      "answer_length_hint": "5–6 short steps showing $h_0$ through $h_4$, plus two sentences on assumptions."
+    },
+    "links": [
+      {
+        "title": "Concept learning and version spaces (Diochnos, University of Oklahoma)",
+        "url": "https://www.diochnos.com/teaching/CS5970/2021F/LT_Version_Spaces.pdf",
+        "note": "The Find-S slides give the algorithm and a trace on the EnjoySport example, including why its output can be overly general."
+      }
+    ]
+  },
+  {
+    "id": "hypothesis-space-size-boolean-conjunctions",
+    "topic": "Foundations",
+    "subtopic": "Hypothesis spaces",
+    "question": "Consider inputs with $d$ Boolean features $x \\in \\{0, 1\\}^d$. How many distinct Boolean functions exist in total, how many semantically distinct conjunctions of literals (allowing unnegated literals $x_i$, negated literals $\\neg x_i$, or omitting feature $i$) exist, and what are both counts for $d = 3$?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can count both the unrestricted function space and a structured hypothesis class, seeing how fast inductive bias shrinks the search space.",
+      "key_idea": "A Boolean function assigns $0$ or $1$ independently to each of the $2^d$ inputs, giving $2^{2^d}$ functions, whereas a satisfiable conjunction chooses one of $3$ states ($x_i$, $\\neg x_i$, or omitted) per feature, plus $1$ contradictory always-false hypothesis, giving $3^d + 1$.",
+      "steps": [
+        "Count all Boolean functions: there are $2^d$ possible binary input vectors $x \\in \\{0, 1\\}^d$, and each vector can be mapped to $0$ or $1$, giving $2^{2^d}$ distinct truth tables.",
+        "Count distinct conjunctions of literals: for each feature $i \\in \\{1, \\dots, d\\}$, a satisfiable conjunction either includes $x_i$, includes $\\neg x_i$, or omits feature $i$ ($3$ choices per feature, giving $3^d$ distinct non-empty subsets of $\\{0, 1\\}^d$). Any contradictory pair such as $x_i \\land \\neg x_i$ represents the single empty (always-false) function, adding $+1$ for a total of $3^d + 1$ semantically distinct hypotheses.",
+        "Evaluate at $d = 3$: there are $2^{2^3} = 2^8 = 256$ Boolean functions in total, compared with $3^3 + 1 = 28$ conjunctive hypotheses (already nearly a tenfold reduction, which becomes $2^{1024}$ vs $59{,}050$ at $d = 10$)."
+      ],
+      "pitfalls": [
+        "Writing $2^d$ instead of $2^{2^d}$ for the total number of Boolean functions.",
+        "Counting syntactic strings with $(x_i \\land \\neg x_i)$ separately as $4^d$ instead of collapsing all contradictions to the single always-false function (+1)."
+      ],
+      "answer_length_hint": "3–4 sentences with the two formulas and the numbers for $d=3$."
+    },
+    "links": [
+      {
+        "title": "Concept learning and version spaces (Diochnos, University of Oklahoma)",
+        "url": "https://www.diochnos.com/teaching/CS5970/2021F/LT_Version_Spaces.pdf",
+        "note": "The slides on allowing any Boolean function in the hypothesis space show why the unrestricted space is too large to learn from, which sets up the counting argument."
+      },
+      {
+        "title": "Understanding Machine Learning (Shalev-Shwartz and Ben-David)",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
+        "note": "Section 2.3.1 on finite hypothesis classes shows why the size of the class matters for generalisation."
+      },
+      {
+        "title": "NPTEL: Introduction to Machine Learning (IIT Kharagpur, Prof. Sudeshna Sarkar)",
+        "url": "https://nptel.ac.in/courses/106105152",
+        "note": "Week 1, Hypothesis Space and Inductive Bias: covers hypothesis spaces and how their size is counted."
+      }
+    ]
+  },
+  {
+    "id": "aic-bic-model-comparison-numeric",
+    "topic": "Foundations",
+    "subtopic": "Model selection",
+    "question": "You fit two nested Gaussian regression models on $n = 100$ data points: Model A has $k_A = 3$ parameters and maximised log-likelihood $\\ell_A = -120$, while Model B has $k_B = 6$ parameters and $\\ell_B = -114$. Using $\\mathrm{AIC} = 2k - 2\\ell$ and $\\mathrm{BIC} = k\\ln n - 2\\ell$ (lower is better), which model does each criterion select?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can compute AIC and BIC accurately and see why BIC penalises extra parameters more heavily once $n \\ge 8$.",
+      "key_idea": "Adding $3$ parameters raises the log-likelihood by $6$ (lowering $-2\\ell$ by $12$); AIC charges $2$ per extra parameter ($+6$), so Model B wins, whereas BIC charges $\\ln(100) \\approx 4.61$ per extra parameter ($+13.82$), so Model A wins.",
+      "steps": [
+        "Compute AIC for each model using $\\mathrm{AIC} = 2k - 2\\ell$: $$\\mathrm{AIC}_A = 2(3) - 2(-120) = 6 + 240 = 246, \\qquad \\mathrm{AIC}_B = 2(6) - 2(-114) = 12 + 228 = 240.$$ Since lower AIC is better, AIC selects Model B.",
+        "Compute $\\ln n = \\ln(100) \\approx 4.6052$, then compute BIC using $\\mathrm{BIC} = k\\ln n - 2\\ell$: $$\\mathrm{BIC}_A = 3(4.6052) + 240 \\approx 13.82 + 240 = 253.82, \\qquad \\mathrm{BIC}_B = 6(4.6052) + 228 \\approx 27.63 + 228 = 255.63.$$ Since lower BIC is better, BIC selects Model A.",
+        "Interpret the disagreement: the log-likelihood gain $\\Delta(-2\\ell) = -12$ outweighs the AIC penalty $\\Delta(2k) = 6$ but does not outweigh the BIC penalty $\\Delta(k\\ln n) \\approx 13.82$. Whenever $\\ln n > 2$ (that is, $n \\ge 8$), BIC enforces a stricter penalty per parameter than AIC."
+      ],
+      "pitfalls": [
+        "Getting the sign wrong and maximising AIC or BIC instead of minimising $2k - 2\\ell$ and $k\\ln n - 2\\ell$.",
+        "Using $\\log_{10}(100) = 2$ instead of the natural logarithm $\\ln(100) \\approx 4.605$ in BIC.",
+        "Comparing AIC or BIC values across models fitted to different target transformations or different datasets of unequal size $n$."
+      ],
+      "answer_length_hint": "3–4 lines of arithmetic plus one sentence explaining why the two criteria disagree."
+    },
+    "links": [
+      {
+        "title": "Probabilistic Machine Learning: An Introduction (Murphy)",
+        "url": "https://probml.github.io/pml-book/book1.html",
+        "note": "Section 5.2.5 (pages 185 to 186) gives the BIC and AIC formulas in the same form as the question, with a short discussion of when to use each."
+      },
+      {
+        "title": "scikit-learn: model selection with AIC and BIC",
+        "url": "https://scikit-learn.org/stable/auto_examples/linear_model/plot_lasso_model_selection.html",
+        "note": "A worked example that computes AIC and BIC for fitted models and picks the lowest value."
+      },
+      {
+        "title": "MIT OCW: 6.867 Machine Learning (Fall 2006)",
+        "url": "https://ocw.mit.edu/courses/6-867-machine-learning-fall-2006/resources/lec10/",
+        "note": "Lecture 10, Model selection criteria: covers AIC and BIC penalised-likelihood criteria."
+      }
+    ]
+  },
+  {
+    "id": "standardisation-vs-minmax-scaling",
+    "topic": "Foundations",
+    "subtopic": "Feature engineering",
+    "question": "Compute both the z-score standardised values (using population standard deviation) and the min-max scaled values on $[0, 1]$ for the feature vector $[0, 8, 18, 50]$. What drawback of min-max scaling does this example reveal, and which ML algorithms do or do not require feature scaling?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can compute both scalings by hand, diagnose outlier sensitivity, and distinguish scale-sensitive from scale-invariant models.",
+      "key_idea": "Min-max scaling divides by $\\max - \\min$, so a single outlier crushes normal points into a narrow sub-interval; z-score standardisation centres to mean $0$ and unit variance, though severe outliers still distort both $\\mu$ and $\\sigma$.",
+      "steps": [
+        "Compute z-scores $z_i = (x_i - \\mu)/\\sigma$: the mean is $\\mu = (0 + 8 + 18 + 50)/4 = 19$, and the squared deviations are $(0-19)^2 + (8-19)^2 + (18-19)^2 + (50-19)^2 = 361 + 121 + 1 + 961 = 1444$, so $\\sigma = \\sqrt{1444/4} = \\sqrt{361} = 19$. Thus $$z = \\left[-1,\\; -\\frac{11}{19},\\; -\\frac{1}{19},\\; \\frac{31}{19}\\right] \\approx [-1.00,\\; -0.58,\\; -0.05,\\; 1.63].$$",
+        "Compute min-max values $\\tilde x_i = (x_i - x_{\\min})/(x_{\\max} - x_{\\min})$ with $x_{\\min} = 0$ and $x_{\\max} = 50$: $$\\tilde x = \\left[0,\\; \\frac{8}{50},\\; \\frac{18}{50},\\; 1\\right] = [0.00,\\; 0.16,\\; 0.36,\\; 1.00].$$",
+        "Diagnose the drawback: the three regular values $0, 8, 18$ are squeezed into $[0, 0.36]$ while the single outlier $50$ claims nearly two-thirds of the range, and any future test point above $50$ will map outside $[0, 1]$. When outliers are severe, robust scaling (subtracting the median and dividing by the interquartile range) avoids this.",
+        "Classify algorithms: distance-based, margin-based, variance-based and gradient-trained models ($k$-NN, RBF and linear SVMs, PCA, $k$-means, regularised linear/logistic regression, neural networks) depend on feature scale and usually need scaling; axis-aligned tree models (decision trees, random forests, gradient-boosted trees) are invariant to strictly monotone feature transformations and do not."
+      ],
+      "pitfalls": [
+        "Using the wrong denominator in min-max scaling or forgetting that test points outside $[x_{\\min}, x_{\\max}]$ will produce values outside $[0, 1]$.",
+        "Claiming standard linear regression *predictions* change when features are rescaled: unregularised OLS predictions are invariant to invertible linear feature rescaling, though gradient descent converges much faster and L1/L2 regularisation treats features equally only after scaling."
+      ],
+      "answer_length_hint": "Half a page; 3–4 minutes."
+    },
+    "links": [
+      {
+        "title": "scikit-learn: preprocessing data",
+        "url": "https://scikit-learn.org/stable/modules/preprocessing.html",
+        "note": "The sections on standardisation and scaling features to a range give the z-score and min-max formulas and show when each is appropriate."
+      },
+      {
+        "title": "Probabilistic Machine Learning: An Introduction (Murphy)",
+        "url": "https://probml.github.io/pml-book/book1.html",
+        "note": "Section 10.2.8 (Standardization) explains why scaling matters for optimisation and regularisation."
+      }
+    ]
+  },
+  {
+    "id": "polynomial-feature-dimension-count",
+    "topic": "Foundations",
+    "subtopic": "Feature engineering",
+    "question": "For a $d$-dimensional input vector $x \\in \\mathbb{R}^d$, a full polynomial expansion of degree at most $p$ (including the constant bias term $1$) has $D = \\binom{d+p}{p}$ features. What is $D$ when $d = 10$ and $p = 3$, and what happens to unregularised least-squares linear regression if you only have $n = 200$ training examples?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can evaluate the polynomial feature count formula and recognise when having more features than examples ($D > n$) makes unregularised linear regression underdetermined.",
+      "key_idea": "Plugging $d=10$ and $p=3$ into $D = \\binom{d+p}{p}$ gives $286$ features. Because $D = 286$ exceeds the $n = 200$ training examples, there are more unknown weights than equations, so infinitely many weight vectors fit the training data and overfit.",
+      "steps": [
+        "Plug $d = 10$ and $p = 3$ into the formula: $$D = \\binom{10 + 3}{3} = \\binom{13}{3} = \\frac{13 \\times 12 \\times 11}{3 \\times 2 \\times 1} = 13 \\times 2 \\times 11 = 286.$$",
+        "Note that $286$ includes the constant $1$; if the intercept is counted separately, there are $285$ non-constant polynomial features.",
+        "Compare $D = 286$ with $n = 200$: you are fitting $286$ weights using only $200$ equations (training examples), so the system is underdetermined and $X^\\top X$ cannot be inverted uniquely.",
+        "State the consequence and fix: infinitely many weight vectors achieve zero training error (severe overfitting); you need regularisation (such as ridge or lasso), fewer features, or more data."
+      ],
+      "pitfalls": [
+        "Computing $d^p = 10^3 = 1000$, which double-counts symmetric products like $x_1 x_2$ and $x_2 x_1$ and omits lower-degree terms.",
+        "Using $\\binom{10+3-1}{3} = \\binom{12}{3} = 220$, which counts only terms of exact degree $3$ and drops degrees $0, 1, 2$."
+      ],
+      "answer_length_hint": "4–5 sentences with the calculation $D = 286$ and the $n < D$ consequence; under 2 minutes."
+    },
+    "links": [
+      {
+        "title": "Pattern Recognition and Machine Learning (Bishop)",
+        "url": "https://www.microsoft.com/en-us/research/wp-content/uploads/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf",
+        "note": "Section 1.4 (pages 33 to 38) shows how the number of polynomial coefficients grows with the input dimension and the order."
+      },
+      {
+        "title": "scikit-learn: preprocessing data",
+        "url": "https://scikit-learn.org/stable/modules/preprocessing.html",
+        "note": "The polynomial features section shows the expansion in code, including interaction-only terms."
+      }
+    ]
+  },
+  {
+    "id": "curse-of-dimensionality-sphere-vs-cube",
+    "topic": "Foundations",
+    "subtopic": "Curse of dimensionality",
+    "question": "Consider a $d$-dimensional unit-radius hypersphere inscribed inside the hypercube $[-1, 1]^d$. Using the hypersphere volume $V_d(r) = \\frac{\\pi^{d/2}}{\\Gamma(d/2 + 1)} r^d$ (where $\\Gamma(k + 1) = k!$ for an integer $k$), what fraction of the hypercube's volume does the sphere occupy for $d = 2$, $4$ and $10$, and what does this imply about uniformly sampled points in high dimensions?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can compute high-dimensional volume ratios and explain why volume concentrates in the corners of a hypercube.",
+      "key_idea": "The hypercube $[-1,1]^d$ has edge length $2$ and volume $2^d$, while the inscribed unit sphere has volume $\\pi^{d/2}/(d/2)!$ for even $d$, so their ratio shrinks rapidly toward zero as $d$ grows and almost all uniform points land in the corners outside the sphere.",
+      "steps": [
+        "Write the volume ratio for radius $r = 1$: the hypercube $[-1, 1]^d$ has edge length $2$ and volume $2^d$, so the ratio is $$\\rho_d = \\frac{V_d(1)}{2^d} = \\frac{\\pi^{d/2}}{2^d\\,\\Gamma(d/2 + 1)}.$$ For even $d$, $\\Gamma(d/2 + 1) = (d/2)!$.",
+        "Evaluate at $d = 2$: $\\rho_2 = \\frac{\\pi}{4 \\cdot 1!} \\approx 0.7854$ ($78.5\\%$).",
+        "Evaluate at $d = 4$: $\\rho_4 = \\frac{\\pi^2}{16 \\cdot 2!} = \\frac{\\pi^2}{32} \\approx 0.3084$ ($30.8\\%$).",
+        "Evaluate at $d = 10$: $\\rho_{10} = \\frac{\\pi^5}{1024 \\cdot 5!} = \\frac{\\pi^5}{122880} \\approx 0.00249$ ($0.25\\%$).",
+        "Interpret: in $10$ dimensions, over $99.7\\%$ of the hypercube's volume sits in the $2^{10} = 1024$ spiky corners at distance $> 1$ from the centre (the corner $(1, \\dots, 1)$ lies at Euclidean distance $\\sqrt{d}$). Uniform sampling therefore leaves the interior empty and puts nearly all points far from the origin."
+      ],
+      "pitfalls": [
+        "Using cube volume $1^d = 1$ (unit hypercube $[0,1]^d$) instead of $2^d$ for $[-1,1]^d$ when inscribing a sphere of radius $1$ (diameter $2$).",
+        "Mistaking $\\Gamma(d/2 + 1)$ for $(d/2 - 1)!$ instead of $(d/2)!$."
+      ],
+      "answer_length_hint": "3–4 minutes: the ratio formula, the three numbers, and two sentences on corner concentration."
+    },
+    "links": [
+      {
+        "title": "Pattern Recognition and Machine Learning (Bishop)",
+        "url": "https://www.microsoft.com/en-us/research/wp-content/uploads/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf",
+        "note": "Section 1.4 (pages 33 to 38) works through the volume of a hypersphere and why most of it sits in a thin shell near the surface."
+      },
+      {
+        "title": "Cornell CS4780 lecture 2: k-nearest neighbours and the curse of dimensionality",
+        "url": "https://www.cs.cornell.edu/courses/cs4780/2018fa/lectures/lecturenote02_kNN.html",
+        "note": "The curse of dimensionality section gives clear intuition with the cube and sphere pictures."
+      }
+    ]
+  },
+  {
+    "id": "positive-unlabelled-learning-bayes",
+    "topic": "Foundations",
+    "subtopic": "Learning setup",
+    "question": "In positive-unlabelled (PU) learning, every labelled example is positive ($s = 1 \\implies y = 1$), and each true positive is labelled independently of its features with constant probability $c = P(s = 1 \\mid y = 1, x) = P(s = 1 \\mid y = 1) > 0$. How do you express the true posterior $P(y = 1 \\mid x)$ in terms of the observed-label posterior $P(s = 1 \\mid x)$ and $c$, and how can $c$ be estimated from a held-out set of labelled positives?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can apply Bayes' rule and the selected-completely-at-random (SCAR) assumption to recover calibrated positive probabilities without negative labels.",
+      "key_idea": "Because negatives are never labelled ($P(s = 1 \\mid y = 0, x) = 0$), the probability of seeing a label at $x$ factors as $P(s = 1 \\mid x) = c\\,P(y = 1 \\mid x)$, so a classifier trained on labelled-vs-unlabelled data only needs rescaling by $1/c$.",
+      "steps": [
+        "Expand $P(s = 1 \\mid x)$ over the unobserved true label $y \\in \\{0, 1\\}$: $$P(s = 1 \\mid x) = P(s = 1 \\mid y = 1, x)P(y = 1 \\mid x) + P(s = 1 \\mid y = 0, x)P(y = 0 \\mid x).$$",
+        "Apply the two PU conditions: $P(s = 1 \\mid y = 0, x) = 0$ (no false-positive labels) and $P(s = 1 \\mid y = 1, x) = c$ (SCAR assumption). This simplifies to $P(s = 1 \\mid x) = c\\,P(y = 1 \\mid x)$, hence $$P(y = 1 \\mid x) = \\frac{P(s = 1 \\mid x)}{c}.$$ Note that for thresholding or ranking, any monotone score of $P(s = 1 \\mid x)$ already orders $x$ identically to $P(y = 1 \\mid x)$.",
+        "Estimate $c$ using a held-out validation set $V_+$ of labelled positives, assuming positive and negative classes do not overlap on $V_+$ (so $P(y = 1 \\mid x) = 1$ for $x \\in V_+$): then $P(s = 1 \\mid x) = c \\cdot 1 = c$ for every $x \\in V_+$.",
+        "Train a calibrated binary classifier $\\hat g(x) \\approx P(s = 1 \\mid x)$ treating labelled ($s=1$) as positive and unlabelled ($s=0$) as negative, and estimate $$\\hat c = \\frac{1}{|V_+|}\\sum_{x \\in V_+} \\hat g(x).$$ Then predict $\\hat P(y = 1 \\mid x) = \\min\\!\\big(1,\\; \\hat g(x)/\\hat c\\big)$."
+      ],
+      "pitfalls": [
+        "Treating all unlabelled points ($s = 0$) as true negatives without the $1/c$ correction: that predicts $P(s = 1 \\mid x)$ instead of $P(y = 1 \\mid x)$ and underestimates positive probabilities.",
+        "Forgetting that $\\hat c = \\frac{1}{|V_+|}\\sum_{x\\in V_+}\\hat g(x)$ underestimates $c$ when the classes overlap ($P(y = 1 \\mid x) < 1$ on $V_+$), and that $\\hat g$ must be well-calibrated.",
+        "Applying the Elkan–Noto formula when labelling depends on $x$ (violating SCAR), e.g., when easy positives are labelled more often than borderline positives."
+      ],
+      "answer_length_hint": "Half a page; 4–5 minutes."
+    },
+    "links": [
+      {
+        "title": "Learning classifiers from only positive and unlabeled data (Elkan and Noto)",
+        "url": "https://cseweb.ucsd.edu/~elkan/posonly.pdf",
+        "note": "Sections 2 and 3 derive p(y=1|x) = p(s=1|x)/c from the labelling frequency c, which is exactly the Bayes step needed here."
+      }
+    ]
+  },
+  {
+    "id": "candidate-elimination-version-space",
+    "topic": "Foundations",
+    "subtopic": "Concept learning",
+    "question": "Consider a conjunctive hypothesis space over three binary attributes $A_1, A_2, A_3 \\in \\{1, 2\\}$. What sequences of specific boundaries $S$ and general boundaries $G$ does the candidate-elimination algorithm produce on the four examples $(1, 1, 1, +)$, $(2, 2, 2, -)$, $(1, 2, 1, +)$ and $(2, 1, 1, -)$, and which hypotheses remain in the final version space?",
+    "level": "Intermediate",
+    "length": "Long",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can execute both boundary updates and subsumption pruning in Candidate Elimination, and enumerate the resulting version space.",
+      "key_idea": "The version space of all hypotheses consistent with the data is bracketed between the maximally specific boundary $S$ and maximally general boundary $G$; positive examples generalise $S$ and prune $G$, while negative examples prune $S$ and minimally specialise $G$.",
+      "steps": [
+        "Initialise $S_0 = \\{\\langle\\varnothing, \\varnothing, \\varnothing\\rangle\\}$ and $G_0 = \\{\\langle ?, ?, ?\\rangle\\}$.",
+        "Example 1: $(1, 1, 1, +)$. $\\langle ?, ?, ?\\rangle$ covers $(1, 1, 1)$ so $G_1 = G_0$. Generalise $S_0$ to cover $(1, 1, 1)$: $S_1 = \\{\\langle 1, 1, 1\\rangle\\}$.",
+        "Example 2: $(2, 2, 2, -)$. $S_1$ does not cover $(2, 2, 2)$ so $S_2 = S_1$. Specialise $\\langle ?, ?, ?\\rangle$ minimally in each coordinate to exclude $(2, 2, 2)$ while staying at least as general as $S_2$: $$G_2 = \\{\\langle 1, ?, ?\\rangle,\\; \\langle ?, 1, ?\\rangle,\\; \\langle ?, ?, 1\\rangle\\}.$$",
+        "Example 3: $(1, 2, 1, +)$. Remove any member of $G_2$ that fails to cover $(1, 2, 1)$: $\\langle ?, 1, ?\\rangle$ is dropped, leaving $G_3 = \\{\\langle 1, ?, ?\\rangle,\\; \\langle ?, ?, 1\\rangle\\}$. Minimally generalise $S_2 = \\{\\langle 1, 1, 1\\rangle\\}$ to cover $(1, 2, 1)$: $S_3 = \\{\\langle 1, ?, 1\\rangle\\}$ (both members of $G_3$ are more general than $\\langle 1, ?, 1\\rangle$).",
+        "Example 4: $(2, 1, 1, -)$. $S_3 = \\{\\langle 1, ?, 1\\rangle\\}$ rejects $(2, 1, 1)$ so $S_4 = S_3$. In $G_3$, $\\langle 1, ?, ?\\rangle$ already rejects $(2, 1, 1)$ and stays, while $\\langle ?, ?, 1\\rangle$ wrongly covers $(2, 1, 1)$. Its only minimal specialisation that rejects $(2, 1, 1)$ and remains at least as general as $S_4 = \\{\\langle 1, ?, 1\\rangle\\}$ is $\\langle 1, ?, 1\\rangle$, which is strictly less general than $\\langle 1, ?, ?\\rangle \\in G_3$ and is therefore pruned. Thus $S_4 = \\{\\langle 1, ?, 1\\rangle\\}$ and $G_4 = \\{\\langle 1, ?, ?\\rangle\\}$.",
+        "List the final version space $\\{h \\in H : \\exists s \\in S_4,\\, g \\in G_4 \\text{ with } g \\succeq h \\succeq s\\}$: only two hypotheses lie between $\\langle 1, ?, 1\\rangle$ and $\\langle 1, ?, ?\\rangle$, namely $\\langle 1, ?, 1\\rangle$ and $\\langle 1, ?, ?\\rangle$."
+      ],
+      "pitfalls": [
+        "Keeping $\\langle 1, ?, 1\\rangle$ in $G_4$ after example 4: $G$ must contain only *maximally* general consistent hypotheses, so any specialisation strictly less general than another member of $G$ is dropped.",
+        "Forgetting that Candidate Elimination collapses ($S$ or $G$ becomes empty, or $S$ becomes more general than $G$) if even one training label is noisy or if the true target is not a conjunction."
+      ],
+      "answer_length_hint": "Half a page to one page; 6–8 minutes showing $S_i$ and $G_i$ at every step."
+    },
+    "links": [
+      {
+        "title": "Concept learning and version spaces (Diochnos, University of Oklahoma)",
+        "url": "https://www.diochnos.com/teaching/CS5970/2021F/LT_Version_Spaces.pdf",
+        "note": "The candidate elimination slides define the S and G boundaries and trace how each training example updates them."
+      }
+    ]
+  },
+  {
+    "id": "preference-vs-restriction-bias",
+    "topic": "Foundations",
+    "subtopic": "Inductive bias",
+    "question": "What is the difference between a restriction (language) bias and a preference (search) bias, with one standard ML algorithm as an example of each, and why is a preference bias usually safer in practice?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can distinguish hard limits on what a model can represent from soft preferences during search, and explain the practical trade-off.",
+      "key_idea": "A restriction bias limits which functions can be represented at all, whereas a preference bias searches a rich function space while ranking simpler models ahead of complex ones.",
+      "steps": [
+        "Define restriction (language) bias: the learner restricts the hypothesis set $\\mathcal{H}$ ahead of time and cannot express anything outside it — for example, unexpanded linear regression restricted to straight lines or hyperplanes, or Candidate Elimination restricted to pure conjunctions.",
+        "Define preference (search) bias: $\\mathcal{H}$ is rich enough to express complex functions, but the search or regulariser orders hypotheses and prefers simpler ones first — for example, ID3 or CART preferring shallower decision trees, or ridge regression preferring smaller parameter norms $\\lVert w\\rVert_2$ across a flexible basis.",
+        "Explain why preference bias is safer: if the true pattern lies outside a restricted $\\mathcal{H}$, the learner suffers unavoidable error (irreducible approximation error) no matter how much data you collect. A preference bias still avoids overfitting on small datasets by picking simple hypotheses first, yet can fit complex patterns when the data justify them."
+      ],
+      "pitfalls": [
+        "Saying decision trees have a restriction bias because greedy splitting cannot try every tree: in principle, full decision trees can express any discrete function on finite inputs, so greedily preferring short trees is a preference bias.",
+        "Assuming a preference bias needs no complexity control: if regularisation or stopping criteria are too weak, a rich $\\mathcal{H}$ still overfits."
+      ],
+      "answer_length_hint": "4–5 sentences."
+    },
+    "links": [
+      {
+        "title": "Machine learning: inductive inference (University of Regina notes)",
+        "url": "https://www2.cs.uregina.ca/~hamilton/courses/831/notes/ml/2_inference.html",
+        "note": "The section on inductive bias contrasts preference (search) bias with restriction (language) bias, using standard learners as examples."
+      },
+      {
+        "title": "Concept learning and version spaces (Diochnos, University of Oklahoma)",
+        "url": "https://www.diochnos.com/teaching/CS5970/2021F/LT_Version_Spaces.pdf",
+        "note": "Its inductive bias slides show candidate elimination as a restriction bias, since it limits the hypothesis space."
+      },
+      {
+        "title": "NPTEL: Introduction to Machine Learning (IIT Kharagpur, Prof. Sudeshna Sarkar)",
+        "url": "https://nptel.ac.in/courses/106105152",
+        "note": "Week 1, Hypothesis Space and Inductive Bias: covers language and search bias in the hypothesis space."
+      }
+    ]
+  },
+  {
+    "id": "aic-vs-bic-consistency-efficiency",
+    "topic": "Foundations",
+    "subtopic": "Model selection",
+    "question": "How do AIC and BIC compare in terms of their complexity penalties and their large-sample behaviour ($n \\to \\infty$) regarding model-selection consistency versus predictive efficiency, and when would you prefer one over the other?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand the deeper theoretical difference between AIC (estimating KL predictive risk) and BIC (approximating Bayesian model evidence).",
+      "key_idea": "BIC's penalty $k\\ln n$ grows with $n$, making it consistent for recovering a true finite-dimensional model, whereas AIC's fixed $2k$ penalty does not rule out mild overfitting as $n \\to \\infty$ but achieves optimal predictive error when reality is more complex than every candidate model.",
+      "steps": [
+        "Compare the penalties: $\\mathrm{AIC} = 2k - 2\\ell(\\hat\\theta)$ penalises each parameter by a constant $2$ (derived by estimating expected out-of-sample KL divergence), whereas $\\mathrm{BIC} = k\\ln n - 2\\ell(\\hat\\theta)$ penalises each parameter by $\\ln n$ (derived from a Laplace approximation to the marginal likelihood).",
+        "Explain consistency as $n \\to \\infty$: if the true data-generating model has fixed finite dimension $k^*$ inside the candidate list, BIC selects $k^*$ with probability $\\to 1$ because $\\ln n \\to \\infty$ rejects extra noise parameters while $(\\ln n)/n \\to 0$ still detects every true non-zero parameter. AIC keeps a non-zero probability (around $15.7\\%$ for one extra parameter in nested Gaussian models) of selecting an oversized model.",
+        "Explain predictive efficiency: when the true process is infinite-dimensional or outside all candidate models (common in complex real-world problems), no finite $k^*$ is \"true\". AIC is asymptotically efficient — it picks the model whose predictions minimise squared or KL error as $n \\to \\infty$ — whereas BIC's heavier penalty underfits small but helpful effects.",
+        "Conclude when to choose each: use BIC when parsimony and identifying the true sparse structure matter (variable selection, causal/scientific models with large $n$); use AIC (or $\\mathrm{AIC}_c$ when $n/k < 40$) when the primary goal is predictive accuracy."
+      ],
+      "pitfalls": [
+        "Saying BIC is always better than AIC because it is \"consistent\": consistency assumes the true data-generating model is finite-dimensional and in your candidate set.",
+        "Using standard AIC when $n$ is small relative to $k$: standard AIC under-penalises complexity in small samples, so corrected $\\mathrm{AIC}_c = \\mathrm{AIC} + \\frac{2k(k+1)}{n - k - 1}$ is needed."
+      ],
+      "answer_length_hint": "4–6 sentences covering penalty, consistency vs efficiency, and practical choice."
+    },
+    "links": [
+      {
+        "title": "Probabilistic Machine Learning: An Introduction (Murphy)",
+        "url": "https://probml.github.io/pml-book/book1.html",
+        "note": "Section 5.2.5 (pages 185 to 186) compares the BIC and AIC penalties and how they relate to the marginal likelihood."
+      },
+      {
+        "title": "Pattern Recognition and Machine Learning (Bishop)",
+        "url": "https://www.microsoft.com/en-us/research/wp-content/uploads/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf",
+        "note": "Section 1.3 introduces AIC, and Section 4.4.1 explains why BIC penalises complexity more heavily."
+      },
+      {
+        "title": "MIT OCW: 6.867 Machine Learning (Fall 2006)",
+        "url": "https://ocw.mit.edu/courses/6-867-machine-learning-fall-2006/resources/lec10/",
+        "note": "Lecture 10, Model selection criteria: compares the AIC and BIC criteria."
+      }
+    ]
+  },
+  {
+    "id": "mdl-principle-two-part-code",
+    "topic": "Foundations",
+    "subtopic": "Model selection",
+    "question": "How does the minimum description length (MDL) principle turn model selection into a data-compression problem, and how does a two-part MDL code connect mathematically to MAP estimation and BIC?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can connect information-theoretic code lengths to Bayesian priors, MAP estimation and the BIC complexity penalty.",
+      "key_idea": "MDL selects the model $H$ that minimises the total bits $L(H) + L(D \\mid H)$ needed to transmit the model and the data residuals; via Shannon's $-\\log_2 P$ code length, this matches MAP estimation and reproduces BIC's $\\frac{k}{2}\\ln n$ complexity term.",
+      "steps": [
+        "State the two-part MDL objective: to send dataset $D$ to a receiver, encode a hypothesis $H$ in $L(H)$ bits and then encode the data given $H$ (essentially the residuals) in $L(D \\mid H)$ bits, choosing $$H^* = \\arg\\min_{H \\in \\mathcal{H}} \\big(L(H) + L(D \\mid H)\\big).$$ A complex $H$ shrinks $L(D \\mid H)$ but inflates $L(H)$, balancing fit against complexity.",
+        "Connect to MAP via Shannon–Fano / Kraft coding: any probability distribution $P$ corresponds to an optimal prefix code of length $L(\\cdot) \\approx -\\log_2 P(\\cdot)$. Thus minimising $L(H) + L(D \\mid H)$ is equivalent to minimising $-\\log_2 P(H) - \\log_2 P(D \\mid H) = -\\log_2\\big(P(D \\mid H)P(H)\\big)$, which maximises the posterior $P(H \\mid D)$ (MAP estimation).",
+        "Connect to BIC: each of $k$ continuous parameters estimated from $n$ samples has standard error $O(1/\\sqrt{n})$. Truncating a parameter in a bounded range to precision $O(1/\\sqrt{n})$ costs $\\approx \\log_2(\\sqrt{n}) = \\frac{1}{2}\\log_2 n$ bits, so $L(H) \\approx \\frac{k}{2}\\log_2 n + O(1)$. Adding $L(D \\mid H) = -\\log_2 P(D \\mid \\hat\\theta)$ and converting from bits to $2\\ln$ units gives $k\\ln n - 2\\ell(\\hat\\theta) = \\mathrm{BIC}$."
+      ],
+      "pitfalls": [
+        "Encoding parameters to arbitrary machine precision (say 64 bits each), which wastes bits on meaningless statistical noise instead of matching the $O(1/\\sqrt{n})$ estimation precision.",
+        "Ignoring that two-part codes depend on the chosen coding scheme for $H$ (modern normalised maximum likelihood or prequential MDL removes this arbitrariness)."
+      ],
+      "answer_length_hint": "Half a page; 4 minutes."
+    },
+    "links": [
+      {
+        "title": "A tutorial introduction to the minimum description length principle (Grunwald)",
+        "url": "https://arxiv.org/pdf/math/0406077",
+        "note": "Chapters 1 and 2 build the idea of learning as compression and define the two-part code from first principles."
+      },
+      {
+        "title": "Probabilistic Machine Learning: An Introduction (Murphy)",
+        "url": "https://probml.github.io/pml-book/book1.html",
+        "note": "The end of Section 5.2.5 links MDL to BIC in a few paragraphs."
+      },
+      {
+        "title": "NPTEL: Introduction to Machine Learning (IIT Madras, Prof. Balaraman Ravindran)",
+        "url": "https://nptel.ac.in/courses/106106139",
+        "note": "Week 7, Minimum Description Length and Exploratory Analysis: introduces MDL as a model-selection principle."
+      }
+    ]
+  },
+  {
+    "id": "categorical-encoding-collinearity",
+    "topic": "Foundations",
+    "subtopic": "Feature engineering",
+    "question": "For a categorical variable with $K$ categories, why does keeping all $K$ one-hot indicator columns together with an intercept make unregularised linear regression singular, why does ridge regression remove this singularity, and what precaution is required when using target encoding instead?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand the dummy-variable trap algebraically, how L2 regularisation changes it, and how target encoding causes label leakage if computed naively.",
+      "key_idea": "The $K$ one-hot columns always sum to the all-ones intercept column, creating a non-zero null-space vector so $X^\\top X$ is singular; adding $\\lambda I$ makes $X^\\top X + \\lambda I$ strictly positive definite, while target encoding replaces categories with out-of-fold smoothed target averages to avoid overfitting.",
+      "steps": [
+        "Show the dummy-variable trap: let the design matrix $X$ contain an intercept column $1_n$ and $K$ one-hot columns $d_1, \\dots, d_K \\in \\{0, 1\\}^n$. Because every row belongs to exactly one category, $d_1 + d_2 + \\dots + d_K = 1_n$, so $X v = 0$ for the non-zero vector $v = (-1, 1, 1, \\dots, 1)^\\top$. Thus $\\operatorname{rank}(X)$ drops by at least $1$ and $X^\\top X$ is singular.",
+        "Explain the OLS fix vs ridge regression: in unregularised linear or logistic regression, dropping one reference category ($K - 1$ dummy columns) restores full rank without changing predictions. However, if you use L2 (ridge) regularisation, $X^\\top X + \\lambda I$ is strictly positive definite and invertible even with all $K$ columns; moreover, dropping one column in ridge breaks symmetry across categories by shrinking towards the arbitrary reference category rather than the overall average.",
+        "Explain target encoding and its precaution: for high-cardinality categories (such as $K = 10{,}000$ pin codes), one-hot encoding blows up feature dimension. Target encoding replaces category $c$ with an estimate of $\\mathbb{E}[Y \\mid C = c]$. If computed on the entire training fold in-sample, rare categories memorise their own labels $y_i$ (severe target leakage). You must compute target means out-of-fold (using only the other folds' labels) and smooth rare categories towards the global target mean: $\\hat\\mu_c = \\frac{n_c \\bar y_c + m \\bar y_{\\text{global}}}{n_c + m}$, where $n_c$ is the category count and $m$ is a smoothing strength."
+      ],
+      "pitfalls": [
+        "Dropping a dummy column out of habit even when training a decision tree or a strongly L2-regularised model, where keeping all $K$ columns is symmetric and preferable.",
+        "Computing target-encoded values before splitting into cross-validation folds or without out-of-fold computation, which leaks training labels into features."
+      ],
+      "answer_length_hint": "Half a page; 4–5 minutes."
+    },
+    "links": [
+      {
+        "title": "scikit-learn: OneHotEncoder",
+        "url": "https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.OneHotEncoder.html",
+        "note": "The drop parameter documentation explains how dropping one category avoids perfectly collinear indicator columns in unregularised models."
+      }
+    ]
+  },
+  {
+    "id": "mean-imputation-variance-shrinkage",
+    "topic": "Foundations",
+    "subtopic": "Missing data",
+    "question": "Suppose a feature $X$ has mean $\\mu$ and variance $\\sigma^2$, and each entry is missing independently with probability $p$ (MCAR). If missing entries are replaced by $\\mu$, what are the mean and variance of the imputed feature $X_{\\text{imp}}$, how does this affect $\\operatorname{Corr}(X_{\\text{imp}}, Y)$ with a target $Y$, and why is adding a binary missingness indicator often better?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can quantify the distributional distortion caused by mean imputation and explain why a missingness indicator helps.",
+      "key_idea": "Mean imputation preserves the mean $\\mu$ under MCAR, but replacing a fraction $p$ of entries with constants shrinks the variance to $(1 - p)\\sigma^2$ and attenuates correlations by $\\sqrt{1 - p}$; adding a missingness indicator lets models learn a separate offset when missingness is informative.",
+      "steps": [
+        "Write the imputed variable using the observation indicator $R \\in \\{0, 1\\}$ with $P(R = 1) = 1 - p$ independent of $(X, Y)$: $$X_{\\text{imp}} = R X + (1 - R)\\mu, \\qquad X_{\\text{imp}} - \\mu = R(X - \\mu).$$",
+        "Compute the mean and variance: $\\mathbb{E}[X_{\\text{imp}} - \\mu] = \\mathbb{E}[R]\\mathbb{E}[X - \\mu] = 0$, so $\\mathbb{E}[X_{\\text{imp}}] = \\mu$. Using $R^2 = R$ and independence, $$\\operatorname{Var}(X_{\\text{imp}}) = \\mathbb{E}[R^2 (X - \\mu)^2] = \\mathbb{E}[R]\\operatorname{Var}(X) = (1 - p)\\sigma^2.$$ On a finite dataset with $20\\%$ missingness, for example, observed $[2, 4, 6, 8]$ has mean $5$ and population variance $5$, whereas the imputed $[2, 4, 6, 8, 5]$ has variance $(1 - 0.2)\\times 5 = 4$.",
+        "Compute the correlation with $Y$: $\\operatorname{Cov}(X_{\\text{imp}}, Y) = \\mathbb{E}[R(X - \\mu)(Y - \\mathbb{E}[Y])] = (1 - p)\\operatorname{Cov}(X, Y)$, so $$\\operatorname{Corr}(X_{\\text{imp}}, Y) = \\frac{(1 - p)\\operatorname{Cov}(X, Y)}{\\sqrt{(1 - p)\\sigma^2}\\,\\sigma_Y} = \\sqrt{1 - p}\\,\\operatorname{Corr}(X, Y).$$ Correlations are shrunk towards zero, and standard errors computed as if all $n$ points were real are too narrow.",
+        "Explain the missingness indicator: if data are MAR or MNAR rather than MCAR (for instance, missing lab tests signal healthier or sicker patients), mean imputation forces missing rows to behave like average observed rows. Adding a binary column $M = 1 - R$ allows linear or neural models to learn a dedicated shift $\\gamma M$ for missing cases (while tree models can route missing values directly to a learned default child)."
+      ],
+      "pitfalls": [
+        "Imputing with the mean of the *entire* dataset (train + test) instead of fitting the mean strictly on the training fold.",
+        "Claiming the univariate OLS slope $\\operatorname{Cov}(X_{\\text{imp}}, Y)/\\operatorname{Var}(X_{\\text{imp}})$ shrinks under MCAR: the $(1-p)$ factors cancel in the univariate slope, though multivariate regression slopes and correlations still distort and MAR/MNAR breaks it completely."
+      ],
+      "answer_length_hint": "Half a page; 4–5 minutes."
+    },
+    "links": [
+      {
+        "title": "Flexible Imputation of Missing Data (van Buuren)",
+        "url": "https://stefvanbuuren.name/fimd/sec-simplesolutions.html",
+        "note": "Section 1.3 explains why simple fixes such as mean imputation shrink variances and distort relationships."
+      },
+      {
+        "title": "scikit-learn: imputation of missing values",
+        "url": "https://scikit-learn.org/stable/modules/impute.html",
+        "note": "Shows SimpleImputer in practice, and why multivariate imputers are preferred when variance matters."
+      }
+    ]
+  },
+  {
+    "id": "curse-of-dimensionality-distance-concentration",
+    "topic": "Foundations",
+    "subtopic": "Curse of dimensionality",
+    "question": "Let $X, Z \\sim \\mathcal{N}(0, I_d)$ be two independent $d$-dimensional standard Gaussian vectors. Compute $\\mathbb{E}[\\lVert X - Z\\rVert_2^2]$ and $\\operatorname{SD}(\\lVert X - Z\\rVert_2^2)$ as functions of $d$. Why does the ratio $\\operatorname{SD}(\\lVert X - Z\\rVert_2^2) / \\mathbb{E}[\\lVert X - Z\\rVert_2^2]$ tend to $0$ as $d \\to \\infty$, and how does this break distance-based methods like $k$-NN?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can prove distance concentration analytically for Gaussian vectors and connect it to the failure of Euclidean nearest neighbours in high dimensions.",
+      "key_idea": "The squared distance $\\lVert X - Z\\rVert_2^2$ is a sum of $d$ independent $\\chi^2$-scaled terms, so its mean grows as $2d$ while its standard deviation grows only as $\\sqrt{8d}$; their ratio $\\sqrt{2/d} \\to 0$ means all pairwise distances collapse to nearly the same value.",
+      "steps": [
+        "Write the distribution of the difference vector: since $X$ and $Z$ are independent $\\mathcal{N}(0, I_d)$, $W = X - Z \\sim \\mathcal{N}(0, 2I_d)$, so its coordinates $W_1, \\dots, W_d$ are independent $\\mathcal{N}(0, 2)$ random variables.",
+        "Compute the per-coordinate moments: write $W_j = \\sqrt{2}\\,U_j$ with $U_j \\sim \\mathcal{N}(0, 1)$. Then $\\mathbb{E}[W_j^2] = 2\\,\\mathbb{E}[U_j^2] = 2$. Because $U_j^2 \\sim \\chi_1^2$ has variance $2$ (from $\\mathbb{E}[U_j^4] - 1 = 3 - 1 = 2$), $\\operatorname{Var}(W_j^2) = 2^2 \\operatorname{Var}(U_j^2) = 4 \\times 2 = 8$.",
+        "Sum over the $d$ independent coordinates for $\\lVert W\\rVert_2^2 = \\sum_{j=1}^d W_j^2$: $$\\mathbb{E}[\\lVert X - Z\\rVert_2^2] = 2d, \\qquad \\operatorname{Var}(\\lVert X - Z\\rVert_2^2) = 8d, \\qquad \\operatorname{SD}(\\lVert X - Z\\rVert_2^2) = 2\\sqrt{2d}.$$",
+        "Take the relative fluctuation ratio: $$\\frac{\\operatorname{SD}(\\lVert X - Z\\rVert_2^2)}{\\mathbb{E}[\\lVert X - Z\\rVert_2^2]} = \\frac{2\\sqrt{2d}}{2d} = \\sqrt{\\frac{2}{d}} \\xrightarrow{d\\to\\infty} 0.$$",
+        "Interpret for $k$-NN: in high dimensions with isotropic or noisy features, almost every pair of distinct points sits at Euclidean distance $\\approx \\sqrt{2d}$ from every other point, with tiny relative separation. The nearest neighbour is barely closer than the farthest neighbour, so Euclidean distance loses discriminative power unless irrelevant dimensions are removed or the data lie on a low-dimensional manifold."
+      ],
+      "pitfalls": [
+        "Writing $\\operatorname{Var}(W_j^2) = 4$ instead of $8$, forgetting that $\\operatorname{Var}(U^2) = 2$ for $U \\sim \\mathcal{N}(0,1)$ and scaling by $2^2 = 4$.",
+        "Forgetting that $X - Z$ has variance $2$ per coordinate rather than $1$, which would give $d$ instead of $2d$ for the mean squared distance."
+      ],
+      "answer_length_hint": "Half a page; 4–5 minutes."
+    },
+    "links": [
+      {
+        "title": "Cornell CS4780 lecture 2: k-nearest neighbours and the curse of dimensionality",
+        "url": "https://www.cs.cornell.edu/courses/cs4780/2018fa/lectures/lecturenote02_kNN.html",
+        "note": "The curse of dimensionality section explains why distances between random points concentrate as the dimension grows."
+      },
+      {
+        "title": "Pattern Recognition and Machine Learning (Bishop)",
+        "url": "https://www.microsoft.com/en-us/research/wp-content/uploads/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf",
+        "note": "Section 1.4 shows how Gaussian mass moves into a thin shell in high dimensions."
+      }
+    ]
+  },
+  {
+    "id": "occams-razor-formal-justification",
+    "topic": "Foundations",
+    "subtopic": "Occam's razor",
+    "question": "Does Occam's razor claim that nature itself prefers simple laws, or is there a formal statistical reason to prefer simpler hypotheses that fit the training data — and when can counting parameters mislead you?",
+    "level": "Advanced",
+    "length": "Medium",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand the combinatorial and PAC/MDL justification for Occam's razor rather than treating it as vague philosophy, plus its modern caveats.",
+      "key_idea": "There are vastly fewer simple hypotheses than complex ones, so a simple hypothesis is far less likely to fit $n$ training points by pure luck; however, \"simple\" means low effective capacity or description length chosen before seeing the data, not raw parameter count.",
+      "steps": [
+        "Reject the metaphysical myth: Occam's razor does not assert that real phenomena are simple, nor does it guarantee that a simpler model always beats a richer one; if the true rule is complex and data are plentiful, a model that is too simple underfits.",
+        "Give the formal statistical argument (Blumer et al. / MDL, minimum description length): suppose hypotheses are encoded as prefix-free binary strings, so by Kraft's inequality at most $2^k$ hypotheses have description length $\\le k$ bits. By the union bound, the chance that *any* hypothesis of length $\\le k$ with true error at least $\\epsilon$ accidentally fits $n$ examples is bounded by $2^k (1 - \\epsilon)^n$. Because $2^k$ is small for short descriptions, achieving a good training fit with a short description is unlikely to be a coincidence.",
+        "State the key caveats: first, the simplicity ordering (encoding or prior) must be fixed *before* looking at the data — inventing a custom \"1-parameter\" model after peeking at the test set proves nothing. Second, modern over-parameterised neural networks, random forests, and kernel machines can have millions of parameters yet low effective complexity (small norm or flat minima), so parameter count alone is a poor proxy for simplicity."
+      ],
+      "pitfalls": [
+        "Claiming \"fewer parameters always generalises better\": a smooth regularised 10,000-parameter spline or neural network can have far lower effective capacity than an unregularised 5-parameter lookup or high-frequency sinusoid $\\sin(\\omega x)$.",
+        "Misreading Occam's razor as preferring simplicity *even when training fit is poor*: Occam's razor compares hypotheses that explain the data *equally well*."
+      ],
+      "answer_length_hint": "Half a page; 2–3 minutes: reject the metaphysical claim, give the $2^k(1-\\epsilon)^n$ counting argument, and state both caveats."
+    },
+    "links": [
+      {
+        "title": "Information Theory, Inference, and Learning Algorithms (MacKay)",
+        "url": "https://www.inference.org.uk/itprnn/book.pdf",
+        "note": "Chapter 28 (page 343 onwards), \"Model comparison and Occam's razor\", shows that Bayesian evidence penalises needlessly flexible models automatically."
+      },
+      {
+        "title": "A tutorial introduction to the minimum description length principle (Grunwald)",
+        "url": "https://arxiv.org/pdf/math/0406077",
+        "note": "Gives the compression view of why simpler hypotheses generalise."
+      },
+      {
+        "title": "NPTEL: Introduction to Machine Learning (IIT Madras, Prof. Balaraman Ravindran)",
+        "url": "https://nptel.ac.in/courses/106106139",
+        "note": "Week 7, Minimum Description Length and Exploratory Analysis: gives the description-length justification for preferring simpler models."
+      }
+    ]
+  },
+  {
+    "id": "feature-scaling-inside-cv-pipeline",
+    "topic": "Foundations",
+    "subtopic": "Feature engineering",
+    "question": "A colleague standardises all features using the mean and standard deviation of the entire dataset, selects the 20 features most correlated with the label $y$, and then runs 5-fold cross-validation to tune and report the accuracy of a classifier. Is the resulting CV accuracy unbiased, how do you fix the pipeline, and how badly can full-dataset feature screening distort pure random noise?",
+    "level": "Advanced",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can spot pre-CV preprocessing and feature-selection leakage in a pipeline and explain both the fix and the severity of label-based leakage.",
+      "key_idea": "The CV score is optimistically biased because validation folds influenced the scaling statistics and, far more severely, helped choose the 20 features using their labels $y$; every learned preprocessing and feature-selection step must sit strictly inside each training fold.",
+      "steps": [
+        "Answer directly: no, the CV accuracy is optimistically biased due to data leakage from the validation folds into preprocessing.",
+        "Compare the two leaks: global standardisation leaks distribution statistics ($\\mu, \\sigma$) of held-out folds (usually a modest bias for i.i.d. data, though fatal if a validation outlier shifts $\\mu$ or $\\sigma$), whereas supervised feature screening on the full dataset leaks the held-out labels $y$ directly into which predictors enter the model.",
+        "Illustrate how severe full-dataset screening is (Hastie–Tibshirani–Friedman): suppose $n = 50$ examples have $p = 5000$ pure noise features independent of random binary labels $y \\in \\{0, 1\\}$, so the true error rate of any classifier is $50\\%$. Screening all $5000$ features on the full $50$ rows picks $20$ features that happened by chance to correlate strongly with those $50$ labels — including the validation folds — yielding a fake CV error far below $50\\%$ (often under $5\\%$).",
+        "Show the correct pipeline: split into folds first; inside each fold $k$, fit the scaler (mean, std) *and* run the correlation feature selector using only the $4$ training folds, transform the $k$-th validation fold with that fitted pipeline, and score the classifier."
+      ],
+      "pitfalls": [
+        "Saying global scaling before CV is \"completely fine\" because it does not touch $y$: while much milder than label-based feature selection, it still breaks held-out independence (especially with imputation, PCA, or min-max scaling).",
+        "Running `SelectKBest` outside `Pipeline` before calling `cross_val_score` in scikit-learn — a textbook coding bug."
+      ],
+      "answer_length_hint": "Half a page; 4–5 minutes."
+    },
+    "links": [
+      {
+        "title": "scikit-learn: common pitfalls and recommended practices",
+        "url": "https://scikit-learn.org/stable/common_pitfalls.html",
+        "note": "The data leakage section shows how fitting a scaler or selector on all the data inflates scores, and how a Pipeline fixes it."
+      },
+      {
+        "title": "scikit-learn: cross-validation",
+        "url": "https://scikit-learn.org/stable/modules/cross_validation.html",
+        "note": "The pipelines and data transformation sections show preprocessing refitted inside each fold."
+      }
+    ]
+  },
+  {
+    "id": "missing-data-ipw-bias-correction",
+    "topic": "Foundations",
+    "subtopic": "Missing data",
+    "question": "When data are missing at random (MAR), suppose an outcome $Y$ is observed only when $R = 1$, where the observation probability $\\pi(X) = P(R = 1 \\mid X, Y) = P(R = 1 \\mid X) > 0$ depends only on fully observed covariates $X$. Why is the unweighted complete-case sample mean biased for $\\mathbb{E}[Y]$, and how do you prove that the inverse-probability-weighted (IPW) estimator $\\hat\\mu_{\\mathrm{IPW}} = \\frac{1}{n}\\sum_{i=1}^n \\frac{R_i Y_i}{\\pi(X_i)}$ is unbiased?",
+    "level": "Advanced",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can prove unbiasedness of inverse-probability weighting via iterated expectation and recognise its positivity and variance caveats.",
+      "key_idea": "The complete-case mean estimates $\\mathbb{E}[Y \\mid R = 1]$, which differs from $\\mathbb{E}[Y]$ whenever $X$ predicts both $R$ and $Y$; weighting each observed point by $1/\\pi(X_i)$ cancels the sampling probability inside $\\mathbb{E}[R \\mid X, Y] = \\pi(X)$.",
+      "steps": [
+        "Show why complete-case analysis is biased: the unweighted average over observed rows converges to $\\mathbb{E}[Y \\mid R = 1] = \\frac{\\mathbb{E}[R Y]}{\\mathbb{E}[R]} = \\frac{\\mathbb{E}[\\pi(X)Y]}{\\mathbb{E}[\\pi(X)]}$. Whenever $\\pi(X)$ varies with $X$ and $Y$ correlates with $X$, $\\mathbb{E}[\\pi(X)Y] \\neq \\mathbb{E}[\\pi(X)]\\mathbb{E}[Y]$, so $\\mathbb{E}[Y \\mid R = 1] \\neq \\mathbb{E}[Y]$.",
+        "Prove unbiasedness of $\\hat\\mu_{\\mathrm{IPW}}$ by linearity of expectation and the law of total expectation, conditioning first on $(X_i, Y_i)$: $$\\mathbb{E}\\left[\\frac{R_i Y_i}{\\pi(X_i)}\\right] = \\mathbb{E}\\!\\left[\\mathbb{E}\\!\\left[\\frac{R_i Y_i}{\\pi(X_i)} \\;\\middle|\\; X_i, Y_i\\right]\\right] = \\mathbb{E}\\!\\left[\\frac{Y_i}{\\pi(X_i)}\\,\\mathbb{E}[R_i \\mid X_i, Y_i]\\right].$$",
+        "Substitute the MAR condition $\\mathbb{E}[R_i \\mid X_i, Y_i] = P(R_i = 1 \\mid X_i, Y_i) = \\pi(X_i)$: $$\\mathbb{E}\\left[\\frac{R_i Y_i}{\\pi(X_i)}\\right] = \\mathbb{E}\\!\\left[\\frac{Y_i}{\\pi(X_i)}\\,\\pi(X_i)\\right] = \\mathbb{E}[Y_i].$$ Averaging over $i = 1, \\dots, n$ gives $\\mathbb{E}[\\hat\\mu_{\\mathrm{IPW}}] = \\mathbb{E}[Y]$.",
+        "State the practical limitations: positivity ($\\pi(X) > 0$) is required — if some subgroup is never observed, IPW cannot recover it — and when $\\pi(X_i)$ is very small for some observed rows, $1/\\pi(X_i)$ blows up the variance of $\\hat\\mu_{\\mathrm{IPW}}$ (often motivating stabilised weights or doubly robust estimators)."
+      ],
+      "pitfalls": [
+        "Using IPW when data are MNAR ($P(R=1 \\mid X, Y)$ still depends on $Y$): then $\\mathbb{E}[R \\mid X, Y] \\neq \\pi(X)$ and the cancellation fails.",
+        "Forgetting that in practice $\\pi(X)$ is unknown and must be estimated (e.g., via logistic regression), and failing to check for extreme weights near $0$."
+      ],
+      "answer_length_hint": "Half a page; 5 minutes."
+    },
+    "links": [
+      {
+        "title": "STAT 535 lecture 13: missing data (University of Washington)",
+        "url": "https://faculty.washington.edu/yenchic/24A_stat535/Lec13_missing.pdf",
+        "note": "Derives the inverse probability weighting estimator under MAR and shows it is unbiased."
+      },
+      {
+        "title": "Flexible Imputation of Missing Data (van Buuren)",
+        "url": "https://stefvanbuuren.name/fimd/sec-MCAR.html",
+        "note": "Section 1.2 sets up MCAR, MAR and MNAR, which the unbiasedness argument depends on."
+      }
+    ]
+  },
+  {
+    "id": "nested-cv-model-selection-bias",
+    "topic": "Foundations",
+    "subtopic": "Model selection",
+    "question": "Suppose you evaluate $M$ hyperparameter settings using a single 5-fold cross-validation loop and report the minimum CV error $\\min_m \\widehat{\\mathrm{err}}_m$ as your model's expected generalisation error. Why is this estimate optimistically biased, how does nested cross-validation eliminate this selection bias, and how many model fits does a $K_{\\text{out}}$-outer, $K_{\\text{in}}$-inner nested CV over $G$ hyperparameter candidates require for $K_{\\text{out}} = 5$, $K_{\\text{in}} = 4$ and $G = 10$ (including refitting)?",
+    "level": "Advanced",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can prove why choosing the minimum of noisy CV scores creates winner's-curse optimism, design nested CV, and count its compute cost.",
+      "key_idea": "Even if every model's CV score $\\widehat{\\mathrm{err}}_m$ is unbiased on its own, $\\mathbb{E}[\\min_m \\widehat{\\mathrm{err}}_m] \\le \\min_m \\mathbb{E}[\\widehat{\\mathrm{err}}_m]$ by Jensen's inequality; nested CV separates hyperparameter selection (inner loop) from performance evaluation (outer loop).",
+      "steps": [
+        "Prove the optimistic bias: let $\\widehat{\\mathrm{err}}_m$ be the CV error estimate for setting $m \\in \\{1, \\dots, M\\}$. Because $\\min(\\cdot)$ is concave, Jensen's inequality gives $$\\mathbb{E}\\!\\left[\\min_{1 \\le m \\le M} \\widehat{\\mathrm{err}}_m\\right] \\le \\min_{1 \\le m \\le M} \\mathbb{E}[\\widehat{\\mathrm{err}}_m].$$ Taking the minimum picks whichever hyperparameter happened to get lucky on that fixed fold partition, so the reported CV error is lower on average than true test error (severe when $M$ is large).",
+        "Explain nested CV: split the data into $K_{\\text{out}}$ outer folds. For each outer fold $j$: (1) hold out fold $j$ purely for outer evaluation; (2) run an inner $K_{\\text{in}}$-fold CV across all $G$ hyperparameters on the remaining $K_{\\text{out}} - 1$ folds to pick the winning hyperparameter setting $h_j^*$; (3) refit a model with $h_j^*$ on all outer training folds and score it on outer fold $j$. Average the $K_{\\text{out}}$ outer scores to estimate the generalisation error of the *entire tuning procedure*.",
+        "Count the model fits: each outer fold runs $K_{\\text{in}} G$ inner fits plus $1$ refit of the outer winner, and at the very end you tune or pick a single hyperparameter configuration on the full dataset and fit $1$ final deployment model (or $K_{\\text{in}} G + 1$ more if re-tuning on all data). Excluding the final deployment tuning, the nested evaluation loop itself runs $K_{\\text{out}}(K_{\\text{in}} G + 1) = 5 \\times (4 \\times 10 + 1) = 205$ fits; adding a final full-data inner CV and final fit ($4 \\times 10 + 1 = 41$) brings the complete workflow to $246$ fits."
+      ],
+      "pitfalls": [
+        "Confusing what nested CV produces: nested CV estimates the generalisation error of the *model-selection pipeline*, not of a single fixed hyperparameter, because each outer fold may choose a different $h_j^*$.",
+        "Miscounting the fits as simply $K_{\\text{out}} K_{\\text{in}} G$ by forgetting the outer-fold refits ($K_{\\text{out}}$) and the final model fit."
+      ],
+      "answer_length_hint": "Half a page; 5 minutes."
+    },
+    "links": [
+      {
+        "title": "On over-fitting in model selection and subsequent selection bias in performance evaluation (Cawley and Talbot)",
+        "url": "https://jmlr.org/papers/volume11/cawley10a/cawley10a.pdf",
+        "note": "The JMLR paper shows how tuning on the same folds you report gives optimistic estimates, and how nested cross-validation removes the bias."
+      },
+      {
+        "title": "scikit-learn: nested versus non-nested cross-validation",
+        "url": "https://scikit-learn.org/stable/auto_examples/model_selection/plot_nested_cross_validation_iris.html",
+        "note": "A short code example that measures the optimistic gap directly."
+      }
+    ]
+  },
+  {
+    "id": "validation-set-sizing-and-selection-optimism",
+    "topic": "Foundations",
+    "subtopic": "Model selection",
+    "question": "Suppose you use a train/validation/test split to choose among $M = 100$ candidate models (with 0–1 loss) on a validation set of size $n_{\\text{val}}$. Using Hoeffding's inequality and the union bound, how large must $n_{\\text{val}}$ be so that simultaneously all $M$ validation errors are within $\\epsilon = 0.05$ of their true errors with probability at least $95\\%$, why do large datasets not need 20\\% validation splits, and should you retrain on train+validation before testing?",
+    "level": "Advanced",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can size a validation set quantitatively from Hoeffding + union bound and design train/validation/test splits properly across dataset scales.",
+      "key_idea": "Validation accuracy depends on the *absolute* validation count $n_{\\text{val}}$ (growing only as $\\ln M$) rather than a fixed percentage of $n$, and once $\\lambda^*$ is locked in, retraining on train+validation uses more data without touching the test set.",
+      "steps": [
+        "Apply Hoeffding's inequality and the union bound over the $M$ fixed trained models: for each model $m$, $\\hat R_{\\text{val}}(m)$ is an average of $n_{\\text{val}}$ i.i.d. Bernoulli indicators in $[0, 1]$, so $P(|\\hat R_{\\text{val}}(m) - R(m)| > \\epsilon) \\le 2e^{-2 n_{\\text{val}} \\epsilon^2}$. By the union bound over $M$ models, $$P\\!\\left(\\max_{1\\le m\\le M}|\\hat R_{\\text{val}}(m) - R(m)| > \\epsilon\\right) \\le 2 M e^{-2 n_{\\text{val}} \\epsilon^2} \\le \\delta.$$",
+        "Solve for $n_{\\text{val}}$ with $M = 100$, $\\epsilon = 0.05$ and $\\delta = 0.05$: $$n_{\\text{val}} \\ge \\frac{1}{2\\epsilon^2}\\ln\\!\\left(\\frac{2M}{\\delta}\\right) = \\frac{1}{2(0.0025)}\\ln\\!\\left(\\frac{200}{0.05}\\right) = 200\\ln(4000) \\approx 200 \\times 8.2940 = 1658.81,$$ so $n_{\\text{val}} = 1{,}659$ examples suffice (notice $n_{\\text{val}}$ grows only logarithmically in $M$, though choosing adaptively on the validation set repeatedly still erodes the independence of later candidates).",
+        "Explain split sizing across dataset scales: for $n = 10^7$, a 20\\% validation split wastes $2 \\times 10^6$ training points when $10{,}000$ validation examples ($0.1\\%$) already achieve standard error $\\le 0.5\\%$, so splits like 98/1/1 are sensible at massive $n$. Conversely, for small $n$ (say $n = 200$), a single 20\\% validation set ($40$ points) is too noisy, motivating $k$-fold CV.",
+        "Address retraining: once you pick the single best hyperparameter $\\lambda^*$ on the validation set, yes — retrain the model from scratch on the combined train+validation data with $\\lambda^*$ fixed, and evaluate that final model once on the untouched test set (provided $\\lambda^*$ does not depend directly on sample size, or is scaled appropriately, e.g., regularisation strength $\\lambda \\propto 1/n$ in an averaged-loss objective, and early-stopping epochs are handled carefully since no separate early-stopping set remains)."
+      ],
+      "pitfalls": [
+        "Keeping a rigid 60/20/20 rule on datasets with millions of rows, starving training or wasting compute.",
+        "Retraining on train+validation when early stopping was the main regulariser without adjusting the stopping rule (because you no longer have a held-out validation set to decide when to stop).",
+        "Re-using the test set across many iterative model tweaks, which makes the test set an adaptive validation set and invalidates the union bound."
+      ],
+      "answer_length_hint": "Half a page; 5 minutes."
+    },
+    "links": [
+      {
+        "title": "Understanding Machine Learning (Shalev-Shwartz and Ben-David)",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
+        "note": "Chapter 11 (pages 144 to 150), especially Section 11.2.2, bounds the validation error with Hoeffding and a union bound over candidate models."
+      },
+      {
+        "title": "Probabilistic Machine Learning: An Introduction (Murphy)",
+        "url": "https://probml.github.io/pml-book/book1.html",
+        "note": "Sections 4.5.4 and 4.5.5 give the practical view of validation sets and cross-validation."
+      }
+    ]
+  },
+  {
+    "id": "bic-laplace-approximation-derivation",
+    "topic": "Foundations",
+    "subtopic": "Model selection",
+    "question": "How is Schwarz's Bayesian Information Criterion $\\mathrm{BIC} = k\\ln n - 2\\ell(\\hat\\theta_{\\text{MLE}})$ derived from the Bayesian marginal likelihood $p(D \\mid M) = \\int_{\\mathbb{R}^k} p(D \\mid \\theta, M)\\,p(\\theta \\mid M)\\,d\\theta$ using Laplace's approximation?",
+    "level": "Expert",
+    "length": "Long",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can carry out the multivariate Laplace approximation around the posterior mode and track the $O(\\ln n)$ vs $O(1)$ scaling cleanly.",
+      "key_idea": "Expanding the log-joint density to second order around the posterior mode yields a Gaussian integral whose normalising determinant scales as $|n\\hat I|^{-1/2} = n^{-k/2}|\\hat I|^{-1/2}$; taking $-2\\ln p(D\\mid M)$ and dropping $O(1)$ terms leaves $k\\ln n - 2\\ell(\\hat\\theta)$.",
+      "steps": [
+        "Write the marginal likelihood in exponential form: let $g(\\theta) = \\ell(\\theta) + \\ln p(\\theta \\mid M)$, where $\\ell(\\theta) = \\ln p(D \\mid \\theta, M)$ is the log-likelihood of $n$ i.i.d. observations and $\\theta \\in \\mathbb{R}^k$. Then $p(D \\mid M) = \\int_{\\mathbb{R}^k} e^{g(\\theta)}\\,d\\theta$.",
+        "Taylor-expand $g(\\theta)$ to second order around the MAP estimate $\\hat\\theta_{\\text{MAP}}$ (where $\\nabla g(\\hat\\theta_{\\text{MAP}}) = 0$): $$g(\\theta) \\approx g(\\hat\\theta_{\\text{MAP}}) - \\frac{1}{2}(\\theta - \\hat\\theta_{\\text{MAP}})^\\top H_n (\\theta - \\hat\\theta_{\\text{MAP}}),$$ where $H_n = -\\nabla^2 g(\\hat\\theta_{\\text{MAP}}) = -\\nabla^2 \\ell(\\hat\\theta_{\\text{MAP}}) - \\nabla^2 \\ln p(\\hat\\theta_{\\text{MAP}})$ is positive definite.",
+        "Evaluate the multivariate Gaussian integral: $$p(D \\mid M) \\approx e^{g(\\hat\\theta_{\\text{MAP}})} \\int_{\\mathbb{R}^k} \\exp\\!\\left(-\\frac{1}{2}(\\theta - \\hat\\theta_{\\text{MAP}})^\\top H_n (\\theta - \\hat\\theta_{\\text{MAP}})\\right) d\\theta = e^{g(\\hat\\theta_{\\text{MAP}})} (2\\pi)^{k/2} |H_n|^{-1/2}.$$",
+        "Take logarithms: $$\\ln p(D \\mid M) \\approx \\ell(\\hat\\theta_{\\text{MAP}}) + \\ln p(\\hat\\theta_{\\text{MAP}}) + \\frac{k}{2}\\ln(2\\pi) - \\frac{1}{2}\\ln |H_n|.$$",
+        "Analyse asymptotic scaling as $n \\to \\infty$: for regular i.i.d. models, $\\hat\\theta_{\\text{MAP}} \\to \\hat\\theta_{\\text{MLE}}$ and $H_n = n\\hat I(\\hat\\theta_{\\text{MLE}}) + O(1)$, where $\\hat I(\\hat\\theta) = -\\frac{1}{n}\\nabla^2\\ell(\\hat\\theta)$ is the $k \\times k$ per-sample observed Fisher information matrix ($O(1)$). Since $|n\\hat I| = n^k |\\hat I|$, we have $\\ln |H_n| = k\\ln n + \\ln|\\hat I| + O(n^{-1})$.",
+        "Drop all $O(1)$ terms ($\\ln p(\\hat\\theta)$, $\\frac{k}{2}\\ln(2\\pi)$, $-\\frac{1}{2}\\ln|\\hat I|$) relative to the $O(n)$ log-likelihood and $O(\\ln n)$ penalty, yielding $\\ln p(D \\mid M) \\approx \\ell(\\hat\\theta_{\\text{MLE}}) - \\frac{k}{2}\\ln n$. Multiplying by $-2$ gives $$\\mathrm{BIC} = k\\ln n - 2\\ell(\\hat\\theta_{\\text{MLE}}).$$ Notice that keeping the $-2\\ln p(\\hat\\theta_{\\text{MAP}})$ prior term with a unit-information prior cancels the remaining $O(1)$ constants and improves finite-sample accuracy."
+      ],
+      "pitfalls": [
+        "Writing $\\ln |n\\hat I| = \\ln n + \\ln |\\hat I|$ instead of $k\\ln n + \\ln |\\hat I|$: multiplying a $k\\times k$ matrix by $n$ multiplies its determinant by $n^k$.",
+        "Applying the Laplace BIC formula blindly to singular models (such as mixture models with empty components or neural networks with non-identifiable weights), where $H_n$ is singular and the effective penalty differs from $\\frac{k}{2}\\ln n$.",
+        "Forgetting that BIC assumes a smooth, non-zero prior around $\\hat\\theta_{\\text{MLE}}$ and regular asymptotics."
+      ],
+      "answer_length_hint": "One page; 8–10 minutes."
+    },
+    "links": [
+      {
+        "title": "Pattern Recognition and Machine Learning (Bishop)",
+        "url": "https://www.microsoft.com/en-us/research/wp-content/uploads/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf",
+        "note": "Section 4.4.1 (page 216) derives BIC from the Laplace approximation to the marginal likelihood."
+      },
+      {
+        "title": "Probabilistic Machine Learning: An Introduction (Murphy)",
+        "url": "https://probml.github.io/pml-book/book1.html",
+        "note": "Section 5.2.5.1 gives a compact derivation of BIC as an approximation to the log marginal likelihood."
+      },
+      {
+        "title": "MIT OCW: 6.867 Machine Learning (Fall 2006)",
+        "url": "https://ocw.mit.edu/courses/6-867-machine-learning-fall-2006/resources/lec10/",
+        "note": "Lecture 10, Model selection criteria: covers BIC as an approximation to the Bayesian marginal likelihood."
+      }
+    ]
+  },
+  {
+    "id": "training-error-optimism-degrees-of-freedom",
+    "topic": "Foundations",
+    "subtopic": "Model selection",
+    "question": "Consider fixed-design regression $y_i = \\mu_i + \\varepsilon_i$ ($i = 1, \\dots, n$) with independent noise $\\mathbb{E}[\\varepsilon_i] = 0$ and $\\operatorname{Var}(\\varepsilon_i) = \\sigma^2$, and let $\\hat y = f(y)$ be any fitted predictor. How do you prove that the expected in-sample optimism equals $\\mathbb{E}[\\mathrm{Err}_{\\text{in}}] - \\mathbb{E}[\\overline{\\mathrm{err}}] = \\frac{2}{n}\\sum_{i=1}^n \\operatorname{Cov}(\\hat y_i, y_i)$, and how does this simplify to $\\frac{2\\sigma^2 d}{n}$ for rank-$d$ ordinary least squares (giving Mallows' $C_p$)?",
+    "level": "Expert",
+    "length": "Long",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can derive the covariance formula for training-error optimism from first principles and specialise it to linear smoothers and OLS.",
+      "key_idea": "Training error $\\overline{\\mathrm{err}}$ uses the same $y_i$ twice (to fit $\\hat y_i$ and to evaluate it), creating a $-2\\operatorname{Cov}(\\hat y_i, y_i)$ downward bias relative to fresh responses $y_i^{\\text{new}}$; for linear smoothers $\\hat y = Hy$, $\\sum_i \\operatorname{Cov}(\\hat y_i, y_i) = \\sigma^2 \\operatorname{tr}(H)$.",
+      "steps": [
+        "Define both errors: let $\\overline{\\mathrm{err}} = \\frac{1}{n}\\sum_{i=1}^n (y_i - \\hat y_i)^2$ be the training MSE, and let $y_i^{\\text{new}} = \\mu_i + \\varepsilon_i^{\\text{new}}$ be an independent copy of the response at the same fixed input $x_i$, so $\\mathrm{Err}_{\\text{in}} = \\frac{1}{n}\\sum_{i=1}^n \\mathbb{E}_{y^{\\text{new}}}[(y_i^{\\text{new}} - \\hat y_i)^2 \\mid y]$.",
+        "Expand the expected in-sample error for coordinate $i$: since $y_i^{\\text{new}} - \\mu_i$ has zero mean and is independent of $\\hat y_i$, $$\\mathbb{E}_{y, y^{\\text{new}}}\\big[(y_i^{\\text{new}} - \\hat y_i)^2\\big] = \\mathbb{E}\\big[((y_i^{\\text{new}} - \\mu_i) + (\\mu_i - \\hat y_i))^2\\big] = \\sigma^2 + \\mathbb{E}\\big[(\\hat y_i - \\mu_i)^2\\big].$$",
+        "Expand the expected training error for coordinate $i$: write $y_i - \\hat y_i = (y_i - \\mu_i) - (\\hat y_i - \\mu_i)$ to obtain $$\\mathbb{E}_y\\big[(y_i - \\hat y_i)^2\\big] = \\sigma^2 + \\mathbb{E}\\big[(\\hat y_i - \\mu_i)^2\\big] - 2\\,\\mathbb{E}\\big[(y_i - \\mu_i)(\\hat y_i - \\mu_i)\\big].$$",
+        "Subtract to get the optimism: because $\\mathbb{E}[y_i - \\mu_i] = 0$, the cross term simplifies without assuming $\\hat y_i$ is unbiased: $\\mathbb{E}[(y_i - \\mu_i)(\\hat y_i - \\mu_i)] = \\mathbb{E}[(y_i - \\mu_i)(\\hat y_i - \\mathbb{E}[\\hat y_i])] = \\operatorname{Cov}(\\hat y_i, y_i)$. Averaging over $i = 1, \\dots, n$ yields $$\\mathbb{E}[\\mathrm{Err}_{\\text{in}}] - \\mathbb{E}[\\overline{\\mathrm{err}}] = \\frac{2}{n}\\sum_{i=1}^n \\operatorname{Cov}(\\hat y_i, y_i).$$",
+        "Specialise to linear smoothers $\\hat y = H y$ (such as OLS or ridge regression, where $H$ is the $n \\times n$ smoother matrix): since $\\operatorname{Cov}(y) = \\sigma^2 I_n$, $\\operatorname{Cov}(\\hat y, y) = H \\operatorname{Cov}(y, y) = \\sigma^2 H$, so $\\sum_{i=1}^n \\operatorname{Cov}(\\hat y_i, y_i) = \\sigma^2 \\operatorname{tr}(H) = \\sigma^2 \\operatorname{df}(\\hat y)$.",
+        "Specialise to OLS with full-rank design matrix $X \\in \\mathbb{R}^{n \\times d}$ ($\\operatorname{rank}(X) = d$): $H = X(X^\\top X)^{-1}X^\\top$ satisfies $\\operatorname{tr}(H) = \\operatorname{tr}((X^\\top X)^{-1}X^\\top X) = \\operatorname{tr}(I_d) = d$, so the optimism is $\\frac{2\\sigma^2 d}{n}$. Adding an unbiased estimate $\\hat\\sigma^2$ gives Mallows' $C_p = \\overline{\\mathrm{err}} + \\frac{2\\hat\\sigma^2 d}{n}$, which matches $\\mathrm{AIC}$ (up to a constant) for Gaussian linear models with known $\\sigma^2$."
+      ],
+      "pitfalls": [
+        "Assuming $\\mathbb{E}[\\hat y_i] = \\mu_i$ in Step 4: the covariance identity $\\mathbb{E}[(y_i - \\mu_i)(\\hat y_i - \\mu_i)] = \\operatorname{Cov}(\\hat y_i, y_i)$ holds for *any* biased or non-linear estimator (including ridge, lasso and trees).",
+        "Confusing fixed-design in-sample error $\\mathrm{Err}_{\\text{in}}$ (fresh $y$ at the same $x_i$) with random-design test error at unseen $x_{\\text{new}}$, which can differ when $x$ is random and $d/n$ is non-negligible."
+      ],
+      "answer_length_hint": "One page; 8–10 minutes."
+    },
+    "links": [
+      {
+        "title": "Degrees of freedom and model search (Tibshirani)",
+        "url": "https://arxiv.org/pdf/1402.1920",
+        "note": "The section \"Degrees of freedom and optimism\" shows that expected optimism equals 2 sigma squared times the degrees of freedom, a sum of covariances."
+      },
+      {
+        "title": "Stein's unbiased risk estimate (CMU Statistical Machine Learning notes)",
+        "url": "https://www.stat.cmu.edu/~larry/=sml/stein.pdf",
+        "note": "Short notes on Stein's lemma and why the divergence gives the degrees of freedom."
+      }
+    ]
+  },
+  {
+    "id": "stratified-vs-uniform-cv-variance",
+    "topic": "Foundations",
+    "subtopic": "Model selection",
+    "question": "A binary classification population has positive-class proportion $p \\in (0, 1)$, and a fixed classifier has true error rates $e_1$ on positives and $e_0$ on negatives. How do the bias and variance of the validation error estimate compare between $m$ i.i.d. validation draws (simple random sampling) and $m$ stratified validation draws ($m_1 = mp$ positives and $m_0 = m(1-p)$ negatives, assumed integers), and when does stratification reduce variance the most?",
+    "level": "Expert",
+    "length": "Long",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can derive the exact variance reduction of stratified validation using the law of total variance and interpret it for imbalanced classification.",
+      "key_idea": "Both simple random and stratified validation are unbiased for the true error $\\mu = p e_1 + (1-p) e_0$, but stratification removes the between-class variance term $\\frac{p(1-p)(e_1 - e_0)^2}{m}$ caused by random fluctuations in the validation class ratio.",
+      "steps": [
+        "Define the population error and both estimators: let $Z = \\mathbb{I}[\\hat y(X) \\neq Y] \\in \\{0, 1\\}$ be the 0–1 error indicator of the fixed classifier, with $\\mathbb{E}[Z \\mid Y = 1] = e_1$ and $\\mathbb{E}[Z \\mid Y = 0] = e_0$. The true population error is $$\\mu = \\mathbb{E}[Z] = p e_1 + (1 - p)e_0.$$",
+        "Analyse simple random sampling (SRS): $\\hat e_{\\text{SRS}} = \\frac{1}{m}\\sum_{i=1}^m Z_i$ for $m$ i.i.d. draws from $(X, Y)$. It is unbiased ($\\mathbb{E}[\\hat e_{\\text{SRS}}] = \\mu$) with variance $\\operatorname{Var}(\\hat e_{\\text{SRS}}) = \\frac{1}{m}\\operatorname{Var}(Z)$. Apply the law of total variance conditioning on $Y \\in \\{0, 1\\}$: $$\\operatorname{Var}(Z) = \\mathbb{E}[\\operatorname{Var}(Z \\mid Y)] + \\operatorname{Var}(\\mathbb{E}[Z \\mid Y]) = \\big[p e_1(1 - e_1) + (1 - p)e_0(1 - e_0)\\big] + p(1 - p)(e_1 - e_0)^2,$$ because $\\mathbb{E}[Z \\mid Y]$ takes values $e_1$ with probability $p$ and $e_0$ with probability $1-p$.",
+        "Analyse stratified sampling: draw $m_1 = mp$ positives and $m_0 = m(1-p)$ negatives independently, compute class error rates $\\hat e_1$ and $\\hat e_0$, and form $\\hat e_{\\text{strat}} = p\\hat e_1 + (1 - p)\\hat e_0$ (which equals the overall average $\\frac{1}{m}(m_1\\hat e_1 + m_0\\hat e_0)$). It is also unbiased: $\\mathbb{E}[\\hat e_{\\text{strat}}] = p e_1 + (1 - p)e_0 = \\mu$.",
+        "Compute the stratified variance using independence between the two class strata: $$\\operatorname{Var}(\\hat e_{\\text{strat}}) = p^2 \\frac{e_1(1 - e_1)}{mp} + (1 - p)^2 \\frac{e_0(1 - e_0)}{m(1 - p)} = \\frac{1}{m}\\big[p e_1(1 - e_1) + (1 - p)e_0(1 - e_0)\\big].$$",
+        "Take the difference: $$\\operatorname{Var}(\\hat e_{\\text{SRS}}) - \\operatorname{Var}(\\hat e_{\\text{strat}}) = \\frac{p(1 - p)(e_1 - e_0)^2}{m} \\ge 0.$$",
+        "Interpret: stratification never increases variance (for proportional allocation) and achieves the largest absolute variance reduction when both $|e_1 - e_0|$ and $p(1 - p)$ are large (and even under strong class imbalance with small $p$, it removes most of the relative variance when $e_0 \\ll e_1$). In $k$-fold CV, stratified folds keep every fold's class ratio near $p$, preventing unlucky folds with almost no positive examples."
+      ],
+      "pitfalls": [
+        "Forgetting the $(1-p)$ or $p$ squaring when computing $\\operatorname{Var}(p\\hat e_1 + (1-p)\\hat e_0) = p^2\\operatorname{Var}(\\hat e_1) + (1-p)^2\\operatorname{Var}(\\hat e_0)$.",
+        "Thinking stratification fixes *biased* sampling or changes the expected value when classes are reweighted without restoring the true prior $p$: equal-count ($50/50$) validation without reweighting by $p$ and $1-p$ estimates $\\frac{1}{2}(e_1 + e_0)$ instead of $\\mu$."
+      ],
+      "answer_length_hint": "One page; 8–10 minutes."
+    },
+    "links": [
+      {
+        "title": "A study of cross-validation and bootstrap for accuracy estimation and model selection (Kohavi)",
+        "url": "https://ai.stanford.edu/~ronnyk/accEst.pdf",
+        "note": "Section 2.2 defines stratified cross-validation and Section 5 reports its bias and variance against the plain version."
+      },
+      {
+        "title": "scikit-learn: cross-validation",
+        "url": "https://scikit-learn.org/stable/modules/cross_validation.html",
+        "note": "The stratified iterators section shows StratifiedKFold in use."
+      }
+    ]
+  },
+  {
+    "id": "one-standard-error-rule",
+    "topic": "Foundations",
+    "subtopic": "Model selection",
+    "question": "Cross-validation for polynomial regression of degree 1 to 6 gives these mean errors (standard error in brackets): degree 1: 0.300 (0.030); degree 2: 0.180 (0.020); degree 3: 0.115 (0.020); degree 4: 0.100 (0.020); degree 5: 0.095 (0.025); degree 6: 0.110 (0.030). Which degree does the one-standard-error rule choose, and why prefer it to the plain minimum?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know that cross-validation error is itself a noisy estimate, so the simplest model within one standard error of the best is preferred.",
+      "key_idea": "Find the lowest mean CV error and its standard error, then choose the simplest model whose mean CV error is at most (minimum $+$ its standard error).",
+      "steps": [
+        "Find the minimum: degree 5, with mean error $0.095$ and standard error $0.025$.",
+        "Compute the threshold: $0.095+0.025=0.120$.",
+        "List the models whose mean error is at most $0.120$: degrees 3 ($0.115$), 4 ($0.100$), 5 ($0.095$) and 6 ($0.110$). Degrees 1 and 2 are too inaccurate ($0.300$, $0.180$).",
+        "Among those, choose the simplest, which is degree 3.",
+        "Why: the differences between degrees 3 to 6 (at most $0.02$) are no larger than the standard errors ($0.02$ to $0.03$), so the data cannot tell these models apart. When models look equally good, the simpler one has lower variance, is cheaper and is easier to interpret.",
+        "The plain minimum (degree 5) is partly selected because of noise in the CV estimates, so its error on new data will tend to be higher than $0.095$."
+      ],
+      "pitfalls": [
+        "Taking a threshold from the standard error of the simplest model instead of the standard error of the best model.",
+        "Choosing the simplest model overall (degree 1) without checking the threshold.",
+        "Treating the rule as a theorem. It is a heuristic that trades a little bias for stability, and it relies on a sensible ordering of model complexity."
+      ],
+      "answer_length_hint": "Short half page; 3 minutes."
+    },
+    "links": [
+      {
+        "title": "scikit-learn user guide: example, balance model complexity and cross-validated score",
+        "url": "https://scikit-learn.org/stable/auto_examples/model_selection/plot_grid_search_refit_callable.html",
+        "note": "A worked example of choosing the simplest model whose cross-validated score is within one standard deviation of the best."
+      }
+    ]
+  },
+  {
+    "id": "kfold-cv-variance-correlated-folds",
+    "topic": "Foundations",
+    "subtopic": "Model selection",
+    "question": "Suppose the $m$ fold errors in cross-validation each have variance $\\sigma^2$ and every pair has correlation $\\rho$. Derive the variance of their average. Evaluate it for $m=10$ and $\\rho=0.1,\\,0.5,\\,0.9$ with $\\sigma^2=1$, and explain why this is used to argue that leave-one-out has high variance?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can derive the variance of an average of correlated quantities and use it to reason about how the cross-validation estimate behaves.",
+      "key_idea": "For $m$ quantities with common variance $\\sigma^2$ and common pairwise correlation $\\rho$, $\\operatorname{Var}\\big(\\tfrac1m\\sum_j E_j\\big)=\\rho\\sigma^2+\\frac{1-\\rho}{m}\\sigma^2$. As $m$ grows the second term vanishes but $\\rho\\sigma^2$ stays. Averaging many highly correlated errors barely helps.",
+      "steps": [
+        "This is the harder companion of `k-fold-cv-choosing-k`, which gives the idea in words. Write $\\bar E=\\frac1m\\sum_{j=1}^m E_j$. Then $\\operatorname{Var}(\\bar E)=\\frac1{m^2}\\sum_{i}\\sum_{j}\\operatorname{Cov}(E_i,E_j)$.",
+        "Split the double sum. There are $m$ diagonal terms, each equal to $\\sigma^2$, and $m(m-1)$ off-diagonal terms, each equal to $\\rho\\sigma^2$.",
+        "Add up: $$\\operatorname{Var}(\\bar E)=\\frac{m\\sigma^2+m(m-1)\\rho\\sigma^2}{m^2}=\\frac{\\sigma^2}{m}+\\frac{(m-1)\\rho\\sigma^2}{m}=\\rho\\sigma^2+\\frac{1-\\rho}{m}\\sigma^2.$$",
+        "Evaluate with $m=10$, $\\sigma^2=1$: $\\rho=0.1$ gives $0.1+0.09=0.19$; $\\rho=0.5$ gives $0.5+0.05=0.55$; $\\rho=0.9$ gives $0.9+0.01=0.91$. With independent errors ($\\rho=0$) it would be $0.1$.",
+        "Interpret. In leave-one-out, any two training sets share $n-2$ of their points, so the fitted models are almost the same and $\\rho$ is large. The average of $n$ errors then behaves as if it had a few effective observations. With $k=5$ or $10$ the training sets differ more, so $\\rho$ is smaller.",
+        "Be honest about the limits. This is a simple model with equal $\\rho$. The true correlation depends on the algorithm and the data, so it supports a rule of thumb, not a theorem. Careful studies find that no unbiased estimator of the variance of $k$-fold CV exists, and results differ across stable and unstable learners."
+      ],
+      "pitfalls": [
+        "Saying the variance is $\\sigma^2/m$. That holds only for independent errors; fold errors share training data and are positively correlated.",
+        "Concluding that leave-one-out always has the highest variance. It is a common rule of thumb that depends on the learner, not a guarantee.",
+        "Mixing up the variance of the CV estimate with the bias from training on fewer points. They are two separate effects."
+      ],
+      "answer_length_hint": "Half a page; about 3 minutes, with the three-line algebra and the table of values."
+    },
+    "links": [
+      {
+        "title": "James, Witten, Hastie and Tibshirani, An Introduction to Statistical Learning (ISLR, 2nd ed.)",
+        "url": "https://www.statlearning.com/",
+        "note": "Free PDF. Section 5.1.4, Bias-Variance Trade-Off for k-Fold Cross-Validation: why k = 5 or 10 often beats leave-one-out on variance."
+      }
+    ]
+  },
+  {
+    "id": "polynomial-feature-count-stars-and-bars",
+    "topic": "Foundations",
+    "subtopic": "Feature engineering",
+    "question": "Derive the number of monomial features of degree at most $p$ in $d$ input variables, using a stars-and-bars counting argument. Check it for $d=2,\\,p=2$ by listing the terms, then evaluate it for $d=100,\\,p=3$ and explain why a polynomial kernel avoids building these features?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can turn a counting argument into a formula and see why explicit polynomial expansion blows up.",
+      "key_idea": "Add a dummy variable $x_0=1$. Each monomial of degree at most $p$ in $x_1,\\dots,x_d$ matches exactly one choice of non-negative exponents $\\alpha_0+\\alpha_1+\\dots+\\alpha_d=p$. Stars and bars counts those solutions as $\\binom{d+p}{p}$.",
+      "steps": [
+        "This is the harder companion of `polynomial-feature-dimension-count`, which states the formula. Take a monomial $x_1^{\\alpha_1}\\cdots x_d^{\\alpha_d}$ with $\\alpha_1+\\dots+\\alpha_d\\le p$. Define $\\alpha_0=p-\\sum_{j\\ge1}\\alpha_j\\ge0$ and attach $x_0^{\\alpha_0}$ with $x_0=1$. This is a one-to-one match with the solutions of $\\alpha_0+\\alpha_1+\\dots+\\alpha_d=p$ in non-negative integers.",
+        "Count the solutions with stars and bars. Write $p$ stars in a row and place $d$ bars among them to split the stars into $d+1$ groups (the exponents). That means choosing the $d$ bar positions among $p+d$ slots, so $$D=\\binom{d+p}{d}=\\binom{d+p}{p}.$$",
+        "Check with $d=2$, $p=2$: the terms are $1,\\,x_1,\\,x_2,\\,x_1^2,\\,x_1x_2,\\,x_2^2$, which is 6, and $\\binom{4}{2}=6$.",
+        "Evaluate for $d=100$, $p=3$: $\\binom{103}{3}=\\frac{103\\cdot102\\cdot101}{6}=176{,}851$ features (including the constant). For $d=10$, $p=3$ it is $286$.",
+        "Why a kernel helps. The polynomial kernel $k(x,z)=(1+x^\\top z)^p$ equals the inner product of the full feature vectors (with suitable fixed weights on each monomial) but costs $O(d)$ to evaluate, not $O(D)$ with $D\\approx 1.8\\times10^5$ here. With $n$ training points you work with the $n\\times n$ kernel matrix instead."
+      ],
+      "pitfalls": [
+        "Using $\\binom{d+p-1}{p}$. That counts only monomials of exact degree $p$ and leaves out lower-degree terms and the constant.",
+        "Counting $d^p$ ordered products, which counts $x_1x_2$ and $x_2x_1$ separately.",
+        "Thinking that the kernel trick changes the model. It computes the same inner products without writing out the features."
+      ],
+      "answer_length_hint": "Half a page; about 3 minutes, including the check for $d=2$, $p=2$."
+    },
+    "links": [
+      {
+        "title": "Pattern Recognition and Machine Learning (Bishop)",
+        "url": "https://www.microsoft.com/en-us/research/wp-content/uploads/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf",
+        "note": "Section 1.4 (pages 33 to 38) shows how the number of polynomial coefficients grows with the input dimension and the order."
+      },
+      {
+        "title": "scikit-learn: preprocessing data",
+        "url": "https://scikit-learn.org/stable/modules/preprocessing.html",
+        "note": "The polynomial features section shows the expansion in code, including interaction-only terms."
+      }
+    ]
+  }
+]

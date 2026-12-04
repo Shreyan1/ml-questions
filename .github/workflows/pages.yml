@@ -1,5 +1,6 @@
 # Builds the site and publishes it to GitHub Pages on every push to main.
-# If data/questions.json has an error, the build fails and the live site stays as it was.
+# Nothing is published unless the data validates, the tests pass, and no published question URL would disappear.
+# If any step fails, the live site stays as it was.
 name: Deploy to GitHub Pages
 
 on:
@@ -19,6 +20,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -26,7 +28,10 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - run: npm test
       - run: npm run build
+      - name: Check no published question URL disappears
+        run: npm run check-ids
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

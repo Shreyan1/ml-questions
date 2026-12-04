@@ -8,8 +8,8 @@ Live at **https://shreyan1.github.io/ml-questions/**
 
 - **One page.** `index.html` holds everything: sorting, filters, search, expandable answers, "mark as done", a random
   question, and previous/next within each topic. Its CSS and JS are inline, and it has no framework or runtime dependencies.
-- **One data file.** Everything comes from `data/questions.json` (or `data/questions.csv`). Edit it, push, and the site rebuilds.
-  No code changes are needed.
+- **One data folder.** Everything comes from `data/topics/<topic>.json`, one small file per topic. Edit one, push, and
+  the site rebuilds. No code changes are needed.
 - **Works without JavaScript.** All questions and answers are plain HTML. JavaScript only adds sort, filter, search and URL state.
 - **Share pages.** Every question also gets `/q/<id>/`, a small static page with its own title, description and
   Open Graph tags, so links shared on X get a proper card.
@@ -32,11 +32,13 @@ Open http://localhost:8080/ml-questions/. After editing data, stop the server (C
 
 | Command | What it does |
 |---|---|
-| `npm run validate` | Checks the data: unique ids, allowed values, required fields, valid URLs, LaTeX, and warns on questions with no links |
+| `npm run validate` | Checks the data: unique ids, allowed values, required fields, valid URLs, LaTeX, redirects, review records |
 | `npm run build` | Validates, then builds the site into `dist/` (stops on any error) |
+| `npm test` | Runs the tests: data rules, a full build with size budgets, redirects, and a 5,000-question scale build |
 | `npm run serve` | Serves `dist/` at http://localhost:8080/ml-questions/ |
 | `npm run dev` | Build + serve |
-| `npm run check-links` | Optional: visits every reading link and reports broken ones (needs internet) |
+| `npm run check-ids` | After a build: checks that every question id on the live site is still served (needs internet) |
+| `npm run check-links` | Visits every reading link; reports broken ones apart from sites that just block bots (needs internet) |
 | `npm run export-csv` | Prints the data as CSV (`npm run export-csv > data/questions.csv` to switch to CSV) |
 | `npm run make-gifs` | Redraws the dice and arrow GIFs in `src/static/img/` (only if you change their pixel art) |
 
@@ -44,8 +46,8 @@ Open http://localhost:8080/ml-questions/. After editing data, stop the server (C
 
 ## Add a question
 
-Open `data/questions.json`. It is a list of questions; copy an existing entry, paste it after another one (mind the commas),
-and edit it:
+Open the topic's file in `data/topics/`, e.g. `data/topics/supervised-learning.json`. It is a list of questions; copy an
+existing entry, paste it after another one (mind the commas), and edit it:
 
 ```json
 {
@@ -75,7 +77,7 @@ Then run `npm run validate`. It tells you exactly what is wrong and where.
 | Field | Rules |
 |---|---|
 | `id` | Lowercase letters, digits and hyphens. Unique. **Never change it once published**: it is the question's URL. |
-| `topic` | Must be one of the topics in `site.config.json`. |
+| `topic` | Must be one of the topics in `site.config.json`, and match the file it is in. |
 | `subtopic` | Free text. Shown on share pages and included in search. |
 | `question` | Free text with optional LaTeX. |
 | `level` | Difficulty: `Beginner` (L1), `Elementary` (L2), `Intermediate` (L3), `Advanced` (L4), `Expert` (L5) |
@@ -84,9 +86,40 @@ Then run `npm run validate`. It tells you exactly what is wrong and where.
 | `status` | `draft` (question shown, answer says "coming soon"), `sample` (an example entry, marked "(Sample)"), `done` |
 | `approach` | Required for `sample` and `done`. `steps` must be a non-empty list; `pitfalls` may be empty. Optional for `draft`. |
 | `links` | 1–3 best free resources. `note` is optional. A `done` question with no links gives a warning. |
+| `review` | Optional record of the last content check: `{ "status": "verified", "date": "2026-12-04", "by": "Shreyan", "notes": "..." }`. `status` is `verified` or `needs-review`. A verified answer shows "Last checked on 4 December 2026." |
 
-**Order.** Questions are listed by topic, in the order of the `topics` list in `site.config.json`; within a topic, in the
-order they appear in the file. The `#` numbers follow that order. To add a topic, add it to that list.
+### Levels and lengths
+
+This site is for students first. A level is a promise about what a question asks of them: a beginner should always
+feel like a beginner, never like this is a site of hard questions only. Pick the level by the student, not the topic.
+
+| Level | What it asks | Answer length | Steps |
+|---|---|---|---|
+| **L1 Beginner** | One idea: a definition and the intuition behind it. School maths only; at most one tiny calculation with friendly numbers; no derivation. A student with no ML course can answer after reading one good resource. | One-liner or Short | at most 5 |
+| **L2 Elementary** | Apply one standard result (first-course material, or stated in the question) with a small hand computation. No derivations, no chains of results, nothing bigger than a 2×2 inverse, no eigendecompositions, duals or KKT. | One-liner, Short or Medium | at most 6 |
+| **L3 Intermediate** | A standard derivation from a first full ML course, or a computation that chains several results. | Short, Medium or Long | |
+| **L4 Advanced** | Deeper reasoning: optimisation behaviour, architecture trade-offs, design case studies. | Medium or Long | |
+| **L5 Expert** | Graduate-level proofs and theory. | Medium or Long | |
+
+Length is the length of the answer the *student* writes, and `answer_length_hint` must agree with it:
+**One-liner** one or two sentences (at most 3 steps); **Short** three to six lines, under 2 minutes (at most 5 steps);
+**Medium** about half a page, 2–5 minutes (at most 7 steps); **Long** about a page or a whiteboard derivation,
+5–10 minutes (at most 8 steps). `npm run validate` enforces the level–length pairs, the step limits and the minutes in
+the hint.
+
+If an easy question has a hard answer, don't move it up and lose the easy question: rewrite the answer at its level,
+and put the harder part in its own L3 or L4 question.
+
+**Renaming or removing a question.** Its id is its public URL, and people share those links. If you must retire an id,
+add it to `data/redirects.json` with the question that replaces it: `{ "old-id": "new-id" }`. The old `/q/old-id/` page
+and `/#q-old-id` links then forward to the new question. Every deploy compares the new build with the live site and
+stops if a published id would disappear without a redirect.
+
+**Adding a topic.** Add it to the `topics` list in `site.config.json`, and put its questions in
+`data/topics/<topic-slug>.json` (the slug is the name in lowercase with hyphens, e.g. `ml-system-design.json`).
+
+**Order.** Questions are listed by topic, in the order of the `topics` list in `site.config.json`; within a topic, from
+L1 (Beginner) to L5 (Expert), so beginners meet the easier questions first; within a level, in the order they appear in the file. The `#` numbers follow that order. To add a topic, add it to that list.
 
 **Writing style.** Write for a student who may be missing prerequisites: short sentences, explain every symbol the
 first time it appears, and say *why* each step is done. Use Indian English (British spelling: -ise, colour, centre,
@@ -96,13 +129,13 @@ stop at the end of every step and pitfall.
 **Math.** Use `$...$` for inline math and `$$...$$` for display math. In JSON, every backslash is written twice:
 `\frac` becomes `"\\frac"`. Write `\\$` for a literal dollar sign. LaTeX mistakes show up as warnings in `npm run validate`.
 
-**What's in the file now.** 693 questions, all `done`, across the 11 topics. Each answer was checked against its
+**What's in the data now.** 798 questions, all `done`, across 12 topics, from L1 to L5 in every topic. Each answer was checked against its
 sources and every error found was fixed. Still, read them before you rely on them, and edit freely.
 
 ### Prefer a spreadsheet? Use CSV instead
 
-Run `npm run export-csv > data/questions.csv`, then **delete `data/questions.json`**. The build refuses to run if both
-exist, so you never edit the wrong one. In the CSV, `approach_steps` and `approach_pitfalls` hold one item per line
+Run `npm run export-csv > data/questions.csv`, then **delete the `data/topics/` folder**. The build refuses to run if
+both exist, so you never edit the wrong one. In the CSV, `approach_steps` and `approach_pitfalls` hold one item per line
 inside the cell (Alt+Enter in Excel, Ctrl+Enter in Google Sheets). Links go in `link1_title`, `link1_url`, `link1_note`, up to `link3_*`.
 
 ---
@@ -123,12 +156,14 @@ inside the cell (Alt+Enter in Excel, Ctrl+Enter in Google Sheets). Links go in `
 
 ## How it stays fast
 
-- **The page is just the question list.** `index.html` holds the table of 693 questions with its CSS and JS inlined.
+- **The page is just the question list.** `index.html` holds the table of every question with its CSS and JS inlined.
   That is about 100 KB over the network with Brotli. It has no fonts, no frameworks, and only three tiny GIFs with
   their sizes set.
-- **Answers load in the background.** Once the page has appeared, `answers.json`, holding every answer, is fetched at
-  low priority and fitted into the closed questions in small batches during idle time. By the time anyone clicks, the
-  answer is already there. If someone clicks sooner, that one answer is fetched from `/a/<id>.html` straight away.
+- **Answers load in the background, only where you are.** Answers are also bundled in chunks of 40 questions per topic
+  (`answers/<topic>-<n>.json`, about 50 KB gzipped each). A chunk is fetched at low priority when its questions come
+  near the screen, and fitted into the closed questions during idle time, so by the time anyone clicks, the answer is
+  there. Typing a search fetches every chunk, because search looks inside answers. If someone clicks sooner, that one
+  answer is fetched from `/a/<id>.html` straight away. With Data Saver on, nothing is preloaded.
 - **Maths is MathML.** Formulas are converted to MathML at build time, which every current browser draws natively.
   No maths JavaScript, CSS or fonts are downloaded. (KaTeX is only a build-time tool, in `devDependencies`.)
 - **The table has a fixed layout** with set column widths, so the browser lays it out without measuring every cell.
@@ -140,8 +175,22 @@ inside the cell (Alt+Enter in Excel, Ctrl+Enter in Google Sheets). Links go in `
 ## Deploy: GitHub Pages
 
 Live at **https://shreyan1.github.io/ml-questions/** for now. Everything runs on GitHub. On every push to `main`, the
-workflow in `.github/workflows/pages.yml` validates the data, builds the site and publishes `dist/` to GitHub Pages. If
-the data has an error, the build fails and the live site stays as it was (the error is in the **Actions** tab).
+workflow in `.github/workflows/pages.yml` runs the tests, builds the site, checks that no published question URL would
+disappear, and publishes `dist/` to GitHub Pages. If any step fails, the live site stays as it was (the error is in the
+**Actions** tab).
+
+### Keeping it healthy
+
+- **Pull requests** (and pushes to other branches) run the same checks in `.github/workflows/check.yml`, so a problem
+  shows up before it reaches `main`.
+- **Size budgets.** `npm test` fails if the question list grows past 260 KB gzipped (about 1,300 questions at today's
+  size), a preload chunk past 100 KB, or a share page past 80 KB. If the list budget fails, the next step is one page
+  per topic rather than raising the number. The scale test builds a synthetic 5,000-question bank to show how the site
+  would weigh at that size (about 6 seconds to build today).
+- **Broken links.** Every Monday, `.github/workflows/links.yml` checks every reading link. Broken ones are listed in one
+  open GitHub issue labelled `broken-links`, updated weekly and closed by itself once everything works. Sites that only
+  refuse automated checks are listed separately, since they usually still work in a browser.
+- **Dependencies.** Dependabot proposes monthly updates to the GitHub Actions and KaTeX; each update runs the tests.
 
 The site can live under a path (`/ml-questions/`) or at the root of a domain. `baseUrl` in `site.config.json` decides
 which: the build prefixes every link with its path, and writes a `CNAME` file only for a custom domain.
@@ -189,7 +238,7 @@ Open https://shreyan1.github.io/ml-questions/ and check:
 
 - [ ] **Header:** the title, description, "by Shreyan Basu Ray" (links to shreyanbasuray.com) and "Last updated" with today's date.
 - [ ] **Sort:** click **Level** and the rows go L1 → L5, with ▲ beside the header. Click again for L5 → L1 (▼). Do the same for **Length** (One-liner → Long), **Nature** (Th → Mat → Th+Mat) and **Topic** (the config order, not alphabetical).
-- [ ] **Filter:** open the Level dropdown (Windows 95 style: white list, navy highlight) and pick L5 Expert. "Showing N of 693 questions" updates and the address bar shows `?level=expert`. Try the keyboard too: arrows, Enter, Escape.
+- [ ] **Filter:** open the Level dropdown (Windows 95 style: white list, navy highlight) and pick L5 Expert. "Showing N of 798 questions" updates and the address bar shows `?level=expert`. Try the keyboard too: arrows, Enter, Escape.
 - [ ] **Search:** type `jensen`. Only questions mentioning Jensen's inequality in the question, key idea or steps remain.
 - [ ] **URL state:** copy the address with a filter, sort and search, open it in a private window, and the same view appears.
 - [ ] **Topics index:** click "Deep Learning" under Topics. The table filters to it.
@@ -199,8 +248,8 @@ Open https://shreyan1.github.io/ml-questions/ and check:
 - [ ] **Random:** the tumbling dice beside "A random question" opens one. `https://shreyan1.github.io/ml-questions/random/` does the same.
 - [ ] **Promo box:** the black-and-white Machine Unlearning promo box sits beside the topics and links to machine-unlearning.shreyanbasuray.com.
 - [ ] **X:** "Share this page on X" (top) and "Share on X" (inside an answer) open X's compose box with the text and link filled in. "Follow @shreyanbr on X" opens your profile.
-- [ ] **Done:** tick a box. "You have marked 1 of 693 done" appears. Reload and it is still ticked. Tick "Hide done" and it disappears.
-- [ ] **Speed and maths:** the question list appears at once, and question #9 (SVM) shows a proper fraction in its title. In the Network tab, `answers.json` loads after the page, and no maths library, font or CDN file is downloaded. Opening any question is instant.
+- [ ] **Done:** tick a box. "You have marked 1 of 798 done" appears. Reload and it is still ticked. Tick "Hide done" and it disappears.
+- [ ] **Speed and maths:** the question list appears at once, and question #9 (SVM) shows a proper fraction in its title. In the Network tab, only `answers/foundations-0.json` loads after the page (more chunks load as you scroll), and no maths library, font or CDN file is downloaded. Opening any question is instant.
 - [ ] **NPTEL:** open the SVM question. Its reading list includes the NPTEL lecture (IIT Madras, Week 4) and an MIT OCW lecture.
 - [ ] **Share page:** open `https://shreyan1.github.io/ml-questions/q/svm-margin-derivation/`. It shows the full answer with rendered math, tags linking to filtered views, and previous/next.
 - [ ] **Share card:** paste that share link into the X post composer (or https://www.opengraph.xyz) and confirm the title and description appear.
@@ -218,7 +267,8 @@ Open https://shreyan1.github.io/ml-questions/ and check:
 ## Project layout
 
 ```
-data/questions.json      the only file you normally edit (or questions.csv)
+data/topics/*.json       the files you normally edit: one per topic (or data/questions.csv)
+data/redirects.json      retired question ids and their replacements (optional)
 site.config.json         title, URL, topic order, share pages on/off, analytics
 src/build.js             builds dist/ (validates first)
 src/validate.js          data checks (npm run validate)
@@ -227,7 +277,9 @@ src/static/style.css     the whole look (inlined into each page)
 src/static/app.js        sort/filter/search/URL state/done/random/Windows 95 dropdowns (inlined into index.html)
 src/static/img/          dice and arrow GIFs (drawn by src/tools/make-gifs.js)
 src/serve.js             local static server
-.github/workflows/pages.yml  builds and publishes to GitHub Pages on every push to main
-src/check-links.js       optional link checker
+src/check-links.js       reading-link checker (weekly in CI)
+src/check-ids.js         stops a deploy that would drop a published question id
+test/                    node:test suite (npm test)
+.github/workflows/       pages.yml (deploy), check.yml (pull requests), links.yml (weekly link check)
 dist/                    build output (not committed)
 ```

@@ -130,6 +130,10 @@ function answer(q, md, headings) {
   if (a.steps && a.steps.length) parts.push(sec('Steps', '', `<ol class="st">\n${a.steps.map((x) => `<li>${md(x)}</li>`).join('\n')}\n</ol>`));
   if (a.pitfalls && a.pitfalls.length) parts.push(sec('Common mistakes', '', `<ul>\n${a.pitfalls.map((x) => `<li>${md(x)}</li>`).join('\n')}\n</ul>`));
   if (a.answer_length_hint) parts.push(sec('How long your answer should be', '', md(a.answer_length_hint)));
+  if (q.review && q.review.status === 'verified' && q.review.date) {
+    const d = new Date(q.review.date + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+    parts.push(`<p class="small">Last checked on ${esc(d)}.</p>`);
+  }
   if (q.links && q.links.length) {
     parts.push(sec('Read this', '', `<ul>\n${q.links.map((l) =>
       `<li><a href="${esc(l.url)}">${md(l.title)}</a>${l.note ? `: ${md(l.note)}` : ''}</li>`).join('\n')}\n</ul>`));
@@ -376,6 +380,18 @@ function notFoundPage(ctx) {
   });
 }
 
+// /q/<old-id>/ for a retired id listed in data/redirects.json: forwards to the question that replaced it.
+function redirectPage(ctx, from, to) {
+  const { cfg } = ctx;
+  const target = `${cfg.basePath || ''}/q/${to}/`;
+  return page(ctx, {
+    title: `Moved | ${cfg.title}`, noindex: true,
+    body: `<meta http-equiv="refresh" content="0; url=${esc(target)}">
+<p>This question has moved to <a href="/q/${esc(to)}/">a new page</a>.</p>
+<script>location.replace(${JSON.stringify(target)} + location.hash);</script>`,
+  });
+}
+
 function randomPage(ctx, ids) {
   const { cfg } = ctx;
   return page(ctx, {
@@ -471,14 +487,14 @@ function robots(cfg) {
 User-agent: *
 Allow: ${p}/
 Disallow: ${p}/a/
-Disallow: ${p}/answers.json
+Disallow: ${p}/answers/
 Disallow: ${p}/random/
 Disallow: ${p}/share/
 
-${ai.map((b) => `User-agent: ${b}\nAllow: ${p}/\nDisallow: ${p}/a/\nDisallow: ${p}/answers.json\nDisallow: ${p}/random/\nDisallow: ${p}/share/`).join('\n\n')}
+${ai.map((b) => `User-agent: ${b}\nAllow: ${p}/\nDisallow: ${p}/a/\nDisallow: ${p}/answers/\nDisallow: ${p}/random/\nDisallow: ${p}/share/`).join('\n\n')}
 
 Sitemap: ${base}/sitemap.xml
 `;
 }
 
-module.exports = { indexPage, questionPage, answerFragment, notFoundPage, randomPage, sharePage, sitemap, robots, llmsTxt, llmsFullTxt };
+module.exports = { indexPage, questionPage, answerFragment, notFoundPage, redirectPage, randomPage, sharePage, sitemap, robots, llmsTxt, llmsFullTxt };
