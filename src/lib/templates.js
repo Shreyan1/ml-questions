@@ -33,12 +33,18 @@ document.body.appendChild(d);d.querySelector('.w95-ok').focus();})();`;
 function page(ctx, o) {
   const { cfg } = ctx;
   const url = cfg.baseUrl.replace(/\/$/, '') + (o.path || '/');
+  // Share card image: a screenshot of the page in a Netscape window (src/tools/make-og.js).
+  const ogImage = cfg.baseUrl.replace(/\/$/, '') + '/assets/img/og-image.png';
+  const ogAlt = `The ${cfg.title} page, shown in a 1990s Netscape browser window`;
   const head = [
     '<!DOCTYPE html>',
     `<html lang="en-IN"${o.js ? ' class="nojs"' : ''}${cfg.basePath ? ` data-base="${esc(cfg.basePath)}"` : ''}>`,
     '<head>',
     '<meta charset="utf-8">',
-    '<link rel="icon" href="/assets/img/favicon.gif" type="image/gif">',
+    // Icons drawn by src/tools/make-icons.js: a navy screen with the header's yellow "?" in a Windows 95 bevel.
+    '<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">',
+    '<link rel="icon" href="/assets/img/favicon-32.png" type="image/png" sizes="32x32">',
+    '<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">',
     // No viewport meta tag: phones show the full desktop page, zoomed out, as 1990s sites did.
     `<title>${esc(o.title)}</title>`,
     o.description ? `<meta name="description" content="${esc(o.description)}">` : '',
@@ -51,7 +57,14 @@ function page(ctx, o) {
       `<meta property="og:description" content="${esc(o.description || '')}">`,
       `<meta property="og:url" content="${esc(url)}">`,
       '<meta property="og:locale" content="en_IN">',
-      '<meta name="twitter:card" content="summary">',
+      `<meta property="og:image" content="${esc(ogImage)}">`,
+      '<meta property="og:image:type" content="image/png">',
+      '<meta property="og:image:width" content="1200">',
+      '<meta property="og:image:height" content="630">',
+      `<meta property="og:image:alt" content="${esc(ogAlt)}">`,
+      '<meta name="twitter:card" content="summary_large_image">',
+      `<meta name="twitter:image" content="${esc(ogImage)}">`,
+      `<meta name="twitter:image:alt" content="${esc(ogAlt)}">`,
       `<meta name="twitter:title" content="${esc(o.og.title || o.title)}">`,
       `<meta name="twitter:description" content="${esc(o.description || '')}">`,
       cfg.x && cfg.x.handle ? `<meta name="twitter:site" content="@${esc(cfg.x.handle)}">\n<meta name="twitter:creator" content="@${esc(cfg.x.handle)}">` : '',

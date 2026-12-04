@@ -93,9 +93,12 @@ function main() {
     .replace('/*REDIRECTS*/{}', JSON.stringify(redirects))
     .replace('/*CHUNK*/40', String(CHUNK));
 
-  // 1990s-style GIFs (dice, promo arrows), drawn by src/tools/make-gifs.js.
+  // 1990s-style GIFs (dice, promo arrows) and the icons, drawn by src/tools/make-gifs.js and make-icons.js;
+  // og-image.png, the share card, made by src/tools/make-og.js.
   const imgDir = path.join(__dirname, 'static', 'img');
   for (const f of fs.readdirSync(imgDir)) write(`assets/img/${f}`, fs.readFileSync(path.join(imgDir, f)));
+  // Browsers also ask for /favicon.ico at the site root.
+  write('favicon.ico', fs.readFileSync(path.join(imgDir, 'favicon.ico')));
 
   const ctx = {
     cfg,

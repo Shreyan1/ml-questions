@@ -41,6 +41,8 @@ Open http://localhost:8080/ml-questions/. After editing data, stop the server (C
 | `npm run check-links` | Visits every reading link; reports broken ones apart from sites that just block bots (needs internet) |
 | `npm run export-csv` | Prints the data as CSV (`npm run export-csv > data/questions.csv` to switch to CSV) |
 | `npm run make-gifs` | Redraws the dice and arrow GIFs in `src/static/img/` (only if you change their pixel art) |
+| `npm run make-icons` | Redraws the favicon and home-screen icon: the header's yellow "?" on a navy screen in a Windows 95 bevel |
+| `npm run make-og` | After a build, remakes the share-card image: a screenshot of the page in a 1990s Netscape window (needs Chrome and ImageMagick) |
 
 ---
 
@@ -252,7 +254,8 @@ Open https://shreyan1.github.io/ml-questions/ and check:
 - [ ] **Speed and maths:** the question list appears at once, and question #9 (SVM) shows a proper fraction in its title. In the Network tab, only `answers/foundations-0.json` loads after the page (more chunks load as you scroll), and no maths library, font or CDN file is downloaded. Opening any question is instant.
 - [ ] **NPTEL:** open the SVM question. Its reading list includes the NPTEL lecture (IIT Madras, Week 4) and an MIT OCW lecture.
 - [ ] **Share page:** open `https://shreyan1.github.io/ml-questions/q/svm-margin-derivation/`. It shows the full answer with rendered math, tags linking to filtered views, and previous/next.
-- [ ] **Share card:** paste that share link into the X post composer (or https://www.opengraph.xyz) and confirm the title and description appear.
+- [ ] **Share card:** paste that share link into the X post composer (or https://www.opengraph.xyz) and confirm the large card shows the Netscape-window screenshot, with the title and description.
+- [ ] **Icon:** the browser tab shows the yellow "?" on navy in a grey Windows 95 bevel; on a phone, "Add to Home Screen" uses the large version.
 - [ ] **Phones:** open the site on a phone. It shows the full desktop page (zoomed out, as in the 1990s) and a Windows 95 "Notice" box saying the site is kept for personal computers. OK closes it, and it does not come back during that visit.
 - [ ] **Print:** filter to a topic, click "Expand all", then print (Ctrl/Cmd+P). The preview shows only the filtered questions and answers, without checkboxes, filters or navigation, and links print as plain black text.
 - [ ] **No JavaScript:** disable JavaScript in your browser and reload. Every question and answer is still readable (math as TeX source), and share pages still show rendered math.
@@ -275,7 +278,7 @@ src/validate.js          data checks (npm run validate)
 src/lib/                 loading (JSON/CSV), enums, math rendering, HTML templates
 src/static/style.css     the whole look (inlined into each page)
 src/static/app.js        sort/filter/search/URL state/done/random/Windows 95 dropdowns (inlined into index.html)
-src/static/img/          dice and arrow GIFs (drawn by src/tools/make-gifs.js)
+src/static/img/          dice and arrow GIFs, icons and the share card (src/tools/make-gifs.js, make-icons.js, make-og.js)
 src/serve.js             local static server
 src/check-links.js       reading-link checker (weekly in CI)
 src/check-ids.js         stops a deploy that would drop a published question id

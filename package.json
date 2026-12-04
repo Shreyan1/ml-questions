@@ -13,7 +13,9 @@
     "check-ids": "node src/check-ids.js",
     "check-links": "node src/check-links.js",
     "export-csv": "node src/export-csv.js",
-    "make-gifs": "node src/tools/make-gifs.js"
+    "make-gifs": "node src/tools/make-gifs.js",
+    "make-icons": "node src/tools/make-icons.js",
+    "make-og": "node src/tools/make-og.js"
   },
   "engines": {
     "node": ">=18"
