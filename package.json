@@ -21,6 +21,6 @@
     "node": ">=18"
   },
   "devDependencies": {
-    "katex": "0.16.11"
+    "katex": "0.19.1"
   }
 }
