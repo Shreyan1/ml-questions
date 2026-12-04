@@ -149,6 +149,11 @@ input[type=checkbox]:focus{outline:1px dotted #000;outline-offset:1px}
 #qs col.w-c{width:62px}
 #qs col.w-len{width:84px}
 #qs td.t{overflow-wrap:anywhere}
+/* Narrow desktop windows (split screen, small laptops): the Question column gets whatever the fixed columns leave,
+   so slim those, and never let the table shrink below 620px. Narrower than that, the page scrolls sideways (as
+   1990s pages did) instead of squeezing each question to a word per line. Phones draw the 980px desktop page. */
+@media (max-width:760px){#qs col.w-n{width:36px}#qs col.w-t{width:110px}#qs col.w-c{width:60px}#qs col.w-len{width:70px}}
+#qs{min-width:620px}
 
 /* ---- floating "Go to" box (bottom right, after the first 20 questions): a raised Windows 95 panel ---- */
 .w95-float{position:fixed;right:16px;bottom:16px;z-index:50;padding:6px 8px;background:var(--face);color:#000;border:2px solid;border-color:var(--light) #000 #000 var(--light);box-shadow:inset -1px -1px 0 var(--shadow),inset 1px 1px 0 #dfdfdf;font:13px var(--ui);white-space:nowrap}
