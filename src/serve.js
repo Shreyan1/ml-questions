@@ -10,7 +10,8 @@ const PORT = Number(process.env.PORT) || 8080;
 // On a GitHub project page the site lives under a path such as /ml-questions; serve it there too.
 const BASE = new URL(require('../site.config.json').baseUrl).pathname.replace(/\/+$/, '');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.xml': 'application/xml',
-  '.txt': 'text/plain; charset=utf-8', '.woff2': 'font/woff2', '.json': 'application/json' };
+  '.txt': 'text/plain; charset=utf-8', '.woff2': 'font/woff2', '.json': 'application/json',
+  '.png': 'image/png', '.gif': 'image/gif', '.ico': 'image/x-icon' };
 
 http.createServer((req, res) => {
   let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);

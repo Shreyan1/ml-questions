@@ -33,12 +33,18 @@ document.body.appendChild(d);d.querySelector('.w95-ok').focus();})();`;
 function page(ctx, o) {
   const { cfg } = ctx;
   const url = cfg.baseUrl.replace(/\/$/, '') + (o.path || '/');
+  // Share card image: a screenshot of the page in a Netscape window (src/tools/make-og.js).
+  const ogImage = cfg.baseUrl.replace(/\/$/, '') + '/assets/img/og-image.png';
+  const ogAlt = `The ${cfg.title} page, shown in a 1990s Netscape browser window`;
   const head = [
     '<!DOCTYPE html>',
     `<html lang="en-IN"${o.js ? ' class="nojs"' : ''}${cfg.basePath ? ` data-base="${esc(cfg.basePath)}"` : ''}>`,
     '<head>',
     '<meta charset="utf-8">',
-    '<link rel="icon" href="/assets/img/favicon.gif" type="image/gif">',
+    // Icons drawn by src/tools/make-icons.js: a navy screen with the header's yellow "?" in a Windows 95 bevel.
+    '<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">',
+    '<link rel="icon" href="/assets/img/favicon-32.png" type="image/png" sizes="32x32">',
+    '<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">',
     // No viewport meta tag: phones show the full desktop page, zoomed out, as 1990s sites did.
     `<title>${esc(o.title)}</title>`,
     o.description ? `<meta name="description" content="${esc(o.description)}">` : '',
@@ -51,7 +57,14 @@ function page(ctx, o) {
       `<meta property="og:description" content="${esc(o.description || '')}">`,
       `<meta property="og:url" content="${esc(url)}">`,
       '<meta property="og:locale" content="en_IN">',
-      '<meta name="twitter:card" content="summary">',
+      `<meta property="og:image" content="${esc(ogImage)}">`,
+      '<meta property="og:image:type" content="image/png">',
+      '<meta property="og:image:width" content="1200">',
+      '<meta property="og:image:height" content="630">',
+      `<meta property="og:image:alt" content="${esc(ogAlt)}">`,
+      '<meta name="twitter:card" content="summary_large_image">',
+      `<meta name="twitter:image" content="${esc(ogImage)}">`,
+      `<meta name="twitter:image:alt" content="${esc(ogAlt)}">`,
       `<meta name="twitter:title" content="${esc(o.og.title || o.title)}">`,
       `<meta name="twitter:description" content="${esc(o.description || '')}">`,
       cfg.x && cfg.x.handle ? `<meta name="twitter:site" content="@${esc(cfg.x.handle)}">\n<meta name="twitter:creator" content="@${esc(cfg.x.handle)}">` : '',
@@ -130,6 +143,10 @@ function answer(q, md, headings) {
   if (a.steps && a.steps.length) parts.push(sec('Steps', '', `<ol class="st">\n${a.steps.map((x) => `<li>${md(x)}</li>`).join('\n')}\n</ol>`));
   if (a.pitfalls && a.pitfalls.length) parts.push(sec('Common mistakes', '', `<ul>\n${a.pitfalls.map((x) => `<li>${md(x)}</li>`).join('\n')}\n</ul>`));
   if (a.answer_length_hint) parts.push(sec('How long your answer should be', '', md(a.answer_length_hint)));
+  if (q.review && q.review.status === 'verified' && q.review.date) {
+    const d = new Date(q.review.date + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+    parts.push(`<p class="small">Last checked on ${esc(d)}.</p>`);
+  }
   if (q.links && q.links.length) {
     parts.push(sec('Read this', '', `<ul>\n${q.links.map((l) =>
       `<li><a href="${esc(l.url)}">${md(l.title)}</a>${l.note ? `: ${md(l.note)}` : ''}</li>`).join('\n')}\n</ul>`));
@@ -376,6 +393,18 @@ function notFoundPage(ctx) {
   });
 }
 
+// /q/<old-id>/ for a retired id listed in data/redirects.json: forwards to the question that replaced it.
+function redirectPage(ctx, from, to) {
+  const { cfg } = ctx;
+  const target = `${cfg.basePath || ''}/q/${to}/`;
+  return page(ctx, {
+    title: `Moved | ${cfg.title}`, noindex: true,
+    body: `<meta http-equiv="refresh" content="0; url=${esc(target)}">
+<p>This question has moved to <a href="/q/${esc(to)}/">a new page</a>.</p>
+<script>location.replace(${JSON.stringify(target)} + location.hash);</script>`,
+  });
+}
+
 function randomPage(ctx, ids) {
   const { cfg } = ctx;
   return page(ctx, {
@@ -471,14 +500,14 @@ function robots(cfg) {
 User-agent: *
 Allow: ${p}/
 Disallow: ${p}/a/
-Disallow: ${p}/answers.json
+Disallow: ${p}/answers/
 Disallow: ${p}/random/
 Disallow: ${p}/share/
 
-${ai.map((b) => `User-agent: ${b}\nAllow: ${p}/\nDisallow: ${p}/a/\nDisallow: ${p}/answers.json\nDisallow: ${p}/random/\nDisallow: ${p}/share/`).join('\n\n')}
+${ai.map((b) => `User-agent: ${b}\nAllow: ${p}/\nDisallow: ${p}/a/\nDisallow: ${p}/answers/\nDisallow: ${p}/random/\nDisallow: ${p}/share/`).join('\n\n')}
 
 Sitemap: ${base}/sitemap.xml
 `;
 }
 
-module.exports = { indexPage, questionPage, answerFragment, notFoundPage, randomPage, sharePage, sitemap, robots, llmsTxt, llmsFullTxt };
+module.exports = { indexPage, questionPage, answerFragment, notFoundPage, redirectPage, randomPage, sharePage, sitemap, robots, llmsTxt, llmsFullTxt };

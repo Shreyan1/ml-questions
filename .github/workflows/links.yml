@@ -1,0 +1,38 @@
+# Once a week, checks every reading link. Broken links are listed in one open issue labelled "broken-links",
+# which is updated each week and closed automatically once everything works again.
+name: Link check
+
+on:
+  schedule:
+    - cron: '30 3 * * 1'   # Mondays, 09:00 IST
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - id: check
+        run: node src/check-links.js --report report.md
+        continue-on-error: true
+      - name: Open, update or close the broken-links issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BROKEN: ${{ steps.check.outcome == 'failure' }}
+        run: |
+          gh label create broken-links --color d73a4a --description "Reading links that no longer work" --force
+          num=$(gh issue list --label broken-links --state open --json number --jq '.[0].number')
+          if [ "$BROKEN" = "true" ]; then
+            if [ -n "$num" ]; then gh issue edit "$num" --body-file report.md
+            else gh issue create --title "Broken reading links" --label broken-links --body-file report.md; fi
+          elif [ -n "$num" ]; then
+            gh issue close "$num" --comment "All reading links work again as of $(date -u +%F)."
+          fi

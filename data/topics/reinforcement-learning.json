@@ -1,0 +1,2067 @@
+[
+  {
+    "id": "rl-agent-environment-loop-components",
+    "topic": "Reinforcement learning",
+    "subtopic": "Basic setting",
+    "question": "In reinforcement learning, what are the agent, environment, state, action, reward and policy, and how do they interact in one step of the loop?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can name the parts of the reinforcement learning loop and say which one produces which signal.",
+      "key_idea": "At each time step the agent sees a state $s_t$, picks an action $a_t$ using its policy $\\pi(a\\mid s)$, and the environment replies with a reward $r_{t+1}$ and a new state $s_{t+1}$. The agent's goal is to choose actions that maximise the total future reward.",
+      "steps": [
+        "Define the agent, environment and state: the agent is the learner or decision-maker, the environment is everything outside it that reacts to its actions (such as a game or robot surroundings), and the state $s_t$ is what the agent observes at time $t$ (such as the board position).",
+        "Define the policy $\\pi$ as the agent's rule for choosing actions. It can be deterministic, $a = \\pi(s)$, or random, $\\pi(a\\mid s)$.",
+        "Describe one step: the agent picks an action $a_t$ using its policy, then the environment replies with a number called the reward $r_{t+1}$ (how good the outcome was) and the next state $s_{t+1}$.",
+        "State the goal. The agent does not just chase the next reward; it tries to collect as much total reward as possible over time. Later rewards are usually counted a little less, using a discount factor $\\gamma$ between 0 and 1.",
+        "Give a one-line example: in chess the state is the board, an action is a legal move, the reward is $+1$ for a win and $0$ otherwise, and the policy is the player's strategy."
+      ],
+      "pitfalls": [
+        "Treating the reward as a label that says which action was correct. It only says how good the outcome was, and it may arrive many steps later.",
+        "Forgetting that the next state depends on the action, so the agent's choices change the data it sees.",
+        "Confusing the reward (immediate signal) with the return (total discounted future reward)."
+      ],
+      "answer_length_hint": "4–6 sentences, plus one example."
+    },
+    "links": [
+      {
+        "title": "Sutton and Barto, Reinforcement learning: an introduction (2nd edition)",
+        "url": "http://incompleteideas.net/book/RLbook2020.pdf",
+        "note": "Section 3.1, The agent–environment interface (page 47), defines state, action, reward and the loop, and Section 3.2 explains why reward encodes the goal."
+      },
+      {
+        "title": "NPTEL: Reinforcement Learning (IIT Madras, Prof. Balaraman Ravindran)",
+        "url": "https://nptel.ac.in/courses/106106143",
+        "note": "Week 1, Introduction to RL and RL Framework and Applications, which define the agent, environment, state, action and reward."
+      }
+    ]
+  },
+  {
+    "id": "rl-exploration-exploitation-dilemma-basics",
+    "topic": "Reinforcement learning",
+    "subtopic": "Exploration",
+    "question": "What is the exploration–exploitation dilemma, and why can a purely greedy agent get stuck choosing a poor action?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand that the agent learns only from the actions it tries, so it must sometimes try actions that look worse.",
+      "key_idea": "Exploitation picks the action with the best current estimate. Exploration tries other actions to improve the estimates. A greedy agent never corrects an early under-estimate of a good action, because it never tries that action again.",
+      "steps": [
+        "Set up a two-armed example. Arm A pays $1$ with probability $0.3$. Arm B pays $1$ with probability $0.7$. The agent does not know these numbers.",
+        "Suppose the first pull of B pays $0$ and the first pull of A pays $1$. The greedy agent now estimates $\\hat Q(A) = 1$ and $\\hat Q(B) = 0$.",
+        "The greedy agent now pulls A forever. $\\hat Q(B)$ is never updated, so the wrong belief is never corrected, even though B is better.",
+        "State the dilemma: exploiting gives reward now, exploring gives information that may raise future reward, and every pull spent on one is not spent on the other.",
+        "Name the standard fixes: $\\varepsilon$-greedy (explore at random with probability $\\varepsilon$), optimistic initial values, upper confidence bound (UCB) and Thompson sampling."
+      ],
+      "pitfalls": [
+        "Saying exploration is only needed at the start. If the environment can change, or estimates are noisy, some exploration must continue.",
+        "Thinking the dilemma is about the learning rate. It is about which data the agent collects.",
+        "Claiming exploration always costs reward. It costs reward in the short term and usually pays back in the long term."
+      ],
+      "answer_length_hint": "4–5 sentences with the two-arm example."
+    },
+    "links": [
+      {
+        "title": "Sutton and Barto, Reinforcement learning: an introduction (2nd edition)",
+        "url": "http://incompleteideas.net/book/RLbook2020.pdf",
+        "note": "Sections 2.1–2.2 (pages 25–28) introduce the k-armed bandit, greedy versus ε-greedy action selection and why greedy can lock onto a poor arm."
+      },
+      {
+        "title": "NPTEL: Reinforcement Learning (IIT Madras, Prof. Balaraman Ravindran)",
+        "url": "https://nptel.ac.in/courses/106106143",
+        "note": "Week 1, Introduction to Immediate RL and Bandit Optimalities, which introduce the exploration and exploitation trade-off."
+      }
+    ]
+  },
+  {
+    "id": "rl-discount-factor",
+    "topic": "Reinforcement learning",
+    "subtopic": "Markov decision processes",
+    "question": "Why do we use a discount factor $\\gamma < 1$ in reinforcement learning?",
+    "level": "Beginner",
+    "length": "One-liner",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know both the mathematical reason and the modelling reason for discounting.",
+      "key_idea": "With rewards bounded by $R_{\\max}$, $|G_t| \\le \\sum_{k\\ge0} \\gamma^k R_{\\max} = \\frac{R_{\\max}}{1-\\gamma}$, so the return stays finite in tasks that never end. $\\gamma$ also sets an effective horizon of about $\\frac{1}{1-\\gamma}$ steps and expresses a preference for sooner reward.",
+      "steps": [
+        "Say that it keeps the infinite sum of rewards finite, by the geometric-series bound $R_{\\max}/(1-\\gamma)$.",
+        "Say that it sets the planning horizon: $\\gamma = 0.99$ looks roughly 100 steps ahead; $\\gamma = 0$ is purely greedy.",
+        "If asked for more: $\\gamma < 1$ makes the Bellman operator a contraction, which is why value iteration converges."
+      ],
+      "pitfalls": [
+        "Saying it is only about \"reward now is worth more than reward later\". In RL the convergence reason matters as much.",
+        "Thinking $\\gamma = 1$ is never allowed. It is fine in episodic tasks that are guaranteed to terminate."
+      ],
+      "answer_length_hint": "One sentence; add the horizon $1/(1-\\gamma)$ if asked to expand."
+    },
+    "links": [
+      {
+        "title": "Sutton and Barto, Reinforcement Learning: An Introduction (2nd ed.), Section 3.3",
+        "url": "http://incompleteideas.net/book/RLbook2020.pdf#page=76",
+        "note": "Free PDF. Section 3.3, Returns and Episodes (pp. 54–56): the discounted return, why γ < 1 keeps continuing-task returns finite, and the 1/(1 − γ) geometric sum."
+      },
+      {
+        "title": "David Silver, UCL RL Course, Lecture 2: Markov Decision Processes",
+        "url": "https://davidstarsilver.wordpress.com/wp-content/uploads/2025/04/lecture-2-mdp.pdf",
+        "note": "Slide 13, ‘Why discount?’: the mathematical, uncertainty and preference reasons for discounting, listed on one slide."
+      },
+      {
+        "title": "NPTEL: Reinforcement Learning (IIT Madras, Prof. Balaraman Ravindran)",
+        "url": "https://nptel.ac.in/courses/106106143",
+        "note": "Week 3, Returns, Value Functions and MDPs, which covers discounted returns and why they are used."
+      }
+    ]
+  },
+  {
+    "id": "mdp-definition",
+    "topic": "Reinforcement learning",
+    "subtopic": "Markov decision processes",
+    "question": "What is a Markov decision process, what are its components, and what objective does an agent optimise?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can name the parts of an MDP and say what \"Markov\" means, before any algorithm.",
+      "key_idea": "An MDP is a tuple $(\\mathcal S, \\mathcal A, P, R, \\gamma)$ in which $P(s'\\mid s,a)$ depends only on the current state and action. The agent chooses a policy $\\pi(a\\mid s)$ to maximise the expected discounted return $G_t = \\sum_{k\\ge 0}\\gamma^k r_{t+k+1}$.",
+      "steps": [
+        "List the components: states $\\mathcal S$, actions $\\mathcal A$, transition probabilities $P(s'\\mid s,a)$, reward function $R(s,a)$ (or $R(s,a,s')$), and discount factor $\\gamma\\in[0,1)$.",
+        "State the Markov property: $P(s_{t+1}\\mid s_t,a_t,s_{t-1},a_{t-1},\\dots) = P(s_{t+1}\\mid s_t,a_t)$. The current state summarises the whole history.",
+        "Define a policy $\\pi(a\\mid s)$ (deterministic or stochastic) and the return $G_t = r_{t+1} + \\gamma r_{t+2} + \\gamma^2 r_{t+3} + \\dots$.",
+        "State the objective: find $\\pi^*$ that maximises $V^\\pi(s) = \\mathbb{E}_\\pi[G_t\\mid s_t = s]$ in every state.",
+        "Give a one-line example: a robot on a grid, where states are cells, actions are moves, and the reward is $+1$ at the goal and $0$ elsewhere."
+      ],
+      "pitfalls": [
+        "Saying the Markov property means the future is independent of the past. It is independent of the past given the present state.",
+        "Forgetting the policy and the discount factor, the two things that turn the tuple into an optimisation problem.",
+        "Mixing up the reward $r_{t+1}$ (one step) and the return $G_t$ (the discounted sum)."
+      ],
+      "answer_length_hint": "4–6 sentences, with the tuple written out."
+    },
+    "links": [
+      {
+        "title": "Sutton and Barto, Reinforcement Learning: An Introduction (2nd ed.), Chapter 3",
+        "url": "http://incompleteideas.net/book/RLbook2020.pdf#page=69",
+        "note": "Free PDF. Sections 3.1–3.5 (pp. 47–62): the agent–environment loop, the Markov property, returns and value functions, defined carefully with small examples."
+      },
+      {
+        "title": "David Silver, UCL RL Course, Lecture 2: Markov Decision Processes",
+        "url": "https://davidstarsilver.wordpress.com/wp-content/uploads/2025/04/lecture-2-mdp.pdf",
+        "note": "Slides 3–5 and 24–27: the Markov property, the tuple (S, A, P, R, γ) and policies, built up from Markov chains to MDPs."
+      },
+      {
+        "title": "NPTEL: Reinforcement Learning (IIT Madras, Prof. Balaraman Ravindran)",
+        "url": "https://nptel.ac.in/courses/106106143",
+        "note": "Week 3, Returns, Value Functions and MDPs, and Week 4, MDP Modelling, which define the components of an MDP and the objective being optimised."
+      }
+    ]
+  },
+  {
+    "id": "reinforce-policy-gradient",
+    "topic": "Reinforcement learning",
+    "subtopic": "Policy gradients",
+    "question": "How do you derive the REINFORCE policy-gradient estimator, and why does subtracting a baseline not introduce bias?",
+    "level": "Expert",
+    "length": "Long",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can use the log-derivative trick, handle trajectory probabilities, and argue about variance reduction.",
+      "key_idea": "Let $\\pi_\\theta(a\\mid s)$ be the policy (the probability of action $a$ in state $s$), $\\tau$ a trajectory and $G_t$ the reward-to-go from step $t$. Then $\\nabla_\\theta J = \\mathbb{E}_{\\tau\\sim\\pi_\\theta}\\big[\\sum_t \\nabla_\\theta \\log \\pi_\\theta(a_t\\mid s_t)\\, G_t\\big]$. The environment dynamics drop out of $\\nabla_\\theta \\log p_\\theta(\\tau)$, and $\\mathbb{E}_{a\\sim\\pi_\\theta}[\\nabla_\\theta\\log\\pi_\\theta(a\\mid s)\\, b(s)] = 0$, so a baseline $b(s)$ that depends only on the state is unbiased.",
+      "steps": [
+        "Define the expected return $J(\\theta) = \\mathbb{E}_{\\tau\\sim p_\\theta}[R(\\tau)]$, where $R(\\tau)$ is the total reward of trajectory $\\tau$.",
+        "Use $\\nabla_\\theta p_\\theta(\\tau) = p_\\theta(\\tau)\\nabla_\\theta \\log p_\\theta(\\tau)$ (the log-derivative trick) to move the gradient inside the expectation. This matters because an expectation can be estimated by sampling.",
+        "Expand $\\log p_\\theta(\\tau) = \\log \\rho(s_0) + \\sum_t \\big[\\log \\pi_\\theta(a_t\\mid s_t) + \\log P(s_{t+1}\\mid s_t,a_t)\\big]$, where $\\rho$ is the start-state distribution and $P$ gives the transition probabilities. Only the policy terms depend on $\\theta$.",
+        "Use causality to replace $R(\\tau)$ with the reward-to-go $G_t$: an action cannot affect rewards that came before it.",
+        "Show that the baseline term vanishes: $$\\sum_a \\pi_\\theta(a\\mid s)\\,\\nabla_\\theta\\log\\pi_\\theta(a\\mid s) = \\nabla_\\theta \\sum_a \\pi_\\theta(a\\mid s) = \\nabla_\\theta 1 = 0.$$ This works for any $b(s)$, because it can be taken outside the sum over $a$.",
+        "Note that a good baseline, such as the value function $V(s)$, reduces variance. This leads to actor-critic methods and advantage estimates."
+      ],
+      "pitfalls": [
+        "Trying to differentiate through the environment dynamics.",
+        "Letting the baseline depend on the action, which does introduce bias.",
+        "Confusing the score-function (log-derivative) estimator with the reparameterisation trick."
+      ],
+      "answer_length_hint": "One page; 8–10 minutes."
+    },
+    "links": [
+      {
+        "title": "OpenAI Spinning Up, Part 3: Intro to Policy Optimization",
+        "url": "https://spinningup.openai.com/en/latest/spinningup/rl_intro3.html",
+        "note": "Clean derivation, including the baseline lemma."
+      },
+      {
+        "title": "Sutton and Barto, Reinforcement Learning: An Introduction (2nd ed.)",
+        "url": "http://incompleteideas.net/book/the-book-2nd.html",
+        "note": "Free PDF. Chapter 13, Policy Gradient Methods."
+      },
+      {
+        "title": "NPTEL: Reinforcement Learning (IIT Madras, Prof. Balaraman Ravindran)",
+        "url": "https://nptel.ac.in/courses/106106143",
+        "note": "Week 3, REINFORCE, and Week 9, Policy Gradient Approach, which derive the likelihood-ratio gradient estimator and discuss baselines."
+      }
+    ]
+  },
+  {
+    "id": "value-iteration-two-state-mdp",
+    "topic": "Reinforcement learning",
+    "subtopic": "Dynamic programming",
+    "question": "A deterministic MDP has two states, A and B, and $\\gamma = 0.9$. In A you can \"stay\" (reward 1, remain in A) or \"go\" (reward 0, move to B). In B the only action is \"stay\" (reward 2, remain in B). Starting from $V_0 = 0$, what are the values after three iterations of value iteration, and what are $V^*$ and the optimal policy?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can apply the Bellman optimality backup mechanically and read the greedy policy off the values.",
+      "key_idea": "Each sweep applies $V_{k+1}(s) = \\max_a \\big[R(s,a) + \\gamma \\sum_{s'} P(s'\\mid s,a)\\, V_k(s')\\big]$. The values converge to $V^*$, and the greedy action can change along the way as the value of distant rewards propagates back.",
+      "steps": [
+        "Write the two backups: $V_{k+1}(A) = \\max\\big(1 + 0.9\\,V_k(A),\\; 0 + 0.9\\,V_k(B)\\big)$ and $V_{k+1}(B) = 2 + 0.9\\,V_k(B)$.",
+        "Iteration 1: $V_1(A) = \\max(1, 0) = 1$ (stay), $V_1(B) = 2$.",
+        "Iteration 2: $V_2(A) = \\max(1 + 0.9\\times 1,\\ 0.9 \\times 2) = \\max(1.9,\\ 1.8) = 1.9$ (stay); $V_2(B) = 2 + 0.9\\times 2 = 3.8$.",
+        "Iteration 3: $V_3(A) = \\max(1 + 0.9\\times1.9,\\ 0.9 \\times 3.8) = \\max(2.71,\\ 3.42) = 3.42$ (go); $V_3(B) = 2 + 0.9\\times 3.8 = 5.42$.",
+        "Solve the fixed point. $V^*(B) = 2/(1-0.9) = 20$. Staying in A forever is worth $1/(1-0.9) = 10$; going is worth $0 + 0.9\\times 20 = 18$. So $V^*(A) = 18$ and $\\pi^*(A) = $ go.",
+        "Comment: the greedy action in A switched from stay to go at iteration 3, and the max-norm error shrinks by at least a factor $\\gamma = 0.9$ per sweep."
+      ],
+      "pitfalls": [
+        "Reading the optimal policy off early iterates. After two sweeps the greedy action in A is still the wrong one.",
+        "Forgetting $\\gamma$ on the next-state value, or applying it to the immediate reward.",
+        "Using a value updated earlier in the same sweep without saying so. That is in-place (Gauss–Seidel) value iteration: valid, but the intermediate numbers differ."
+      ],
+      "answer_length_hint": "A small table of $V_k(A)$ and $V_k(B)$ for $k = 0,\\dots,3$, plus three lines for $V^*$; about 3 minutes."
+    },
+    "links": [
+      {
+        "title": "Sutton and Barto, Reinforcement Learning: An Introduction (2nd ed.), Section 4.4",
+        "url": "http://incompleteideas.net/book/RLbook2020.pdf#page=104",
+        "note": "Free PDF. Section 4.4, Value Iteration (pp. 82–84): the backup V(s) ← max_a Σ p(s′, r | s, a)[r + γV(s′)], with pseudocode and the stopping test."
+      },
+      {
+        "title": "David Silver, UCL RL Course, Lecture 3: Planning by Dynamic Programming",
+        "url": "https://davidstarsilver.wordpress.com/wp-content/uploads/2025/04/lecture-3-planning-by-dynamic-programming-.pdf",
+        "note": "Slides 20–26: value iteration with a worked shortest-path example showing values propagating back sweep by sweep."
+      },
+      {
+        "title": "NPTEL: Reinforcement Learning (IIT Madras, Prof. Balaraman Ravindran)",
+        "url": "https://nptel.ac.in/courses/106106143",
+        "note": "Week 5, Value Iteration, which covers the update rule and its convergence."
+      }
+    ]
+  },
+  {
+    "id": "q-learning-update-off-policy",
+    "topic": "Reinforcement learning",
+    "subtopic": "Temporal-difference learning",
+    "question": "Write the Q-learning update. With $\\alpha = 0.1$, $\\gamma = 0.9$, $Q(s,a) = 2$, reward $r = 1$ and $\\max_{a'} Q(s',a') = 5$, compute the new $Q(s,a)$. Why is Q-learning called off-policy?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can write the TD target correctly, plug in numbers, and explain what off-policy means.",
+      "key_idea": "$Q(s,a) \\leftarrow Q(s,a) + \\alpha\\big[r + \\gamma \\max_{a'} Q(s',a') - Q(s,a)\\big]$. The target uses the greedy action at $s'$, whatever action the behaviour policy actually takes next, so the agent learns $Q^*$ while it explores.",
+      "steps": [
+        "Write the update. Here $\\alpha$ is the learning rate (how big a step to take) and $\\gamma$ is the discount factor. Name the TD target $r + \\gamma\\max_{a'}Q(s',a')$, which is a one-step guess of the true value, and the TD error $\\delta = \\text{target} - Q(s,a)$, which says how wrong the current estimate was.",
+        "Target: $1 + 0.9 \\times 5 = 5.5$.",
+        "TD error: $\\delta = 5.5 - 2 = 3.5$. New value: $2 + 0.1 \\times 3.5 = 2.35$.",
+        "Off-policy: the data can come from an $\\varepsilon$-greedy (or any sufficiently exploratory) behaviour policy, while the target policy being learned is the greedy one. That is why Q-learning can reuse old transitions from a replay buffer.",
+        "Contrast with SARSA in one line: its target $r + \\gamma Q(s',a')$ uses the action actually taken next, so it is on-policy."
+      ],
+      "pitfalls": [
+        "Reporting $\\alpha\\times\\text{target} = 0.55$ as the new value and forgetting the old estimate. The change is $\\alpha\\delta$, so the new value is $Q(s,a) + \\alpha\\delta$.",
+        "Using $\\max_a Q(s,a)$ at the current state instead of $\\max_{a'} Q(s',a')$ at the next state.",
+        "Saying off-policy means \"no policy\". There are two policies: the behaviour policy that collects data and the target policy being learned."
+      ],
+      "answer_length_hint": "The update rule, a two-line computation, and two sentences on off-policy."
+    },
+    "links": [
+      {
+        "title": "Sutton and Barto, Reinforcement Learning: An Introduction (2nd ed.), Section 6.5",
+        "url": "http://incompleteideas.net/book/RLbook2020.pdf#page=153",
+        "note": "Free PDF. Section 6.5, Q-learning: Off-policy TD Control (pp. 131–132): the update rule, pseudocode, and why the max target makes it off-policy."
+      },
+      {
+        "title": "David Silver, UCL RL Course, Lecture 5: Model-Free Control",
+        "url": "https://davidstarsilver.wordpress.com/wp-content/uploads/2025/04/lecture-5-model-free-control-.pdf",
+        "note": "Slides 31–37: behaviour versus target policy, and how Q-learning’s greedy target follows from that split."
+      },
+      {
+        "title": "NPTEL: Reinforcement Learning (IIT Madras, Prof. Balaraman Ravindran)",
+        "url": "https://nptel.ac.in/courses/106106143",
+        "note": "Week 6, Q-Learning, which covers the update rule and why it is off-policy."
+      }
+    ]
+  },
+  {
+    "id": "bellman-expectation-vs-optimality",
+    "topic": "Reinforcement learning",
+    "subtopic": "Bellman equations",
+    "question": "Derive the Bellman expectation equation for $V^\\pi$. How does the Bellman optimality equation for $V^*$ differ, and why can the first be solved as a linear system but not the second?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can derive the recursive form of the value function from the definition of the return, and explain where the max comes in.",
+      "key_idea": "Because $G_t = r_{t+1} + \\gamma G_{t+1}$, $$V^\\pi(s) = \\sum_a \\pi(a\\mid s)\\sum_{s'} P(s'\\mid s,a)\\big[R(s,a,s') + \\gamma V^\\pi(s')\\big].$$ The optimality equation replaces the average over $\\pi$ with a max over actions: $V^*(s) = \\max_a \\sum_{s'} P(s'\\mid s,a)\\big[R(s,a,s') + \\gamma V^*(s')\\big]$.",
+      "steps": [
+        "Start from $V^\\pi(s) = \\mathbb{E}_\\pi[G_t \\mid s_t = s]$ and the recursion $G_t = r_{t+1} + \\gamma G_{t+1}$.",
+        "Condition on the first action and the next state: $V^\\pi(s) = \\sum_a \\pi(a\\mid s)\\sum_{s'}P(s'\\mid s,a)\\big(R(s,a,s') + \\gamma\\,\\mathbb{E}_\\pi[G_{t+1}\\mid s_{t+1}=s']\\big)$. By the Markov property the inner expectation is $V^\\pi(s')$.",
+        "Stack the values of all states into a vector. Let $R^\\pi$ be the vector of expected one-step rewards under $\\pi$, and $P^\\pi$ the matrix with $P^\\pi_{ss'} = \\sum_a\\pi(a\\mid s)P(s'\\mid s,a)$. Then $V^\\pi = R^\\pi + \\gamma P^\\pi V^\\pi$, so $V^\\pi = (I - \\gamma P^\\pi)^{-1}R^\\pi$. The inverse exists because $P^\\pi$ is a stochastic matrix and $\\gamma < 1$, so all eigenvalues of $\\gamma P^\\pi$ have modulus below 1.",
+        "Write the optimality equation, and the action-value versions: $Q^\\pi(s,a) = \\sum_{s'}P(s'\\mid s,a)\\big[R(s,a,s') + \\gamma\\sum_{a'}\\pi(a'\\mid s')Q^\\pi(s',a')\\big]$ and $Q^*(s,a) = \\sum_{s'}P(s'\\mid s,a)\\big[R(s,a,s') + \\gamma \\max_{a'}Q^*(s',a')\\big]$.",
+        "Explain that the max makes the optimality equation non-linear, so it is solved iteratively (value iteration, policy iteration) or from samples (Q-learning), not by one matrix inversion."
+      ],
+      "pitfalls": [
+        "Putting a max in the expectation equation, or $\\pi$ in the optimality equation.",
+        "Dropping the sum over $s'$, which silently assumes deterministic transitions.",
+        "Mixing up the uses: the expectation equation is for evaluating a given policy; the optimality equation is for control."
+      ],
+      "answer_length_hint": "Half a page: the derivation in 3–4 lines, then the two equations side by side."
+    },
+    "links": [
+      {
+        "title": "Sutton and Barto, Reinforcement Learning: An Introduction (2nd ed.), Sections 3.5–3.6",
+        "url": "http://incompleteideas.net/book/RLbook2020.pdf#page=80",
+        "note": "Free PDF. Sections 3.5–3.6 (pp. 58–67): derivation of the Bellman equation for v_π (eq. 3.14) from G_t = R_{t+1} + γG_{t+1}, and the optimality equations for v* and q*."
+      },
+      {
+        "title": "David Silver, UCL RL Course, Lecture 2: Markov Decision Processes",
+        "url": "https://davidstarsilver.wordpress.com/wp-content/uploads/2025/04/lecture-2-mdp.pdf",
+        "note": "Slides 30–36 give the expectation equation and its matrix form v = R^π + γP^π v; slides 43–48 explain why the max makes the optimality equation non-linear with no closed form."
+      },
+      {
+        "title": "NPTEL: Reinforcement Learning (IIT Madras, Prof. Balaraman Ravindran)",
+        "url": "https://nptel.ac.in/courses/106106143",
+        "note": "Week 4, Bellman Equation and Bellman Optimality Equation, which derive both and contrast them."
+      }
+    ]
+  },
+  {
+    "id": "td-vs-monte-carlo",
+    "topic": "Reinforcement learning",
+    "subtopic": "Temporal-difference learning",
+    "question": "Compare Monte Carlo and TD(0) value estimation in terms of bias and variance. Given eight episodes, one (A, 0, B, 0), six (B, 1) and one (B, 0), with $\\gamma = 1$, what do batch Monte Carlo and batch TD(0) give for $V(A)$ and $V(B)$?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand bootstrapping, and can show with numbers that the two methods reach different answers on the same finite data.",
+      "key_idea": "Monte Carlo updates towards the full return $G_t$: unbiased, but high variance. TD(0) updates towards $r_{t+1} + \\gamma V(s_{t+1})$: biased while $V$ is wrong, but low variance because only one step is random. On a fixed batch, MC fits the observed returns, while TD fits the maximum-likelihood Markov model of the data.",
+      "steps": [
+        "Write the updates. MC: $V(s_t) \\leftarrow V(s_t) + \\alpha\\big[G_t - V(s_t)\\big]$. TD(0): $V(s_t) \\leftarrow V(s_t) + \\alpha\\big[r_{t+1} + \\gamma V(s_{t+1}) - V(s_t)\\big]$.",
+        "Bias and variance: $G_t$ sums many random rewards and transitions, so its variance grows with episode length. The TD target has one random step but inherits the error in $V(s_{t+1})$.",
+        "$V(B)$: B appears in all 8 episodes, with return 1 in six of them, so both methods give $V(B) = 6/8 = 0.75$.",
+        "$V(A)$: MC averages the single observed return from A, which is $0$, so $V_{\\text{MC}}(A) = 0$. TD uses the fact that A always moved to B with reward 0, so $V_{\\text{TD}}(A) = 0 + V(B) = 0.75$.",
+        "Interpret: MC minimises squared error on the training returns. TD gives the certainty-equivalence estimate: the answer you get by fitting a transition-and-reward model to the data and solving it exactly. This usually generalises better when the environment is Markov. TD can also learn online from incomplete episodes; $n$-step TD and TD($\\lambda$) interpolate between the two."
+      ],
+      "pitfalls": [
+        "Calling the TD target unbiased. It is biased whenever $V(s_{t+1}) \\ne V^\\pi(s_{t+1})$.",
+        "Saying Monte Carlo has high bias. It is the unbiased one; its problem is variance.",
+        "Forgetting that Monte Carlo must wait for the episode to end before it can update."
+      ],
+      "answer_length_hint": "About half a page: the two updates, the bias–variance sentence, and the A–B example."
+    },
+    "links": [
+      {
+        "title": "Sutton and Barto, Reinforcement Learning: An Introduction (2nd ed.), Sections 6.2–6.3",
+        "url": "http://incompleteideas.net/book/RLbook2020.pdf#page=146",
+        "note": "Free PDF. Sections 6.2–6.3 (pp. 124–128), including Example 6.4 ‘You are the Predictor’: exactly this A/B batch example, with the certainty-equivalence explanation."
+      },
+      {
+        "title": "David Silver, UCL RL Course, Lecture 4: Model-Free Prediction",
+        "url": "https://davidstarsilver.wordpress.com/wp-content/uploads/2025/04/lecture-4-model-free-prediction-.pdf",
+        "note": "Slide 17 on the bias–variance trade-off of the TD target, and slides 22–24 on the AB example and certainty equivalence."
+      },
+      {
+        "title": "NPTEL: Reinforcement Learning (IIT Madras, Prof. Balaraman Ravindran)",
+        "url": "https://nptel.ac.in/courses/106106143",
+        "note": "Week 5, Monte Carlo, and Week 6, TD(0), which cover the two estimators side by side."
+      }
+    ]
+  },
+  {
+    "id": "sarsa-vs-q-learning-cliff-walking",
+    "topic": "Reinforcement learning",
+    "subtopic": "Temporal-difference learning",
+    "question": "In the cliff-walking gridworld (reward $-1$ per step, $-100$ for stepping off the cliff), an $\\varepsilon$-greedy SARSA agent learns a safe path away from the edge, while Q-learning learns the path along the edge yet earns less reward per episode during training. Why?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand the practical consequence of on-policy versus off-policy targets when exploration is never switched off.",
+      "key_idea": "SARSA's target $r + \\gamma Q(s',a')$ uses the next $\\varepsilon$-greedy action, so it learns $Q^{\\pi_\\varepsilon}$, the value of the exploring policy, which includes the risk of random steps off the cliff. Q-learning's target $r + \\gamma\\max_{a'}Q(s',a')$ learns $Q^*$, the value of acting greedily afterwards, which ignores that risk.",
+      "steps": [
+        "Write both updates side by side and point to the only difference: $Q(s',a')$ with $a'\\sim\\pi_\\varepsilon$ versus $\\max_{a'}Q(s',a')$. Here $\\pi_\\varepsilon$ is the $\\varepsilon$-greedy policy: it takes the best-looking action with probability $1-\\varepsilon$ and a random action otherwise.",
+        "State what each converges to with fixed $\\varepsilon$: SARSA to $Q^{\\pi_\\varepsilon}$, Q-learning to $Q^*$.",
+        "Apply it to the cliff: next to the edge, a random exploratory action can step off for $-100$. SARSA's values near the edge include this risk, so the longer, safer path scores higher.",
+        "Q-learning's values assume greedy play afterwards, so the shortest path along the edge (13 steps on the standard $4\\times12$ grid) is optimal. But the agent still explores while following it and sometimes falls, so its online return is worse.",
+        "Conclude: if $\\varepsilon \\to 0$ over time, both converge to the optimal path. SARSA is preferable when mistakes made during learning are costly, as with a real robot."
+      ],
+      "pitfalls": [
+        "Saying Q-learning \"learns the wrong answer\". It learns the optimal greedy policy, which really is the edge path.",
+        "Forgetting that the comparison is about online return with exploration still on.",
+        "Calling SARSA off-policy because it uses $\\varepsilon$-greedy actions. It is on-policy because it evaluates the same policy that generates the data."
+      ],
+      "answer_length_hint": "2–3 minutes: the two targets, one paragraph of reasoning, one sentence on decaying $\\varepsilon$."
+    },
+    "links": [
+      {
+        "title": "Sutton and Barto, Reinforcement Learning: An Introduction (2nd ed.), Example 6.6",
+        "url": "http://incompleteideas.net/book/RLbook2020.pdf#page=154",
+        "note": "Free PDF. Example 6.6, Cliff Walking (p. 132), with Sections 6.4–6.5: the original figure of the safe and optimal paths and the online-reward curves for Sarsa and Q-learning."
+      },
+      {
+        "title": "David Silver, UCL RL Course, Lecture 5: Model-Free Control",
+        "url": "https://davidstarsilver.wordpress.com/wp-content/uploads/2025/04/lecture-5-model-free-control-.pdf",
+        "note": "Slide 40, Cliff Walking Example, after the Sarsa and Q-learning slides: a compact recap of the same comparison."
+      },
+      {
+        "title": "NPTEL: Reinforcement Learning (IIT Madras, Prof. Balaraman Ravindran)",
+        "url": "https://nptel.ac.in/courses/106106143",
+        "note": "Week 6, TD(0) Control and Q-Learning, which cover SARSA and Q-learning as on-policy and off-policy control."
+      }
+    ]
+  },
+  {
+    "id": "ppo-clipped-objective",
+    "topic": "Reinforcement learning",
+    "subtopic": "Policy gradients",
+    "question": "Write PPO's clipped surrogate objective. With $\\epsilon = 0.2$, evaluate the per-sample objective, and say whether it has a non-zero gradient, when (a) $A = +1$, $r = 1.5$; (b) $A = -1$, $r = 0.5$; (c) $A = -1$, $r = 1.5$. What is the clipping for?",
+    "level": "Advanced",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand that the clip gives a pessimistic objective that removes the incentive to move the policy too far in one update, and can evaluate it case by case.",
+      "key_idea": "$L^{\\text{CLIP}}(\\theta) = \\mathbb{E}_t\\big[\\min\\big(r_t(\\theta)A_t,\\ \\operatorname{clip}(r_t(\\theta), 1-\\epsilon, 1+\\epsilon)A_t\\big)\\big]$ with $r_t(\\theta) = \\pi_\\theta(a_t\\mid s_t)/\\pi_{\\theta_{\\text{old}}}(a_t\\mid s_t)$. The min takes the more pessimistic of the two terms, so moving the ratio past the band earns nothing, while changes that make the objective worse are always penalised.",
+      "steps": [
+        "Define the ratio $r_t(\\theta)$: how much more (or less) likely the new policy makes the action than the old one. Define the advantage $A_t$: how much better the action was than average in that state, estimated for example with GAE (generalised advantage estimation). At $\\theta = \\theta_{\\text{old}}$, $r_t = 1$ and the gradient equals the ordinary policy gradient.",
+        "Case (a): $\\min(1.5\\times 1,\\ 1.2\\times1) = 1.2$. The clipped term is active and constant in $\\theta$, so the gradient is zero: no further push to raise an already boosted good action.",
+        "Case (b): $\\min\\big(0.5\\times(-1),\\ 0.8\\times(-1)\\big) = \\min(-0.5,\\ -0.8) = -0.8$. Clipped again, zero gradient: the bad action is already less likely enough.",
+        "Case (c): $\\min\\big(1.5\\times(-1),\\ 1.2\\times(-1)\\big) = \\min(-1.5,\\ -1.2) = -1.5$. The unclipped term is active, so the gradient still pushes $r_t$ down: the update can always undo a step that made a bad action more likely.",
+        "Purpose: it approximates the trust region of TRPO (trust region policy optimisation), which limits the KL divergence between old and new policies, with a first-order method, so you can run several epochs of minibatch SGD on the same batch without the policy collapsing."
+      ],
+      "pitfalls": [
+        "Saying the ratio itself is clipped to $[0.8, 1.2]$. The ratio can leave the band; the objective just stops rewarding it.",
+        "Forgetting the min, which is what makes the objective a lower bound on the unclipped surrogate.",
+        "Treating clipping as a hard KL guarantee. The KL can still grow, which is why implementations monitor it and stop early."
+      ],
+      "answer_length_hint": "The formula plus a three-row table of cases; 3–4 minutes."
+    },
+    "links": [
+      {
+        "title": "Schulman et al., Proximal Policy Optimization Algorithms (2017)",
+        "url": "https://arxiv.org/abs/1707.06347",
+        "note": "Section 3, Clipped Surrogate Objective, and Figure 1: L^CLIP plotted against the ratio for positive and negative advantages, which is the case table asked for."
+      },
+      {
+        "title": "OpenAI Spinning Up: Proximal Policy Optimization",
+        "url": "https://spinningup.openai.com/en/latest/algorithms/ppo.html",
+        "note": "‘Key Equations’ section: rewrites the clipped objective separately for A > 0 and A < 0 and explains in words why the clip removes the incentive to move far."
+      }
+    ]
+  },
+  {
+    "id": "bellman-operator-contraction",
+    "topic": "Reinforcement learning",
+    "subtopic": "Dynamic programming",
+    "question": "How do you prove that the Bellman optimality operator is a $\\gamma$-contraction in the max-norm, and what does this tell you about value iteration converging to a unique $V^*$ and when to stop it?",
+    "level": "Expert",
+    "length": "Long",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can prove convergence of value iteration from first principles with the Banach fixed-point theorem.",
+      "key_idea": "For $(TV)(s) = \\max_a\\big[R(s,a) + \\gamma\\sum_{s'}P(s'\\mid s,a)V(s')\\big]$, $\\lVert TV - TU\\rVert_\\infty \\le \\gamma\\lVert V - U\\rVert_\\infty$, using $|\\max_a f(a) - \\max_a g(a)| \\le \\max_a |f(a) - g(a)|$. A contraction on a complete space has a unique fixed point, and the iterates converge to it geometrically.",
+      "steps": [
+        "Prove the lemma: if $\\max f$ is attained at $a_1$, then $\\max f - \\max g \\le f(a_1) - g(a_1) \\le \\max_a|f(a)-g(a)|$. Swap $f$ and $g$ for the other direction.",
+        "Apply it at a fixed $s$: $$|(TV)(s) - (TU)(s)| \\le \\max_a \\gamma\\Big|\\sum_{s'}P(s'\\mid s,a)\\big(V(s') - U(s')\\big)\\Big| \\le \\gamma \\max_a\\sum_{s'}P(s'\\mid s,a)\\,\\lVert V-U\\rVert_\\infty = \\gamma\\lVert V-U\\rVert_\\infty.$$ Then take the max over $s$.",
+        "Invoke the Banach fixed-point theorem: a contraction on a complete metric space (one where every Cauchy sequence converges) has exactly one fixed point, and repeated application reaches it. Bounded functions on $\\mathcal S$ with $\\lVert V\\rVert_\\infty = \\max_s|V(s)|$ form such a space, so $T$ has a fixed point $V^*$ and $V_{k+1} = TV_k$ converges to it from any $V_0$. Uniqueness: two fixed points would satisfy $\\lVert V - U\\rVert_\\infty \\le \\gamma\\lVert V - U\\rVert_\\infty$, forcing $V = U$.",
+        "Rate: $\\lVert V_k - V^*\\rVert_\\infty = \\lVert TV_{k-1} - TV^*\\rVert_\\infty \\le \\gamma^k\\lVert V_0 - V^*\\rVert_\\infty$, so accuracy $\\varepsilon$ needs about $\\log\\big(\\lVert V_0 - V^*\\rVert_\\infty/\\varepsilon\\big)/\\log(1/\\gamma)$ sweeps.",
+        "Stopping rule: $\\lVert V_{k+1} - V^*\\rVert_\\infty \\le \\gamma\\lVert V_k - V^*\\rVert_\\infty \\le \\gamma\\big(\\lVert V_k - V_{k+1}\\rVert_\\infty + \\lVert V_{k+1} - V^*\\rVert_\\infty\\big)$, which rearranges to $$\\lVert V_{k+1} - V^*\\rVert_\\infty \\le \\frac{\\gamma}{1-\\gamma}\\lVert V_{k+1} - V_k\\rVert_\\infty.$$ So stop once successive iterates differ by less than $\\varepsilon(1-\\gamma)/\\gamma$.",
+        "Remark that the same argument, without the max lemma, shows the policy-evaluation operator $T^\\pi$ is a contraction, and that $\\gamma < 1$ is essential."
+      ],
+      "pitfalls": [
+        "Getting the max inequality wrong: it is $|\\max f - \\max g| \\le \\max|f-g|$, not an equality, and $\\max f - \\max g \\ne \\max(f-g)$ in general.",
+        "Proving contraction in the 2-norm. The operator is a contraction in $\\lVert\\cdot\\rVert_\\infty$, not in general in $\\lVert\\cdot\\rVert_2$.",
+        "Not saying where $\\sum_{s'}P(s'\\mid s,a) = 1$ is used; it is what turns the weighted sum into a bound by $\\lVert V - U\\rVert_\\infty$."
+      ],
+      "answer_length_hint": "One page; 8–10 minutes."
+    },
+    "links": [
+      {
+        "title": "Szepesvári, Algorithms for Reinforcement Learning",
+        "url": "https://sites.ualberta.ca/~szepesva/papers/RLAlgsInMDPs.pdf#page=75",
+        "note": "Free PDF. Appendix A (PDF pp. 75–80): Banach’s fixed-point theorem with proof, then full proofs that T^π and T* are γ-contractions in the max-norm."
+      },
+      {
+        "title": "David Silver, UCL RL Course, Lecture 3: Planning by Dynamic Programming",
+        "url": "https://davidstarsilver.wordpress.com/wp-content/uploads/2025/04/lecture-3-planning-by-dynamic-programming-.pdf",
+        "note": "Slides 35–42, Contraction Mapping: the ∞-norm, the one-line contraction proof for T^π, and how the theorem gives convergence of value iteration."
+      },
+      {
+        "title": "NPTEL: Reinforcement Learning (IIT Madras, Prof. Balaraman Ravindran)",
+        "url": "https://nptel.ac.in/courses/106106143",
+        "note": "Week 4, Banach Fixed Point Theorem and Convergence Proof, which prove the contraction property and what it implies for value iteration."
+      }
+    ]
+  },
+  {
+    "id": "rl-on-policy-vs-off-policy-learning-definition",
+    "topic": "Reinforcement learning",
+    "subtopic": "On-policy and off-policy",
+    "question": "What is the difference between on-policy and off-policy learning, and why might you want to learn off-policy?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can separate the behaviour policy (which collects data) from the target policy (which is being evaluated or improved).",
+      "key_idea": "On-policy methods learn about the same policy that produces the data. Off-policy methods learn about a target policy $\\pi$ from data generated by a different behaviour policy $b$. Because the data distribution then differs from $\\pi$'s, the update needs a correction, such as a max over actions (Q-learning) or importance sampling.",
+      "steps": [
+        "Define the behaviour policy $b$ as the policy the agent actually follows to act, and the target policy $\\pi$ as the policy whose value we want to learn.",
+        "On-policy: $b = \\pi$. Examples are SARSA, REINFORCE and A2C (advantage actor–critic). The target for SARSA uses the action actually taken next.",
+        "Off-policy: $b \\neq \\pi$. Q-learning learns the greedy policy while following an $\\varepsilon$-greedy one. Its target uses $\\max_{a'} Q(s',a')$, not the action taken.",
+        "Give the benefits of off-policy learning. The agent can keep exploring while learning the greedy policy, reuse old data from a replay buffer, and learn from human demonstrations or other agents' logs.",
+        "Give the cost: off-policy learning with function approximation can be unstable, and importance-sampling corrections can have very high variance."
+      ],
+      "pitfalls": [
+        "Saying off-policy simply means the agent explores. SARSA with $\\varepsilon$-greedy also explores, yet it is on-policy.",
+        "Calling an algorithm off-policy because it uses a replay buffer. The key question is whether the target policy differs from the data-generating policy.",
+        "Putting an importance ratio into a one-step Q-learning update. It needs none, whereas multi-step off-policy returns do."
+      ],
+      "answer_length_hint": "4–6 sentences."
+    },
+    "links": [
+      {
+        "title": "Sutton and Barto, Reinforcement learning: an introduction (2nd edition)",
+        "url": "http://incompleteideas.net/book/RLbook2020.pdf",
+        "note": "Section 5.4 (page 100) separates behaviour and target policies, and Sections 6.4–6.5 contrast Sarsa (on-policy) with Q-learning (off-policy)."
+      },
+      {
+        "title": "NPTEL: Reinforcement Learning (IIT Madras, Prof. Balaraman Ravindran)",
+        "url": "https://nptel.ac.in/courses/106106143",
+        "note": "Week 6, Off Policy MC and Q-Learning, which contrast learning about a target policy from behaviour-policy data."
+      }
+    ]
+  },
+  {
+    "id": "rl-model-free-vs-model-based-trade-off",
+    "topic": "Reinforcement learning",
+    "subtopic": "Model-based RL",
+    "question": "What is the difference between model-free and model-based reinforcement learning, and what is the main trade-off between them?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know that a model predicts the environment's next state and reward, and that using one can save real experience but adds model error.",
+      "key_idea": "A model is an estimate of $P(s'\\mid s,a)$ and $r(s,a)$. Model-based methods learn or are given this model and plan with it. Model-free methods learn a value function or policy directly from experience. Model-based methods are usually more sample-efficient but suffer when the model is wrong.",
+      "steps": [
+        "Define the model as something that, given $(s,a)$, predicts the next state and reward. It can be exact (the rules of chess) or learned from data.",
+        "Model-free: update $V$, $Q$ or $\\pi$ straight from sampled transitions. Examples are Q-learning and PPO.",
+        "Model-based: use the model to plan, for example value iteration, tree search, or imagined rollouts. Dyna-Q mixes real and simulated updates.",
+        "Trade-off one: model-based methods need far fewer real interactions, because one real transition can be reused in many planning updates.",
+        "Trade-off two: model errors compound over long imagined rollouts, and the final policy can exploit mistakes in the model. Model-free methods avoid this but need much more data."
+      ],
+      "pitfalls": [
+        "Saying model-free methods do not use the transition dynamics at all. They use them implicitly through sampled transitions.",
+        "Assuming a learned model is always better. In complex, high-dimensional settings, predicting the next observation can be harder than learning the policy.",
+        "Confusing a model of the environment with the machine learning \"model\" (the neural network)."
+      ],
+      "answer_length_hint": "4–5 sentences."
+    },
+    "links": [
+      {
+        "title": "Sutton and Barto, Reinforcement learning: an introduction (2nd edition)",
+        "url": "http://incompleteideas.net/book/RLbook2020.pdf",
+        "note": "Sections 8.1–8.2 (pages 159–166) define models and planning, and show Dyna mixing real and simulated experience."
+      }
+    ]
+  },
+  {
+    "id": "rl-rlhf-three-stage-pipeline",
+    "topic": "Reinforcement learning",
+    "subtopic": "RLHF",
+    "question": "What are the three stages of reinforcement learning from human feedback (RLHF) used to fine-tune a language model, and what does each stage produce?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can describe the standard three-stage RLHF pipeline and see where human preferences and reinforcement learning enter it.",
+      "key_idea": "Stage 1 uses supervised fine-tuning (SFT) on human-written examples to teach the model how to answer. Stage 2 trains a separate reward model (a scorer) from human rankings of model answers. Stage 3 uses reinforcement learning (RL) to adjust the language model so it earns higher scores while staying close to the Stage 1 model.",
+      "steps": [
+        "Stage 1, supervised fine-tuning (SFT): train the pretrained language model on human-written demonstrations of helpful answers, producing a clean starting assistant model.",
+        "Stage 2, reward modelling: show the Stage 1 model a prompt, generate two or more answers, and ask humans which one is better. Train a separate scoring network (the reward model) to give higher scores to the human-preferred answers.",
+        "Stage 3, reinforcement learning (RL): let the language model generate answers and receive scores from the frozen reward model, updating the language model to produce higher-scoring answers.",
+        "Explain the stay-close guardrail: Stage 3 adds a penalty if the language model drifts too far from the Stage 1 model, because otherwise it can exploit quirks in the reward model and output strange text that scores high (\"reward hacking\"). The formal KL-penalty objective and algorithms such as PPO come later."
+      ],
+      "pitfalls": [
+        "Saying humans give a reward for every generated word or token: humans only compare or rank whole answers, and the reward model turns those comparisons into a score.",
+        "Forgetting the guardrail that keeps the model close to Stage 1: without it, the model can game flaws in the reward model (reward hacking).",
+        "Describing the reward model as the generator: the reward model stays frozen as a judge during Stage 3."
+      ],
+      "answer_length_hint": "Under 2 minutes (4–5 sentences), listing the three stages in order."
+    },
+    "links": [
+      {
+        "title": "Ouyang et al., Training language models to follow instructions with human feedback (InstructGPT)",
+        "url": "https://arxiv.org/pdf/2203.02155",
+        "note": "Section 3.1 and Figure 2 show the three stages (supervised fine-tuning, reward model, PPO), and Section 3.5 gives the objective with its KL penalty."
+      }
+    ]
+  },
+  {
+    "id": "rl-state-value-vs-action-value-relationship",
+    "topic": "Reinforcement learning",
+    "subtopic": "Value functions",
+    "question": "What is the difference between the state-value $V^\\pi(s)$ and the action-value $Q^\\pi(s,a)$, and how are they related? If $\\pi(a_1\\mid s) = 0.7$, $\\pi(a_2\\mid s) = 0.3$, $Q^\\pi(s,a_1) = 4$ and $Q^\\pi(s,a_2) = 2$, what is $V^\\pi(s)$?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can state both definitions and convert one into the other.",
+      "key_idea": "$V^\\pi(s)$ is the expected return from $s$ when following $\\pi$. $Q^\\pi(s,a)$ is the expected return from taking $a$ in $s$ first, then following $\\pi$. They are linked by $V^\\pi(s) = \\sum_a \\pi(a\\mid s)\\,Q^\\pi(s,a)$.",
+      "steps": [
+        "Define $V^\\pi(s) = \\mathbb{E}_\\pi\\left[G_t \\mid s_t = s\\right]$, where $G_t$ is the discounted sum of future rewards.",
+        "Define $Q^\\pi(s,a) = \\mathbb{E}_\\pi\\left[G_t \\mid s_t = s, a_t = a\\right]$. The first action is fixed to $a$, and $\\pi$ is used from the next step on.",
+        "Relate them. $V^\\pi(s)$ averages $Q^\\pi(s,a)$ over the policy's action probabilities: $V^\\pi(s) = \\sum_a \\pi(a\\mid s)\\,Q^\\pi(s,a)$.",
+        "Compute the example: $V^\\pi(s) = 0.7 \\times 4 + 0.3 \\times 2 = 2.8 + 0.6 = 3.4$.",
+        "Say why $Q$ is useful: given $Q$, the greedy action is $\\arg\\max_a Q(s,a)$ with no model needed, whereas with $V$ alone you need the transition model to look one step ahead."
+      ],
+      "pitfalls": [
+        "Writing $V^\\pi(s) = \\max_a Q^\\pi(s,a)$. The max holds only for the optimal policy, $V^*(s) = \\max_a Q^*(s,a)$.",
+        "Forgetting that $V^\\pi$ and $Q^\\pi$ depend on the policy $\\pi$. A different policy gives different values.",
+        "Saying $Q$ is the immediate reward. It is the expected total return, not just the first reward."
+      ],
+      "answer_length_hint": "3–5 sentences and one line of arithmetic."
+    },
+    "links": [
+      {
+        "title": "Sutton and Barto, Reinforcement learning: an introduction (2nd edition)",
+        "url": "http://incompleteideas.net/book/RLbook2020.pdf",
+        "note": "Section 3.5, Policies and value functions (page 58), defines $v_\\pi$ and $q_\\pi$ and relates them through the Bellman equations."
+      },
+      {
+        "title": "NPTEL: Reinforcement Learning (IIT Madras, Prof. Balaraman Ravindran)",
+        "url": "https://nptel.ac.in/courses/106106143",
+        "note": "Week 3, Returns, Value Functions and MDPs, which define the state-value and action-value functions."
+      }
+    ]
+  },
+  {
+    "id": "rl-discounted-return-backward-recursion",
+    "topic": "Reinforcement learning",
+    "subtopic": "Returns and discounting",
+    "question": "An episode gives rewards $r_1 = 1$, $r_2 = 0$, $r_3 = 2$, $r_4 = 3$ and then ends. With $\\gamma = 0.5$, compute the returns $G_0, G_1, G_2, G_3$. Which recursion lets you compute them quickly?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can compute discounted returns and use the recursion $G_t = r_{t+1} + \\gamma G_{t+1}$.",
+      "key_idea": "The return is $G_t = \\sum_{k\\ge 0}\\gamma^k r_{t+k+1}$. It satisfies $G_t = r_{t+1} + \\gamma G_{t+1}$ with $G_T = 0$ at the end of the episode, so work backwards from the last reward.",
+      "steps": [
+        "Write the recursion $G_t = r_{t+1} + \\gamma G_{t+1}$, and set $G_4 = 0$ because the episode has ended.",
+        "Work backwards for $G_3$ and $G_2$: $G_3 = r_4 + \\gamma G_4 = 3 + 0 = 3$, and $G_2 = r_3 + \\gamma G_3 = 2 + 0.5 \\times 3 = 3.5$.",
+        "Continue backwards for $G_1$ and $G_0$: $G_1 = r_2 + \\gamma G_2 = 0 + 0.5 \\times 3.5 = 1.75$, and $G_0 = r_1 + \\gamma G_1 = 1 + 0.5 \\times 1.75 = 1.875$.",
+        "Check $G_0$ directly: $1 + 0.5\\times 0 + 0.25 \\times 2 + 0.125 \\times 3 = 1 + 0.5 + 0.375 = 1.875$. It matches."
+      ],
+      "pitfalls": [
+        "Using the wrong index: the reward after taking the action at time $t$ is $r_{t+1}$, not $r_t$.",
+        "Forgetting to discount: the reward $k$ steps later is multiplied by $\\gamma^k$.",
+        "Computing forwards and repeating the powers of $\\gamma$. The backward recursion needs one multiplication per step."
+      ],
+      "answer_length_hint": "5–6 lines of arithmetic."
+    },
+    "links": [
+      {
+        "title": "Sutton and Barto, Reinforcement learning: an introduction (2nd edition)",
+        "url": "http://incompleteideas.net/book/RLbook2020.pdf",
+        "note": "Section 3.3, Returns and episodes (page 54), gives the discounted return and the recursion $G_t = R_{t+1} + \\gamma G_{t+1}$."
+      },
+      {
+        "title": "NPTEL: Reinforcement Learning (IIT Madras, Prof. Balaraman Ravindran)",
+        "url": "https://nptel.ac.in/courses/106106143",
+        "note": "Week 3, Returns, Value Functions and MDPs, which define the discounted return."
+      }
+    ]
+  },
+  {
+    "id": "rl-infinite-horizon-constant-reward-effective-horizon",
+    "topic": "Reinforcement learning",
+    "subtopic": "Returns and discounting",
+    "question": "An agent receives reward $+2$ at every step forever, with $\\gamma = 0.9$. What is its return? How many steps does it take to collect at least $90\\%$ of that return, and what does this say about the \"effective horizon\" $1/(1-\\gamma)$?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can sum a geometric series for the return and connect $\\gamma$ to how far ahead the agent effectively looks.",
+      "key_idea": "For a constant reward $c$, $G = c\\sum_{k\\ge0}\\gamma^k = \\dfrac{c}{1-\\gamma}$. The first $n$ steps give a fraction $1-\\gamma^n$ of this, so the discount factor sets a time scale of about $1/(1-\\gamma)$ steps.",
+      "steps": [
+        "Write the return as a geometric series: $G = 2 + 2(0.9) + 2(0.9)^2 + \\dots = 2\\sum_{k\\ge0}0.9^k$.",
+        "Use $\\sum_{k\\ge0}\\gamma^k = 1/(1-\\gamma)$ for $\\gamma<1$. So $G = 2/(1-0.9) = 20$.",
+        "The sum of the first $n$ terms is $20\\,(1 - 0.9^n)$, which is a fraction $1 - 0.9^n$ of $G$.",
+        "Set $1 - 0.9^n \\ge 0.9$, so $0.9^n \\le 0.1$ and $n \\ge \\ln 0.1/\\ln 0.9 \\approx 21.85$. Hence $n = 22$ steps. Check: $0.9^{21} \\approx 0.109$ (too big) and $0.9^{22} \\approx 0.0985$.",
+        "Compare with $1/(1-\\gamma) = 10$. About $10$ steps carry a fraction $1 - 0.9^{10} \\approx 65\\%$ of the return, and about $2$ to $3$ times that carries almost all of it. So the agent effectively looks about $10$ to $20$ steps ahead."
+      ],
+      "pitfalls": [
+        "Applying the formula when $\\gamma = 1$ in a continuing task. The series then diverges.",
+        "Summing from $k=1$ instead of $k=0$, which gives $18$ instead of $20$.",
+        "Reading $1/(1-\\gamma)$ as a hard cut-off. It is a time scale, not a cliff."
+      ],
+      "answer_length_hint": "5–6 lines."
+    },
+    "links": [
+      {
+        "title": "Sutton and Barto, Reinforcement learning: an introduction (2nd edition)",
+        "url": "http://incompleteideas.net/book/RLbook2020.pdf",
+        "note": "Sections 3.3–3.4 (pages 54–58) cover the discounted return for continuing tasks and the geometric series that makes it finite."
+      },
+      {
+        "title": "NPTEL: Reinforcement Learning (IIT Madras, Prof. Balaraman Ravindran)",
+        "url": "https://nptel.ac.in/courses/106106143",
+        "note": "Week 3, Returns, Value Functions and MDPs, which cover infinite-horizon discounted returns."
+      }
+    ]
+  },
+  {
+    "id": "rl-epsilon-greedy-action-probabilities-expected-reward",
+    "topic": "Reinforcement learning",
+    "subtopic": "Exploration",
+    "question": "An agent has four actions with estimated values $Q = (1, 3, 2, 0)$ and uses $\\varepsilon$-greedy with $\\varepsilon = 0.2$, where the random choice is uniform over all four actions. What is the probability of each action, and what is the expected estimated value of the chosen action?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know that the greedy action also gets a share of the random exploration probability.",
+      "key_idea": "With $\\varepsilon$-greedy over $|A|$ actions, the greedy action has probability $1 - \\varepsilon + \\varepsilon/|A|$ and every other action has probability $\\varepsilon/|A|$.",
+      "steps": [
+        "Identify the greedy action: $Q = (1,3,2,0)$, so it is action 2 (value $3$).",
+        "Exploration probability per action: $\\varepsilon/|A| = 0.2/4 = 0.05$.",
+        "Greedy action probability: $1 - 0.2 + 0.05 = 0.85$. The others each get $0.05$. Check: $0.85 + 3\\times 0.05 = 1$.",
+        "Expected value of the chosen action: $0.85 \\times 3 + 0.05\\,(1 + 2 + 0) = 2.55 + 0.15 = 2.7$.",
+        "Cross-check with the mixture view: $(1-\\varepsilon)\\times 3 + \\varepsilon\\times\\text{mean}(Q) = 0.8\\times 3 + 0.2\\times 1.5 = 2.4 + 0.3 = 2.7$."
+      ],
+      "pitfalls": [
+        "Giving the greedy action probability $0.8$. That forgets that the random branch can also pick the greedy action.",
+        "Giving each non-greedy action probability $0.2$, so the probabilities do not sum to one.",
+        "Mixing up two conventions. Some texts choose the random action among the other $|A|-1$ actions only. State which one you use."
+      ],
+      "answer_length_hint": "4–5 lines."
+    },
+    "links": [
+      {
+        "title": "Sutton and Barto, Reinforcement learning: an introduction (2nd edition)",
+        "url": "http://incompleteideas.net/book/RLbook2020.pdf",
+        "note": "Sections 2.2–2.3 (pages 27–30) define ε-greedy selection and run it on the 10-armed testbed."
+      },
+      {
+        "title": "NPTEL: Reinforcement Learning (IIT Madras, Prof. Balaraman Ravindran)",
+        "url": "https://nptel.ac.in/courses/106106143",
+        "note": "Week 1, Value Function Based Methods, which covers epsilon-greedy action selection."
+      }
+    ]
+  },
+  {
+    "id": "rl-incremental-mean-vs-constant-step-size-update",
+    "topic": "Reinforcement learning",
+    "subtopic": "Multi-armed bandits",
+    "question": "An arm gives rewards $4$, $2$, $9$ in its first three pulls. Compute the estimate $Q_3$ using (a) the sample-average update with step $1/n$, and (b) a constant step size $\\alpha = 0.5$ starting from $Q_0 = 0$. Why would you prefer (b) when the arm's reward distribution drifts over time?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can use the incremental update $Q_{n+1} = Q_n + \\text{step}\\,(R - Q_n)$ and understand that a constant step size weights recent rewards more.",
+      "key_idea": "The update is $Q_{n+1} = Q_n + \\alpha_n (R_n - Q_n)$. With $\\alpha_n = 1/n$ it is the exact sample mean. With constant $\\alpha$ it is an exponentially weighted average that forgets old rewards.",
+      "steps": [
+        "(a) With step $1/n$: $Q_1 = 4$. Then $Q_2 = 4 + \\tfrac12(2-4) = 3$. Then $Q_3 = 3 + \\tfrac13(9-3) = 5$.",
+        "Check (a) against the mean: $(4+2+9)/3 = 5$. It matches, so no reward history needs to be stored.",
+        "(b) With $\\alpha = 0.5$ and $Q_0 = 0$: $Q_1 = 0 + 0.5(4-0) = 2$, $Q_2 = 2 + 0.5(2-2) = 2$, $Q_3 = 2 + 0.5(9-2) = 5.5$.",
+        "Unroll (b): $Q_3 = (1-\\alpha)^3 Q_0 + \\alpha(1-\\alpha)^2 R_1 + \\alpha(1-\\alpha) R_2 + \\alpha R_3 = 0 + 0.125\\times 4 + 0.25\\times 2 + 0.5\\times 9 = 5.5$. The weights decay geometrically with age.",
+        "Conclude: if the true mean drifts (a non-stationary bandit), the sample average gives old rewards the same weight as new ones, while the constant step size tracks the change."
+      ],
+      "pitfalls": [
+        "Using $1/n$ with $n$ counted from the wrong starting point, so the first update does not equal the first reward.",
+        "Forgetting that a constant $\\alpha$ makes the estimate depend on the initial value $Q_0$, although with a weight $(1-\\alpha)^n$ that shrinks.",
+        "Thinking a constant $\\alpha$ converges to the true mean. It keeps fluctuating, which is the price for tracking changes."
+      ],
+      "answer_length_hint": "5–6 lines of arithmetic and one sentence of explanation."
+    },
+    "links": [
+      {
+        "title": "Sutton and Barto, Reinforcement learning: an introduction (2nd edition)",
+        "url": "http://incompleteideas.net/book/RLbook2020.pdf",
+        "note": "Sections 2.4–2.5 (pages 30–34) derive the incremental sample average and the constant step-size update with its exponential recency weighting."
+      },
+      {
+        "title": "NPTEL: Reinforcement Learning (IIT Madras, Prof. Balaraman Ravindran)",
+        "url": "https://nptel.ac.in/courses/106106143",
+        "note": "Week 1, Value Function Based Methods, which covers incremental value estimates and step sizes."
+      }
+    ]
+  },
+  {
+    "id": "rl-td0-state-value-update-one-step",
+    "topic": "Reinforcement learning",
+    "subtopic": "Temporal-difference learning",
+    "question": "In TD(0), the current estimate is $V(s) = 0.5$. The agent moves from $s$ to $s'$ with reward $r = 1$, and $V(s') = 2$. With $\\gamma = 0.9$ and $\\alpha = 0.1$, what are the TD target, the TD error and the updated $V(s)$?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can apply the TD(0) update and name its parts.",
+      "key_idea": "The TD(0) update is $V(s) \\leftarrow V(s) + \\alpha\\,\\delta$, where the TD error is $\\delta = r + \\gamma V(s') - V(s)$. The TD target $r + \\gamma V(s')$ is an estimate of the return that uses the current value of the next state.",
+      "steps": [
+        "Write the TD target: $r + \\gamma V(s') = 1 + 0.9 \\times 2 = 2.8$.",
+        "Compute the TD error: $\\delta = 2.8 - 0.5 = 2.3$. It is positive, so the state is better than we thought.",
+        "Apply the update: $V(s) \\leftarrow 0.5 + 0.1 \\times 2.3 = 0.73$.",
+        "Explain why this \"bootstraps\". The target uses the estimate $V(s')$, which is itself learned, instead of waiting for the whole return as Monte Carlo does."
+      ],
+      "pitfalls": [
+        "Using the new $V(s)$ in the target. The target uses $V(s')$, the next state's value.",
+        "Forgetting that $\\delta$ is multiplied by $\\alpha$, giving $V(s) = 2.8$.",
+        "For a terminal $s'$, forgetting to set $V(s') = 0$."
+      ],
+      "answer_length_hint": "3–4 lines of arithmetic."
+    },
+    "links": [
+      {
+        "title": "Sutton and Barto, Reinforcement learning: an introduction (2nd edition)",
+        "url": "http://incompleteideas.net/book/RLbook2020.pdf",
+        "note": "Section 6.1, TD prediction (page 119), gives the TD(0) update, the TD error and the bootstrapping idea."
+      },
+      {
+        "title": "NPTEL: Reinforcement Learning (IIT Madras, Prof. Balaraman Ravindran)",
+        "url": "https://nptel.ac.in/courses/106106143",
+        "note": "Week 6, TD(0), which covers the one-step TD update."
+      }
+    ]
+  },
+  {
+    "id": "rl-sarsa-vs-q-learning-same-transition-update",
+    "topic": "Reinforcement learning",
+    "subtopic": "Temporal-difference learning",
+    "question": "In state $s$ the agent takes action $a$ with $Q(s,a) = 1$, gets reward $0$ and lands in $s'$, where $Q(s',a_1) = 3$ and $Q(s',a_2) = 5$. The $\\varepsilon$-greedy policy then picks the exploratory action $a_1$. With $\\alpha = 0.5$ and $\\gamma = 0.9$, compute the new $Q(s,a)$ under SARSA and under Q-learning. Why do they differ?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know that SARSA's target uses the next action actually taken, while Q-learning's uses the best next action.",
+      "key_idea": "SARSA is on-policy: $Q(s,a) \\leftarrow Q(s,a) + \\alpha\\left[r + \\gamma Q(s',a') - Q(s,a)\\right]$, with $a'$ the action actually chosen. Q-learning replaces $Q(s',a')$ by $\\max_{a'} Q(s',a')$.",
+      "steps": [
+        "SARSA target: $r + \\gamma Q(s',a_1) = 0 + 0.9\\times 3 = 2.7$, because $a_1$ was the action chosen.",
+        "SARSA update: $Q(s,a) = 1 + 0.5\\,(2.7 - 1) = 1.85$.",
+        "Q-learning target: $r + \\gamma \\max_{a'} Q(s',a') = 0 + 0.9\\times 5 = 4.5$.",
+        "Q-learning update: $Q(s,a) = 1 + 0.5\\,(4.5 - 1) = 2.75$.",
+        "Explain the difference. SARSA evaluates the exploring policy it is following, so exploratory slips lower its values. Q-learning evaluates the greedy policy, ignoring what the behaviour policy does next."
+      ],
+      "pitfalls": [
+        "Using $\\max$ in SARSA, or the taken action in Q-learning. This is the main exam trap.",
+        "Concluding that one is always better. Q-learning finds the optimal greedy policy, while SARSA finds the best $\\varepsilon$-greedy policy, which is safer when exploration is costly.",
+        "Expecting the two updates to differ on every transition. They coincide whenever the sampled next action is the greedy one, which would be $a_2$ here."
+      ],
+      "answer_length_hint": "5–6 lines."
+    },
+    "links": [
+      {
+        "title": "Sutton and Barto, Reinforcement learning: an introduction (2nd edition)",
+        "url": "http://incompleteideas.net/book/RLbook2020.pdf",
+        "note": "Sections 6.4–6.5 (pages 129–132) give both updates and the cliff-walking example of their different behaviour."
+      },
+      {
+        "title": "NPTEL: Reinforcement Learning (IIT Madras, Prof. Balaraman Ravindran)",
+        "url": "https://nptel.ac.in/courses/106106143",
+        "note": "Week 6, TD(0) Control and Q-Learning, which cover the SARSA and Q-learning updates."
+      }
+    ]
+  },
+  {
+    "id": "rl-iterative-policy-evaluation-corridor-three-sweeps",
+    "topic": "Reinforcement learning",
+    "subtopic": "Dynamic programming",
+    "question": "A corridor has three non-terminal cells 1, 2, 3 in a row, with a terminal cell L to the left of cell 1 and a terminal cell R to the right of cell 3. The policy moves left or right with probability $0.5$ each. Moving into R gives reward $+1$, and every other move gives reward $0$. With $\\gamma = 1$ and $V_0 = 0$, compute $V_1, V_2, V_3$ (synchronous sweeps) for cells 1, 2, 3. What do the values converge to?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can run iterative policy evaluation by hand using the Bellman expectation backup.",
+      "key_idea": "Each sweep applies $V_{k+1}(s) = \\sum_a \\pi(a\\mid s)\\left[r + \\gamma V_k(s')\\right]$ to every state, using only the values from the previous sweep. The sweeps converge to $V^\\pi$, the solution of the Bellman expectation equations.",
+      "steps": [
+        "Terminal cells have value $0$. Write the three backups: $V_{k+1}(1) = 0.5\\cdot 0 + 0.5\\,V_k(2)$, $V_{k+1}(2) = 0.5\\,V_k(1) + 0.5\\,V_k(3)$, and $V_{k+1}(3) = 0.5\\,V_k(2) + 0.5\\,(1 + 0)$.",
+        "Sweep 1 (from all zeros): $V_1 = (0,\\ 0,\\ 0.5)$. Only cell 3 sees the reward.",
+        "Sweep 2: $V_2(1) = 0.5\\times 0 = 0$, $V_2(2) = 0.5\\times 0 + 0.5\\times 0.5 = 0.25$, $V_2(3) = 0.5\\times 0 + 0.5 = 0.5$.",
+        "Sweep 3: $V_3(1) = 0.5\\times 0.25 = 0.125$, $V_3(2) = 0.5\\times 0 + 0.5\\times 0.5 = 0.25$, $V_3(3) = 0.5\\times 0.25 + 0.5 = 0.625$.",
+        "Find the limit by solving the fixed-point equations. Substituting $V(1) = V(2)/2$ and $V(3) = V(2)/2 + 1/2$ into $V(2) = \\tfrac12\\left(V(1) + V(3)\\right)$ gives $V(2) = \\tfrac12\\left(V(2) + \\tfrac12\\right)$, so $V(2) = 0.5$. Then $V(1) = 0.25$ and $V(3) = 0.75$.",
+        "Interpret: $V^\\pi(s)$ is the probability that a random walk started at $s$ reaches R before L."
+      ],
+      "pitfalls": [
+        "Using updated values within the same sweep when the question asks for synchronous sweeps. In-place sweeps give different intermediate numbers.",
+        "Forgetting the $+1$ reward on the move into R, so cell 3 never gets a non-zero value.",
+        "Stopping after a few sweeps and calling the values converged. After three sweeps cell 1 is $0.125$, still half of its limit."
+      ],
+      "answer_length_hint": "A short table of three sweeps, then the limit; about 5 minutes."
+    },
+    "links": [
+      {
+        "title": "Sutton and Barto, Reinforcement learning: an introduction (2nd edition)",
+        "url": "http://incompleteideas.net/book/RLbook2020.pdf",
+        "note": "Section 4.1, Policy evaluation (page 74), gives iterative policy evaluation and the 4×4 gridworld sweeps to compare with."
+      },
+      {
+        "title": "NPTEL: Reinforcement Learning (IIT Madras, Prof. Balaraman Ravindran)",
+        "url": "https://nptel.ac.in/courses/106106143",
+        "note": "Week 5, Dynamic Programming, which covers iterative policy evaluation sweeps."
+      }
+    ]
+  },
+  {
+    "id": "rl-ucb1-arm-selection-three-arms",
+    "topic": "Reinforcement learning",
+    "subtopic": "Multi-armed bandits",
+    "question": "After $t = 10$ total pulls, a three-armed bandit with rewards in $[0,1]$ has pull counts $n = (5, 3, 2)$ and sample means $\\hat\\mu = (0.6, 0.5, 0.4)$. Which arm does UCB1 pull next, using the index $\\hat\\mu_i + \\sqrt{2\\ln t / n_i}$? What would a greedy agent do?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can compute upper confidence bounds and see that the bonus favours rarely tried arms.",
+      "key_idea": "UCB1 pulls the arm with the largest \"optimistic\" index $\\hat\\mu_i + \\sqrt{2\\ln t/n_i}$. The bonus is large for arms that have been tried few times, so uncertain arms get another chance.",
+      "steps": [
+        "Compute $2\\ln t = 2\\ln 10 = 4.605$.",
+        "Arm 1: bonus $\\sqrt{4.605/5} = \\sqrt{0.921} = 0.960$, index $0.6 + 0.960 = 1.560$.",
+        "Arm 2: bonus $\\sqrt{4.605/3} = \\sqrt{1.535} = 1.239$, index $0.5 + 1.239 = 1.739$.",
+        "Arm 3: bonus $\\sqrt{4.605/2} = \\sqrt{2.303} = 1.517$, index $0.4 + 1.517 = 1.917$.",
+        "Decision and long-run behaviour: UCB1 pulls arm 3, which has the lowest mean but the fewest pulls, whereas a greedy agent pulls arm 1 ($0.6$). Because $\\ln t$ grows slowly, every arm is revisited occasionally while suboptimal arms are pulled only about $O(\\ln t)$ times."
+      ],
+      "pitfalls": [
+        "Using $\\ln n_i$ in place of $\\ln t$ in the numerator. The total count $t$ goes on top, the arm's own count goes below.",
+        "Forgetting that rewards must be in $[0,1]$ for the constant $2$ to be correct. Other ranges need rescaling.",
+        "Thinking UCB picks the arm with the largest bonus alone. It adds the bonus to the estimated mean."
+      ],
+      "answer_length_hint": "5–6 lines."
+    },
+    "links": [
+      {
+        "title": "Sutton and Barto, Reinforcement learning: an introduction (2nd edition)",
+        "url": "http://incompleteideas.net/book/RLbook2020.pdf",
+        "note": "Section 2.7, Upper-confidence-bound action selection (page 35), gives the index and explains the bonus."
+      },
+      {
+        "title": "Auer, Cesa-Bianchi and Fischer, Finite-time analysis of the multiarmed bandit problem",
+        "url": "https://cesa-bianchi.di.unimi.it/Pubblicazioni/ml-02.pdf",
+        "note": "Section 2 defines the UCB1 index exactly as in this question."
+      },
+      {
+        "title": "NPTEL: Reinforcement Learning (IIT Madras, Prof. Balaraman Ravindran)",
+        "url": "https://nptel.ac.in/courses/106106143",
+        "note": "Week 2, UCB 1, which covers the UCB1 index and arm selection."
+      }
+    ]
+  },
+  {
+    "id": "rl-dyna-q-planning-updates-by-hand",
+    "topic": "Reinforcement learning",
+    "subtopic": "Model-based RL",
+    "question": "A deterministic world has a terminal goal G and two states A and B, each with one action, \"right\". Right from B gives reward $1$ and ends at G. Right from A gives reward $0$ and moves to B. Start with $Q = 0$ everywhere, $\\alpha = 0.5$, $\\gamma = 0.9$. The agent experiences $(B,\\text{right}, 1, G)$ and then $(A,\\text{right}, 0, B)$, each with one Q-learning update, and stores them in a model. Then Dyna-Q does two planning updates, replaying $(B,\\text{right})$ first and $(A,\\text{right})$ second. What are $Q(A,\\text{right})$ and $Q(B,\\text{right})$ after each stage, and what did planning achieve?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand that Dyna-Q reuses stored experience as simulated experience, so value information travels further per real step.",
+      "key_idea": "Dyna-Q performs the real Q-learning update and then $n$ extra updates of the same form on transitions $(s,a,r,s')$ sampled from a learned model. Each planning update costs no real interaction.",
+      "steps": [
+        "Real step 1 on $(B,\\text{right},1,G)$, with terminal value $0$: $Q(B) = 0 + 0.5(1 + 0 - 0) = 0.5$. Store the transition in the model.",
+        "Real step 2 on $(A,\\text{right},0,B)$: $Q(A) = 0 + 0.5\\left(0 + 0.9\\times Q(B) - 0\\right) = 0.5\\times 0.45 = 0.225$. Store it too.",
+        "Planning update 1, replaying $(B,\\text{right},1,G)$: $Q(B) = 0.5 + 0.5(1 - 0.5) = 0.75$.",
+        "Planning update 2, replaying $(A,\\text{right},0,B)$: the target is $0.9\\times 0.75 = 0.675$, so $Q(A) = 0.225 + 0.5(0.675 - 0.225) = 0.45$.",
+        "Summarise: without planning the values are $Q(B) = 0.5$ and $Q(A) = 0.225$. After planning they are $0.75$ and $0.45$. The true values are $Q(B) = 1$ and $Q(A) = 0.9$.",
+        "State the point: the same two real transitions produced much more learning, and the order of replay matters. Replaying B first lets the improved $Q(B)$ flow back to A."
+      ],
+      "pitfalls": [
+        "Thinking planning updates need new interaction with the environment. They only use the stored model.",
+        "Forgetting that a deterministic model can be wrong if the environment changes. Dyna-Q+ adds an exploration bonus for this reason.",
+        "Using the old $Q(B)$ in the planning update for A, rather than the freshly updated one."
+      ],
+      "answer_length_hint": "6 steps of arithmetic; about 4 minutes."
+    },
+    "links": [
+      {
+        "title": "Sutton and Barto, Reinforcement learning: an introduction (2nd edition)",
+        "url": "http://incompleteideas.net/book/RLbook2020.pdf",
+        "note": "Section 8.2, Dyna (page 161), explains the Dyna-Q algorithm and its planning loop with a worked maze."
+      }
+    ]
+  },
+  {
+    "id": "rl-monte-carlo-first-visit-vs-every-visit-returns",
+    "topic": "Reinforcement learning",
+    "subtopic": "Monte Carlo methods",
+    "question": "One episode with $\\gamma = 0.5$ visits states A, B, A, C in that order and then ends. The rewards received after leaving each state are $2, 0, 4, -1$ respectively. What are the returns from each time step and the first-visit and every-visit Monte Carlo estimates of $V(A)$, $V(B)$ and $V(C)$ from this single episode?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can compute returns of an episode and know how first-visit and every-visit Monte Carlo differ when a state repeats.",
+      "key_idea": "Monte Carlo estimates $V(s)$ as the average of observed returns $G_t$ after visits to $s$. First-visit uses only the first visit to $s$ in each episode. Every-visit uses all visits.",
+      "steps": [
+        "List the time steps: $t=0$ is A with reward $2$, $t=1$ is B with reward $0$, $t=2$ is A with reward $4$, $t=3$ is C with reward $-1$. After $t=3$ the episode ends.",
+        "Work backwards with $G_t = r_{t+1} + \\gamma G_{t+1}$: $G_3 = -1$, $G_2 = 4 + 0.5\\times(-1) = 3.5$, $G_1 = 0 + 0.5\\times 3.5 = 1.75$, $G_0 = 2 + 0.5\\times 1.75 = 2.875$.",
+        "First-visit for A: only $t=0$ counts, so $V(A) = G_0 = 2.875$.",
+        "Every-visit for A: average of $t=0$ and $t=2$, so $V(A) = (2.875 + 3.5)/2 = 3.1875$.",
+        "B and C are visited once, so both methods agree: $V(B) = 1.75$ and $V(C) = -1$.",
+        "Add the remark that both estimates converge to $V(s)$ as the number of episodes grows. First-visit returns are independent across episodes, so that estimate is unbiased. Every-visit returns from one episode are correlated, so that estimate is biased but still consistent."
+      ],
+      "pitfalls": [
+        "Dividing the return by the episode length instead of averaging the returns of the visits.",
+        "Using $G_2 = 4$ for the second visit of A. The return includes the later reward of $-1$, discounted.",
+        "Updating $V$ before the episode ends. Monte Carlo needs complete episodes to know the returns."
+      ],
+      "answer_length_hint": "A small table of returns, then the estimates; about 3 minutes."
+    },
+    "links": [
+      {
+        "title": "Sutton and Barto, Reinforcement learning: an introduction (2nd edition)",
+        "url": "http://incompleteideas.net/book/RLbook2020.pdf",
+        "note": "Section 5.1, Monte Carlo prediction (page 92), defines first-visit and every-visit methods, with the blackjack example."
+      },
+      {
+        "title": "NPTEL: Reinforcement Learning (IIT Madras, Prof. Balaraman Ravindran)",
+        "url": "https://nptel.ac.in/courses/106106143",
+        "note": "Week 5, Monte Carlo, which covers Monte Carlo value estimation from episodes."
+      }
+    ]
+  },
+  {
+    "id": "rl-policy-iteration-two-state-by-hand-trace",
+    "topic": "Reinforcement learning",
+    "subtopic": "Dynamic programming",
+    "question": "An MDP has two states X and Y and $\\gamma = 0.5$. In X, action $a$ gives reward $2$ and moves to Y, while action $b$ gives reward $1$ and stays in X. In Y, action $c$ gives reward $0$ and moves to X, while action $d$ gives reward $3$ and stays in Y. Run policy iteration from the policy \"$b$ in X, $c$ in Y\". What are the evaluation and improvement steps, and what are the optimal policy and values?",
+    "level": "Intermediate",
+    "length": "Long",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can alternate full policy evaluation (solving the Bellman expectation equations) with greedy improvement, and know when to stop.",
+      "key_idea": "Policy iteration repeats two steps. Evaluate: solve $V^\\pi(s) = r(s,\\pi(s)) + \\gamma V^\\pi(s')$. Improve: set $\\pi'(s) = \\arg\\max_a\\left[r(s,a) + \\gamma V^\\pi(s')\\right]$. It stops when the policy no longer changes, and that policy is optimal.",
+      "steps": [
+        "Evaluate $\\pi_0$ ($b$ in X, $c$ in Y). $V(X) = 1 + 0.5\\,V(X)$ gives $V(X) = 2$. $V(Y) = 0 + 0.5\\,V(X) = 1$.",
+        "Improve in X: $Q(X,a) = 2 + 0.5\\times 1 = 2.5$ and $Q(X,b) = 1 + 0.5\\times 2 = 2$. Choose $a$.",
+        "Improve in Y: $Q(Y,c) = 0 + 0.5\\times 2 = 1$ and $Q(Y,d) = 3 + 0.5\\times 1 = 3.5$. Choose $d$. So $\\pi_1$ is ($a$ in X, $d$ in Y).",
+        "Evaluate $\\pi_1$. $V(Y) = 3 + 0.5\\,V(Y)$ gives $V(Y) = 6$. $V(X) = 2 + 0.5\\,V(Y) = 5$.",
+        "Improve again. In X: $Q(X,a) = 5$ and $Q(X,b) = 1 + 0.5\\times 5 = 3.5$. In Y: $Q(Y,d) = 6$ and $Q(Y,c) = 0 + 0.5\\times 5 = 2.5$. Nothing changes, so the policy is stable.",
+        "Conclude: $\\pi^* = (a \\text{ in X},\\ d \\text{ in Y})$ with $V^* = (5, 6)$. Policy iteration needed two improvement rounds, which is typical, because each round is a full evaluation."
+      ],
+      "pitfalls": [
+        "Doing only one backup in the evaluation step. That is value iteration (or modified policy iteration), not full policy iteration.",
+        "Using $\\max$ over actions inside the evaluation. Evaluation uses the current policy's action only.",
+        "Not checking stability. Stop only when an improvement step leaves every action unchanged, and watch for ties that can make the policy flip forever."
+      ],
+      "answer_length_hint": "About one page: two evaluations and two improvements; 6–8 minutes."
+    },
+    "links": [
+      {
+        "title": "Sutton and Barto, Reinforcement learning: an introduction (2nd edition)",
+        "url": "http://incompleteideas.net/book/RLbook2020.pdf",
+        "note": "Section 4.3, Policy iteration (page 80), gives the evaluate-and-improve loop and the stopping rule."
+      },
+      {
+        "title": "NPTEL: Reinforcement Learning (IIT Madras, Prof. Balaraman Ravindran)",
+        "url": "https://nptel.ac.in/courses/106106143",
+        "note": "Week 5, Policy Iteration, which covers alternating evaluation and greedy improvement."
+      },
+      {
+        "title": "MIT OCW: 6.231 Dynamic Programming and Stochastic Control",
+        "url": "https://ocw.mit.edu/courses/6-231-dynamic-programming-and-stochastic-control-fall-2015/resources/mit6_231f15_lec16/",
+        "note": "Lecture 16, Review of Computational Theory of Discounted Problems, which covers value and policy iteration for discounted problems."
+      }
+    ]
+  },
+  {
+    "id": "rl-value-iteration-stochastic-mdp-three-sweeps",
+    "topic": "Reinforcement learning",
+    "subtopic": "Dynamic programming",
+    "question": "An MDP has non-terminal states A and B, and $\\gamma = 0.9$. In A, action $a_1$ gives reward $2$ and ends the episode. Action $a_2$ gives reward $0$, and moves to B with probability $0.8$ or stays in A with probability $0.2$. In B, action $b_1$ gives reward $4$ and ends the episode. Action $b_2$ gives reward $0$ and moves to A. Starting from $V_0 = 0$, what are the results of three sweeps of value iteration, and then what are $V^*$ exactly and the optimal policy?",
+    "level": "Intermediate",
+    "length": "Long",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can apply the Bellman optimality backup with stochastic transitions, and then solve for the exact fixed point.",
+      "key_idea": "Value iteration applies $V_{k+1}(s) = \\max_a \\sum_{s'} P(s'\\mid s,a)\\left[r + \\gamma V_k(s')\\right]$ to every state. It converges to $V^*$ because the backup is a $\\gamma$-contraction.",
+      "steps": [
+        "Sweep 1 (all $V_0 = 0$): $V_1(A) = \\max(2,\\ 0) = 2$, $V_1(B) = \\max(4,\\ 0) = 4$.",
+        "Sweep 2. For A: $Q(A,a_2) = 0.9\\,(0.8\\times 4 + 0.2\\times 2) = 0.9\\times 3.6 = 3.24$. So $V_2(A) = \\max(2, 3.24) = 3.24$. For B: $Q(B,b_2) = 0.9\\times 2 = 1.8$, so $V_2(B) = \\max(4,1.8) = 4$.",
+        "Sweep 3. For A: $Q(A,a_2) = 0.9\\,(0.8\\times 4 + 0.2\\times 3.24) = 0.9\\times 3.848 = 3.4632$. So $V_3(A) = 3.4632$. For B: $Q(B,b_2) = 0.9\\times 3.24 = 2.916 < 4$, so $V_3(B) = 4$.",
+        "Find $V^*$. Guess that B takes $b_1$, so $V^*(B) = 4$, and check this in the next step. For A with $a_2$: $V = 0.9\\,(0.8\\times 4 + 0.2\\,V)$, so $V(1 - 0.18) = 2.88$ and $V^*(A) = 2.88/0.82 \\approx 3.512$. This beats $a_1$'s value of $2$.",
+        "Check the B decision: $b_2$ would give $0.9\\times 3.512 = 3.16 < 4$. The optimal policy is $a_2$ in A and $b_1$ in B.",
+        "Note the sequence for A: $2, 3.24, 3.463, \\dots \\to 3.512$. The error in $V(A)$ goes $0.272$ then $0.049$, shrinking by a factor $0.9\\times 0.2 = 0.18$ per sweep once $V(B)$ is exact, which is consistent with contraction."
+      ],
+      "pitfalls": [
+        "Using $V_1$ values when computing sweep 3. Each sweep must use the previous sweep's values only, if you use synchronous backups.",
+        "Forgetting the stochastic average. The probability $0.8$ goes with the value of B and $0.2$ with the value of A.",
+        "Writing $V^*(A) = 0.9\\times 4$. That ignores the $0.2$ chance of staying in A."
+      ],
+      "answer_length_hint": "About a page, with a three-row table; 6–8 minutes."
+    },
+    "links": [
+      {
+        "title": "Sutton and Barto, Reinforcement learning: an introduction (2nd edition)",
+        "url": "http://incompleteideas.net/book/RLbook2020.pdf",
+        "note": "Section 4.4, Value iteration (page 82), gives the backup and its convergence, with the gambler's problem."
+      },
+      {
+        "title": "NPTEL: Reinforcement Learning (IIT Madras, Prof. Balaraman Ravindran)",
+        "url": "https://nptel.ac.in/courses/106106143",
+        "note": "Week 5, Value Iteration, which covers the update on stochastic MDPs."
+      }
+    ]
+  },
+  {
+    "id": "rl-policy-evaluation-matrix-form-linear-solve",
+    "topic": "Reinforcement learning",
+    "subtopic": "Bellman equations",
+    "question": "A Markov reward process has two states with transition matrix $P = \\begin{pmatrix} 0 & 1 \\\\ 0.5 & 0.5 \\end{pmatrix}$, expected rewards $R = (0, 1)^\\top$ and $\\gamma = 0.5$. What is the Bellman equation in matrix form, what is its solution for $V$, and why does a unique solution exist for any $\\gamma < 1$?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can turn the Bellman expectation equation into the linear system $V = R + \\gamma P V$ and solve it.",
+      "key_idea": "For a fixed policy, $V = R + \\gamma P V$, so $V = (I - \\gamma P)^{-1} R$. The matrix $I - \\gamma P$ is invertible for $\\gamma < 1$ because $P$ is a stochastic matrix with eigenvalues of size at most $1$.",
+      "steps": [
+        "Write the Bellman equation for each state: $V(s) = R(s) + \\gamma\\sum_{s'}P(s,s')V(s')$. In matrix form $V = R + \\gamma P V$.",
+        "Rearrange: $(I - \\gamma P)V = R$. Here $I - 0.5P = \\begin{pmatrix} 1 & -0.5 \\\\ -0.25 & 0.75 \\end{pmatrix}$.",
+        "Solve by substitution. Row 1 gives $V_1 = 0.5\\,V_2$. Row 2 gives $-0.25\\,V_1 + 0.75\\,V_2 = 1$, so $-0.125\\,V_2 + 0.75\\,V_2 = 1$ and $V_2 = 1/0.625 = 1.6$. Then $V_1 = 0.8$.",
+        "Check state 2 directly: $V_2 = 1 + 0.5\\,(0.5\\times 0.8 + 0.5\\times 1.6) = 1 + 0.5\\times 1.2 = 1.6$. It matches.",
+        "Why a unique solution exists: every eigenvalue $\\lambda$ of $\\gamma P$ has $|\\lambda| \\le \\gamma < 1$, so $1$ is never an eigenvalue and $I - \\gamma P$ is invertible. Equally, $V \\mapsto R + \\gamma PV$ is a $\\gamma$-contraction.",
+        "Mention the cost: solving directly takes $O(|S|^3)$, so for large state spaces we use iterative methods (dynamic programming, TD or Monte Carlo) instead."
+      ],
+      "pitfalls": [
+        "Writing $V = R + \\gamma P V$ and then dividing by $(1 - \\gamma P)$ as if it were a scalar. Use the matrix inverse, or solve the linear system.",
+        "Putting transition probabilities in columns rather than rows. Each row of $P$ must sum to $1$.",
+        "Forgetting that this works only for a fixed policy. The optimality equation has a max and is not linear."
+      ],
+      "answer_length_hint": "Half a page; 4–5 minutes."
+    },
+    "links": [
+      {
+        "title": "David Silver, Lecture 2: Markov decision processes (slides)",
+        "url": "https://web.stanford.edu/class/cme241/lecture_slides/david_silver_slides/MDP.pdf",
+        "note": "The slides on the Bellman equation in matrix form and its direct solution $v = (I - \\gamma P)^{-1}R$, for a Markov reward process."
+      },
+      {
+        "title": "NPTEL: Reinforcement Learning (IIT Madras, Prof. Balaraman Ravindran)",
+        "url": "https://nptel.ac.in/courses/106106143",
+        "note": "Week 4, Bellman Equation, which covers the Bellman equation as a linear system."
+      }
+    ]
+  },
+  {
+    "id": "rl-expected-sarsa-update-epsilon-greedy-numeric",
+    "topic": "Reinforcement learning",
+    "subtopic": "Temporal-difference learning",
+    "question": "In state $s'$ there are three actions with $Q(s',\\cdot) = (2, 4, 1)$ and the policy is $\\varepsilon$-greedy with $\\varepsilon = 0.1$ (random choice uniform over all three actions). The agent took action $a$ in $s$ with $Q(s,a) = 3$, got $r = 1$, and moved to $s'$. With $\\alpha = 0.5$ and $\\gamma = 0.9$, compute the Expected SARSA update. How does it compare to SARSA and Q-learning, and why does it have lower variance than SARSA?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can compute the expectation of $Q$ under the policy and explain how it removes the randomness of the sampled next action.",
+      "key_idea": "Expected SARSA uses the target $r + \\gamma\\sum_{a'}\\pi(a'\\mid s')\\,Q(s',a')$. It takes the exact expectation over the next action instead of sampling one action, so it keeps SARSA's policy but removes the variance from the next-action choice.",
+      "steps": [
+        "Find the policy probabilities. The greedy action has probability $1 - 0.1 + 0.1/3 = 0.9333$ and each other action has $0.0333$.",
+        "Compute the expected next value: $0.9333\\times 4 + 0.0333\\times(2 + 1) = 3.7333 + 0.1 = 3.8333$.",
+        "Target: $1 + 0.9\\times 3.8333 = 4.45$. Update: $Q(s,a) = 3 + 0.5\\,(4.45 - 3) = 3.725$.",
+        "Compare with SARSA. Its target is $1 + 0.9\\,Q(s',a')$ with the sampled $a'$. This equals $4.6$ if the greedy action is sampled, $2.8$ for the first action and $1.9$ for the third. Its average is $4.45$, but individual updates vary a lot.",
+        "Compare with Q-learning: the target is $1 + 0.9\\times 4 = 4.6$, which assumes a greedy next action.",
+        "Explain variance. SARSA's target has the extra randomness of which $a'$ is drawn, and Expected SARSA averages this out analytically. The cost is one extra sum over actions per update. With $\\varepsilon \\to 0$ it becomes Q-learning."
+      ],
+      "pitfalls": [
+        "Using $\\varepsilon/3 = 0.0333$ as the greedy action's probability, forgetting the $1-\\varepsilon$ part.",
+        "Saying Expected SARSA is off-policy in all cases. It is on-policy when the expectation uses the behaviour policy, and off-policy if the expectation uses a different target policy such as the greedy one.",
+        "Claiming it removes all variance. Randomness in the reward and next state remains."
+      ],
+      "answer_length_hint": "Half a page; 4–5 minutes."
+    },
+    "links": [
+      {
+        "title": "Sutton and Barto, Reinforcement learning: an introduction (2nd edition)",
+        "url": "http://incompleteideas.net/book/RLbook2020.pdf",
+        "note": "Section 6.6, Expected Sarsa (page 133), gives the update, compares its variance with Sarsa and shows it can act off-policy."
+      }
+    ]
+  },
+  {
+    "id": "rl-importance-sampling-ordinary-vs-weighted-off-policy-mc",
+    "topic": "Reinforcement learning",
+    "subtopic": "On-policy and off-policy",
+    "question": "Four episodes are generated by a behaviour policy $b$. For a target policy $\\pi$, the importance ratios $\\rho = \\prod_t \\pi(a_t\\mid s_t)/b(a_t\\mid s_t)$ and the returns $G$ are $(\\rho, G) = (4, 8)$, $(0, 5)$, $(2, 3)$ and $(4, 2)$. Compute the ordinary and weighted importance-sampling estimates of $V^\\pi$ at the start state. Which is biased, and which has higher variance?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can apply the two importance-sampling estimators and explain the bias–variance difference between them.",
+      "key_idea": "Ordinary IS averages $\\rho_i G_i$ over the $N$ episodes. Weighted IS divides by the sum of ratios, $\\sum_i \\rho_i G_i/\\sum_i \\rho_i$. Ordinary IS is unbiased but can have huge or even infinite variance. Weighted IS is biased (the bias goes to $0$ as $N$ grows) but has much lower variance.",
+      "steps": [
+        "Explain the ratio. An episode that $\\pi$ would produce more often than $b$ gets $\\rho > 1$, and one that $\\pi$ would never produce gets $\\rho = 0$.",
+        "Ordinary IS: $\\frac{1}{4}\\left(4\\times 8 + 0\\times 5 + 2\\times 3 + 4\\times 2\\right) = \\frac{32 + 0 + 6 + 8}{4} = 11.5$.",
+        "Weighted IS: $\\frac{32 + 0 + 6 + 8}{4 + 0 + 2 + 4} = \\frac{46}{10} = 4.6$.",
+        "Sanity check. All observed returns lie between $2$ and $8$, and weighted IS gives $4.6$, inside that range because it is a weighted average of returns. Ordinary IS gives $11.5$, which is larger than any return observed.",
+        "Bias. With one episode, weighted IS equals $G$ exactly, which is the return of $b$'s episode, not $\\mathbb{E}_\\pi[G]$. So it is biased, but it is consistent, since the bias vanishes as $N \\to \\infty$.",
+        "Variance. Ordinary IS multiplies returns by ratios that can be very large for long episodes, since $\\rho$ is a product over time steps. Weighted IS normalises them, so each estimate stays within the range of returns."
+      ],
+      "pitfalls": [
+        "Forgetting to divide by the sum of ratios in weighted IS.",
+        "Dividing by the number of episodes with $\\rho > 0$ in ordinary IS. Ordinary IS divides by the total number of episodes.",
+        "Claiming weighted IS is better in every case. It trades a small bias for a much lower variance, which is usually worth it."
+      ],
+      "answer_length_hint": "Half a page; 4 minutes."
+    },
+    "links": [
+      {
+        "title": "Sutton and Barto, Reinforcement learning: an introduction (2nd edition)",
+        "url": "http://incompleteideas.net/book/RLbook2020.pdf",
+        "note": "Section 5.5, Off-policy prediction via importance sampling (page 103), defines ordinary and weighted estimators and compares their bias and variance."
+      },
+      {
+        "title": "NPTEL: Reinforcement Learning (IIT Madras, Prof. Balaraman Ravindran)",
+        "url": "https://nptel.ac.in/courses/106106143",
+        "note": "Week 6, Off Policy MC, which covers importance sampling for off-policy Monte Carlo."
+      }
+    ]
+  },
+  {
+    "id": "rl-n-step-returns-compute-and-bias-variance",
+    "topic": "Reinforcement learning",
+    "subtopic": "n-step methods",
+    "question": "An episode has rewards $r_1 = 1$, $r_2 = 2$, $r_3 = 0$, $r_4 = 3$ and then ends, with $\\gamma = 0.9$. The current estimates are $V(S_1) = 6$, $V(S_2) = 5$ and $V(S_3) = 4$. What are the $n$-step returns $G_0^{(n)}$ for $n = 1, 2, 3, 4$, and how does $n$ trade off bias and variance?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can compute $n$-step returns that bootstrap after $n$ steps, and see that $n = 1$ is TD(0) and $n \\to \\infty$ is Monte Carlo.",
+      "key_idea": "The $n$-step return is $G_t^{(n)} = r_{t+1} + \\gamma r_{t+2} + \\dots + \\gamma^{n-1}r_{t+n} + \\gamma^n V(S_{t+n})$. Larger $n$ uses more real rewards and less of the estimate $V$, so bias falls and variance rises.",
+      "steps": [
+        "$n = 1$: $G^{(1)}_0 = r_1 + \\gamma V(S_1) = 1 + 0.9\\times 6 = 6.4$.",
+        "$n = 2$: $G^{(2)}_0 = 1 + 0.9\\times 2 + 0.81\\times V(S_2) = 2.8 + 0.81\\times 5 = 6.85$.",
+        "$n = 3$: $G^{(3)}_0 = 1 + 1.8 + 0.81\\times 0 + 0.729\\times V(S_3) = 2.8 + 0.729\\times 4 = 5.716$.",
+        "$n = 4$: the episode ends after $r_4$, so there is nothing to bootstrap. $G^{(4)}_0 = 1 + 1.8 + 0 + 0.729\\times 3 = 4.987$. This is the Monte Carlo return.",
+        "Interpret. The estimates $6.4, 6.85, 5.716, 4.987$ differ because the current $V$ values are not the true values. The more real rewards we use, the less the wrong $V$ matters.",
+        "State the trade-off. Small $n$: low variance (few random rewards) but bias from the possibly wrong $V$. Large $n$: low bias but high variance. An intermediate $n$, such as $4$ to $8$ in many tasks, often learns fastest."
+      ],
+      "pitfalls": [
+        "Using $\\gamma^n$ on the wrong term. The bootstrapped value is discounted by $\\gamma^n$, and the reward $r_{t+k}$ by $\\gamma^{k-1}$.",
+        "Bootstrapping at the end of an episode. A terminal state has value $0$, so the $n$-step return equals the Monte Carlo return.",
+        "Thinking $n$-step TD is unbiased for $n>1$. It is still biased through $V(S_{t+n})$."
+      ],
+      "answer_length_hint": "Half a page; 4 minutes."
+    },
+    "links": [
+      {
+        "title": "Sutton and Barto, Reinforcement learning: an introduction (2nd edition)",
+        "url": "http://incompleteideas.net/book/RLbook2020.pdf",
+        "note": "Section 7.1, n-step TD prediction (page 142), defines the n-step return and shows how $n$ changes performance on a random walk."
+      }
+    ]
+  },
+  {
+    "id": "rl-td-lambda-eligibility-trace-three-step-episode",
+    "topic": "Reinforcement learning",
+    "subtopic": "Eligibility traces",
+    "question": "A tabular value function is $V = 0$ for states A, B, C. One episode goes A $\\to$ B $\\to$ C $\\to$ end with rewards $0, 0, 1$. Use TD($\\lambda$) with accumulating traces, $\\gamma = 0.9$, $\\lambda = 0.8$ and $\\alpha = 0.1$, and update every state at every step. What is $V$ after the episode? How does this differ from TD(0)?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can run the backward view of TD($\\lambda$): update every state in proportion to its eligibility trace.",
+      "key_idea": "At each step compute the TD error $\\delta_t = r_{t+1} + \\gamma V(S_{t+1}) - V(S_t)$. Decay all traces by $\\gamma\\lambda$, add $1$ to the trace of the current state, and update every state by $V(s) \\leftarrow V(s) + \\alpha\\,\\delta_t\\,e(s)$.",
+      "steps": [
+        "Step 1 (at A): $\\delta = 0 + 0.9\\times 0 - 0 = 0$. Trace $e(A) = 1$. No value changes because $\\delta = 0$.",
+        "Step 2 (at B): decay by $\\gamma\\lambda = 0.72$, so $e(A) = 0.72$, then $e(B) = 1$. $\\delta = 0$ again, so $V$ is unchanged.",
+        "Step 3 (at C): decay, so $e(A) = 0.72^2 = 0.5184$ and $e(B) = 0.72$, then $e(C) = 1$. The reward arrives: $\\delta = 1 + 0.9\\times 0 - 0 = 1$ (the end state has value $0$).",
+        "Update every state: $V(A) = 0.1\\times 1\\times 0.5184 = 0.05184$, $V(B) = 0.1\\times 0.72 = 0.072$, $V(C) = 0.1\\times 1 = 0.1$.",
+        "Compare with TD(0). TD(0) would update only C, giving $V(C) = 0.1$ and leaving $V(A) = V(B) = 0$. The trace passes credit back to earlier states in one episode, with weights $(\\gamma\\lambda)^k$ for a state $k$ steps back.",
+        "State the limits: $\\lambda = 0$ is TD(0) and $\\lambda = 1$ behaves like Monte Carlo, with trace weights $\\gamma^k$."
+      ],
+      "pitfalls": [
+        "Forgetting to decay the trace by $\\gamma\\lambda$ (not just $\\lambda$) at each step.",
+        "Updating only the current state. All states with a non-zero trace are updated.",
+        "Resetting traces to zero at every step. Traces are reset only at the start of an episode."
+      ],
+      "answer_length_hint": "Half a page; 5 minutes."
+    },
+    "links": [
+      {
+        "title": "Sutton and Barto, Reinforcement learning: an introduction (2nd edition)",
+        "url": "http://incompleteideas.net/book/RLbook2020.pdf",
+        "note": "Sections 12.1–12.2 (pages 288–295) give the λ-return and the backward view of TD(λ) with accumulating traces."
+      },
+      {
+        "title": "NPTEL: Reinforcement Learning (IIT Madras, Prof. Balaraman Ravindran)",
+        "url": "https://nptel.ac.in/courses/106106143",
+        "note": "Week 7, Eligibility Traces and Backward View of Eligibility Traces, which cover TD(lambda) updates."
+      }
+    ]
+  },
+  {
+    "id": "rl-reinforce-softmax-bandit-gradient-step",
+    "topic": "Reinforcement learning",
+    "subtopic": "Policy gradients",
+    "question": "A two-armed bandit policy is $\\pi(a) = \\mathrm{softmax}(\\theta)_a$ with $\\theta = (0, 0)$. The agent samples arm 1 and receives reward $R = 4$. Using the REINFORCE update $\\theta \\leftarrow \\theta + \\alpha (R - b)\\nabla_\\theta \\log \\pi(a)$ with $\\alpha = 0.1$, what is the update (a) with baseline $b = 0$ and (b) with $b = 2$? What is the gradient of $\\log\\pi$, and how do you show that the score function has zero mean?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can compute $\\nabla_\\theta \\log\\pi$ for a softmax policy and see how a baseline reduces the size of updates without changing their expected direction.",
+      "key_idea": "For a softmax policy, $\\dfrac{\\partial \\log \\pi(a)}{\\partial \\theta_k} = \\mathbb{1}[k = a] - \\pi(k)$. Subtracting a baseline $b$ that does not depend on the action leaves the expected gradient unchanged, because $\\mathbb{E}_a\\left[\\nabla\\log\\pi(a)\\right] = 0$.",
+      "steps": [
+        "Write $\\log\\pi(a) = \\theta_a - \\log\\sum_j e^{\\theta_j}$. Differentiating gives $\\mathbb{1}[k=a] - \\pi(k)$.",
+        "At $\\theta = (0,0)$, $\\pi = (0.5, 0.5)$. For the sampled arm 1, $\\nabla_\\theta\\log\\pi(1) = (1 - 0.5,\\ 0 - 0.5) = (0.5, -0.5)$.",
+        "(a) $b = 0$: $\\Delta\\theta = 0.1\\times 4\\times(0.5, -0.5) = (0.2, -0.2)$.",
+        "(b) $b = 2$: $\\Delta\\theta = 0.1\\times (4 - 2)\\times(0.5,-0.5) = (0.1, -0.1)$. The direction is the same, and the step is half as large.",
+        "Zero mean of the score: $\\sum_a \\pi(a)\\left(\\mathbb{1}[k=a] - \\pi(k)\\right) = \\pi(k) - \\pi(k)\\sum_a\\pi(a) = 0$. Therefore $\\mathbb{E}\\left[b\\,\\nabla\\log\\pi(a)\\right] = b\\times 0 = 0$, so a constant baseline adds no bias.",
+        "Explain the benefit. If every reward is positive, without a baseline every sampled action is pushed up, and the noise is large. A baseline near the average reward pushes up only the better-than-average actions."
+      ],
+      "pitfalls": [
+        "Choosing a baseline that depends on the sampled action. That introduces bias.",
+        "Treating the update as only $\\theta_a$. The softmax couples the parameters, so $\\theta_k$ for $k \\ne a$ also moves, in the opposite direction.",
+        "Thinking a baseline makes the gradient estimate unbiased. It was already unbiased. The baseline reduces variance."
+      ],
+      "answer_length_hint": "Half a page; 5 minutes."
+    },
+    "links": [
+      {
+        "title": "Sutton and Barto, Reinforcement learning: an introduction (2nd edition)",
+        "url": "http://incompleteideas.net/book/RLbook2020.pdf",
+        "note": "Section 2.8, Gradient bandit algorithms (page 37), derives the softmax update with a baseline, and Section 13.4 covers REINFORCE with baseline."
+      },
+      {
+        "title": "Lilian Weng, Policy gradient algorithms",
+        "url": "https://lilianweng.github.io/posts/2018-04-08-policy-gradient/",
+        "note": "The REINFORCE section and the log-derivative trick, with a short derivation of the baseline."
+      },
+      {
+        "title": "NPTEL: Reinforcement Learning (IIT Madras, Prof. Balaraman Ravindran)",
+        "url": "https://nptel.ac.in/courses/106106143",
+        "note": "Week 3, REINFORCE, which covers the policy-gradient update on bandit problems."
+      }
+    ]
+  },
+  {
+    "id": "rl-gae-advantage-numeric-three-steps",
+    "topic": "Reinforcement learning",
+    "subtopic": "Actor–critic",
+    "question": "A trajectory of three steps has rewards $(1, 0, 2)$ and critic values $V(s_0), V(s_1), V(s_2) = (3, 2, 1)$. The episode ends after step 3, so the next value is $0$. With $\\gamma = 0.9$ and $\\lambda = 0.5$, what are the TD errors and the generalised advantage estimates $\\hat A_0, \\hat A_1, \\hat A_2$?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can compute TD errors and combine them backwards with the GAE recursion $\\hat A_t = \\delta_t + \\gamma\\lambda\\hat A_{t+1}$.",
+      "key_idea": "GAE defines $\\hat A_t = \\sum_{l\\ge 0}(\\gamma\\lambda)^l\\,\\delta_{t+l}$, with TD error $\\delta_t = r_t + \\gamma V(s_{t+1}) - V(s_t)$. It is computed backwards with $\\hat A_t = \\delta_t + \\gamma\\lambda\\hat A_{t+1}$.",
+      "steps": [
+        "TD errors: $\\delta_0 = 1 + 0.9\\times 2 - 3 = -0.2$.",
+        "$\\delta_1 = 0 + 0.9\\times 1 - 2 = -1.1$.",
+        "$\\delta_2 = 2 + 0.9\\times 0 - 1 = 1$, using value $0$ after the end.",
+        "Here $\\gamma\\lambda = 0.45$. Start at the end: $\\hat A_2 = \\delta_2 = 1$.",
+        "$\\hat A_1 = \\delta_1 + 0.45\\,\\hat A_2 = -1.1 + 0.45 = -0.65$.",
+        "$\\hat A_0 = \\delta_0 + 0.45\\,\\hat A_1 = -0.2 - 0.2925 = -0.4925$.",
+        "Use $\\hat A_t$ as the advantage weighting in the policy gradient. For step 2 the action beat the critic's expectation ($\\hat A > 0$), so it is made more likely. For steps 0 and 1 the critic was too optimistic, and those actions are made less likely."
+      ],
+      "pitfalls": [
+        "Forgetting to set the value after the last step to $0$. Treating a terminal state as non-zero gives wrong $\\delta_2$.",
+        "Using $\\lambda$ alone, not $\\gamma\\lambda$, in the recursion.",
+        "Computing $\\hat A_t$ forwards by summing all later $\\delta$ terms with the same weight. The weights must decay as $(\\gamma\\lambda)^l$."
+      ],
+      "answer_length_hint": "6 lines of arithmetic."
+    },
+    "links": [
+      {
+        "title": "Schulman et al., High-dimensional continuous control using generalized advantage estimation",
+        "url": "https://arxiv.org/pdf/1506.02438",
+        "note": "Section 3 defines the TD errors and the $\\gamma\\lambda$-weighted sum used in this question."
+      }
+    ]
+  },
+  {
+    "id": "rl-thompson-sampling-beta-bernoulli-posteriors",
+    "topic": "Reinforcement learning",
+    "subtopic": "Multi-armed bandits",
+    "question": "Two Bernoulli arms start with uniform $\\mathrm{Beta}(1,1)$ priors. Arm A has been pulled $4$ times with $3$ successes and $1$ failure. Arm B has been pulled once with $1$ success. Give each arm's posterior, mean and variance. What is the probability that Thompson sampling picks B next? Why is this different from a greedy choice?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can update Beta posteriors and see that Thompson sampling explores in proportion to the chance that an arm is best.",
+      "key_idea": "With a $\\mathrm{Beta}(\\alpha,\\beta)$ prior and $s$ successes and $f$ failures, the posterior is $\\mathrm{Beta}(\\alpha + s, \\beta + f)$. Thompson sampling draws one sample from each arm's posterior and plays the arm with the largest sample. So it picks each arm with the probability that the arm is the best under the posterior.",
+      "steps": [
+        "Posterior for A: $\\mathrm{Beta}(1+3, 1+1) = \\mathrm{Beta}(4,2)$. Posterior for B: $\\mathrm{Beta}(1+1, 1+0) = \\mathrm{Beta}(2,1)$.",
+        "Means $\\alpha/(\\alpha+\\beta)$: A has $4/6 = 0.667$ and B has $2/3 = 0.667$. They are equal, so a greedy agent has no preference between them.",
+        "Variances $\\alpha\\beta/\\left((\\alpha+\\beta)^2(\\alpha+\\beta+1)\\right)$: A has $8/(36\\times 7) = 0.0317$ and B has $2/(9\\times 4) = 0.0556$. B is more uncertain.",
+        "Probability that B is picked: $P(\\theta_B > \\theta_A)$. The density of $\\theta_B$ is $2x$, so $P(\\theta_B > a) = 1 - a^2$. Hence $P = 1 - \\mathbb{E}[\\theta_A^2]$.",
+        "For $\\mathrm{Beta}(4,2)$, $\\mathbb{E}[\\theta^2] = \\dfrac{4\\times 5}{6\\times 7} = \\dfrac{20}{42} = 0.476$. So $P(\\text{pick B}) = 1 - 0.476 = 0.524$.",
+        "Interpret: B is picked slightly more than half the time because its posterior is wider and can give a high sample. Exploration is automatic and shrinks as the posteriors narrow."
+      ],
+      "pitfalls": [
+        "Using the posterior mean as the sample. That is the greedy choice, with no exploration.",
+        "Updating the posterior of an arm that was not pulled. Only the pulled arm's posterior changes after an observation.",
+        "Forgetting the prior. $\\mathrm{Beta}(1,1)$ adds one pseudo-success and one pseudo-failure to the counts."
+      ],
+      "answer_length_hint": "Half a page; 5 minutes."
+    },
+    "links": [
+      {
+        "title": "Russo et al., A tutorial on Thompson sampling",
+        "url": "https://arxiv.org/pdf/1707.02038",
+        "note": "Example 3.1 (Beta–Bernoulli bandit) gives the posterior updates and the sampling rule."
+      },
+      {
+        "title": "NPTEL: Reinforcement Learning (IIT Madras, Prof. Balaraman Ravindran)",
+        "url": "https://nptel.ac.in/courses/106106143",
+        "note": "Week 2, Thompson Sampling, which covers posterior sampling for bandits."
+      }
+    ]
+  },
+  {
+    "id": "rl-double-dqn-target-vs-dqn-target-numeric",
+    "topic": "Reinforcement learning",
+    "subtopic": "Deep Q-networks",
+    "question": "For a sampled transition, $r = 1$, $\\gamma = 0.99$, and the next state $s'$ has online-network values $Q_\\theta(s',\\cdot) = (2.0, 3.0, 2.5)$ and target-network values $Q_{\\theta^-}(s',\\cdot) = (2.8, 2.2, 3.4)$. Compute the target used by DQN and by double DQN. Why does the max in DQN cause over-estimation, and how does double DQN reduce it?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know that double DQN selects the action with the online network but evaluates it with the target network.",
+      "key_idea": "DQN target: $y = r + \\gamma\\max_{a'}Q_{\\theta^-}(s',a')$. Double DQN target: $y = r + \\gamma\\,Q_{\\theta^-}\\!\\left(s',\\ \\arg\\max_{a'}Q_\\theta(s',a')\\right)$. Using two different networks to choose and to score the action breaks the positive correlation between \"the action looks best\" and \"its value is over-estimated\".",
+      "steps": [
+        "DQN: $\\max_{a'}Q_{\\theta^-}(s',a') = 3.4$ at the third action. So $y = 1 + 0.99\\times 3.4 = 4.366$.",
+        "Double DQN, select: the online network's best action is the second one, with value $3.0$.",
+        "Double DQN, evaluate: the target network's value for the second action is $2.2$. So $y = 1 + 0.99\\times 2.2 = 3.178$.",
+        "Explain over-estimation. The estimates are noisy. Since $\\mathbb{E}[\\max_i X_i] \\ge \\max_i \\mathbb{E}[X_i]$, taking a max over noisy estimates is biased upwards, and the bias then propagates through bootstrapping.",
+        "Explain the fix. The online network's choice of action carries its own noise, but the target network's error on that action is roughly independent, so the evaluation is not systematically too high. The new target ($3.178$) is lower than the DQN target ($4.366$) here.",
+        "Mention that double DQN reuses the existing two networks, so it costs almost nothing extra."
+      ],
+      "pitfalls": [
+        "Evaluating the chosen action with the online network. That is the same network that selected it, so it removes no bias.",
+        "Claiming double DQN is always lower. It can equal the DQN target when both networks agree on the best action.",
+        "Thinking the target network is for the over-estimation fix. Its main role is to keep the regression target stable."
+      ],
+      "answer_length_hint": "Half a page; 4 minutes."
+    },
+    "links": [
+      {
+        "title": "van Hasselt, Guez and Silver, Deep reinforcement learning with double Q-learning",
+        "url": "https://arxiv.org/pdf/1509.06461",
+        "note": "The Double Q-learning and Double DQN sections show the over-estimation bias and the decoupled target."
+      }
+    ]
+  },
+  {
+    "id": "rl-linear-td0-semi-gradient-vs-residual-gradient-update",
+    "topic": "Reinforcement learning",
+    "subtopic": "Function approximation",
+    "question": "A linear value function is $\\hat V(s) = w^\\top\\phi(s)$ with $w = (1, 0)^\\top$. The agent moves from $s$ to $s'$ with $r = 2$, where $\\phi(s) = (1, 2)^\\top$ and $\\phi(s') = (0, 1)^\\top$. With $\\gamma = 0.9$ and $\\alpha = 0.1$, compute the semi-gradient TD(0) update, and compare with the residual-gradient update. Why is TD(0) called a \"semi-gradient\" method?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can apply TD(0) with function approximation and know that it ignores the dependence of the target on $w$.",
+      "key_idea": "Semi-gradient TD(0) is $w \\leftarrow w + \\alpha\\,\\delta\\,\\phi(s)$ with $\\delta = r + \\gamma w^\\top\\phi(s') - w^\\top\\phi(s)$. It treats the target as a constant. The residual gradient also differentiates through $\\hat V(s')$, giving $w \\leftarrow w + \\alpha\\,\\delta\\left(\\phi(s) - \\gamma\\phi(s')\\right)$.",
+      "steps": [
+        "Compute the values: $\\hat V(s) = 1\\times 1 + 0\\times 2 = 1$ and $\\hat V(s') = 0$.",
+        "TD error: $\\delta = 2 + 0.9\\times 0 - 1 = 1$.",
+        "Semi-gradient: $w \\leftarrow (1,0) + 0.1\\times 1\\times(1,2) = (1.1,\\ 0.2)$.",
+        "Residual gradient: $\\phi(s) - \\gamma\\phi(s') = (1,2) - 0.9\\,(0,1) = (1,\\ 1.1)$, so $w \\leftarrow (1,0) + 0.1\\times(1,1.1) = (1.1,\\ 0.11)$.",
+        "Explain \"semi\". The loss $\\tfrac12\\left(r + \\gamma\\hat V(s') - \\hat V(s)\\right)^2$ depends on $w$ through both $\\hat V(s)$ and the target. Semi-gradient differentiates only through $\\hat V(s)$ and treats the target as a fixed number, so it is not the gradient of any fixed objective.",
+        "State the consequences: semi-gradient TD usually learns faster and converges (on-policy, linear case) to the TD fixed point. The residual gradient is a true gradient method but converges more slowly and to a different answer."
+      ],
+      "pitfalls": [
+        "Using $\\phi(s')$ in place of $\\phi(s)$ as the update direction. The semi-gradient uses the features of the state being updated.",
+        "Forgetting the weight vector entirely and updating $V$ directly, as in the tabular case.",
+        "Calling the semi-gradient a true gradient. It does not minimise a fixed loss, which is part of why off-policy versions can diverge."
+      ],
+      "answer_length_hint": "Half a page; 4–5 minutes."
+    },
+    "links": [
+      {
+        "title": "Sutton and Barto, Reinforcement learning: an introduction (2nd edition)",
+        "url": "http://incompleteideas.net/book/RLbook2020.pdf",
+        "note": "Section 9.3 (page 200) defines semi-gradient TD(0), and Section 11.5 (page 269) derives the residual-gradient update and its drawbacks."
+      },
+      {
+        "title": "NPTEL: Reinforcement Learning (IIT Madras, Prof. Balaraman Ravindran)",
+        "url": "https://nptel.ac.in/courses/106106143",
+        "note": "Week 8, Function Approximation and Linear Parameterization, which cover linear value-function updates."
+      }
+    ]
+  },
+  {
+    "id": "rl-deadly-triad-divergence-two-state-linear-example",
+    "topic": "Reinforcement learning",
+    "subtopic": "Function approximation",
+    "question": "What is the \"deadly triad\" in reinforcement learning? How do you show with a two-state example, with $\\hat V(s_1) = w$ and $\\hat V(s_2) = 2w$, a single weight $w$, and reward $0$ everywhere, that off-policy semi-gradient TD(0) can diverge when only the transition $s_1 \\to s_2$ is updated?",
+    "level": "Advanced",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can name the three ingredients and show concretely how bootstrapping, function approximation and off-policy updates together can make the weights grow without bound.",
+      "key_idea": "Divergence can occur when three things are combined: function approximation, bootstrapping, and off-policy training. For the example, each update multiplies $w$ by $1 + \\alpha(2\\gamma - 1)$, which exceeds $1$ whenever $\\gamma > 0.5$.",
+      "steps": [
+        "State the triad. (1) Function approximation: states share parameters. (2) Bootstrapping: the target uses the current estimate (TD, not Monte Carlo). (3) Off-policy training: updates are not weighted by the target policy's own state distribution.",
+        "Set up the example. The features are $\\phi(s_1) = 1$ and $\\phi(s_2) = 2$, so $\\hat V(s_1) = w$ and $\\hat V(s_2) = 2w$. The true values are all $0$, so $w^* = 0$ is the right answer.",
+        "Apply semi-gradient TD(0) to $s_1 \\to s_2$ with reward $0$: $\\delta = 0 + \\gamma\\,(2w) - w = (2\\gamma - 1)\\,w$, and $w \\leftarrow w + \\alpha\\,\\delta\\,\\phi(s_1) = w\\left[1 + \\alpha(2\\gamma - 1)\\right]$.",
+        "Take $\\gamma = 0.9$ and $\\alpha = 0.1$. The factor is $1 + 0.1\\times 0.8 = 1.08$. Starting from $w = 1$, three updates give $1.08^3 \\approx 1.26$. $w$ moves away from the true value $0$ and grows without limit.",
+        "Explain why. Raising $w$ raises $\\hat V(s_1)$, but it also raises the target $\\gamma\\hat V(s_2) = 2\\gamma w$ by more, because $s_2$ shares the weight and has a larger feature. The target keeps running away from the estimate.",
+        "Explain why the on-policy case is safe. On-policy, the update on $s_2$ (here its self-loop with reward $0$) is also made and has factor $1 + 4\\alpha(\\gamma - 1) < 1$. It pulls $w$ back, and the stationary weighting makes this dominate.",
+        "Remove any one ingredient and the problem disappears. Tabular methods, Monte Carlo and on-policy linear TD converge. Practical fixes include target networks, replay with small learning rates, gradient-TD methods and emphatic TD."
+      ],
+      "pitfalls": [
+        "Saying the triad always makes learning diverge. It only makes divergence possible, and deep Q-learning often works with tricks.",
+        "Thinking the problem is the learning rate. In the example any positive $\\alpha$ gives a factor above $1$ when $\\gamma > 0.5$.",
+        "Putting Monte Carlo in the triad. It has no bootstrapping, so it is safe from this failure."
+      ],
+      "answer_length_hint": "Half a page; 5 minutes."
+    },
+    "links": [
+      {
+        "title": "Sutton and Barto, Reinforcement learning: an introduction (2nd edition)",
+        "url": "http://incompleteideas.net/book/RLbook2020.pdf",
+        "note": "Section 11.2 (page 260) contains this $w, 2w$ two-state divergence example, and Section 11.3 (page 264) names the deadly triad."
+      }
+    ]
+  },
+  {
+    "id": "rl-policy-gradient-reward-to-go-causality-proof",
+    "topic": "Reinforcement learning",
+    "subtopic": "Policy gradients",
+    "question": "Starting from $\\nabla_\\theta J(\\theta) = \\mathbb{E}_\\tau\\left[\\sum_{t}\\nabla_\\theta\\log\\pi_\\theta(a_t\\mid s_t)\\sum_{k}r_{k+1}\\right]$, prove that rewards received before time $t$ can be dropped from the factor multiplying $\\nabla_\\theta\\log\\pi_\\theta(a_t\\mid s_t)$. What does this give you, and what is a subtle mistake with the discount factor?",
+    "level": "Advanced",
+    "length": "Long",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can prove the causality argument (an action cannot affect earlier rewards) using the zero-mean property of the score function.",
+      "key_idea": "For $k < t$, the reward $r_{k+1}$ is already fixed by the history before $a_t$ is chosen, and $\\mathbb{E}_{a_t\\sim\\pi}\\left[\\nabla\\log\\pi(a_t\\mid s_t)\\right] = 0$. So $\\mathbb{E}\\left[\\nabla\\log\\pi(a_t\\mid s_t)\\,r_{k+1}\\right] = 0$ for $k<t$, and only the reward-to-go $\\sum_{k\\ge t}r_{k+1}$ remains.",
+      "steps": [
+        "Expand the sum. $\\nabla J = \\sum_t\\sum_k \\mathbb{E}\\left[\\nabla\\log\\pi(a_t\\mid s_t)\\,r_{k+1}\\right]$. We show that the terms with $k < t$ are zero.",
+        "Fix $k < t$. Let $h_t = (s_0, a_0, r_1, \\dots, s_t)$ be the history up to the state at time $t$. The reward $r_{k+1}$ is a function of $h_t$, because it was received at or before time $k+1 \\le t$.",
+        "Condition on $h_t$ (law of total expectation): $\\mathbb{E}\\left[\\nabla\\log\\pi(a_t\\mid s_t)\\,r_{k+1}\\right] = \\mathbb{E}\\left[r_{k+1}\\;\\mathbb{E}\\left[\\nabla\\log\\pi(a_t\\mid s_t)\\mid h_t\\right]\\right]$.",
+        "The inner expectation is $\\sum_a\\pi(a\\mid s_t)\\nabla\\log\\pi(a\\mid s_t) = \\sum_a\\nabla\\pi(a\\mid s_t) = \\nabla\\sum_a\\pi(a\\mid s_t) = \\nabla 1 = 0$. So the whole term is $0$.",
+        "Therefore $\\nabla J = \\mathbb{E}\\left[\\sum_t\\nabla\\log\\pi(a_t\\mid s_t)\\,G_t\\right]$ with $G_t = \\sum_{k\\ge t}r_{k+1}$. The estimator is still unbiased.",
+        "The benefit is lower variance. We removed the terms with zero mean but non-zero variance, and the returns before $t$ only added noise.",
+        "Subtle point on discounting. The exact gradient of $\\sum_t\\gamma^t r_{t+1}$ has the factor $\\gamma^t$ in front of the score at time $t$. Most implementations drop this factor. The result is then not the true gradient of the discounted objective, because it gives later states more weight than they should have."
+      ],
+      "pitfalls": [
+        "Saying future rewards can also be dropped. They cannot, because $a_t$ does influence them.",
+        "Using \"the action is independent of the past rewards\" as the reason. The real reason is that the score's expectation given the history is zero.",
+        "Forgetting that the proof needs $a_t$ to be drawn from $\\pi_\\theta$, so it fails for off-policy data without importance weights."
+      ],
+      "answer_length_hint": "A page; 6–8 minutes."
+    },
+    "links": [
+      {
+        "title": "Sutton and Barto, Reinforcement learning: an introduction (2nd edition)",
+        "url": "http://incompleteideas.net/book/RLbook2020.pdf",
+        "note": "Sections 13.2–13.3 (pages 324–329) derive the policy gradient theorem, where only the reward-to-go appears."
+      },
+      {
+        "title": "Sergey Levine, CS285 lecture 5: Policy gradients (slides)",
+        "url": "https://rail.eecs.berkeley.edu/deeprlcourse/static/slides/lec-5.pdf",
+        "note": "The slides on causality and reward to go."
+      },
+      {
+        "title": "NPTEL: Reinforcement Learning (IIT Madras, Prof. Balaraman Ravindran)",
+        "url": "https://nptel.ac.in/courses/106106143",
+        "note": "Week 9, Policy Gradient Approach and REINFORCE (cont'd), which derive the policy-gradient estimator."
+      }
+    ]
+  },
+  {
+    "id": "rl-trpo-natural-gradient-step-from-kl-constraint",
+    "topic": "Reinforcement learning",
+    "subtopic": "Trust-region methods",
+    "question": "TRPO maximises a surrogate improvement subject to a KL bound. Linearise the objective as $g^\\top\\Delta$ and the constraint as $\\tfrac12\\Delta^\\top F\\Delta \\le \\delta$, where $g$ is the policy gradient and $F$ is the Fisher information matrix. Derive the step $\\Delta$. For $g = (1,1)^\\top$, $F = \\mathrm{diag}(4,1)$ and $\\delta = 0.02$, what is $\\Delta$, and how does its improvement $g^\\top\\Delta$ compare with a plain gradient step that uses the same KL?",
+    "level": "Advanced",
+    "length": "Long",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can derive the natural-gradient step with a Lagrangian and see why a KL-based step size is better than a Euclidean one.",
+      "key_idea": "Maximise $g^\\top\\Delta$ subject to $\\tfrac12\\Delta^\\top F\\Delta = \\delta$. The solution is $\\Delta = \\sqrt{\\dfrac{2\\delta}{g^\\top F^{-1}g}}\\;F^{-1}g$, a natural-gradient direction whose length is set so that the KL change is exactly $\\delta$.",
+      "steps": [
+        "Say why KL, not Euclidean length: a small change of $\\theta$ can change the policy hugely in some directions and barely in others. KL measures change in the policy itself. To second order, $\\mathrm{KL}\\approx\\tfrac12\\Delta^\\top F\\Delta$.",
+        "Write the Lagrangian $\\mathcal{L} = g^\\top\\Delta - \\lambda\\left(\\tfrac12\\Delta^\\top F\\Delta - \\delta\\right)$ and set the gradient to zero: $g = \\lambda F\\Delta$, so $\\Delta = F^{-1}g/\\lambda$.",
+        "Impose the constraint: $\\tfrac12\\,\\dfrac{g^\\top F^{-1}g}{\\lambda^2} = \\delta$, so $\\lambda = \\sqrt{g^\\top F^{-1}g/(2\\delta)}$. Substituting gives the formula in the key idea.",
+        "Compute. $F^{-1}g = (0.25,\\ 1)$ and $g^\\top F^{-1}g = 0.25 + 1 = 1.25$. The scale is $\\sqrt{0.04/1.25} = \\sqrt{0.032} = 0.1789$. So $\\Delta = (0.0447,\\ 0.1789)$.",
+        "Check the KL: $\\tfrac12\\left(4\\times 0.0447^2 + 0.1789^2\\right) = \\tfrac12\\left(0.008 + 0.032\\right) = 0.02$. The improvement is $g^\\top\\Delta = 0.0447 + 0.1789 = 0.2236$.",
+        "Plain gradient step $\\Delta = c\\,(1,1)$ with the same KL: $\\tfrac12 c^2(4+1) = 0.02$, so $c = 0.0894$ and $g^\\top\\Delta = 0.1789$. The natural step gains $25\\%$ more improvement for the same KL.",
+        "Mention practice. TRPO finds $F^{-1}g$ by conjugate gradient (never forming $F$), then does a backtracking line search to check that the true surrogate improves and the true KL is within $\\delta$. PPO replaces all this by clipping."
+      ],
+      "pitfalls": [
+        "Using $\\|\\Delta\\|\\le\\delta$ (Euclidean) as the constraint. That gives the ordinary gradient direction.",
+        "Forgetting the factor $\\tfrac12$ in the quadratic approximation of the KL.",
+        "Claiming the step guarantees improvement. The linearisation is only an approximation, which is why TRPO checks with a line search."
+      ],
+      "answer_length_hint": "A page; 7–8 minutes."
+    },
+    "links": [
+      {
+        "title": "Schulman et al., Trust region policy optimization",
+        "url": "https://arxiv.org/pdf/1502.05477",
+        "note": "Appendix C derives the step $\\sqrt{2\\delta/(s^\\top A s)}\\,s$ with $s = A^{-1}g$ by conjugate gradient, and Section 6 covers the practical algorithm."
+      }
+    ]
+  },
+  {
+    "id": "rl-ucb1-logarithmic-regret-proof-sketch",
+    "topic": "Reinforcement learning",
+    "subtopic": "Multi-armed bandits",
+    "question": "Sketch why UCB1 has regret growing only like $O(\\ln T)$. For a suboptimal arm $i$ with gap $\\Delta_i = \\mu^* - \\mu_i$, how do you show that it is pulled about $8\\ln T/\\Delta_i^2$ times at most, and what does this give for $\\Delta_i = 0.5$ and $T = 1000$?",
+    "level": "Advanced",
+    "length": "Long",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can combine a Hoeffding confidence bound with a counting argument to bound the number of pulls of a suboptimal arm.",
+      "key_idea": "UCB1 pulls arm $i$ only if its index $\\hat\\mu_i + c_{t,n_i}$, with $c_{t,n} = \\sqrt{2\\ln t/n}$, is at least the best arm's index. Once $n_i \\ge 8\\ln T/\\Delta_i^2$, the bonus is at most $\\Delta_i/2$, and this is impossible unless a low-probability confidence event fails.",
+      "steps": [
+        "Hoeffding for rewards in $[0,1]$: $P\\left(\\hat\\mu_{n} \\ge \\mu + \\varepsilon\\right) \\le e^{-2n\\varepsilon^2}$. With $\\varepsilon = \\sqrt{2\\ln t/n}$ this is $\\le t^{-4}$, and the same holds for the lower tail.",
+        "Define \"good\" events. The optimal arm's index satisfies $\\hat\\mu^* + c^* \\ge \\mu^*$, and arm $i$'s mean satisfies $\\hat\\mu_i \\le \\mu_i + c_{t,n_i}$. Each fails with probability $O(t^{-4})$ per count value.",
+        "On good events, suppose arm $i$ has been pulled $n_i \\ge \\ell = \\lceil 8\\ln T/\\Delta_i^2\\rceil$ times. Then $c_{t,n_i} = \\sqrt{2\\ln t/n_i} \\le \\Delta_i/2$ for $t\\le T$.",
+        "So arm $i$'s index is at most $\\mu_i + 2c_{t,n_i} \\le \\mu_i + \\Delta_i = \\mu^*$, which is at most the optimal arm's index. Arm $i$ is not chosen (ties aside), so it is pulled at most $\\ell$ times plus pulls on bad events.",
+        "Sum the bad-event probabilities. For each round $t$ there are at most $t^2$ pairs of pull counts, each failing with probability $O(t^{-4})$, so the failure probability is $O(t^{-2})$. The series $\\sum_t t^{-2}$ converges, which gives a constant such as $1 + \\pi^2/3$. So $\\mathbb{E}[N_i(T)] \\le 8\\ln T/\\Delta_i^2 + 1 + \\pi^2/3$.",
+        "Regret is $\\sum_i \\Delta_i\\,\\mathbb{E}[N_i(T)] \\le \\sum_{i:\\Delta_i>0}\\left(\\dfrac{8\\ln T}{\\Delta_i} + \\left(1+\\tfrac{\\pi^2}{3}\\right)\\Delta_i\\right)$, which is $O(\\ln T)$.",
+        "Numbers: $\\Delta_i = 0.5$, $T = 1000$ give $8\\times 6.908/0.25 \\approx 221$ pulls at most, and regret about $0.5\\times 221 \\approx 110$ from this arm, plus a small constant. Even with $1000$ rounds the logarithm gives a strong saving over the linear regret of a bad fixed choice."
+      ],
+      "pitfalls": [
+        "Claiming the bound is gap-free. As $\\Delta_i \\to 0$ the $1/\\Delta_i$ term blows up, and the gap-free bound is $O(\\sqrt{KT\\ln T})$.",
+        "Forgetting the bad events. Without them the argument says UCB1 never pulls a suboptimal arm too often, even when the estimates are unlucky.",
+        "Confusing regret with the number of pulls. Regret weights each pull of arm $i$ by its gap $\\Delta_i$."
+      ],
+      "answer_length_hint": "A page with the key steps; 8 minutes."
+    },
+    "links": [
+      {
+        "title": "Auer, Cesa-Bianchi and Fischer, Finite-time analysis of the multiarmed bandit problem",
+        "url": "https://cesa-bianchi.di.unimi.it/Pubblicazioni/ml-02.pdf",
+        "note": "Theorem 1 and its proof give the $8\\ln n/\\Delta_i^2 + 1 + \\pi^2/3$ bound step by step."
+      },
+      {
+        "title": "Lattimore and Szepesvári, Bandit algorithms",
+        "url": "https://tor-lattimore.com/downloads/book/book.pdf",
+        "note": "The chapter on the upper confidence bound algorithm gives a cleaner modern proof with the gap-free bound."
+      },
+      {
+        "title": "NPTEL: Reinforcement Learning (IIT Madras, Prof. Balaraman Ravindran)",
+        "url": "https://nptel.ac.in/courses/106106143",
+        "note": "Week 2, UCB 1 Theorem and Concentration Bounds, which prove the logarithmic regret bound."
+      }
+    ]
+  },
+  {
+    "id": "rl-prioritised-replay-sampling-probabilities-and-is-weights",
+    "topic": "Reinforcement learning",
+    "subtopic": "Deep Q-networks",
+    "question": "A replay buffer holds $N = 4$ transitions with absolute TD errors $(4, 2, 1, 1)$. Prioritised experience replay samples transition $i$ with probability $P(i) = p_i^\\alpha/\\sum_k p_k^\\alpha$ with $p_i = |\\delta_i|$ and $\\alpha = 0.5$. Compute the sampling probabilities and the importance-sampling weights $w_i = \\left(N P(i)\\right)^{-\\beta}$ (normalised by their maximum) for $\\beta = 1$ and $\\beta = 0.5$. Why are the weights needed?",
+    "level": "Advanced",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can compute prioritised sampling probabilities and see that non-uniform sampling biases the gradient unless corrected.",
+      "key_idea": "Prioritised replay samples transitions with a large TD error more often, which speeds up learning but changes the data distribution, so the gradient is biased. Multiplying each loss term by $w_i = (N P(i))^{-\\beta}$ undoes the bias, fully when $\\beta = 1$.",
+      "steps": [
+        "Compute $p_i^\\alpha = \\sqrt{p_i} = (2,\\ 1.414,\\ 1,\\ 1)$. Their sum is $5.414$.",
+        "Probabilities: $P = (0.369,\\ 0.261,\\ 0.185,\\ 0.185)$. Check the sum: $0.369 + 0.261 + 0.185 + 0.185 = 1$. With uniform replay each would be $0.25$.",
+        "Raw weights are $1/(N P(i))$ for $\\beta = 1$. Normalising by the largest weight (that of the smallest $P$) gives $w_i = P_{\\min}/P(i) = (0.5,\\ 0.707,\\ 1,\\ 1)$.",
+        "For $\\beta = 0.5$, take square roots: $w = (0.707,\\ 0.841,\\ 1,\\ 1)$. A smaller $\\beta$ corrects less.",
+        "Explain why weights are needed. The loss is meant to be an average over the buffer's distribution, $\\frac1N\\sum_i \\ell_i$. If $i$ is drawn with probability $P(i)$, then $\\mathbb{E}\\left[\\frac{1}{NP(i)}\\,\\ell_i\\right] = \\frac1N\\sum_i\\ell_i$, so the factor $1/(NP(i))$ restores the unbiased average.",
+        "Explain the choices. $\\alpha = 0$ gives uniform sampling, and $\\alpha = 1$ gives fully proportional sampling. $\\beta$ is annealed from a small value to $1$ during training, because bias matters most near convergence. Weights are divided by the maximum to keep the update size stable.",
+        "Add implementation facts. Priorities are stored in a sum-tree for $O(\\log N)$ sampling, new transitions get the maximum priority so that each is replayed at least once, and a small constant is added to $|\\delta|$ so no priority is zero."
+      ],
+      "pitfalls": [
+        "Applying the weights to the sampling probabilities rather than to the loss. They multiply the per-sample loss, or its gradient.",
+        "Assuming every stored priority is up to date. Priorities are refreshed only for the transitions just replayed, so the others can be stale.",
+        "Saying $\\beta=1$ is best from the start. It makes the early updates small and slows learning, so it is annealed."
+      ],
+      "answer_length_hint": "Half a page; 5 minutes."
+    },
+    "links": [
+      {
+        "title": "Schaul et al., Prioritized experience replay",
+        "url": "https://arxiv.org/pdf/1511.05952",
+        "note": "Sections 3.3 and 3.4 give the sampling probabilities and the importance-sampling weights, with annealing of $\\beta$."
+      }
+    ]
+  },
+  {
+    "id": "rl-duelling-network-identifiability-mean-subtraction",
+    "topic": "Reinforcement learning",
+    "subtopic": "Deep Q-networks",
+    "question": "A duelling DQN has a value stream and an advantage stream. For one state, $V = 3$ and $A = (1, -1, 3)$ for three actions. Compute $Q$ using (a) $Q = V + A$, (b) $Q = V + A - \\frac{1}{|\\mathcal{A}|}\\sum_{a'}A(a')$ and (c) $Q = V + A - \\max_{a'}A(a')$. Why is (a) not identifiable, and what do (b) and (c) fix?",
+    "level": "Advanced",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand that $V$ and $A$ cannot be recovered from $Q$ alone unless the advantage is constrained.",
+      "key_idea": "In a duelling network, $Q(s,a) = V(s) + A(s,a) - \\text{(a baseline of } A)$. Without the baseline, adding any constant $c$ to $V$ and subtracting $c$ from every $A$ gives the same $Q$, so $V$ and $A$ are not identifiable. Subtracting the mean (or the max) of $A$ fixes this.",
+      "steps": [
+        "(a) $Q = 3 + (1,-1,3) = (4, 2, 6)$.",
+        "Show non-identifiability. $V' = 4$ and $A' = (0, -2, 2)$ also give $Q = (4,2,6)$, so the network could not tell the two decompositions apart, and the \"value\" stream need not learn a value.",
+        "(b) The mean of $A$ is $1$, so $Q = 3 + (0,-2,2) = (3, 1, 5)$. The mean of $Q$ over actions equals $V = 3$. So $V$ is exactly the average of $Q$, which makes it identifiable.",
+        "(c) The max of $A$ is $3$, so $Q = 3 + (-2,-4,0) = (1,-1,3)$. Now $V = \\max_a Q = 3$, the value of the best action, like the Bellman optimality relation $V^* = \\max_a Q^*$.",
+        "State the benefit. The shared $V(s)$ is updated by every sample from state $s$, whatever the action, so it learns faster in states where actions matter little. Only the advantage stream needs to learn action differences.",
+        "Say which is used in practice. The mean version is used in the original duelling DQN, since the max version makes $A$ change abruptly when the best action switches, which is less stable."
+      ],
+      "pitfalls": [
+        "Saying the network computes $V$ and $A$ as separate objectives. Only $Q$ is trained, and $V$, $A$ are intermediate quantities.",
+        "Subtracting the mean of $Q$ instead of the mean of $A$. Since the mean of $Q$ contains $V$, this would cancel $V$ and leave only the centred advantage.",
+        "Believing duelling changes the learning target. The Bellman target and loss are unchanged, only the architecture is."
+      ],
+      "answer_length_hint": "Half a page; 4–5 minutes."
+    },
+    "links": [
+      {
+        "title": "Wang et al., Dueling network architectures for deep reinforcement learning",
+        "url": "https://arxiv.org/pdf/1511.06581",
+        "note": "Section 3 explains the identifiability problem and the max and mean aggregators."
+      }
+    ]
+  },
+  {
+    "id": "rl-gae-telescoping-lambda-limits-bias-variance",
+    "topic": "Reinforcement learning",
+    "subtopic": "Actor–critic",
+    "question": "Show that generalised advantage estimation $\\hat A_t = \\sum_{l\\ge0}(\\gamma\\lambda)^l\\delta_{t+l}$, with $\\delta_t = r_{t+1} + \\gamma V(s_{t+1}) - V(s_t)$, equals $\\delta_t$ when $\\lambda = 0$ and the Monte Carlo advantage $G_t - V(s_t)$ when $\\lambda = 1$. How do these limits explain the bias–variance role of $\\lambda$? How do you check your claim on rewards $(1,0,2)$ and values $(3,2,1)$ with $\\gamma = 0.9$?",
+    "level": "Advanced",
+    "length": "Long",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can prove the two limits by telescoping and link them to low-bias versus low-variance advantage estimates.",
+      "key_idea": "At $\\lambda = 0$ only the $l = 0$ term survives, so $\\hat A_t = \\delta_t$ (one-step TD advantage). At $\\lambda = 1$ the sum of $\\gamma^l\\delta_{t+l}$ telescopes into $\\sum_l\\gamma^l r_{t+l+1} - V(s_t)$. The parameter $\\lambda$ interpolates between the two.",
+      "steps": [
+        "$\\lambda = 0$: every weight $(\\gamma\\lambda)^l = 0$ for $l>0$, so $\\hat A_t = \\delta_t = r_{t+1} + \\gamma V(s_{t+1}) - V(s_t)$.",
+        "$\\lambda = 1$: write $\\hat A_t = \\sum_l\\gamma^l\\left(r_{t+l+1} + \\gamma V(s_{t+l+1}) - V(s_{t+l})\\right)$ and split it into three sums: $\\sum_l\\gamma^l r_{t+l+1} + \\sum_l\\gamma^{l+1}V(s_{t+l+1}) - \\sum_l\\gamma^lV(s_{t+l})$.",
+        "The second sum is the third sum without its first term, so they cancel except for $-V(s_t)$ (the far-future term vanishes at an episode end or as $\\gamma^L\\to0$). Hence $\\hat A_t = G_t - V(s_t)$.",
+        "Numbers. The TD errors are $\\delta = (-0.2, -1.1, 1)$. With $\\lambda=0$ the advantages are exactly these. With $\\lambda = 1$ the recursion with factor $0.9$ gives $\\hat A = (-0.38, -0.2, 1)$. Check against $G_0 - V(s_0) = (1 + 0 + 0.81\\times 2) - 3 = -0.38$ and $G_1 - V(s_1) = 1.8 - 2 = -0.2$. They match.",
+        "Interpret bias. $\\delta_t$ uses the learned $V(s_{t+1})$, so it is biased when the critic is wrong. $G_t - V(s_t)$ uses only observed rewards, so it is unbiased for any critic.",
+        "Interpret variance. $\\delta_t$ contains one random reward and one random next state, so its variance is low. $G_t$ sums many random rewards and many random transitions, so its variance is high and grows with the horizon.",
+        "Conclude: $\\lambda$ is a dial. In practice $\\lambda\\approx 0.9$ to $0.97$ with $\\gamma\\approx0.99$ works well. Equivalently, GAE is an exponentially weighted average of the $k$-step advantage estimators with weights $(1-\\lambda)\\lambda^{k-1}$."
+      ],
+      "pitfalls": [
+        "Treating $\\gamma$ and $\\lambda$ as the same dial. $\\gamma$ changes the objective itself (how far ahead we care), while $\\lambda$ changes only the estimator's bias–variance balance for the same $\\gamma$.",
+        "Saying $\\lambda = 1$ has no bias in practice. It is unbiased for the discounted objective, but its variance can make it unusable.",
+        "Forgetting the terminal condition. If the last state is non-terminal (truncation), the bootstrapped value must be kept, not set to $0$."
+      ],
+      "answer_length_hint": "A page; 7–8 minutes."
+    },
+    "links": [
+      {
+        "title": "Schulman et al., High-dimensional continuous control using generalized advantage estimation",
+        "url": "https://arxiv.org/pdf/1506.02438",
+        "note": "Section 3 derives the $\\lambda = 0$ and $\\lambda = 1$ limits and the bias–variance trade-off."
+      }
+    ]
+  },
+  {
+    "id": "rl-reward-model-bradley-terry-loss-and-gradient",
+    "topic": "Reinforcement learning",
+    "subtopic": "RLHF",
+    "question": "In RLHF, a reward model gives scores $r_c = 2.0$ to the human-preferred answer and $r_r = 0.5$ to the rejected one. Under the Bradley–Terry model, $P(\\text{chosen preferred}) = \\sigma(r_c - r_r)$. Compute this probability, the loss $-\\log\\sigma(r_c - r_r)$, and the gradients with respect to $r_c$ and $r_r$. What happens when the scores are the other way round, and why does the loss depend only on the difference?",
+    "level": "Advanced",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can derive the pairwise preference loss used to train reward models and interpret its gradient.",
+      "key_idea": "The reward model is trained with $\\mathcal{L} = -\\log\\sigma(r_c - r_r)$. Its gradient with respect to $r_c$ is $-(1 - \\sigma(r_c - r_r))$, so a wrongly ordered pair gets a large push and a correctly ordered pair gets a small one.",
+      "steps": [
+        "The model says $P(\\text{chosen preferred}) = \\sigma(r_c - r_r) = \\dfrac{e^{r_c}}{e^{r_c} + e^{r_r}}$. Maximising its log-likelihood over human comparisons gives the loss.",
+        "With $r_c - r_r = 1.5$: $\\sigma(1.5) = 1/(1 + e^{-1.5}) = 0.8176$.",
+        "Loss: $-\\log 0.8176 = 0.2014$.",
+        "Gradients. Using $\\dfrac{d}{dx}\\left[-\\log\\sigma(x)\\right] = -(1-\\sigma(x))$, with $x = r_c - r_r$: $\\partial\\mathcal{L}/\\partial r_c = -(1 - 0.8176) = -0.1824$ and $\\partial\\mathcal{L}/\\partial r_r = +0.1824$. Gradient descent raises $r_c$ and lowers $r_r$ by equal amounts.",
+        "Reverse the scores ($r_c = 0.5$, $r_r = 2.0$): $x = -1.5$, $\\sigma(-1.5) = 0.1824$, the loss is $-\\log 0.1824 = 1.7014$, and the gradient magnitude is $1 - 0.1824 = 0.8176$. A wrong ranking costs more and pushes harder.",
+        "The loss depends only on $r_c - r_r$ because adding a constant to every score leaves $\\sigma(r_c - r_r)$ unchanged. So the reward is defined only up to a shift, and its absolute level means nothing.",
+        "Link to Stage 3. The RL stage uses $r_\\phi(x,y)$ as the reward, so the shift is harmless, but the scale and the quality of the ranking matter, and the KL penalty is needed to stop over-optimisation of an imperfect reward model."
+      ],
+      "pitfalls": [
+        "Treating the reward model as a classifier of absolute \"good\" or \"bad\". It only ranks, through differences.",
+        "Forgetting the sigmoid, and using $r_c - r_r$ directly in the loss. That is unbounded and has no probabilistic meaning.",
+        "Giving the gradient of the wrong sign. The loss falls when $r_c$ increases, so $\\partial\\mathcal{L}/\\partial r_c < 0$."
+      ],
+      "answer_length_hint": "Half a page; 5 minutes."
+    },
+    "links": [
+      {
+        "title": "Christiano et al., Deep reinforcement learning from human preferences",
+        "url": "https://arxiv.org/pdf/1706.03741",
+        "note": "Section 2.2.3 states the Bradley–Terry preference model and the cross-entropy loss for the reward model."
+      }
+    ]
+  },
+  {
+    "id": "rl-optimal-baseline-minimum-variance-softmax-example",
+    "topic": "Reinforcement learning",
+    "subtopic": "Policy gradients",
+    "question": "For the policy-gradient estimate $\\hat g = (R - b)\\,\\nabla_\\theta\\log\\pi_\\theta(a)$, derive the constant baseline $b^*$ that minimises variance. Then take a one-state problem with $\\pi(a_1) = \\sigma(\\theta) = 0.8$, $\\pi(a_2) = 0.2$, rewards $R(a_1) = 1$ and $R(a_2) = 0$. Compute $b^*$ and the variance for $b = 0$, $b^*$ and $b = \\mathbb{E}[R]$. Is the average reward the best baseline?",
+    "level": "Expert",
+    "length": "Long",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can minimise the variance of the policy-gradient estimator over a baseline and see that the optimum is weighted by the squared score, not the plain mean reward.",
+      "key_idea": "The mean of $\\hat g$ does not depend on $b$, so minimising variance means minimising $\\mathbb{E}\\|\\hat g\\|^2$. This gives $b^* = \\dfrac{\\mathbb{E}\\left[\\|s\\|^2R\\right]}{\\mathbb{E}\\left[\\|s\\|^2\\right]}$ with the score $s = \\nabla\\log\\pi(a)$, a reward average weighted by the squared score norm.",
+      "steps": [
+        "Because $\\mathbb{E}[(R-b)s] = \\mathbb{E}[Rs] - b\\,\\mathbb{E}[s] = \\mathbb{E}[Rs]$ (the score has zero mean), the mean of $\\hat g$ is $\\nabla J$ for every $b$. Variance is $\\mathbb{E}\\|\\hat g\\|^2 - \\|\\nabla J\\|^2$.",
+        "Minimise $f(b) = \\mathbb{E}\\left[(R-b)^2\\|s\\|^2\\right]$. Differentiate: $f'(b) = -2\\,\\mathbb{E}\\left[(R-b)\\|s\\|^2\\right] = 0$, and this is convex in $b$, so $b^* = \\mathbb{E}\\left[\\|s\\|^2R\\right]/\\mathbb{E}\\left[\\|s\\|^2\\right]$.",
+        "The example. For $\\pi(a_1) = \\sigma(\\theta)$ the scores are $s(a_1) = 1 - \\sigma = 0.2$ and $s(a_2) = -\\sigma = -0.8$. The true gradient is $\\mathbb{E}[Rs] = 0.8\\times 1\\times 0.2 = 0.16 = \\sigma(1-\\sigma)$.",
+        "Compute $\\mathbb{E}[s^2] = 0.8\\times 0.04 + 0.2\\times 0.64 = 0.16$ and $\\mathbb{E}[s^2R] = 0.8\\times 0.04\\times 1 = 0.032$. So $b^* = 0.032/0.16 = 0.2$.",
+        "Variances $\\mathbb{E}\\left[(R-b)^2s^2\\right] - 0.16^2$. For $b = 0$: $0.8\\times 0.04 - 0.0256 = 0.0064$. For $b = 0.8 = \\mathbb{E}[R]$: $0.8\\times 0.04\\times 0.04 + 0.2\\times 0.64\\times 0.64 - 0.0256 = 0.0832 - 0.0256 = 0.0576$. For $b^* = 0.2$: $0.8\\times 0.64\\times 0.04 + 0.2\\times 0.04\\times 0.64 - 0.0256 = 0.0256 - 0.0256 = 0$.",
+        "Interpret. At $b^* = 0.2$ every sample gives $(R-b)s = 0.8\\times0.2 = 0.16$ for $a_1$ and $(-0.2)(-0.8) = 0.16$ for $a_2$, the exact gradient. The average reward $0.8$ gives the largest variance of the three.",
+        "Conclude. The average reward (or a state-value baseline $V(s)$) is a good, convenient choice, but it is not the variance minimiser. The optimum weights reward by $\\|s\\|^2$, so rare actions with big score norms count more. Zero variance here is special: one parameter and two actions."
+      ],
+      "pitfalls": [
+        "Saying $b = \\mathbb{E}[R]$ is optimal. It is optimal only if $\\|s\\|^2$ is independent of $R$.",
+        "Allowing $b$ to depend on the sampled action. That changes the mean and introduces bias, unless the correction term is added back.",
+        "Expecting one scalar baseline to be optimal for every component of a vector $\\theta$. The formula with $\\|s\\|^2$ minimises the total variance summed over components."
+      ],
+      "answer_length_hint": "A page; 8–10 minutes."
+    },
+    "links": [
+      {
+        "title": "Greensmith, Bartlett and Baxter, Variance reduction techniques for gradient estimates in reinforcement learning",
+        "url": "https://jmlr.org/papers/volume5/greensmith04a/greensmith04a.pdf",
+        "note": "The analysis of the optimal baseline derives the variance-minimising constant baseline and shows why the average reward is not optimal."
+      }
+    ]
+  },
+  {
+    "id": "rl-kl-regularised-reward-maximisation-closed-form-solution",
+    "topic": "Reinforcement learning",
+    "subtopic": "RLHF",
+    "question": "Show that the policy maximising $\\mathbb{E}_{y\\sim\\pi}[r(y)] - \\beta\\,\\mathrm{KL}(\\pi\\,\\|\\,\\pi_{\\text{ref}})$ is $\\pi^*(y) = \\pi_{\\text{ref}}(y)\\,e^{r(y)/\\beta}/Z$ with $Z = \\sum_y\\pi_{\\text{ref}}(y)e^{r(y)/\\beta}$. For $\\pi_{\\text{ref}} = (0.5, 0.5)$, $r = (1, 0)$, find $\\pi^*$ and the optimal objective value for $\\beta = 1$, and $\\pi^*$ for $\\beta = 0.5$. What happens as $\\beta\\to0$ and $\\beta\\to\\infty$, and how does this lead to direct preference optimisation (DPO)?",
+    "level": "Expert",
+    "length": "Long",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can solve the KL-regularised objective exactly, using Gibbs' inequality, and interpret the Boltzmann-form solution.",
+      "key_idea": "The objective equals $\\beta\\log Z - \\beta\\,\\mathrm{KL}(\\pi\\,\\|\\,\\pi^*)$. Since $\\mathrm{KL}\\ge0$ with equality only when $\\pi = \\pi^*$, the maximiser is $\\pi^* \\propto \\pi_{\\text{ref}}\\,e^{r/\\beta}$.",
+      "steps": [
+        "Expand: $\\mathbb{E}_\\pi[r] - \\beta\\sum_y\\pi(y)\\log\\dfrac{\\pi(y)}{\\pi_{\\text{ref}}(y)} = \\beta\\sum_y\\pi(y)\\log\\dfrac{\\pi_{\\text{ref}}(y)\\,e^{r(y)/\\beta}}{\\pi(y)}$.",
+        "Define $\\pi^*(y) = \\pi_{\\text{ref}}(y)e^{r(y)/\\beta}/Z$, so that $\\pi_{\\text{ref}}e^{r/\\beta} = Z\\pi^*$. The objective becomes $\\beta\\sum_y\\pi\\log\\dfrac{Z\\pi^*}{\\pi} = \\beta\\log Z - \\beta\\,\\mathrm{KL}(\\pi\\,\\|\\,\\pi^*)$.",
+        "The first term does not depend on $\\pi$ and the second is $\\le 0$ with equality iff $\\pi = \\pi^*$. So $\\pi^*$ is the unique maximiser and the optimal value is $\\beta\\log Z$.",
+        "Numbers, $\\beta=1$: $Z = 0.5e + 0.5 = 1.859$. $\\pi^* = (0.5e/1.859,\\ 0.5/1.859) = (0.731,\\ 0.269)$. The optimal value is $\\log Z = 0.620$. Check: $\\mathbb{E}[r] = 0.731$ and $\\mathrm{KL}(\\pi^*\\|\\pi_{\\text{ref}}) = 0.731\\ln(1.462) + 0.269\\ln(0.538) = 0.278 - 0.167 = 0.111$, so $0.731 - 0.111 = 0.620$.",
+        "With $\\beta = 0.5$: $Z = 0.5e^{2} + 0.5$, so $\\pi^*(y_1) = e^2/(e^2+1) = 0.881$. A smaller $\\beta$ means a weaker pull towards $\\pi_{\\text{ref}}$ and a sharper policy.",
+        "Limits. As $\\beta\\to0$, $\\pi^*$ puts all its mass on $\\arg\\max r$ (pure reward maximisation). As $\\beta\\to\\infty$, $\\pi^*\\to\\pi_{\\text{ref}}$.",
+        "Link to DPO. Rearranging gives $r(y) = \\beta\\log\\dfrac{\\pi^*(y)}{\\pi_{\\text{ref}}(y)} + \\beta\\log Z$. The $\\log Z$ term cancels in the Bradley–Terry difference $r_c - r_r$, so a reward model can be replaced by the log-ratio of the policy and $\\pi_{\\text{ref}}$, and the policy can be trained directly on preference pairs."
+      ],
+      "pitfalls": [
+        "Treating $\\pi^*$ as a distribution over a few answers only. In a language model $y$ is a whole sequence, and $Z$ is intractable, which is why PPO is used rather than the closed form.",
+        "Using $\\mathrm{KL}(\\pi_{\\text{ref}}\\|\\pi)$ rather than $\\mathrm{KL}(\\pi\\|\\pi_{\\text{ref}})$. The direction matters, and the Boltzmann solution needs $\\mathrm{KL}(\\pi\\|\\pi_{\\text{ref}})$.",
+        "Forgetting that $\\pi^*$ is the optimum of the regularised objective, not of the reward alone."
+      ],
+      "answer_length_hint": "A page; 8–10 minutes."
+    },
+    "links": [
+      {
+        "title": "Rafailov et al., Direct preference optimization",
+        "url": "https://arxiv.org/pdf/2305.18290",
+        "note": "Appendix A.1 derives the optimum of the KL-constrained objective, and Section 4 turns it into the DPO loss."
+      }
+    ]
+  },
+  {
+    "id": "rl-performance-difference-lemma-proof",
+    "topic": "Reinforcement learning",
+    "subtopic": "Policy gradients",
+    "question": "Prove the performance difference lemma: for two policies $\\pi$ and $\\pi'$ with $J(\\pi) = \\mathbb{E}_{s_0}[V^\\pi(s_0)]$, $J(\\pi') - J(\\pi) = \\dfrac{1}{1-\\gamma}\\,\\mathbb{E}_{s\\sim d^{\\pi'},\\,a\\sim\\pi'}\\left[A^\\pi(s,a)\\right]$, where $d^{\\pi'}(s) = (1-\\gamma)\\sum_{t\\ge0}\\gamma^t P(s_t = s\\mid\\pi')$. What does it imply for policy improvement and for TRPO?",
+    "level": "Expert",
+    "length": "Long",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can prove the lemma with a telescoping argument and explain why it underlies policy improvement and trust-region methods.",
+      "key_idea": "Along a trajectory generated by $\\pi'$, the advantage of $\\pi$, $A^\\pi(s_t,a_t) = r_{t+1} + \\gamma V^\\pi(s_{t+1}) - V^\\pi(s_t)$ in expectation, has discounted sum that telescopes to $\\left(\\sum_t\\gamma^t r_{t+1}\\right) - V^\\pi(s_0)$. Taking expectations gives $J(\\pi') - J(\\pi)$.",
+      "steps": [
+        "Recall $A^\\pi(s,a) = Q^\\pi(s,a) - V^\\pi(s)$ and $Q^\\pi(s,a) = \\mathbb{E}\\left[r + \\gamma V^\\pi(s')\\mid s,a\\right]$. So for any transition, $\\mathbb{E}_{s'}\\left[r + \\gamma V^\\pi(s') - V^\\pi(s)\\right] = A^\\pi(s,a)$.",
+        "Take a trajectory from $\\pi'$ and consider $\\mathbb{E}_{\\tau\\sim\\pi'}\\left[\\sum_t\\gamma^tA^\\pi(s_t,a_t)\\right] = \\mathbb{E}_{\\tau\\sim\\pi'}\\left[\\sum_t\\gamma^t\\left(r_{t+1} + \\gamma V^\\pi(s_{t+1}) - V^\\pi(s_t)\\right)\\right]$.",
+        "Telescope. $\\sum_t\\gamma^t\\left(\\gamma V^\\pi(s_{t+1}) - V^\\pi(s_t)\\right) = -V^\\pi(s_0) + \\lim_{T\\to\\infty}\\gamma^TV^\\pi(s_T) = -V^\\pi(s_0)$, since $V^\\pi$ is bounded.",
+        "Hence $\\mathbb{E}_{\\tau\\sim\\pi'}\\left[\\sum_t\\gamma^tA^\\pi(s_t,a_t)\\right] = \\mathbb{E}_{\\pi'}\\left[\\sum_t\\gamma^tr_{t+1}\\right] - \\mathbb{E}_{s_0}\\left[V^\\pi(s_0)\\right] = J(\\pi') - J(\\pi)$. Both policies must start from the same initial-state distribution, so that the $s_0$ term is the same for $\\pi$ and $\\pi'$.",
+        "Rewrite the left side with the discounted state distribution. $\\sum_t\\gamma^t\\,\\mathbb{E}\\left[A^\\pi(s_t,a_t)\\right] = \\dfrac{1}{1-\\gamma}\\,\\mathbb{E}_{s\\sim d^{\\pi'},a\\sim\\pi'}\\left[A^\\pi(s,a)\\right]$, since $d^{\\pi'}$ includes the normalising factor $(1-\\gamma)$.",
+        "Policy improvement. If $\\mathbb{E}_{a\\sim\\pi'}[A^\\pi(s,a)]\\ge0$ for every state, then $J(\\pi')\\ge J(\\pi)$. The greedy policy with respect to $Q^\\pi$ satisfies this, which proves the policy improvement theorem.",
+        "TRPO. The expectation is over states from $d^{\\pi'}$, which we cannot sample before we have $\\pi'$. TRPO replaces $d^{\\pi'}$ by $d^\\pi$ in the surrogate, and bounds the resulting error by a function of $\\max_s\\mathrm{KL}(\\pi\\|\\pi')$, which is why the step is constrained."
+      ],
+      "pitfalls": [
+        "Using $d^\\pi$ in the exact identity. The exact statement uses the state distribution of the new policy $\\pi'$.",
+        "Forgetting the factor $\\frac{1}{1-\\gamma}$, which comes from normalising the discounted sum into a distribution.",
+        "Dropping the condition that $V^\\pi$ is bounded. Without it, the limit term $\\gamma^TV^\\pi(s_T)$ need not vanish."
+      ],
+      "answer_length_hint": "A page; 8–10 minutes."
+    },
+    "links": [
+      {
+        "title": "Nan Jiang, MDP preliminaries (CS 542 lecture notes)",
+        "url": "https://nanjiang.cs.illinois.edu/files/cs542f22/note1.pdf",
+        "note": "States and proves the performance difference lemma and uses it to prove policy improvement."
+      }
+    ]
+  },
+  {
+    "id": "rl-linear-td-fixed-point-projected-bellman-two-state-example",
+    "topic": "Reinforcement learning",
+    "subtopic": "Function approximation",
+    "question": "For on-policy linear TD(0) with features $\\phi$, show that the expected update is $\\alpha(b - Aw)$ and that the fixed point is $w_{TD} = A^{-1}b$, where $A = \\mathbb{E}\\left[\\phi(\\phi - \\gamma\\phi')^\\top\\right]$ and $b = \\mathbb{E}[r\\phi]$. For the Markov reward process with $P = \\begin{pmatrix}0&1\\\\0.5&0.5\\end{pmatrix}$, $R = (0,1)$, $\\gamma = 0.5$ and a single feature $\\phi = (1, 0)$, what is $w_{TD}$, and how does it compare with the best least-squares fit of the true values $V = (0.8, 1.6)$ under the stationary distribution?",
+    "level": "Expert",
+    "length": "Long",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can derive the TD fixed point, interpret it as a projected Bellman equation, and see that it differs from the best approximation of $V^\\pi$.",
+      "key_idea": "The TD(0) fixed point solves $\\mathbb{E}\\left[\\delta\\,\\phi\\right] = 0$, i.e. $w = A^{-1}b$. It is the fixed point of the projected Bellman operator, $\\Phi w = \\Pi\\,T^\\pi(\\Phi w)$. It is generally not the projection $\\Pi V^\\pi$ of the true values, although its error is within a factor $1/\\sqrt{1-\\gamma^2}$ of the best one.",
+      "steps": [
+        "The update is $w \\leftarrow w + \\alpha\\,\\delta\\,\\phi$ with $\\delta = r + \\gamma w^\\top\\phi' - w^\\top\\phi$. Taking the expectation over the stationary distribution gives $\\mathbb{E}[\\delta\\phi] = b - Aw$ with $b = \\mathbb{E}[r\\phi]$ and $A = \\mathbb{E}\\left[\\phi(\\phi - \\gamma\\phi')^\\top\\right]$.",
+        "Set the mean update to zero: $Aw = b$, so $w_{TD} = A^{-1}b$. In matrix form $A = \\Phi^\\top D(I - \\gamma P)\\Phi$ and $b = \\Phi^\\top D R$, where $D = \\mathrm{diag}(d)$ and $d$ is the stationary distribution.",
+        "Stationary distribution of $P$: $d_1 = 0.5\\,d_2$ and $d_1 + d_2 = 1$, so $d = (1/3,\\ 2/3)$.",
+        "With $\\phi = (1, 0)$, only state 1 has a non-zero feature. $A = d_1\\times\\phi_1\\left(\\phi_1 - \\gamma\\,\\mathbb{E}[\\phi'\\mid s_1]\\right) = \\tfrac13\\times 1\\times(1 - 0.5\\times 0) = \\tfrac13$, because state 1 moves to state 2, whose feature is $0$. And $b = d_1\\phi_1R_1 = \\tfrac13\\times 1\\times 0 = 0$.",
+        "So $w_{TD} = b/A = 0$ and $\\hat V = (0, 0)$. This is self-consistent. The model can say nothing about state 2, so it predicts $\\hat V(s_2) = 0$, and then $\\hat V(s_1) = 0 + \\gamma\\hat V(s_2) = 0$.",
+        "Best least-squares fit: minimise $d_1(w - 0.8)^2 + d_2(0 - 1.6)^2$, which gives $w = 0.8$ ($\\hat V = (0.8, 0)$). The weighted errors are $\\|\\hat V_{TD} - V\\|_D = \\sqrt{\\tfrac13(0.64) + \\tfrac23(2.56)} = 1.386$ for TD, and $1.306$ for the best fit.",
+        "Check the bound $\\|\\hat V_{TD} - V\\|_D \\le \\dfrac{1}{\\sqrt{1-\\gamma^2}}\\min_w\\|\\Phi w - V\\|_D = 1.155\\times 1.306 = 1.508$. Since $1.386 \\le 1.508$, it holds.",
+        "Convergence needs $A$ to be positive definite. On-policy, $\\|Pv\\|_D \\le \\|v\\|_D$, so $x^\\top D(I - \\gamma P)x \\ge (1-\\gamma)\\|x\\|_D^2 > 0$. Off-policy, $d$ is not stationary for $P$ and this can fail, which is the source of the deadly triad."
+      ],
+      "pitfalls": [
+        "Assuming TD converges to the least-squares fit of $V^\\pi$. That is the aim of Monte Carlo with linear approximation, not of TD.",
+        "Using a distribution other than the stationary distribution of the policy in $A$ and $b$. The result then changes and convergence may be lost.",
+        "Forgetting that $A$ is not symmetric in general, so the update is not the gradient of any quadratic loss."
+      ],
+      "answer_length_hint": "A page or more; 10 minutes."
+    },
+    "links": [
+      {
+        "title": "Sutton and Barto, Reinforcement learning: an introduction (2nd edition)",
+        "url": "http://incompleteideas.net/book/RLbook2020.pdf",
+        "note": "Section 9.4, Linear methods (page 204), derives $A$, $b$ and the TD fixed point $w_{TD} = A^{-1}b$ and its error bound."
+      },
+      {
+        "title": "Tsitsiklis and Van Roy, An analysis of temporal-difference learning with function approximation",
+        "url": "https://web.mit.edu/jnt/www/Papers/J063-97-bvr-td.pdf",
+        "note": "The original convergence proof and the $1/\\sqrt{1-\\gamma^2}$ error bound for the TD limit."
+      },
+      {
+        "title": "NPTEL: Reinforcement Learning (IIT Madras, Prof. Balaraman Ravindran)",
+        "url": "https://nptel.ac.in/courses/106106143",
+        "note": "Week 8, LSTD and LSTDQ, which cover the linear TD fixed point."
+      }
+    ]
+  },
+  {
+    "id": "rl-policy-improvement-theorem-proof",
+    "topic": "Reinforcement learning",
+    "subtopic": "Dynamic programming",
+    "question": "State and prove the policy improvement theorem. If $q_\\pi(s,\\pi'(s))\\ge v_\\pi(s)$ for every state $s$, why does it follow that $v_{\\pi'}(s)\\ge v_\\pi(s)$ for every $s$? How does this justify greedy policy improvement in policy iteration?",
+    "level": "Advanced",
+    "length": "Long",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can prove, by repeatedly unrolling one step of lookahead, that acting greedily with respect to a value function never makes a policy worse.",
+      "key_idea": "Replace the first action by $\\pi'$ and keep following $\\pi$: this is no worse. Repeat the replacement at every later step. The chain $v_\\pi(s)\\le q_\\pi(s,\\pi'(s))\\le\\dots\\le v_{\\pi'}(s)$ closes the proof.",
+      "steps": [
+        "Take a deterministic $\\pi'$ with $q_\\pi(s,\\pi'(s))\\ge v_\\pi(s)$ for all $s$. Recall $q_\\pi(s,a)=\\mathbb E[R_{t+1}+\\gamma v_\\pi(S_{t+1})\\mid S_t=s,A_t=a]$.",
+        "Start from $v_\\pi(s)\\le q_\\pi(s,\\pi'(s))=\\mathbb E_{\\pi'}[R_{t+1}+\\gamma v_\\pi(S_{t+1})\\mid S_t=s]$. Here the first action comes from $\\pi'$ and the future value is still that of $\\pi$.",
+        "Apply the assumption again inside the expectation: $v_\\pi(S_{t+1})\\le q_\\pi(S_{t+1},\\pi'(S_{t+1}))=\\mathbb E_{\\pi'}[R_{t+2}+\\gamma v_\\pi(S_{t+2})\\mid S_{t+1}]$. So $v_\\pi(s)\\le\\mathbb E_{\\pi'}[R_{t+1}+\\gamma R_{t+2}+\\gamma^2v_\\pi(S_{t+2})\\mid S_t=s]$.",
+        "Repeat this $n$ times to get $v_\\pi(s)\\le\\mathbb E_{\\pi'}[R_{t+1}+\\gamma R_{t+2}+\\dots+\\gamma^{n-1}R_{t+n}+\\gamma^nv_\\pi(S_{t+n})\\mid S_t=s]$.",
+        "Let $n\\to\\infty$. With bounded rewards and $\\gamma<1$, the term $\\gamma^nv_\\pi(S_{t+n})\\to0$, and the sum becomes the full discounted return under $\\pi'$. So $v_\\pi(s)\\le v_{\\pi'}(s)$ for all $s$.",
+        "Apply this to policy iteration. The greedy policy $\\pi'(s)=\\arg\\max_aq_\\pi(s,a)$ satisfies $q_\\pi(s,\\pi'(s))=\\max_aq_\\pi(s,a)\\ge q_\\pi(s,\\pi(s))=v_\\pi(s)$, so the condition holds and $\\pi'$ is at least as good as $\\pi$.",
+        "If $\\pi'$ is not strictly better in any state, then $v_\\pi(s)=\\max_aq_\\pi(s,a)$ for all $s$. That is the Bellman optimality equation, so $\\pi$ is optimal. With finitely many deterministic policies, the loop stops at the optimum after finitely many rounds."
+      ],
+      "pitfalls": [
+        "Assuming $v_{\\pi'}\\ge v_\\pi$ directly from greedy choice at one step. The unrolling is what extends it to all later steps.",
+        "Mixing up $q_\\pi(s,\\pi'(s))$, which uses $v_\\pi$ after the first step, with $v_{\\pi'}(s)$, which uses $\\pi'$ throughout.",
+        "Dropping the limit argument. The remainder $\\gamma^nv_\\pi$ vanishes only with $\\gamma<1$ (or episodes that end) and bounded rewards.",
+        "Claiming greedy improvement needs the model. It only needs $q_\\pi$, which can come from the model or from data."
+      ],
+      "answer_length_hint": "One page; 6–8 minutes."
+    },
+    "links": [
+      {
+        "title": "Sutton and Barto, Reinforcement Learning (free PDF)",
+        "url": "http://incompleteideas.net/book/RLbook2020.pdf",
+        "note": "Section 4.2 on policy improvement: the theorem and its unrolling proof, then greedy improvement."
+      },
+      {
+        "title": "NPTEL: Reinforcement Learning (IIT Madras, Prof. Balaraman Ravindran)",
+        "url": "https://nptel.ac.in/courses/106106143",
+        "note": "Week 5, Policy Iteration, which covers the policy-improvement step and its guarantee."
+      },
+      {
+        "title": "MIT OCW: 6.231 Dynamic Programming and Stochastic Control",
+        "url": "https://ocw.mit.edu/courses/6-231-dynamic-programming-and-stochastic-control-fall-2015/resources/mit6_231f15_lec15/",
+        "note": "Lecture 15, Review of Basic Theory of Discounted Problems, which covers the monotonicity and contraction properties behind policy improvement."
+      }
+    ]
+  },
+  {
+    "id": "rl-potential-based-reward-shaping-policy-invariance",
+    "topic": "Reinforcement learning",
+    "subtopic": "Reward shaping",
+    "question": "A shaped reward is $r'(s,a,s')=r(s,a,s')+\\gamma\\Phi(s')-\\Phi(s)$ for some potential function $\\Phi$. Prove that the optimal policy does not change. If $\\gamma=0.9$, $\\Phi(s)=10$ and $\\Phi(s')=20$, what bonus does the agent get on the move $s\\to s'$, and what does the bonus sum to along a whole episode?",
+    "level": "Advanced",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can show that potential-based shaping only shifts optimal action values by a state-dependent constant, so it speeds up learning without changing what is optimal.",
+      "key_idea": "If $Q^*$ is optimal for $r$, then $Q^*(s,a)-\\Phi(s)$ satisfies the Bellman optimality equation for $r'$. The subtracted term depends on $s$ only, so the maximising action in each state is unchanged.",
+      "steps": [
+        "Write the Bellman optimality equation for the original reward: $Q^*(s,a)=\\sum_{s'}P(s'|s,a)\\big[r+\\gamma\\max_{a'}Q^*(s',a')\\big]$.",
+        "Subtract $\\Phi(s)$ from both sides and add and subtract $\\gamma\\Phi(s')$ inside the bracket: $Q^*(s,a)-\\Phi(s)=\\sum_{s'}P(s'|s,a)\\big[r+\\gamma\\Phi(s')-\\Phi(s)+\\gamma\\max_{a'}(Q^*(s',a')-\\Phi(s'))\\big]$. This uses $\\sum_{s'}P=1$.",
+        "Recognise $r+\\gamma\\Phi(s')-\\Phi(s)=r'$ and define $\\hat Q(s,a)=Q^*(s,a)-\\Phi(s)$. The line becomes $\\hat Q(s,a)=\\sum_{s'}P(s'|s,a)[r'+\\gamma\\max_{a'}\\hat Q(s',a')]$, which is the optimality equation for $r'$.",
+        "The solution of that equation is unique (the Bellman operator is a contraction), so $Q'^*(s,a)=Q^*(s,a)-\\Phi(s)$.",
+        "For a fixed state $s$, $\\arg\\max_aQ'^*(s,a)=\\arg\\max_a\\big(Q^*(s,a)-\\Phi(s)\\big)=\\arg\\max_aQ^*(s,a)$, since $\\Phi(s)$ is the same for all actions. The optimal policy is unchanged.",
+        "Numbers. The bonus for $s\\to s'$ is $0.9\\times20-10=8$. Over an episode $s_0,\\dots,s_T$ the shaping terms telescope: $\\sum_{t=0}^{T-1}\\gamma^t[\\gamma\\Phi(s_{t+1})-\\Phi(s_t)]=\\gamma^T\\Phi(s_T)-\\Phi(s_0)$. If the final state has $\\Phi=0$, the total discounted bonus is $-\\Phi(s_0)$, a constant that depends only on the start state."
+      ],
+      "pitfalls": [
+        "Using $\\Phi(s')-\\Phi(s)$ without the $\\gamma$ in a discounted problem. That form is not policy-invariant when $\\gamma<1$.",
+        "Making the bonus depend on the action, so it depends on the action taken. Arbitrary action-dependent bonuses can change the optimal policy.",
+        "Forgetting that the potential of the terminal state should be 0 in episodic tasks. Otherwise the leftover term $\\gamma^T\\Phi(s_T)$ can differ across policies.",
+        "Thinking shaping changes the values only slightly. Values move by $-\\Phi(s)$, which can be large, but the ranking of actions does not move."
+      ],
+      "answer_length_hint": "Half a page; 4–5 minutes."
+    },
+    "links": [
+      {
+        "title": "Ng, Harada and Russell (1999), Policy invariance under reward transformations",
+        "url": "https://people.eecs.berkeley.edu/~pabbeel/cs287-fa09/readings/NgHaradaRussell-shaping-ICML1999.pdf",
+        "note": "The original paper: the potential-based shaping theorem and its proof."
+      }
+    ]
+  }
+]

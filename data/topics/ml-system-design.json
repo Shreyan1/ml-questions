@@ -1,0 +1,1346 @@
+[
+  {
+    "id": "production-ml-system-components",
+    "topic": "ML system design",
+    "subtopic": "Framework",
+    "question": "What are the main parts of a machine learning system in production, and how do they connect in a loop?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you see a production ML (machine learning) system as a full lifecycle rather than just a model trained in a notebook.",
+      "key_idea": "Training a model is only one box in the diagram. Data pipelines feed training, a model registry versions approved models, a serving service answers user requests, monitoring watches health, and new production data feeds back into the next training run.",
+      "steps": [
+        "Start with data collection and pipelines: raw events and labels are gathered, cleaned and turned into features. Doing this reliably ensures the model sees consistent inputs.",
+        "Move to training and evaluation: a training job fits the model on historical data and checks its metrics on a held-out validation set. Only models that beat the current benchmark should move forward.",
+        "Explain the model registry: approved models are saved with their version number, code, hyperparameters and evaluation scores. This makes deployments repeatable and rollbacks easy if something breaks.",
+        "Describe serving: a prediction service loads the registered model and answers live requests via an API (application programming interface) or runs scheduled batch jobs. This is where users actually experience the model.",
+        "Cover monitoring and the feedback loop: logging and dashboards track latency, error rates, input shifts and real user outcomes, and those new labelled examples flow back into the data pipeline to retrain the model. Harder questions build on these boxes to examine training–serving skew, data drift and canary rollouts."
+      ],
+      "pitfalls": [
+        "Drawing only 'data -> train -> predict' and leaving out monitoring and the feedback loop, because real-world data changes over time.",
+        "Skipping the model registry and overwriting model files by hand, which makes it hard to roll back a bad release.",
+        "Using different feature code in training and serving, which silently degrades live accuracy."
+      ],
+      "answer_length_hint": "About 2 minutes; six boxes in order with one sentence each."
+    },
+    "links": [
+      {
+        "title": "Google Machine Learning Crash Course: Production ML systems",
+        "url": "https://developers.google.com/machine-learning/crash-course/production-ml-systems?hl=en",
+        "note": "Gives a clear overview of the end-to-end production ML lifecycle beyond model training."
+      },
+      {
+        "title": "Google Cloud Architecture Center: MLOps continuous delivery and automation pipelines",
+        "url": "https://docs.cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning",
+        "note": "'MLOps level 1: ML pipeline automation' shows the full box-and-arrow loop from data, training and model registry to serving and monitoring."
+      }
+    ]
+  },
+  {
+    "id": "ml-system-design-answer-framework",
+    "topic": "ML system design",
+    "subtopic": "Framework",
+    "question": "How should you structure an answer to a machine learning system design question, and how should you pace it in a 45-minute interview?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can turn an open-ended ML (machine learning) product problem into an ordered engineering plan instead of jumping straight into model details.",
+      "key_idea": "Work top-down in six plain stages: clarify the goal and scale, define the prediction task and success checks, plan data and inputs, start with a simple model before improving it, plan how predictions are served, and check live performance after launch. State assumptions out loud and spend most of the 45 minutes where the interviewer asks follow-ups.",
+      "steps": [
+        "Clarify the goal, users and scale (about 5 minutes): ask what the user should see, whether predictions can be prepared ahead of time or must happen live, and roughly how many users and requests the system serves.",
+        "Frame the prediction task and success checks (about 5 minutes): decide what the model predicts (for example, a yes/no label, a score or a ranked list), how you measure accuracy offline on saved data, and what real user outcome shows the product improved online.",
+        "Plan data, labels and input signals (about 10 minutes): say how you get labelled examples (such as user clicks or human reviews), avoid leaking future information into training, and pick input features available when predicting.",
+        "Propose a simple baseline first, then improve (about 10 minutes): start with a fast, simple rule or basic linear model to verify the pipeline end to end before describing a stronger model you would try next.",
+        "Plan serving, live testing and monitoring (about 15 minutes): explain how predictions reach users quickly enough, how you test the new model safely on a small slice of users against the old one, and how you watch for data changes after launch."
+      ],
+      "pitfalls": [
+        "Jumping straight into complex neural networks before agreeing on the product goal, traffic size and speed limits.",
+        "Talking non-stop without checking in; pausing between stages lets the interviewer steer you to the parts they care about.",
+        "Stopping after model training and forgetting how predictions are served, tested live and monitored."
+      ],
+      "answer_length_hint": "About 2 minutes to give the outline for a 45-minute interview."
+    },
+    "links": [
+      {
+        "title": "Chip Huyen, Machine Learning Systems Design: Design a Machine Learning System",
+        "url": "https://huyenchip.com/machine-learning-systems-design/design-a-machine-learning-system.html",
+        "note": "Covers the end-to-end system design flow across Project setup, Data pipeline, Modeling, Model selection, Training, Debugging, Scaling and Serving."
+      },
+      {
+        "title": "Google, Rules of Machine Learning",
+        "url": "https://developers.google.com/machine-learning/guides/rules-of-ml?hl=en",
+        "note": "Phase I ('Your First Pipeline') through Phase III: why you should ship a simple baseline pipeline and monitoring before trying complex models."
+      }
+    ]
+  },
+  {
+    "id": "start-with-a-simple-baseline",
+    "topic": "ML system design",
+    "subtopic": "Framework",
+    "question": "Why should you start an ML (machine learning) system design with a simple baseline, such as rules, popularity or logistic regression, before building a deep neural network?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you think like a practical engineer who validates the pipeline and sets a benchmark before spending weeks on complex models.",
+      "key_idea": "A simple baseline tests the entire data, evaluation and serving pipeline early while giving you a concrete score to beat. In many products, a simple model is also cheaper to run, easier to debug, and already good enough to ship.",
+      "steps": [
+        "Set a benchmark to beat: without a simple baseline such as popularity ranking or logistic regression, you cannot tell whether a complex deep model is actually adding value.",
+        "Test the plumbing end to end: building a basic model first verifies that data loading, feature extraction, metric calculation and live serving all work together without bugs or leakage.",
+        "Keep debugging and operations simple: linear models, decision trees or simple rules are fast to train, easy to inspect when predictions look wrong, and cheap to serve with low latency.",
+        "Avoid unnecessary complexity: sometimes a baseline already meets the product goal, letting the team ship sooner and save engineering time. Later case-study questions build on this by asking how to move from the baseline to richer features, better models and online A/B tests."
+      ],
+      "pitfalls": [
+        "Spending weeks tuning a deep neural network before checking whether the data pipeline or labels are broken.",
+        "Skipping a non-ML heuristic or popularity baseline, which leaves you with no floor for comparison.",
+        "Assuming a higher offline score automatically justifies a heavy model, ignoring its serving cost and latency."
+      ],
+      "answer_length_hint": "About 1–2 minutes; four clear reasons."
+    },
+    "links": [
+      {
+        "title": "Martin Zinkevich, Rules of Machine Learning (Google)",
+        "url": "https://developers.google.com/machine-learning/guides/rules-of-ml?hl=en",
+        "note": "Rule #1 ('Don't be afraid to launch a product without machine learning'), Rule #4 ('Keep the first model simple and get the infrastructure right') and Rule #14 explain why simple baselines come first."
+      }
+    ]
+  },
+  {
+    "id": "business-goal-to-ml-objective",
+    "topic": "ML system design",
+    "subtopic": "Framework",
+    "question": "How do you turn a vague business goal such as 'increase engagement on a video app' into an ML objective, offline metrics, online metrics and guardrail metrics?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can turn a broad product wish into something a model can actually predict, and spot when a bad target will harm users.",
+      "key_idea": "A model cannot train directly on a vague word like 'engagement'. You choose a clear prediction target that matches genuine user value, measure prediction quality offline on saved data, measure real user benefit online in a live test, and add guardrail metrics so the system does not win by hurting the user experience.",
+      "steps": [
+        "Pick a concrete prediction target (the ML, machine learning, objective): for a video app, instead of predicting raw clicks, predict whether a user will watch at least half the video (or more than 30 seconds), or predict how long they will watch.",
+        "Choose offline metrics to test the model before launch: use a standard classification error or ranking-order check on past data you set aside for testing to see whether the model puts good videos above poor ones.",
+        "Choose online primary metrics for a live test: compare the new model against the old one on real traffic using what the business truly cares about, such as total watch time per daily user or how many users return the next week.",
+        "Add guardrail metrics to catch side effects: track warning signs such as slow page loads, user complaints, 'not interested' clicks and quick bounces so gains in watch time do not damage trust.",
+        "Watch out for bad proxies: training only for raw clicks rewards misleading clickbait titles that users abandon after two seconds, which raises clicks today but drives users away over time."
+      ],
+      "pitfalls": [
+        "Optimising an easy signal such as raw clicks when the real goal is long-term user satisfaction.",
+        "Mixing up offline model accuracy on past data with online business impact on live users.",
+        "Leaving out guardrail metrics, which hides side effects such as slow responses, user reports or clickbait fatigue."
+      ],
+      "answer_length_hint": "About 2 minutes, working through the video-app example end to end."
+    },
+    "links": [
+      {
+        "title": "Google for Developers: Framing an ML Problem",
+        "url": "https://developers.google.com/machine-learning/problem-framing/ml-framing?hl=en",
+        "note": "Sections 'Define the ideal outcome and the model's goal', 'Proxy labels' and 'Define the success metrics': turning a product aim into prediction outputs and evaluation criteria."
+      },
+      {
+        "title": "Google, Rules of Machine Learning",
+        "url": "https://developers.google.com/machine-learning/guides/rules-of-ml?hl=en",
+        "note": "Section 'Your First Objective' and Rules #12–#14 on not overthinking the objective, choosing a simple, observable metric first, and starting with an interpretable model."
+      }
+    ]
+  },
+  {
+    "id": "latency-throughput-and-percentiles",
+    "topic": "ML system design",
+    "subtopic": "Estimation",
+    "question": "What do latency, throughput, p50 and p90 mean? Given 10 request latencies of $12, 18, 10, 45, 14, 15, 120, 11, 20, 15$ milliseconds, what are the p50 and p90, and why do production systems promise p99 rather than the average?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know the basic serving-speed terms, can compute a percentile by sorting, and understand why tail latency matters more than the mean.",
+      "key_idea": "Latency is how long one request takes, while throughput is how many requests the system handles per second. Percentiles measure what fraction of requests are at least that fast: p50 is the median and p90 is the 90th percentile, so p99 captures the slow tail that averages hide.",
+      "steps": [
+        "Define latency and throughput: latency is the time from sending one request to getting its answer, measured in ms (milliseconds). Throughput is the rate of completed requests, such as QPS (queries per second).",
+        "Explain p50 and p90: p50 (the 50th percentile) is a time threshold such that 50% of requests finish at or below it. Similarly, p90 (the 90th percentile) means 90% of requests finish at or below that time, leaving the slowest 10% above it.",
+        "Sort the 10 latencies in ascending order so you can read off ranks: $[10, 11, 12, 14, 15, 15, 18, 20, 45, 120]\\,\\text{ms}$.",
+        "Apply the nearest-rank convention $\\lceil (P/100) \\times N \\rceil$ for $N = 10$ sorted items: p50 is at rank $\\lceil 0.50 \\times 10 \\rceil = 5$, which is $15\\,\\text{ms}$, and p90 is at rank $\\lceil 0.90 \\times 10 \\rceil = 9$, which is $45\\,\\text{ms}$. (For comparison, the mean is $(10+11+12+14+15+15+18+20+45+120)/10 = 280/10 = 28\\,\\text{ms}$.)",
+        "Explain why systems promise p99 (the 99th percentile) instead of the average: a few very slow requests hurt user experience and cause timeouts, even when 90% of requests are fast and the average looks fine. Harder capacity-estimation questions build on this to size servers from QPS and tail-latency budgets."
+      ],
+      "pitfalls": [
+        "Forgetting to sort the numbers before picking the 5th or 9th item.",
+        "Confusing latency with throughput; higher throughput does not automatically mean lower latency per request, especially if batching adds waiting time.",
+        "Reporting only the mean latency in a design review, which hides a 1-in-100 slow spike that breaks downstream timeouts."
+      ],
+      "answer_length_hint": "About 2 minutes; definitions plus one short sort."
+    },
+    "links": [
+      {
+        "title": "Google SRE Book, Chapter 4: Service Level Objectives",
+        "url": "https://sre.google/sre-book/service-level-objectives/",
+        "note": "'Indicators in Practice' and 'Aggregation' explain why percentiles such as p99 are preferred over averages for latency targets."
+      },
+      {
+        "title": "Dean and Barroso, The Tail at Scale (Google Research, 2013)",
+        "url": "https://research.google/pubs/the-tail-at-scale/",
+        "note": "Explains why rare slow requests (tail latency) dominate user-facing systems even when the median is fast."
+      }
+    ]
+  },
+  {
+    "id": "caching-model-predictions",
+    "topic": "ML system design",
+    "subtopic": "Serving",
+    "question": "When can you cache a machine learning model's predictions to save compute, and when is caching a bad idea?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand the trade-off between saving inference cost with stored answers and serving stale or mismatched predictions.",
+      "key_idea": "Caching works when many requests share identical inputs and answers stay valid for a while, such as popular search queries or nightly batch recommendations. It fails when inputs are unique or depend on fast-changing context, so every cache needs a sensible TTL (time to live) to limit staleness.",
+      "steps": [
+        "Say when caching works well: if a small set of popular inputs repeats often (like frequent search queries or trending items) or if predictions are precomputed offline for each user, storing results in a fast cache cuts latency and GPU (graphics processing unit) or CPU (central processing unit) cost.",
+        "Say when caching is a bad idea: if every request has unique features (such as a user's live cart plus current time) or if the prediction must react immediately to fresh context (like fraud checks on a live payment), the cache hit rate will be near zero or the answer will be wrong.",
+        "Explain staleness and TTL (time to live): a cached prediction ages as user behaviour or prices change, so you attach a TTL after which the entry expires and is recomputed.",
+        "Mention cache-key design and invalidation: the cache key must include the model version and every feature that affects the output, otherwise users receive predictions from an old model or the wrong context. Larger serving architectures build on this by pairing prediction caches with feature stores and approximate nearest-neighbour indexes."
+      ],
+      "pitfalls": [
+        "Caching by user ID alone when the prediction also depends on the current item or query, causing wrong outputs to be served.",
+        "Forgetting to include the model version in the cache key, so old predictions keep being served after a new model deploys.",
+        "Setting no TTL at all, which leaves stale recommendations or risk scores in the cache indefinitely."
+      ],
+      "answer_length_hint": "About 2 minutes; when it helps, when it hurts, and TTL."
+    },
+    "links": [
+      {
+        "title": "Google Machine Learning Crash Course: Static versus dynamic inference",
+        "url": "https://developers.google.com/machine-learning/crash-course/production-ml-systems/static-vs-dynamic-inference?hl=en",
+        "note": "'Static inference' and 'Dynamic inference' compare precomputing and caching predictions offline against scoring live on demand."
+      }
+    ]
+  },
+  {
+    "id": "data-tensor-pipeline-parallelism",
+    "topic": "ML system design",
+    "subtopic": "Distributed training",
+    "question": "What are data, tensor and pipeline parallelism in distributed training, and when should you use each?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand the three main ways to distribute neural-network training across GPUs (graphics processing units): what each splits, what each communicates, and when to combine them.",
+      "key_idea": "Data parallelism splits the training batch across GPUs while replicating the model; tensor parallelism splits individual weight matrices inside each layer; pipeline parallelism splits whole layers into sequential stages. You start with data parallelism when the model fits on one GPU, add tensor or pipeline parallelism when it does not, and combine all three (3D parallelism) on large clusters.",
+      "steps": [
+        "Data parallelism (DP): split each mini-batch across $N$ GPUs, with every GPU holding a full replica of the model weights and optimiser states. After each backward pass, GPUs synchronise their gradients with an all-reduce (a collective operation that sums gradients across GPUs and returns the result to all of them) so every copy stays identical; use DP first whenever the model fits in one GPU's memory.",
+        "Tensor parallelism (TP): split individual layer weight matrices (such as attention projections and multilayer perceptron (MLP) linear layers) by rows or columns across GPUs so each GPU computes a slice of the matrix multiplication. Because every layer must synchronise activations via all-reduce or all-gather, TP needs high-bandwidth intra-node links (such as NVLink, a fast GPU-to-GPU interconnect) and is normally kept within one server.",
+        "Pipeline parallelism (PP): partition the model's layers into $p$ sequential stages on different GPUs, passing activations forward and gradients backward only at stage boundaries. Because communication occurs only between neighbouring stages, PP needs far less bandwidth than TP and scales across servers.",
+        "The pipeline bubble: with one batch, only one stage computes at a time while $p - 1$ stages sit idle. Splitting the batch into $m$ micro-batches lets stages overlap execution, shrinking the idle bubble fraction to roughly $\\frac{p - 1}{m + p - 1}$ (for example, $p = 4$ stages with $m = 16$ micro-batches cuts idle time from $75\\%$ at $m = 1$ down to $3/19 \\approx 15.8\\%$).",
+        "Combining all three (3D parallelism): use DP alone when the model fits on one GPU, add TP within a node when single layers or activations exceed one GPU's memory, add PP across nodes when the full depth still does not fit, and stack DP across model replicas to scale total batch throughput."
+      ],
+      "pitfalls": [
+        "Running tensor parallelism across slow inter-node networks; synchronising activations inside every layer makes cross-node TP heavily communication-bound.",
+        "Using pipeline parallelism with too few micro-batches ($m \\approx p$), which leaves GPUs idle in the pipeline bubble for a large fraction of every step.",
+        "Thinking plain data parallelism saves per-GPU weight memory; each DP rank still holds a full model copy unless combined with sharding methods such as ZeRO (Zero Redundancy Optimiser) or model parallelism."
+      ],
+      "answer_length_hint": "2–3 minutes; cover what is split, what is communicated, the pipeline bubble formula, and how 3D parallelism combines them."
+    },
+    "links": [
+      {
+        "title": "Hugging Face Transformers: Parallelism methods",
+        "url": "https://huggingface.co/docs/transformers/perf_train_gpu_many",
+        "note": "Covers the 'Data parallelism', 'Pipeline parallelism', 'Tensor parallelism' and '3D parallelism' sections with clear diagrams of what is split and how to combine them."
+      },
+      {
+        "title": "Shoeybi et al., Megatron-LM: Training Multi-Billion Parameter Language Models Using Model Parallelism (2019)",
+        "url": "https://arxiv.org/abs/1909.08053",
+        "note": "Introduces intra-layer tensor parallelism for transformer attention and feed-forward blocks with minimal communication points."
+      }
+    ]
+  },
+  {
+    "id": "ring-allreduce-communication-cost",
+    "topic": "ML system design",
+    "subtopic": "Distributed training",
+    "question": "You run data-parallel training on $N = 8$ GPUs for a model with $P = 1$ billion parameters and fp16 gradients ($2$ bytes each). Using ring all-reduce, how many bytes does each GPU send per step, and how long does communication take at $100\\text{ GB/s}$ per link?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can derive the communication volume of ring all-reduce, plug in realistic cluster numbers, explain its scaling with worker count $N$, and say how real training pipelines hide that cost.",
+      "key_idea": "Ring all-reduce splits the $G$-byte gradient vector into $N$ chunks and runs two phases around a logical ring of $N$ GPUs (graphics processing units): reduce-scatter (each GPU ends up with one summed chunk) followed by all-gather (every GPU receives all $N$ summed chunks). Each GPU sends $2\\frac{N - 1}{N}G$ bytes in total, which approaches $2G$ as $N$ grows rather than scaling with $N$.",
+      "steps": [
+        "Compute the gradient buffer size $G$: with $P = 10^9$ parameters in fp16 (16-bit floating point, $2$ bytes each), $G = 2 \\times 10^9\\text{ bytes} = 2\\text{ GB}$ (using decimal gigabytes, $1\\text{ GB} = 10^9\\text{ bytes}$, to match the $100\\text{ GB/s}$ link speed).",
+        "Derive reduce-scatter volume: arrange the $N$ GPUs in a logical ring and partition each GPU's $G$-byte buffer into $N$ equal chunks of $G/N$ bytes. Over $N - 1$ hops, each GPU sends one chunk clockwise and accumulates the incoming chunk, so after $N - 1$ hops each GPU holds the full sum for one chunk, having sent $(N - 1)\\frac{G}{N}$ bytes.",
+        "Derive all-gather volume: over $N - 1$ more hops, each GPU forwards its completely summed chunk around the ring until every GPU holds all $N$ summed chunks. This sends another $(N - 1)\\frac{G}{N}$ bytes, giving total bytes sent (and received) per GPU: $$B_{\\text{sent}} = 2\\,\\frac{N - 1}{N}\\,G.$$",
+        "Plug in $N = 8$, $G = 2\\text{ GB}$ and link bandwidth $100\\text{ GB/s}$: $$B_{\\text{sent}} = 2 \\times \\frac{8 - 1}{8} \\times 2\\text{ GB} = 1.75 \\times 2\\text{ GB} = 3.5\\text{ GB}.$$ Since all $N$ GPUs transmit concurrently over their ring links (ignoring small startup latency), communication takes $$t_{\\text{comm}} = \\frac{3.5\\text{ GB}}{100\\text{ GB/s}} = 0.035\\text{ s} = 35\\text{ ms}.$$",
+        "Note scaling with $N$ and practical overlap: as $N$ increases, $\\frac{N - 1}{N} \\to 1$, so bandwidth-limited communication stays bounded by $2G$ ($4\\text{ GB}$ here) regardless of $N$. In practice, Distributed Data Parallel (DDP) overlaps gradient buckets with the backward pass (starting all-reduce on later layers while earlier layers still compute gradients), and gradient accumulation over $k$ micro-batches reduces communication per micro-batch by $k\\times$."
+      ],
+      "pitfalls": [
+        "Saying each GPU sends only $G$ bytes; ring all-reduce runs both reduce-scatter and all-gather, so each GPU sends nearly $2G$ bytes.",
+        "Assuming bandwidth-limited time grows linearly with $N$; per-GPU byte volume is bounded by $2G$, though small-message startup latency across $2(N - 1)$ hops does grow linearly with $N$ when gradients are tiny.",
+        "Confusing GB/s (gigabytes per second) with Gbps (gigabits per second, which must be divided by $8$ before dividing into bytes)."
+      ],
+      "answer_length_hint": "3–4 minutes; derive 2(N−1)/N × G, compute 3.5 GB and 35 ms, then mention N-scaling and overlap."
+    },
+    "links": [
+      {
+        "title": "Sergeev and Del Balso, Horovod: fast and easy distributed deep learning in TensorFlow (2018)",
+        "url": "https://arxiv.org/abs/1802.05799",
+        "note": "Explains why ring all-reduce avoids parameter-server bottlenecks and keeps per-worker bandwidth cost nearly constant as GPU count grows."
+      },
+      {
+        "title": "NVIDIA NCCL User Guide: Collective Operations",
+        "url": "https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/collectives.html",
+        "note": "Documents the AllReduce, ReduceScatter and AllGather collectives that implement ring communication across GPUs."
+      }
+    ]
+  },
+  {
+    "id": "zero-optimizer-memory-sharding",
+    "topic": "ML system design",
+    "subtopic": "Distributed training",
+    "question": "Mixed-precision Adam requires $16$ bytes per parameter ($2$ B fp16 weights, $2$ B fp16 gradients, $4$ B fp32 master weights, and $4$ B each for Adam moments $m$ and $v$). For a $7$-billion-parameter model across $N = 8$ GPUs, how much per-GPU memory do model states take under plain data parallelism and ZeRO stages 1, 2 and 3?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know where model-state memory goes in mixed-precision Adam, how ZeRO (Zero Redundancy Optimiser) stages 1–3 shard it across $N$ GPUs (graphics processing units), and what communication trade-off ZeRO-3 introduces.",
+      "key_idea": "Plain data parallelism replicates all $16$ bytes per parameter on every GPU. ZeRO eliminates that redundancy across $N$ GPUs in three stages: ZeRO-1 shards the $12$ bytes of optimiser states, ZeRO-2 also shards the $2$-byte gradients, and ZeRO-3 shards the $2$-byte parameters as well, cutting model-state memory by up to $N\\times$ while only ZeRO-3 adds extra parameter all-gathers.",
+      "steps": [
+        "Baseline plain data parallelism (DP): with $P = 7 \\times 10^9$ parameters and $16\\text{ B/param}$ ($2\\text{ B}$ fp16, 16-bit floating point, weights $+\\ 2\\text{ B}$ fp16 gradients $+\\ 12\\text{ B}$ optimiser states in fp32, 32-bit floating point: $4\\text{ B}$ master weights, $4\\text{ B}$ first moment $m$, $4\\text{ B}$ second moment $v$), every GPU stores $$16 \\times 7 \\times 10^9\\text{ B} = 112\\text{ GB}$$ (using $1\\text{ GB} = 10^9\\text{ B}$).",
+        "ZeRO Stage 1 (shard optimiser states): each of the $N = 8$ GPUs stores only $1/8$ of the $12\\text{ B}$ optimiser states while still keeping full fp16 weights and gradients: $$2 + 2 + \\frac{12}{8} = 5.5\\text{ B/param} \\implies 5.5 \\times 7 = 38.5\\text{ GB per GPU}.$$ Communication volume matches plain DP (each GPU updates its shard and all-gathers updated fp16 weights).",
+        "ZeRO Stage 2 (shard optimiser states and gradients): each GPU keeps full fp16 weights but only $1/8$ of the gradients and optimiser states (using reduce-scatter instead of all-reduce so GPUs discard non-owned gradient shards immediately): $$2 + \\frac{2 + 12}{8} = 3.75\\text{ B/param} \\implies 3.75 \\times 7 = 26.25\\text{ GB per GPU},$$ still with the same total communication volume as plain DP.",
+        "ZeRO Stage 3 (shard optimiser states, gradients and fp16 weights): every model-state component is split $N$-way across the $8$ GPUs: $$\\frac{2 + 2 + 12}{8} = 2\\text{ B/param} \\implies 2 \\times 7 = 14\\text{ GB per GPU}.$$",
+        "Account for ZeRO-3 communication and extra memory: because weights are sharded, each GPU must all-gather a layer's fp16 parameters right before its forward pass and again before its backward pass (then free them), raising communication volume by roughly $1.5\\times$ over DP, ZeRO-1 and ZeRO-2. Also note that all four numbers cover model states only: activations (saved for backprop) and temporary communication buffers sit on top."
+      ],
+      "pitfalls": [
+        "Counting only $8\\text{ B/param}$ for Adam's $m$ and $v$ and forgetting the $4\\text{ B/param}$ fp32 master weight copy, which gives $12\\text{ B/param}$ of optimiser states.",
+        "Thinking ZeRO-3 has the same communication cost as ZeRO-1 and ZeRO-2; gathering sharded parameters during both forward and backward passes adds extra all-gather traffic.",
+        "Assuming $14\\text{ GB}$ of sharded model states means a 7B model fits into $16\\text{ GB}$ GPUs under ZeRO-3 without budgeting for activation memory, temporary parameter buffers and framework overhead."
+      ],
+      "answer_length_hint": "3–4 minutes; show the per-parameter formula and GB total for all four cases, plus ZeRO-3's all-gather cost and activations."
+    },
+    "links": [
+      {
+        "title": "Rajbhandari et al., ZeRO: Memory Optimizations Toward Training Trillion Parameter Models (2020)",
+        "url": "https://arxiv.org/abs/1910.02054",
+        "note": "Derives the per-GPU memory budgets and communication volumes for ZeRO stages P_os (ZeRO-1), P_os+g (ZeRO-2) and P_os+g+p (ZeRO-3)."
+      }
+    ]
+  },
+  {
+    "id": "ml-serving-capacity-estimation",
+    "topic": "ML system design",
+    "subtopic": "Estimation",
+    "question": "An ML service has 100 million daily active users, and each user triggers 20 model requests per day. Peak traffic is $3\\times$ the daily average, and one server handles 500 QPS (queries per second) within the latency target. What are the average QPS, peak QPS, minimum servers needed, and servers needed with 30% headroom? Why do you size for peak rather than average?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can convert daily user counts into serving capacity cleanly and know why systems must be sized for traffic peaks.",
+      "key_idea": "Multiply DAU (daily active users) by requests per user and divide by $86{,}400$ seconds per day to get average QPS, then multiply by the peak factor and headroom before dividing by per-server capacity. Sizing for the daily average fails during busy hours when queues build up and latency spikes.",
+      "steps": [
+        "Total daily requests: $100\\times 10^6\\text{ users} \\times 20\\text{ requests/user} = 2\\times 10^9$ requests per day.",
+        "Average QPS: divide by $86{,}400$ seconds in a day ($24\\times 60\\times 60$), giving $\\text{QPS}_{\\text{avg}} = \\frac{2\\times 10^9}{86{,}400} \\approx 23{,}148\\text{ QPS}$.",
+        "Peak QPS: multiply by the peak factor of $3$, giving $\\text{QPS}_{\\text{peak}} = 3 \\times \\frac{2\\times 10^9}{86{,}400} \\approx 69{,}444\\text{ QPS}$.",
+        "Servers needed: at $500\\text{ QPS}$ per server, peak traffic requires $\\frac{69{,}444}{500} \\approx 138.89$, or $139$ servers at the bare minimum. Adding $30\\%$ headroom ($138.89 \\times 1.3 \\approx 180.56$) gives $181$ servers. (Some teams define headroom as a target utilisation instead, for example 70%, which would give $138.89/0.7 \\approx 198.4$, so $199$ servers; state which convention you use.)",
+        "Why plan for peak, not average: user traffic clusters into evening or workday peaks, and queueing latency grows steeply as server utilisation approaches $100\\%$. Sizing for peak with headroom absorbs bursts, node failures and rolling deploys without breaching latency targets."
+      ],
+      "pitfalls": [
+        "Replacing $86{,}400$ with $10^5$ without stating that it is a rough mental-maths approximation.",
+        "Provisioning for average QPS ($47$ servers), which overloads the cluster for hours every day during peak traffic.",
+        "Running at $100\\%$ utilisation at peak with zero headroom, leaving no margin when one machine crashes or restarts."
+      ],
+      "answer_length_hint": "Four lines of arithmetic and two sentences on peak headroom; about 2 minutes."
+    },
+    "links": [
+      {
+        "title": "Google SRE Workbook: Chapter 11 — Managing Load",
+        "url": "https://sre.google/workbook/managing-load/",
+        "note": "Sections on load balancing and autoscaling show how capacity has to follow demand, and what goes wrong when traffic spikes outrun it."
+      },
+      {
+        "title": "Google SRE Book: Chapter 21 — Handling Overload",
+        "url": "https://sre.google/sre-book/handling-overload/",
+        "note": "Section 'The Pitfalls of \"Queries per Second\"' explains why QPS capacity depends on per-request cost and latency targets."
+      }
+    ]
+  },
+  {
+    "id": "latency-budget-and-tail-fanout",
+    "topic": "ML system design",
+    "subtopic": "Estimation",
+    "question": "What do p50 and p99 latency mean? Suppose a request fans out to 50 shards in parallel and waits for all of them, and each shard is slow ($>100\\text{ ms}$) independently on $1\\%$ of calls. What fraction of requests is slow, how would you split a $200\\text{ ms}$ p99 latency budget across ML serving stages, and how can you reduce tail latency?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand latency percentiles, why parallel fan-out across shards (partitions of an index or database) magnifies rare slow calls, and how real serving systems budget and mitigate tail latency.",
+      "key_idea": "If a request waits for $n$ independent shards and each shard is slow with probability $p$, all $n$ finish fast with probability $(1-p)^n$, so the overall slow fraction is $1 - (1-p)^n$. A small $1\\%$ shard tail grows into $39.5\\%$ slow user requests at $n=50$, which must be controlled through tight per-stage budgets, hedged requests and partial timeouts.",
+      "steps": [
+        "Define p50 and p99: p50 (the 50th percentile, or median) is the latency at or below which $50\\%$ of requests complete, reflecting typical speed. p99 (the 99th percentile) is the latency at or below which $99\\%$ of requests complete, measuring the slow tail that active users frequently experience.",
+        "Probability all 50 shards are fast: each shard finishes within $100\\text{ ms}$ with probability $1 - 0.01 = 0.99$. Assuming independence across the $50$ parallel shards, all $50$ finish within $100\\text{ ms}$ with probability $0.99^{50} \\approx 0.6050$.",
+        "Fraction of slow requests: the request is slow if at least one shard exceeds $100\\text{ ms}$, which occurs with probability $1 - 0.99^{50} \\approx 1 - 0.6050 = 0.3950$, or $39.5\\%$ of all requests.",
+        "Budget a $200\\text{ ms}$ end-to-end p99 target across stages (example allocation): $20\\text{ ms}$ for network and API (application programming interface) gateway overhead, $20\\text{ ms}$ for online feature lookup, $40\\text{ ms}$ for candidate retrieval, $90\\text{ ms}$ for ranking model inference, and $30\\text{ ms}$ for post-ranking business rules and safety margin.",
+        "Note how stage budgets combine: stage p99 values do not simply add linearly unless all stages hit their tail on the same request, yet keeping each stage strictly bounded stops one slow component from exhausting the $200\\text{ ms}$ budget.",
+        "Apply tail-latency mitigations: send hedged requests (re-issue a call to a second replica if the first has not replied after a short delay such as the p95 latency, and use whichever finishes first), set strict shard timeouts that return partial results rather than blocking on the slowest shard, and reduce shard fan-out where possible."
+      ],
+      "pitfalls": [
+        "Tracking only average or p50 latency; a fast $20\\text{ ms}$ median can hide a $500\\text{ ms}$ p99 that degrades user sessions.",
+        "Assuming a $1\\%$ shard tail stays $1\\%$ after parallel fan-out, forgetting the $1 - (1-p)^n$ compounding.",
+        "Retrying every slow shard immediately without a hedging delay or retry budget, which amplifies load during congestion."
+      ],
+      "answer_length_hint": "Define p50/p99, work the $1 - 0.99^{50}$ calculation, sketch the $200\\text{ ms}$ split and name three mitigations; about 3 minutes."
+    },
+    "links": [
+      {
+        "title": "Dean and Barroso, The Tail at Scale (Communications of the ACM, 2013)",
+        "url": "https://barroso.org/publications/TheTailAtScale.pdf",
+        "note": "Free PDF. Shows how parallel fan-out turns a small leaf-server tail into slow user requests and introduces hedged requests and partial results."
+      },
+      {
+        "title": "Google SRE Book: Chapter 4 — Service Level Objectives",
+        "url": "https://sre.google/sre-book/service-level-objectives/",
+        "note": "Section 'Aggregation' explains why tail percentiles such as p99 capture user-facing latency better than averages."
+      }
+    ]
+  },
+  {
+    "id": "batch-vs-online-inference",
+    "topic": "ML system design",
+    "subtopic": "Serving",
+    "question": "When should you choose batch (offline, precomputed) inference over online (real-time) inference, and how do hybrid designs combine the two?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can match serving architecture to product latency, freshness, input space and cost rather than defaulting to live GPU (graphics processing unit) serving.",
+      "key_idea": "Batch inference precomputes predictions on a schedule and stores them for fast lookup, trading freshness for simplicity and throughput. Online inference computes predictions on demand inside the request path when fresh session context or an unbounded input space makes precomputation impossible, while large-scale systems often combine both in a hybrid pipeline.",
+      "steps": [
+        "Contrast the two modes: batch inference scores entities periodically (for instance nightly or hourly) and writes results to a key-value store or cache, whereas online inference runs the model live on every incoming request.",
+        "Choose batch inference when inputs are bounded and freshness can lag: if you score a fixed list of customers for churn emails or compute daily homepage lists, batch jobs give very fast reads (a key-value lookup) at serving time and simple horizontal scaling.",
+        "Check the batch trade-offs: precomputing for every user wastes compute if only $10\\%$ of users visit that day, and predictions become stale between batch runs.",
+        "Choose online inference when real-time context or unbounded inputs matter: live search queries, fraud checks at checkout, and recommendations reacting to the user's last three clicks cannot be precomputed ahead of time, even though online serving costs more engineering effort to meet tight latency and skew constraints.",
+        "Use a hybrid design for scale: precompute item embeddings, user profiles and coarse candidate sets in batch, then run a lightweight online ranker over those candidates using fresh real-time features when the user arrives."
+      ],
+      "pitfalls": [
+        "Building a complex real-time model service when periodic batch predictions in a lookup table would satisfy product requirements.",
+        "Ignoring wasted batch compute when only a small fraction of stored entities is ever queried before the next refresh.",
+        "Forgetting that online inference needs low-latency feature access and strict consistency with training preprocessing."
+      ],
+      "answer_length_hint": "About 2 minutes covering the trade-offs and one hybrid example."
+    },
+    "links": [
+      {
+        "title": "Google ML Crash Course: Static versus Dynamic Inference",
+        "url": "https://developers.google.com/machine-learning/crash-course/production-ml-systems/static-vs-dynamic-inference?hl=en",
+        "note": "Sections 'Static inference' and 'Dynamic inference' compare batch precomputation against on-demand serving across latency, cost and input space."
+      },
+      {
+        "title": "Chip Huyen, Real-time Machine Learning: Challenges and Solutions",
+        "url": "https://huyenchip.com/2022/01/02/real-time-machine-learning-challenges-and-solutions.html",
+        "note": "Sections 'Stage 1. Batch prediction', 'Stage 2. Online prediction with batch features' and 'Stage 3. Online prediction with online features' explain hybrid designs and wasted batch compute."
+      }
+    ]
+  },
+  {
+    "id": "feature-store-purpose",
+    "topic": "ML system design",
+    "subtopic": "Data and features",
+    "question": "What is a feature store, what problems does it solve in production ML, and when is it unnecessary?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know what a feature store adds beyond an ordinary database or cache, and when a team does not need one.",
+      "key_idea": "A feature store is one shared definition and catalogue of features used by both training and live serving. It writes the same computed features to an offline store (historical records for training) and an online store (latest values for fast lookup at prediction time), preventing training–serving skew and duplicate work across teams.",
+      "steps": [
+        "Explain the shared definition and two stores: each feature is written once in code and saved to an offline historical store (like warehouse tables) for batch training and a fast online key-value store for real-time predictions.",
+        "Prevent training–serving skew (when training and live code compute the same feature differently): using one shared transformation and schema avoids rewriting training SQL (Structured Query Language) a second time in serving code.",
+        "Avoid future leakage and duplicate pipelines: historical records keep timestamps so training reads feature values known before each label's time (point-in-time joins cover the exact mechanics next), while a shared catalogue lets multiple teams reuse features.",
+        "Know when to skip it: a small team with one or two models, or a batch-only pipeline where training and batch scoring read from the same warehouse tables, can do without the extra operational work."
+      ],
+      "pitfalls": [
+        "Thinking a plain online cache alone is a feature store; without historical snapshots and a shared feature definition, it does not prevent training–serving skew.",
+        "Adding a feature store too early when you only have one model, which slows down early iteration.",
+        "Assuming a feature store fixes broken upstream data feeds automatically without freshness checks."
+      ],
+      "answer_length_hint": "About 2 minutes: architecture, problems solved, and when to skip it."
+    },
+    "links": [
+      {
+        "title": "Feast Documentation: Concepts Overview",
+        "url": "https://docs.feast.dev/getting-started/concepts/overview",
+        "note": "Explains the shared feature registry, data ingestion into offline and online stores, and unified feature definitions."
+      },
+      {
+        "title": "Feast Documentation: Feature Retrieval",
+        "url": "https://docs.feast.dev/getting-started/concepts/feature-retrieval",
+        "note": "Sections 'Retrieving historical features' and 'Retrieving online features' show how one definition serves both training and real-time inference."
+      }
+    ]
+  },
+  {
+    "id": "point-in-time-correct-feature-joins",
+    "topic": "ML system design",
+    "subtopic": "Data and features",
+    "question": "Why must training features be joined “as of” each label’s timestamp, and how does a point-in-time join work? Using a small user timeline, why do naive joins inflate offline metrics and then fail online, and what is one serving-time alternative?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand temporal data leakage in production feature pipelines, can trace an as-of join accurately, and know practical ways to eliminate it.",
+      "key_idea": "At serving time, a model only sees feature values recorded at or before the prediction moment $t_{\\text{label}}$. A point-in-time ('as of') join therefore matches each label row to the latest feature snapshot satisfying $t_{\\text{feat}} \\le t_{\\text{label}}$ (within an optional TTL, or time-to-live, window), preventing future events or the label itself from leaking into training.",
+      "steps": [
+        "Set up a worked timeline for user $u_1$ with feature `orders_30d` (orders in the last 30 days): feature snapshots are recorded on `1 May 09:00` (`1`), `10 May 09:00` (`3`), `16 May 09:00` (`4`, updated after the purchase that follows Row B's visit) and `25 May 09:00` (`7`, the latest warehouse snapshot). Two label rows ask whether a visit ended in a purchase: Row A at `5 May 14:00` ($y = 0$) and Row B at `15 May 18:00` ($y = 1$).",
+        "Apply the point-in-time as-of rule ($t_{\\text{feat}} \\le t_{\\text{label}}$): for Row A (`5 May 14:00`), the newest snapshot at or before that time is `1 May 09:00`, giving `orders_30d = 1`. For Row B (`15 May 18:00`), the newest snapshot at or before that time is `10 May 09:00`, giving `orders_30d = 3`.",
+        "Contrast with naive joins: a naive join on the current latest snapshot (`25 May 09:00`) assigns `orders_30d = 7` to both Row A and Row B, leaking future orders. Even joining the `16 May 09:00` snapshot (`orders_30d = 4`) onto Row B leaks the very 15 May purchase that Row B is trying to predict.",
+        "Explain the offline-to-online collapse: future feature values correlate strongly with later outcomes (or encode the outcome itself), so the model learns a false shortcut that inflates offline AUC (area under the receiver operating characteristic curve). In production, future values do not exist when the request arrives, so live accuracy collapses.",
+        "Mention logging features at serving time as a clean alternative: whenever the online service scores a request, log the exact feature vector sent to the model alongside a request ID, then join the delayed label later. This avoids reconstructing historical aggregates altogether."
+      ],
+      "pitfalls": [
+        "Using nearest-timestamp matching instead of $t_{\\text{feat}} \\le t_{\\text{label}}$, which can accidentally pull a snapshot written just after the event; strict equality instead finds no match for most rows.",
+        "Forgetting a TTL (time-to-live) bound on as-of lookups, which silently matches a year-old stale snapshot when recent updates are missing.",
+        "Assuming a random train–test split will catch temporal leakage; because naive joins leak future data into both train and validation rows, offline validation looks great until launch."
+      ],
+      "answer_length_hint": "Walk through the four-snapshot timeline, compare as-of vs leaked values, explain the offline/online gap, and note serving-time logging; about 3–4 minutes."
+    },
+    "links": [
+      {
+        "title": "Feast Documentation: Point-in-time Joins",
+        "url": "https://docs.feast.dev/getting-started/concepts/point-in-time-joins",
+        "note": "Section 'Retrieving features as of the event time' explains how time-series feature tables are joined backward from each entity timestamp to prevent leakage."
+      },
+      {
+        "title": "Google, Rules of Machine Learning",
+        "url": "https://developers.google.com/machine-learning/guides/rules-of-ml?hl=en#training-serving_skew",
+        "note": "Section 'Training-Serving Skew' (Rules #29–#37) recommends logging features directly at serving time to avoid offline reconstruction bugs."
+      }
+    ]
+  },
+  {
+    "id": "recommender-cold-start",
+    "topic": "ML system design",
+    "subtopic": "Retrieval and ranking",
+    "question": "Why does pure collaborative filtering fail on cold start, and how do you handle cold start for both new users and new items in a recommender system?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand the blind spot of ID-only collaborative filtering and separate user cold start from item cold start with practical system fixes.",
+      "key_idea": "Pure collaborative filtering learns user and item embeddings solely from past user–item interactions, so a brand-new user or item with zero history has no embedding to score. Fix user cold start with popularity fallbacks, onboarding, context and fast session updates; fix item cold start with content features and exploration traffic.",
+      "steps": [
+        "Explain why pure collaborative filtering fails: methods such as matrix factorisation represent each user ID (identifier) and item ID only through embeddings fitted to past clicks, watches or ratings. A new user or new item has an empty row or column in the interaction matrix, so the model cannot compute a personalised dot product.",
+        "Handle new users at arrival: start with popularity or trending lists segmented by region and language, optionally collect lightweight onboarding preferences (such as picking three topics), and exploit immediate context like device, time of day or landing page.",
+        "Adapt rapidly within the first session: update a short-term user representation or run a session-based sequence model over the user's first few clicks so recommendations personalise in seconds instead of waiting for an overnight batch retrain.",
+        "Handle new items with content features: use metadata and content embeddings (from titles, descriptions, categories, creator ID or images) inside a content-based or hybrid two-tower ranker so new items match relevant users before receiving any interactions.",
+        "Give new items exploration traffic: reserve a small fraction of impressions using multi-armed bandits or epsilon-greedy exploration so promising fresh items gather early feedback instead of being buried by established items."
+      ],
+      "pitfalls": [
+        "Treating user cold start and item cold start as identical; new users bring context and live clicks quickly, whereas new items start passive and need content features plus exploration slots.",
+        "Serving only global popularity without exploration, which locks new items out of impressions in a rich-get-richer loop.",
+        "Initialising a new item's ID embedding to a random vector and waiting for the next full model retrain before it can be recommended."
+      ],
+      "answer_length_hint": "About 2 minutes: why CF (collaborative filtering) fails, then distinct fixes for users and items."
+    },
+    "links": [
+      {
+        "title": "Google for Developers: Collaborative Filtering Advantages and Disadvantages",
+        "url": "https://developers.google.com/machine-learning/recommendation/collaborative/summary?hl=en",
+        "note": "Section 'Disadvantages' explains why embedding-only collaborative filtering cannot score fresh items without interaction history."
+      },
+      {
+        "title": "Google for Developers: Content-Based Filtering",
+        "url": "https://developers.google.com/machine-learning/recommendation/content-based/basics?hl=en",
+        "note": "Introduces content-based filtering, which scores items from their features and the user's own history rather than other users' data, the basis for handling new items."
+      }
+    ]
+  },
+  {
+    "id": "two-stage-retrieval-and-ranking",
+    "topic": "ML system design",
+    "subtopic": "Retrieval and ranking",
+    "question": "Why do large recommenders and search engines split prediction into candidate generation (retrieval) followed by ranking? Suppose a catalogue has 10 million items and a heavy ranking model takes 50 µs per item; how does scoring the whole catalogue compare with using a two-tower model and approximate nearest neighbour (ANN) search to retrieve 1,000 candidates first?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can quantify the latency bottleneck of scoring a massive catalogue with an expressive model, and explain why a two-tower architecture enables fast retrieval while needing a second-stage ranker.",
+      "key_idea": "Scoring 10 million items sequentially at 50 µs each takes $500\\text{ s}$, far above interactive latency budgets of tens of milliseconds. A two-tower model factorises the score as a dot product $\\langle u(x), v(y) \\rangle$ between a user (or query) encoder $u(x)$ and an item encoder $v(y)$, so item embeddings $v(y)$ can be precomputed offline and queried with approximate nearest neighbour (ANN) search in milliseconds, leaving only $1{,}000$ candidates for the heavy ranker ($50\\text{ ms}$).",
+      "steps": [
+        "Compute the brute-force cost: scoring $N = 10^7$ items at $t_{\\text{rank}} = 50\\,\\mu\\text{s} = 5 \\times 10^{-5}\\text{ s}$ per item takes $10^7 \\times 5 \\times 10^{-5}\\text{ s} = 500\\text{ s}$ sequentially, which is impossible for a real-time request.",
+        "Split the funnel into retrieval and ranking: first narrow $10^7$ items down to $k = 1{,}000$ plausible candidates using a lightweight retrieval stage, then run the heavy ranker only on those $1{,}000$ items, which takes $1{,}000 \\times 50\\,\\mu\\text{s} = 50\\text{ ms}$ (and even less when batched or parallelised across cores).",
+        "Explain how a two-tower model enables precomputation: the user tower $u(x) \\in \\mathbb{R}^d$ (for embedding dimension $d$) depends only on user and context features $x$, and the item tower $v(y) \\in \\mathbb{R}^d$ depends only on item features $y$, with similarity score $s(x, y) = u(x)^\\top v(y)$. Because $v(y)$ does not depend on $x$, all $10^7$ item vectors are computed offline and indexed in an ANN (approximate nearest neighbour) structure.",
+        "Trace the online retrieval step: at request time, the service runs only one forward pass of $u(x)$ and performs a sub-linear ANN lookup (typically $5\\text{–}20\\text{ ms}$) to fetch the top $1{,}000$ items, cutting total scoring latency from $500\\text{ s}$ to well under $100\\text{ ms}$.",
+        "Explain what the two-tower model cannot capture: because the user and item towers interact only through a single dot product at the end, the retriever cannot model fine-grained user–item feature crosses (such as exact query-to-title token matches, whether the user has recently bought that brand, or cross-attention over user history).",
+        "Explain why the heavy ranker exists: the second-stage ranker can use rich features that combine the user and the item, plus fresh session information, because it only scores the $1{,}000$ candidates. It orders them for the final page and can balance goals such as clicks and purchases."
+      ],
+      "pitfalls": [
+        "Assuming a two-tower model can directly take user–item cross features; any feature combining user and item breaks the factorisation and prevents precomputing $v(y)$.",
+        "Confusing recall with ranking precision: the retrieval stage only needs high recall (not missing good items among the $1{,}000$ it returns) so that the true relevant items reach the ranker, whereas exact ordering happens in the ranking stage.",
+        "Ignoring the offline index refresh lag: newly added items cannot be retrieved until their item embeddings $v(y)$ are computed and inserted into the ANN index."
+      ],
+      "answer_length_hint": "About 3 minutes; two latency numbers, two-tower factorisation, and the cross-feature trade-off."
+    },
+    "links": [
+      {
+        "title": "Covington, Adams and Sargin, Deep Neural Networks for YouTube Recommendations (RecSys, 2016)",
+        "url": "https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/45530.pdf",
+        "note": "Section 2 (System Overview) introduces the classic two-stage candidate generation and ranking funnel for millions of items under tight latency limits."
+      },
+      {
+        "title": "Google Machine Learning Crash Course: Candidate Generation Overview",
+        "url": "https://developers.google.com/machine-learning/recommendation/overview/candidate-generation",
+        "note": "Explains multi-stage retrieval, scoring and re-ranking, and why embeddings enable fast candidate generation."
+      }
+    ]
+  },
+  {
+    "id": "embedding-index-memory-estimate",
+    "topic": "ML system design",
+    "subtopic": "Retrieval and ranking",
+    "question": "How much memory does an approximate nearest neighbour (ANN) index of 100 million 256-dimensional item embeddings require in fp32 (32-bit floating point), in fp16 (16-bit floating point), and with product quantisation (PQ) using 32 sub-quantisers of 1 byte each? How does PQ achieve this compression, and what are the trade-offs?",
+    "level": "Intermediate",
+    "length": "Short",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can do back-of-the-envelope memory sizing for large vector indexes and explain how product quantisation compresses vectors at the cost of recall.",
+      "key_idea": "Multiplying $N = 10^8$ vectors by dimension $d = 256$ gives $102.4\\text{ GB}$ in fp32 ($4\\text{ B}$ per float) and $51.2\\text{ GB}$ in fp16 ($2\\text{ B}$ per float). Product quantisation (PQ) splits each vector into $M = 32$ subspaces and encodes each $8$-dimensional sub-vector as a $1$-byte centroid ID, shrinking the vectors to $32\\text{ B}$ each ($3.2\\text{ GB}$ total) plus negligible codebooks.",
+      "steps": [
+        "Compute uncompressed fp32 memory: each float uses $4\\text{ bytes}$, so one $256$-dimensional vector uses $256 \\times 4 = 1{,}024\\text{ B}$. For $N = 10^8$ items, total memory is $10^8 \\times 1{,}024\\text{ B} = 102.4\\text{ GB}$ ($\\approx 95.4\\text{ GiB}$).",
+        "Compute fp16 memory: halving precision to $2\\text{ bytes}$ per float halves vector size to $512\\text{ B}$, giving $10^8 \\times 512\\text{ B} = 51.2\\text{ GB}$ ($\\approx 47.7\\text{ GiB}$), usually with negligible loss in retrieval accuracy.",
+        "Compute PQ memory: with $M = 32$ sub-quantisers and $1\\text{ byte}$ ($8\\text{ bits}$, or $2^8 = 256$ centroids) per sub-quantiser, each vector takes $32\\text{ B}$, so $10^8$ vectors take $10^8 \\times 32\\text{ B} = 3.2\\text{ GB}$ ($\\approx 2.98\\text{ GiB}$), a $32\\times$ compression over fp32. The 32 codebooks ($32 \\times 256$ centroids of dimension $256/32 = 8$ in fp32) take only $32 \\times 256 \\times 8 \\times 4\\text{ B} = 262{,}144\\text{ B} \\approx 0.26\\text{ MB}$.",
+        "Explain how PQ works: each $256$-dimensional vector is partitioned into $M = 32$ disjoint sub-vectors of dimension $8$, and $k$-means with $k = 256$ is run separately in each subspace to learn 32 small codebooks. Each sub-vector is then replaced by the 1-byte index of its nearest centroid, allowing fast approximate inner products or distances via precomputed lookup tables.",
+        "State the recall–memory trade-off and graph index overhead: lossy quantisation introduces distance approximation error that lowers recall, so systems often fetch more candidates (e.g., $5\\times$–$10\\times$) and re-score with exact vectors from disk or RAM. In addition, graph indexes such as HNSW (hierarchical navigable small world) store neighbour link lists per vector (for example, $32$ 4-byte integer links per vector adds $128\\text{ B/vector} = 12.8\\text{ GB}$ for $10^8$ items), which can outweigh the PQ codes."
+      ],
+      "pitfalls": [
+        "Forgetting to multiply by $4\\text{ bytes}$ for fp32 and reporting $25.6\\text{ GB}$ instead of $102.4\\text{ GB}$.",
+        "Treating HNSW (hierarchical navigable small world) plus PQ memory as just the $3.2\\text{ GB}$ vector payload while ignoring the graph adjacency lists.",
+        "Assuming PQ compresses vectors without changing recall; aggressive quantisation can hurt tail queries unless paired with a re-scoring step."
+      ],
+      "answer_length_hint": "About 2 minutes; three numbers, two sentences on PQ, and the recall and graph-link caveats."
+    },
+    "links": [
+      {
+        "title": "Faiss Wiki: Faiss indexes",
+        "url": "https://github.com/facebookresearch/faiss/wiki/Faiss-indexes",
+        "note": "Summarises memory per vector for Flat, PQ and HNSW indexes, with trade-offs between RAM usage, speed and recall."
+      },
+      {
+        "title": "Johnson, Douze and Jégou, Billion-scale similarity search with GPUs (arXiv, 2017)",
+        "url": "https://arxiv.org/abs/1702.08734",
+        "note": "Covers product quantisation (PQ) codebooks, asymmetric distance computation and memory footprints of large-scale indexes."
+      }
+    ]
+  },
+  {
+    "id": "position-bias-inverse-propensity-weighting",
+    "topic": "ML system design",
+    "subtopic": "Retrieval and ranking",
+    "question": "Clicks from a ranked list are biased by display position. Under the examination hypothesis $P(\\text{click} \\mid \\text{item}, \\text{pos}) = P(\\text{examined} \\mid \\text{pos}) \\times P(\\text{relevant} \\mid \\text{item})$, with position propensities $[1.0, 0.6, 0.3]$ for positions 1–3, how do you show that inverse propensity weighting (IPW) gives an unbiased estimate of relevance, and what are the naive click-through rate (CTR) and the IPW estimate for an item shown 100 times at position 1 (30 clicks), 100 times at position 2 (18 clicks), and 200 times at position 3 (18 clicks)?",
+    "level": "Advanced",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can derive why IPW removes position bias under the examination hypothesis, run the weighting arithmetic, and diagnose IPW's variance issue and propensity estimation.",
+      "key_idea": "If impression $i$ at position $k_i$ is examined with known propensity $p_{k_i} = P(\\text{examined} \\mid \\text{pos} = k_i) > 0$, then a click $C_i \\in \\{0, 1\\}$ has expectation $\\mathbb{E}[C_i \\mid k_i] = p_{k_i}\\,r$, where $r = P(\\text{relevant} \\mid \\text{item})$. Weighting each click by $1 / p_{k_i}$ cancels $p_{k_i}$ in expectation, giving the unbiased estimator $\\hat{r}_{\\text{IPW}} = \\frac{1}{N}\\sum_{i=1}^N \\frac{C_i}{p_{k_i}}$.",
+      "steps": [
+        "Set up the examination model: let $E_i \\in \\{0, 1\\}$ indicate whether the user examines position $k_i$, with propensity $p_{k_i} = P(E_i = 1 \\mid k_i) > 0$, and let $R_i \\in \\{0, 1\\}$ indicate relevance with probability $r = P(R_i = 1 \\mid \\text{item})$ independent of position. Under $C_i = E_i R_i$, $\\mathbb{E}[C_i \\mid k_i] = p_{k_i} r$.",
+        "Prove unbiasedness of IPW (inverse propensity weighting): define $\\hat{r}_{\\text{IPW}} = \\frac{1}{N} \\sum_{i=1}^N \\frac{C_i}{p_{k_i}}$ over $N$ impressions. Taking expectation given positions $k_1, \\dots, k_N$ yields $$\\mathbb{E}[\\hat{r}_{\\text{IPW}}] = \\frac{1}{N} \\sum_{i=1}^N \\frac{\\mathbb{E}[C_i \\mid k_i]}{p_{k_i}} = \\frac{1}{N} \\sum_{i=1}^N \\frac{p_{k_i} r}{p_{k_i}} = r.$$ Thus IPW is unbiased whenever every propensity $p_k > 0$.",
+        "Compute the naive CTR (click-through rate) on the example: total impressions $N = 100 + 100 + 200 = 400$ and total clicks $= 30 + 18 + 18 = 66$, so naive CTR $= \\frac{66}{400} = 0.165$ ($16.5\\%$). Because half the impressions were at position 3, naive CTR severely underestimates relevance.",
+        "Compute the IPW estimate: divide clicks at each position by that position's propensity before averaging over all $400$ impressions: $$\\hat{r}_{\\text{IPW}} = \\frac{1}{400}\\left(\\frac{30}{1.0} + \\frac{18}{0.6} + \\frac{18}{0.3}\\right) = \\frac{30 + 30 + 60}{400} = \\frac{120}{400} = 0.30.$$ IPW recovers the true $30\\%$ relevance.",
+        "Explain the variance problem and propensity clipping: since $\\operatorname{Var}(C_i / p_{k_i}) = r(1 - p_{k_i} r)/p_{k_i}$ grows as $p_{k_i}$ shrinks (and a single click carries weight $1/p_{k_i}$), tiny propensities at deep positions inflate variance when a rare click receives a huge weight. Clipping propensities from below via $\\tilde{p}_k = \\max(p_k, \\tau)$ (equivalently capping weights at $1/\\tau$) trades a small bias for much lower variance.",
+        "Explain how propensities are estimated in practice: run controlled randomisation (result swapping) on a small traffic slice (swapping items between position 1 and position $k$ so the same items are seen at both ranks, where the ratio of observed CTRs directly estimates $p_k / p_1$), or fit an expectation–maximisation (EM) position-based click model when randomisation is restricted."
+      ],
+      "pitfalls": [
+        "Dividing the weighted clicks by the number of clicks instead of all $N$ impressions when estimating $P(\\text{relevant} \\mid \\text{item})$.",
+        "Using unclipped propensities near zero, which lets a handful of noisy clicks at low ranks dominate the training loss.",
+        "Assuming position bias is the only bias; selection bias (unshown items get $p = 0$, violating positivity) and trust bias (users click position 1 even when irrelevant) also affect logged clicks."
+      ],
+      "answer_length_hint": "About 4 minutes; short expectation proof, worked numbers ($0.165$ vs $0.30$), variance clipping and swapping."
+    },
+    "links": [
+      {
+        "title": "Joachims, Swaminathan and Schnabel, Unbiased Learning-to-Rank with Biased Feedback (WSDM, 2017)",
+        "url": "https://arxiv.org/abs/1608.04468",
+        "note": "Derives the IPW estimator under the examination hypothesis, discuss propensity clipping and estimate propensities via swap experiments."
+      }
+    ]
+  },
+  {
+    "id": "model-versioning-and-reproducibility",
+    "topic": "ML system design",
+    "subtopic": "Deployment",
+    "question": "What artefacts and metadata must you version so that a trained ML model can be reproduced and safely rolled back in production, and why can bit-exact reproduction still fail?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand everything that defines an ML build beyond model weights, and why hardware non-determinism separates practical reproducibility from bit-exact determinism.",
+      "key_idea": "Unlike traditional software where code alone defines a release, an ML model is a function of code, data, features, configuration and execution environment. You must version all of these together with explicit lineage in a model registry, while aiming for statistical reproducibility because GPU (graphics processing unit) kernels and parallel data loading often prevent bit-exact repeats.",
+      "steps": [
+        "Version code and feature definitions: store the Git commit hash for training and serving code, along with exact feature-transformation definitions, fitted preprocessors (scalers, vocabularies) and feature-store schema versions.",
+        "Version immutable data snapshots: record a content-hashed dataset snapshot (or immutable table version ID) and the exact train/validation/test split indices so retraining never silently reads updated rows.",
+        "Version configuration, seeds and environment: log hyperparameters, training schedule, random seeds (for weight initialisation, shuffling and sampling) and an exact environment specification (container image digest, framework versions and GPU driver stack).",
+        "Register the model artefact and lineage: store the serialised weights, evaluation metrics, input/output schema signature and a lineage graph linking the registered model version back to its exact code commit, data snapshot and training run.",
+        "Enable safe rollback: rollback requires reverting both the serving artefact and any paired preprocessing config or feature definition together so training–serving skew is not introduced.",
+        "Explain why bit-exact reproduction may fail: parallel GPU reductions (such as atomic floating-point additions whose summation order varies across threads), asynchronous multi-worker data loading and hardware differences introduce small numerical drift, so teams target statistical reproducibility (metrics within expected seed-to-seed variance) unless deterministic kernels are explicitly enforced at a speed penalty."
+      ],
+      "pitfalls": [
+        "Versioning only the final model weights without the fitted preprocessing pipeline or feature-store commit, which breaks rollback when feature logic changes.",
+        "Pointing training runs to a mutable database table or unhashed object-storage path, making historical datasets impossible to reconstruct.",
+        "Expecting identical floating-point weights across different GPU types or library versions just by fixing a single Python random seed."
+      ],
+      "answer_length_hint": "About 2–3 minutes; checklist of versioned items, lineage, and GPU non-determinism."
+    },
+    "links": [
+      {
+        "title": "Pineau et al., Improving Reproducibility in Machine Learning Research (JMLR, 2021)",
+        "url": "https://jmlr.org/papers/v22/20-303.html",
+        "note": "The reproducibility checklist details code, data, seeds, hyperparameters and environment tracking."
+      },
+      {
+        "title": "PyTorch Documentation: Reproducibility",
+        "url": "https://docs.pytorch.org/docs/stable/notes/randomness.html",
+        "note": "Explains why GPU kernels, multi-threaded execution and cross-platform differences prevent bit-exact determinism even with fixed seeds."
+      }
+    ]
+  },
+  {
+    "id": "ml-ci-cd-pipeline",
+    "topic": "ML system design",
+    "subtopic": "Deployment",
+    "question": "How do you design a CI/CD (continuous integration and continuous delivery) pipeline for a production ML system, and how does it differ from ordinary software CI/CD?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know the automated test, validation and rollout gates required to ship ML pipelines safely, and why code-only testing is insufficient.",
+      "key_idea": "Ordinary software CI/CD validates code changes alone, whereas an ML system is shaped by code, data and trained weights together—so production behaviour can break without a single line of code changing. An ML CI/CD pipeline therefore adds automated data validation, reproducible training smoke tests, multi-slice model evaluation gates and progressive live rollouts, alongside a separate CT (continuous training) loop triggered by fresh data or drift.",
+      "steps": [
+        "Run code and training smoke tests on every pull request: unit-test feature transforms, loss functions and data loaders, then run a fast end-to-end training job on a tiny synthetic or sample dataset to catch shape mismatches, NaNs (not-a-number errors) and serialisation bugs.",
+        "Validate incoming data automatically before training: check schema, column types, null rates, value ranges and distribution shifts against a saved baseline so corrupted upstream tables fail early.",
+        "Run offline evaluation gates on a candidate model: evaluate against the current production model on a fixed holdout set and critical slices (rare classes, key user segments, fairness slices), and verify inference latency, memory footprint and training–serving feature parity.",
+        "Deploy progressively with guardrails: stage the validated artefact through shadow deployment (comparing predictions and latency asynchronously with zero user impact) and canary rollout (routing a small live traffic slice and ramping up only while business and system guardrails hold), triggering automatic rollback on regressions.",
+        "Separate CI/CD from CT (continuous training): CI/CD ships tested pipeline code, whereas CT is triggered on a schedule, new data volume or drift alerts to retrain weights and pass the same data, evaluation and rollout gates automatically.",
+        "Highlight what differs from traditional software CI/CD: tests are statistical rather than strictly deterministic pass/fail, training jobs are expensive so full training runs move to CD/CT stages, and data changes alone can degrade a previously healthy pipeline."
+      ],
+      "pitfalls": [
+        "Skipping slice-level evaluation gates and promoting a model solely because aggregate accuracy or AUC (area under the ROC curve) improved.",
+        "Running full multi-hour model training synchronously inside every pull-request CI check instead of using a fast smoke test.",
+        "Treating shadow and canary deployments as interchangeable; shadow testing checks system health without user feedback, whereas canary rollout tests live user behaviour (see the separate shadow vs canary comparison)."
+      ],
+      "answer_length_hint": "About 3–4 minutes; walk through CI tests, data checks, eval gates, progressive delivery, CT, and differences from software CI/CD."
+    },
+    "links": [
+      {
+        "title": "Google Cloud Architecture Center: MLOps: Continuous delivery and automation pipelines in machine learning",
+        "url": "https://docs.cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning",
+        "note": "Defines MLOps levels 0–2, showing how CI, CD and CT (continuous training) connect data validation, model evaluation and serving."
+      },
+      {
+        "title": "Breck et al., The ML Test Score: A Rubric for ML Production Readiness and Technical Debt Reduction (Google, 2017)",
+        "url": "https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/46555.pdf",
+        "note": "Lists concrete automated tests for features, data schemas, model quality, training–serving skew and monitoring."
+      }
+    ]
+  },
+  {
+    "id": "canary-rollback-sample-size",
+    "topic": "ML system design",
+    "subtopic": "Deployment",
+    "question": "A production model's request error rate is 2%. A canary deployment receives 5% of 1,000 queries per second (QPS). Using a one-sided test at significance level $\\alpha = 0.05$ and power $0.8$ (with $z_\\alpha = 1.645$ and $z_\\beta = 0.8416$), how many canary requests are needed to detect a rise in error rate to 2.5% against the baseline fleet, and how long does that take? Why does peeking repeatedly at canary metrics inflate false alarms?",
+    "level": "Advanced",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can size a canary guardrail check statistically, convert request count into wall-clock duration, and explain sequential peeking and hard circuit breakers.",
+      "key_idea": "Comparing a 5% canary against a 95% baseline fleet means the baseline has 19 times as many requests, so treating the baseline rate $p_0 = 0.02$ as known (a one-sample approximation) gives $n = \\frac{\\left(z_\\alpha \\sqrt{p_0(1-p_0)} + z_\\beta \\sqrt{p_1(1-p_1)}\\right)^2}{(p_1 - p_0)^2} \\approx 5{,}233$ canary requests, or about $104.7\\text{ s}$ at $50\\text{ QPS}$. Repeatedly peeking with a fixed-horizon test inflates false rollbacks, so use either a fixed window or sequential testing alongside hard circuit breakers for catastrophic spikes.",
+      "steps": [
+        "Set up the comparison and state the approximation: the baseline error rate is $p_0 = 0.02$, the degraded canary rate to detect is $p_1 = 0.025$, and the canary receives $0.05 \\times 1{,}000 = 50\\text{ QPS}$ while the baseline receives $950\\text{ QPS}$ ($n_{\\text{base}} = 19\\,n_{\\text{canary}}$). In a two-proportion test, the baseline contributes only $1/19$ of the variance, so we treat $p_0$ as known and use the one-sample normal approximation (noting that keeping the $1/19$ baseline variance term raises $n$ only slightly, to about $5{,}490$).",
+        "Write the one-sample sample-size formula for one-sided level $\\alpha = 0.05$ ($z_\\alpha = 1.645$) and power $1 - \\beta = 0.8$ ($z_\\beta = 0.8416$): $$n = \\frac{\\left(z_\\alpha \\sqrt{p_0(1 - p_0)} + z_\\beta \\sqrt{p_1(1 - p_1)}\\right)^2}{(p_1 - p_0)^2}.$$ Here $1 - \\beta = 0.8$ is statistical power and $z_\\alpha, z_\\beta$ are standard normal quantiles.",
+        "Compute the intermediate standard deviations: $\\sqrt{p_0(1 - p_0)} = \\sqrt{0.02 \\times 0.98} = \\sqrt{0.0196} = 0.14$, and $\\sqrt{p_1(1 - p_1)} = \\sqrt{0.025 \\times 0.975} = \\sqrt{0.024375} \\approx 0.156125$.",
+        "Evaluate $n$ and the wait time: the numerator inside the square is $1.645 \\times 0.14 + 0.8416 \\times 0.156125 \\approx 0.2303 + 0.131395 = 0.361695$, whose square is $0.130823$. Dividing by $(0.025 - 0.02)^2 = 0.005^2 = 2.5 \\times 10^{-5}$ gives $n \\approx 5{,}232.9$, so $5{,}233$ canary requests. At $50\\text{ QPS}$, this takes $\\frac{5{,}233}{50} \\approx 104.7\\text{ s}$ (about $1\\text{ min } 45\\text{ s}$).",
+        "Explain why repeated peeking inflates false alarms: testing the cumulative canary rate every few seconds with a fixed-horizon threshold $z_\\alpha = 1.645$ gives random fluctuations many chances to cross the boundary, pushing the overall Type I error rate well above $5\\%$. Either wait for the fixed horizon $n$ or use an always-valid sequential test (such as alpha-spending or a mixture sequential probability ratio test).",
+        "Add hard circuit-breaker limits for catastrophic failures: statistical sample sizes target subtle shifts like $2\\% \\to 2.5\\%$, whereas severe outages (for instance, error rate jumping above $10\\%$ over $100$ requests or timeouts spiking) should trigger an immediate rollback without waiting for $5{,}233$ requests."
+      ],
+      "pitfalls": [
+        "Using a two-sided $z_{\\alpha/2} = 1.96$ when the question asks for a one-sided test for an error-rate increase ($z_\\alpha = 1.645$).",
+        "Dividing $n$ by the total $1{,}000\\text{ QPS}$ instead of the canary's $5\\%$ share ($50\\text{ QPS}$), which underestimates the wait time by $20\\times$.",
+        "Running a fixed-horizon p-value check every second and rolling back on the first dip below $0.05$, which causes frequent false alarms."
+      ],
+      "answer_length_hint": "About 3–4 minutes; state the one-sample approximation, show $n = 5{,}233$ and $104.7\\text{ s}$, then cover peeking and hard limits."
+    },
+    "links": [
+      {
+        "title": "Evan Miller, How Not To Run an A/B Test",
+        "url": "https://www.evanmiller.org/how-not-to-run-an-ab-test.html",
+        "note": "Explains intuitively and numerically why repeatedly peeking at a fixed-horizon test inflates false positives, and motivates fixed sample sizes or sequential bounds."
+      },
+      {
+        "title": "Spotify Engineering: Choosing a Sequential Testing Framework – Comparisons and Discussions",
+        "url": "https://engineering.atspotify.com/2023/03/choosing-sequential-testing-framework-comparisons-and-discussions",
+        "note": "Compares alpha-spending (group sequential) and always-valid mixture sequential probability ratio test (mSPRT) methods for continuous monitoring without inflating Type I error."
+      }
+    ]
+  },
+  {
+    "id": "retraining-cadence-and-feedback-loops",
+    "topic": "ML system design",
+    "subtopic": "Deployment",
+    "question": "How do you decide how often to retrain a production ML model, and what are degenerate feedback loops and how can you mitigate them?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know how to measure temporal model decay empirically to set retraining frequency, and recognise how a model's own predictions corrupt future training data.",
+      "key_idea": "Retraining cadence should be grounded in an empirical staleness curve (evaluating a fixed model across future time windows), balanced against compute cost, label delay and release risk. In interactive systems such as recommenders, a model also shapes which items users see and label, creating degenerate feedback loops that amplify bias unless countered with exploration, propensity logging or random traffic.",
+      "steps": [
+        "Measure model decay empirically: train a model on data up to week $t$ and evaluate it without retraining on held-out slices from weeks $t+1, t+2, \\dots$ to see how quickly offline metrics (such as log loss or AUC, the area under the receiver operating characteristic curve) degrade.",
+        "Choose between scheduled and drift-triggered retraining: use a fixed cadence (daily, weekly or monthly) when decay is steady and predictable, and add drift- or performance-triggered retraining when shifts are sudden (avoiding unnecessary churn when data are stationary).",
+        "Weigh cost, label latency and deployment risk: more frequent retraining cannot help faster than the label feedback delay (for example, 30-day loan default or 7-day attribution), and each retrain incurs compute cost plus the operational risk of pushing a bad model through evaluation and canary gates.",
+        "Define degenerate feedback loops: when a model's predictions determine which items receive exposure (such as top-ranked products, feeds or fraud blocks), only exposed items generate fresh labels. Popular or initially favoured items receive more impressions and clicks, boosting their future training scores while unshown items starve in a self-reinforcing loop.",
+        "Mitigate feedback loops in data collection and training: route a small fraction of traffic to controlled exploration (such as $\\varepsilon$-greedy or Thompson sampling) or a fully randomised holdout policy, and log serving propensities so training and offline evaluation can reweight observations with IPW (inverse propensity weighting)."
+      ],
+      "pitfalls": [
+        "Choosing an arbitrary retraining schedule (such as daily) without checking a staleness curve or whether ground-truth labels are even mature yet.",
+        "Retraining blindly on logged production interactions without exploration or propensity correction, which turns temporary popularity spikes into permanent bias.",
+        "Treating offline evaluation on recent biased logs as proof that retraining fixed drift; without a random traffic slice or counterfactual estimator, the model is mainly judged on how well it imitates the previous policy."
+      ],
+      "answer_length_hint": "About 3 minutes; decay experiment, scheduled vs triggered, label latency, then feedback loop mechanism and 3 mitigations."
+    },
+    "links": [
+      {
+        "title": "Sculley et al., Hidden Technical Debt in Machine Learning Systems (NeurIPS, 2015)",
+        "url": "https://proceedings.neurips.cc/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf",
+        "note": "The discussion of feedback loops defines direct and hidden feedback loops where a model shapes its own future training data."
+      },
+      {
+        "title": "Chip Huyen, Data Distribution Shifts and Monitoring (2022)",
+        "url": "https://huyenchip.com/2022/02/07/data-distribution-shifts-and-monitoring.html",
+        "note": "Covers temporal model decay, retraining triggers, label-delay constraints and monitoring in production."
+      }
+    ]
+  },
+  {
+    "id": "design-spam-detection-system",
+    "topic": "ML system design",
+    "subtopic": "Case studies",
+    "question": "How would you design a spam detection system for a large messaging or email platform?",
+    "level": "Advanced",
+    "length": "Long",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can design an end-to-end adversarial classification pipeline under severe class imbalance, asymmetric false-positive costs, noisy delayed labels and bounded human-review capacity.",
+      "key_idea": "Spam detection is an adversarial, high-precision filtering problem where blocking a genuine message (false positive) hurts trust far more than letting one spam message through (false negative). A production system pairs a millisecond rule and blocklist tier with a calibrated ML classifier, routes uncertain cases to a capacity-capped human review queue, and retrains continuously on fresh labels to counter adaptive spammers.",
+      "steps": [
+        "Clarify requirements and scale: confirm scope (inbound text, links and attachments; automated blocking vs quarantine/spam-folder routing), latency SLA (service-level agreement, typically under 100 ms at message delivery) and error costs (high precision at low false-positive rate). Back-of-envelope estimate: at $10^8$ messages per day, average load is $10^8 / 86{,}400 \\approx 1{,}157$ QPS (queries per second), or about $3{,}472$ QPS at $3\\times$ peak. If $0.05\\%$ of traffic lands in a grey-zone review band, that creates $10^8 \\times 0.0005 = 50{,}000$ alerts per day; at 300 reviews per analyst shift, you need $\\lceil 50{,}000 / 300 \\rceil = 167$ reviewers daily, whereas a 50-person team ($15{,}000$ reviews/day) caps the review rate at $15{,}000 / 10^8 = 0.015\\%$ unless near-duplicate campaigns are clustered first.",
+        "Define the ML objective and metrics: frame detection as calibrated binary or multi-class classification (ham, spam, phishing, malware) trained with weighted cross-entropy or focal loss to reflect asymmetric costs. Offline, avoid raw accuracy because spam prevalence after perimeter blocks may be under $1\\text{--}2\\%$; track PR-AUC (precision–recall area under the curve) and recall at fixed low FPR (false-positive rate), such as recall at $\\text{FPR} \\le 0.1\\%$. Online, monitor user spam-report rate, false-positive appeal/unmark rate (messages rescued from the spam folder) and delivery latency.",
+        "Design data and labels: combine user feedback (report-spam and mark-as-not-spam clicks), spam-trap honeypot accounts, curated analyst labels and automated bounce/authentication signals. User reports are noisy (users sometimes mark newsletters as spam) and delayed (hours or days after delivery), and blocks create selection bias because blocked messages never receive user feedback. Address this by snapshotting raw features at delivery time, upweighting trusted analysts and trap accounts, running stratified sampling across score buckets for unbiased evaluation, and using time-based train/validation splits.",
+        "Engineer features across four modalities: (1) sender reputation and authentication: domain age, historical complaint rate, IP (Internet Protocol) reputation, and SPF (Sender Policy Framework), DKIM (DomainKeys Identified Mail) and DMARC (Domain-based Message Authentication, Reporting and Conformance) pass/fail status; (2) content and obfuscation: normalised Unicode tokens, character $n$-grams, TF-IDF (term frequency–inverse document frequency) and neural text embeddings, HTML-to-text ratio, hidden CSS/zero-width characters and OCR (optical character recognition) text from image-only spam; (3) behaviour and velocity: burst sending rate, recipient count and reply-to mismatch in sliding windows; (4) graph features: sender–recipient interaction graph, shared redirect domains and URL (Uniform Resource Locator) shortener chains. An interviewer will probe how you prevent leakage from future reputation: all historical counters must be computed strictly point-in-time.",
+        "Build models from simple to advanced: start with deterministic rules and hashes (known malicious IPs, URLs and attachment signatures) to drop high-volume junk cheaply, followed by a fast linear or logistic regression baseline on sparse $n$-grams and sender features. Move to a two-tier ML stack: a GBDT (gradient-boosted decision trees) or compact multi-modal DNN (deep neural network) combining dense text/image embeddings with tabular reputation and velocity features, plus an asynchronous heavy classifier or graph clustering job for coordinated campaigns and attachments. Interviewers often probe interpretability vs accuracy and why GBDT or linear models pair well with fast rule overrides for zero-day attacks.",
+        "Design serving architecture and latency: run a cascading pipeline inside the mail transfer path: edge rate-limiting and reputation/hash blocklists (under $5\\text{ ms}$), parallel feature hydration from an online Redis/key-value store and lightweight text parsing ($20\\text{--}30\\text{ ms}$), and batched model scoring ($20\\text{--}40\\text{ ms}$). Route high-confidence spam ($p \\ge 0.99$) to the spam folder, quarantine borderline high-impact messages (such as suspected phishing) into a clustered human-review queue sized to analyst throughput, and log every prediction with snapshotted features. Trade-off probed: synchronous blocking before delivery vs asynchronous post-delivery retraction (clawback) when heavy attachment or graph signals arrive late.",
+        "Evaluate and launch safely: validate offline on chronologically held-out days sliced by sender domain age, language and region to catch slice regressions. Roll out in shadow mode first to measure latency and score shifts against the live filter without moving user mail, then canary on $1\\text{--}5\\%$ of traffic while watching the rescue (not-spam) rate and delivery p99 (99th-percentile) latency before full A/B ramp-up.",
+        "Monitor and iterate against adversarial drift: track feature-distribution shifts via PSI (population stability index), sudden drops in model confidence, spikes in user spam reports or appeals, and shifts in sender domain age. Because spammers probe boundaries and pivot within hours (e.g. switching to image-only payloads or newly registered domains), pair rapid expert rule deployment with daily/hourly incremental retraining on snapshot-logged data, adversarial augmentation (homoglyphs, obfuscated URLs) and active learning from the human-review queue."
+      ],
+      "pitfalls": [
+        "Optimising overall accuracy or ROC-AUC (area under the ROC curve) on imbalanced mail traffic; a classifier with $99\\%$ accuracy can still overwhelm users with false positives on important receipts and one-time passwords.",
+        "Training on user-reported spam without snapshotting features at delivery time; sender reputation and URL blocklists change after the email arrives, leaking post-delivery signals into training.",
+        "Assuming labels are i.i.d. (independent and identically distributed) and stationary; attackers actively mutate text, images and domains to evade yesterday's model."
+      ],
+      "answer_length_hint": "8–10 minutes; cover the cascading architecture, capacity calculation and adversarial feedback loop."
+    },
+    "links": [
+      {
+        "title": "Sculley et al., Detecting Adversarial Advertisements in the Wild (KDD, 2011)",
+        "url": "https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/37195.pdf",
+        "note": "Free PDF. A production system for adversarial ad detection at Google (not email), whose ideas transfer to spam. Covers asymmetric false-positive costs, tiered ML ensembles, stratified sampling to size human review and combat selection bias, and snapshotting features at labelling time."
+      },
+      {
+        "title": "Google Workspace Blog: Ridding Gmail of 100 million more spam messages with TensorFlow (2019)",
+        "url": "https://workspace.google.com/blog/product-announcements/ridding-gmail-of-100-million-more-spam-messages-with-tensorflow",
+        "note": "Short production overview showing how neural models complement rules-based filters to catch image-based spam, hidden content and newly created domains at extreme precision."
+      }
+    ]
+  },
+  {
+    "id": "design-video-recommendation-system",
+    "topic": "ML system design",
+    "subtopic": "Case studies",
+    "question": "How would you design a video recommendation system for a large video platform?",
+    "level": "Advanced",
+    "length": "Long",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can structure a large-scale multi-stage retrieval and ranking architecture, align the training objective with long-term satisfaction rather than clickbait, and handle scale, diversity and feedback loops.",
+      "key_idea": "Scoring millions of videos per request is impossible with a heavy ranker, so the system splits into fast multi-source candidate generation (narrowing millions to hundreds) and feature-rich deep ranking. Following Covington et al. (2016), weighting positive impressions by watch time in logistic regression makes the predicted odds approximate expected watch time, curbing clickbait while multi-task heads and re-ranking balance engagement, satisfaction and diversity.",
+      "steps": [
+        "Clarify requirements and scale: confirm the surface (home feed vs up-next), latency SLA (service-level agreement, roughly 100–150 ms end-to-end) and corpus churn (millions of daily uploads). Back-of-envelope estimate: with $10^7$ active videos and $128$-dimensional embeddings stored in fp32 (32-bit floating point, 4 bytes), the item embedding table uses $10^7 \\times 128 \\times 4\\text{ B} = 5.12\\text{ GB}$ ($\\approx 4.77\\text{ GiB}$), or $1.28\\text{ GB}$ in int8 (8-bit integer), fitting in RAM (random-access memory) for ANN (approximate nearest neighbours) search. At $50{,}000$ QPS (queries per second), narrowing to 500 candidates requires the ranking network to score $50{,}000 \\times 500 = 2.5 \\times 10^7$ user–video pairs per second.",
+        "Define the ML objective and metrics: do not optimise raw CTR (click-through rate) alone, as it rewards clickbait thumbnails that users abandon immediately. Instead, optimise expected watch time and satisfaction. In weighted logistic regression (Covington et al., 2016), clicked impressions get positive weight $w_i = T_i$ (observed watch time) and unclicked impressions get weight $1$; when the click probability $p_{\\text{click}}$ is small, the learned odds approximate expected watch time, e.g. for $p_{\\text{click}} = 0.05$ and $T_i = 180\\text{ s}$, $\\text{odds} \\approx \\frac{0.05 \\times 180}{0.95 \\times 1} \\approx 9.47\\text{ s}$ (close to $0.05 \\times 180 = 9\\text{ s}$). Offline, measure weighted log loss, calibration, AUC (area under the ROC curve) and NDCG@k (normalised discounted cumulative gain at rank k); online, track total watch time per user, session length, survey-based satisfaction, and guardrail metrics such as hide/dislike rates and latency.",
+        "Prepare data and labels: use abundant implicit feedback (impressions, clicks, watch duration, completion ratio) alongside sparser explicit signals (likes, dislikes, shares, 'not interested' and user satisfaction surveys). Remove accidental rapid bounces (e.g. watches under a few seconds), handle cold-start and fresh uploads explicitly, and account for selection and position bias—because users only interact with videos the old model showed at top positions, naive training reinforces popularity bias.",
+        "Engineer features for both stages: candidate generation uses user watch-history and search-token embedding averages, language, country, device and an 'example age' feature (days since upload, set to zero at serving so the model stops favouring stale hits). The ranking stage adds rich cross-features: video duration, channel affinity (past watches and time since last watch from that channel), candidate-source provenance, impression count (to penalise repeatedly ignored videos) and normalised continuous transformations such as $x$, $x^2$ and $\\sqrt{x}$. An interviewer will probe how you prevent leakage from future video popularity or watch counts.",
+        "Design the multi-stage model stack: start with popularity/collaborative-filtering baselines, then move to a two-stage neural architecture. (1) Candidate generation combines multiple sources: a two-tower or softmax DNN (deep neural network) with ReLU (rectified linear unit) layers trained via sampled softmax for personalised retrieval, plus co-watch graphs, trending/freshness pools and subscribed channels, retrieving roughly 500 candidates. (2) A multi-task deep ranking network shares lower layers and outputs separate heads for predicted click, expected watch time, like/share and dislike/dismiss, combined into a tunable final utility score. (3) A lightweight re-ranker enforces diversity across creators/topics, freshness and creator fairness (e.g. via greedy maximal marginal relevance or business constraints).",
+        "Plan serving architecture and latency: split a $120\\text{ ms}$ budget roughly as $25\\text{ ms}$ for user-feature lookup and parallel candidate generators (ANN vector search + graph/trending caches), $65\\text{ ms}$ for batched GPU/accelerator inference of the multi-task ranker (computing user-side tower features once per request rather than 500 times), $15\\text{ ms}$ for re-ranking and filtering already-watched or policy-violating videos, and $15\\text{ ms}$ network overhead. Interviewers will probe the trade-off between candidate pool size ($200$ vs $2{,}000$) and ranking latency.",
+        "Validate, explore and launch carefully: evaluate offline on time-split logs and counterfactual IPS (inverse propensity scoring) on a small randomised-exploration traffic slice. Inject controlled exploration (such as epsilon-greedy or Thompson-style uncertainty bonuses on fresh videos) so new creators and unseen genres gather feedback and break filter bubbles. Roll out via shadow logging for latency/skew checks, then canary, then a user-level A/B test (cluster-randomised if creator-side feedback loops matter) monitoring watch time, diversity and negative feedback.",
+        "Monitor and iterate continuously: retrain candidate and ranking models continuously or hourly to absorb new uploads and trending topics, monitor embedding staleness and ANN index rebuild lag, and alert on CTR-vs-watch-time divergence (a sign of clickbait drift) or creator-concentration spikes. Key trade-offs an interviewer will probe include short-term watch time vs long-term retention, exploration cost vs relevance, and tuning multi-task head weights."
+      ],
+      "pitfalls": [
+        "Optimising click-through rate alone, which systematically amplifies misleading clickbait thumbnails and hurts long-term user retention.",
+        "Omitting the 'example age' feature (or freshness signal) during candidate training, causing the model to over-recommend old popular videos and starve newly uploaded content.",
+        "Using the same heavy cross-feature ranker on the entire corpus, or skipping a diversity re-ranker and showing ten nearly identical videos from one channel."
+      ],
+      "answer_length_hint": "8–10 minutes; emphasise the two-stage funnel, watch-time weighting and multi-task/re-ranking trade-offs."
+    },
+    "links": [
+      {
+        "title": "Covington, Adams and Sargin, Deep Neural Networks for YouTube Recommendations (RecSys, 2016)",
+        "url": "https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/45530.pdf",
+        "note": "Free PDF. Section 3 covers extreme-multiclass candidate generation, ANN serving and the example-age freshness feature; Section 4 covers ranking features and weighted logistic regression for expected watch time."
+      }
+    ]
+  },
+  {
+    "id": "design-ad-click-prediction-system",
+    "topic": "ML system design",
+    "subtopic": "Case studies",
+    "question": "How would you design an ad click-through rate (CTR) prediction system?",
+    "level": "Advanced",
+    "length": "Long",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand why auction-based ad systems require well-calibrated probabilities rather than just good ranking, how to handle sparse high-cardinality features at huge QPS (queries per second), and how negative downsampling and delayed feedback are corrected mathematically.",
+      "key_idea": "In an ad auction, ads are ranked and priced using $\\text{bid} \\times \\text{pCTR}$ (predicted click-through rate), so probability calibration directly governs revenue and advertiser ROI (return on investment). Production systems pair sparse hashed IDs and embeddings, or GBDT (gradient-boosted decision trees) leaf transforms with online logistic regression (as in He et al., 2014), with negative downsampling and exact log-odds recalibration, $q = \\frac{p}{p + (1 - p)/w}$, plus continuous streaming updates.",
+      "steps": [
+        "Clarify requirements and scale: confirm the ad surface (feed, search or display), auction mechanism (e.g. second-price or generalised second-price where pCTR sets rank and clearing price) and strict latency SLA (service-level agreement, often under 30–50 ms for ad scoring). Back-of-envelope estimate: at $10^6$ QPS peak and 500 candidate ads scored per request, the CTR service evaluates $10^6 \\times 500 = 5 \\times 10^8$ ad–user pairs per second, demanding compact models and aggressive caching.",
+        "Define the ML objective and metrics: predict the calibrated probability $P(\\text{click} \\mid \\text{user}, \\text{ad}, \\text{context})$ under binary log loss. Offline, pair AUC (area under the ROC curve, which measures ranking only) with NE (normalised entropy), $$\\mathrm{NE} = \\frac{-\\frac{1}{N}\\sum_{i=1}^N \\big(y_i\\ln p_i + (1-y_i)\\ln(1-p_i)\\big)}{-\\big(\\bar{p}\\ln\\bar{p} + (1-\\bar{p})\\ln(1-\\bar{p})\\big)},$$ where $y_i \\in \\{0,1\\}$ is the click label, $p_i$ is the predicted probability, $N$ is the number of impressions and $\\bar{p}$ is the empirical background CTR (lower NE is better; NE $= 1$ equals predicting $\\bar{p}$). Also measure calibration (ratio of average predicted CTR to empirical CTR, plus ECE, expected calibration error). Online, track CTR, conversion rate, RPM (revenue per mille, or per thousand impressions) and advertiser budget pacing.",
+        "Design data pipelines, downsampling and delayed feedback: ad impressions are huge ($\\sim 98\\text{--}99\\%$ non-clicks), so keep all positive clicks and downsample negative impressions at rate $w \\in (0,1)$ to cut storage and training cost. Because downsampling inflates the predicted probability $p$, recalibrate at serving time using $$q = \\frac{p}{p + (1-p)/w}.$$ Verification example: for $w = 0.1$ and model output $p = 0.5$, $q = \\frac{0.5}{0.5 + (1 - 0.5)/0.1} = \\frac{0.5}{0.5 + 5} = \\frac{0.5}{5.5} = \\frac{1}{11} \\approx 0.0909$. Handle delayed feedback via an online stream joiner (waiting a fixed attribution window before emitting negatives, or weighting recent impressions for click-delay hazard) so late clicks are not mislabelled as negatives.",
+        "Engineer features for massive sparsity: combine three groups: (1) historical performance: smoothed empirical CTR and impression counts for the ad, campaign, advertiser and user over multiple time windows (1 hour, 1 day, 7 days), using Bayesian smoothing to avoid noisy ratios on new ads; (2) sparse categorical IDs and feature crosses: user ID, ad ID, publisher/page ID, device, geo and pairwise crosses mapped via the hashing trick into a fixed hash space or embedding table; (3) contextual and sequential signals: time of day, slot position and recent user clicks. An interviewer will probe hash-collision trade-offs and cold-start smoothing for new ads.",
+        "Choose models from baseline to production: start with regularised LR (logistic regression) trained online with FTRL (Follow-the-Regularised-Leader) for L1 sparsity and fast weight updates on streaming clicks. Next, follow He et al. (2014): train GBDT (gradient-boosted decision trees) periodically to turn continuous and historical features into non-linear leaf-index features, and feed those leaf indices alongside sparse hashed IDs into a real-time online LR layer. At larger scale, replace or augment GBDT+LR with a deep feature-interaction network (such as Wide & Deep or DLRM, Deep Learning Recommendation Model) that learns dense embeddings for high-cardinality IDs and higher-order crosses.",
+        "Design serving architecture and latency: after retrieval and budget/targeting filtering narrow millions of ads to hundreds, score candidates within a $40\\text{ ms}$ budget: $10\\text{ ms}$ for parallel user/context feature lookup, $20\\text{ ms}$ for batched scoring (evaluating user-only subgraphs once per request and ad-side embeddings/trees per candidate), and $10\\text{ ms}$ for recalibration, auction ranking ($\\text{bid} \\times q$), pacing multipliers and network overhead. Interviewers will probe why model freshness matters: delaying training by even one day measurably raises NE, so separate hourly/streaming updates for linear/embedding layers from slower daily tree or deep-backbone refreshes.",
+        "Evaluate and launch safely: evaluate offline on chronological test windows sliced by placement, advertiser tier and cold-start ads, checking calibration per slice (since global calibration can hide miscalibration on rare placements). Run shadow scoring to verify training–serving feature parity, then canary and run an online A/B test, often with budget-split or cookie-level/advertiser-level isolation to avoid cannibalising shared advertiser budgets.",
+        "Monitor and iterate: track live calibration ratio ($\\text{predicted CTR} / \\text{observed CTR}$) by ad slot and device every few minutes (because miscalibration immediately distorts auction clearing prices), alongside NE drift, feature null rates and stream-joiner lag. Apply lightweight post-hoc recalibration (e.g. isotonic or Platt scaling per placement) if drift spikes, and probe trade-offs between model complexity, retraining cadence and auction stability."
+      ],
+      "pitfalls": [
+        "Evaluating only with ROC-AUC; a model that multiplies every predicted probability by 2 keeps the exact same AUC while wildly overbidding and breaking ad auction pricing.",
+        "Applying negative downsampling without recalibrating predictions via $q = p / (p + (1 - p)/w)$, leaving predicted CTRs systematically too high.",
+        "Labelling impressions as negative immediately if no click occurs within seconds, ignoring delayed clicks and biasing the model downwards on slower surfaces."
+      ],
+      "answer_length_hint": "8–10 minutes; walk through the auction calibration requirement, NE, downsampling math and fresh streaming joins."
+    },
+    "links": [
+      {
+        "title": "He et al., Practical Lessons from Predicting Clicks on Ads at Facebook (ADKDD, 2014)",
+        "url": "https://research.facebook.com/publications/practical-lessons-from-predicting-clicks-on-ads-at-facebook/",
+        "note": "Meta Research page with abstract and free PDF download. Covers GBDT + online logistic regression, normalised entropy, calibration, negative downsampling correction, data freshness and the online data joiner."
+      }
+    ]
+  },
+  {
+    "id": "design-search-ranking-system",
+    "topic": "ML system design",
+    "subtopic": "Case studies",
+    "question": "How would you design a search ranking system for a large e-commerce site?",
+    "level": "Advanced",
+    "length": "Long",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can design an end-to-end multi-stage search pipeline combining lexical and semantic retrieval, learning-to-rank models, debiased click labels and strict latency budgets.",
+      "key_idea": "E-commerce search must balance exact-match precision (SKU, or stock-keeping unit, codes, brands and attributes) with semantic recall (synonyms and intent) inside a tight latency budget. A production system pairs hybrid lexical BM25 (Best Matching 25) plus dense vector retrieval with a staged ranker culminating in LambdaMART (gradient-boosted trees trained on LambdaRank gradients) or a neural re-ranker, trained on human judgements and debiased clicks and validated via offline NDCG (normalised discounted cumulative gain) and online interleaving.",
+      "steps": [
+        "Clarify requirements and scale: confirm query volume, catalogue size, personalisation scope and strict filters (in-stock, price, delivery location). Back-of-envelope latency and throughput budget: for a $2 \\times 10^7$-item catalogue at $10{,}000$ QPS (queries per second) peak with a $150\\text{ ms}$ end-to-end SLA (service-level agreement), allocate $15\\text{ ms}$ to query understanding, $35\\text{ ms}$ to parallel hybrid retrieval (top $1{,}000$ items), $40\\text{ ms}$ to L1 (first-stage) fast ranking ($1{,}000 \\to 100$), $40\\text{ ms}$ to L2 (second-stage) LambdaMART/deep re-ranking (top $100$) and $20\\text{ ms}$ to business rules and network overhead ($15 + 35 + 40 + 40 + 20 = 150\\text{ ms}$). Stage L2 scores $10{,}000 \\times 100 = 10^6$ query–product pairs/s instead of $10{,}000 \\times 2 \\times 10^7 = 2 \\times 10^{11}$.",
+        "Define the ML objective and metrics: in e-commerce, relevance alone is not enough—a result must match query intent and convert (add-to-cart, purchase) without causing returns. Assign graded relevance labels $y \\in \\{0,1,2,3,4\\}$ combining relevance and purchase/click utility. Offline, optimise and evaluate NDCG@k (normalised discounted cumulative gain at rank $k$) and MRR (mean reciprocal rank), plus zero-result rate. Online, track query reformulation rate, add-to-cart rate, conversion rate, GMV (gross merchandise value) per search and p99 (99th-percentile) latency.",
+        "Construct labels from human judgements and debiased clicks: expert human judgements provide clean relevance grades on head, torso and tail queries, but are too small and static to cover every product or conversion signal. User click and purchase logs give massive coverage, yet suffer from position bias (top ranks get clicked regardless of relevance) and presentation bias. As worked through in the position-bias entry (`position-bias-inverse-propensity-weighting`), correct position bias using IPW (inverse propensity weighting), which reweights observed clicks by the inverse examination probability estimated via result randomisation or click models, and avoid trusting raw clicks without controlling for rank.",
+        "Design query understanding and features: query understanding handles spelling correction, tokenisation, synonym expansion, attribute extraction (brand, size, price range) and intent/category classification. Features span four groups: (1) query–document text match: BM25 scores across title, brand and description, exact phrase match and cosine similarity of dense query–product bi-encoder embeddings; (2) product quality and popularity: historical CTR (click-through rate), conversion rate, rating, review count, return rate and price competitiveness; (3) context and personalisation: user category affinity, location and price sensitivity; (4) query-level aggregates, such as category match confidence. Check point-in-time feature logging so conversion rates do not leak future orders.",
+        "Build hybrid retrieval and learning-to-rank models: retrieve candidates in parallel using lexical BM25 on an inverted index (essential for exact model numbers, brands and rare tokens) and dense bi-encoder embeddings indexed with HNSW (Hierarchical Navigable Small World) ANN (approximate nearest neighbours) for synonyms and long-tail queries, fusing lists via reciprocal rank fusion or a learned pre-ranker. For ranking, contrast the three LTR (learning-to-rank) paradigms: pointwise (predicts relevance/conversion independently), pairwise (RankNet, which minimises inversions between item pairs) and listwise/metric-aware (LambdaRank and LambdaMART, Burges 2010). LambdaMART scales pairwise gradients by $|\\Delta \\text{NDCG}|$ from swapping two items and fits GBDT (gradient-boosted decision trees) to those gradients, directly targeting top-rank quality on tabular match and popularity features.",
+        "Design serving architecture and latency trade-offs: execute query understanding once, fan out BM25 and ANN retrieval shards in parallel with hard inventory/eligibility filters, score $1{,}000$ candidates with a fast linear/shallow L1 model, hydrate dense item/seller features for the top $100$ only, and run L2 LambdaMART (or a compact neural cross-encoder on the top $20\\text{--}30$) plus business-rule re-ranking (brand diversity, sponsored-slot separation, stock guards). Interviewers will probe exact lexical vs semantic recall trade-offs (e.g. dense embeddings retrieving wrong sizes/part numbers) and when to trigger expensive cross-encoders.",
+        "Evaluate and launch via interleaving and A/B tests: evaluate offline on stratified query buckets (head, torso, tail, attribute-heavy) using NDCG@10 and zero-result rate. Before a full A/B test, run team-draft interleaving on a small live slice: interleave results from the production ranker and candidate ranker in one list and see which gets more clicks—interleaving needs far fewer queries than an A/B test to detect ranking differences. Follow with a user-randomised A/B test to measure downstream conversion, GMV and query-abandonment guardrails.",
+        "Monitor and iterate: track zero-result queries, long-tail query latency, BM25-vs-dense recall overlap, click-position distributions and seasonal shifts (holidays, new product launches). Periodically refresh human judgement sets and propensity models, retrain embeddings on hard negatives mined from impressed-but-unclicked items, and be ready to discuss relevance-vs-revenue trade-offs when an interviewer asks how to balance conversion optimisation against pure topical match."
+      ],
+      "pitfalls": [
+        "Relying purely on dense vector search and dropping lexical BM25, which causes embarrassing failures on exact SKU numbers, model codes and brand names.",
+        "Training LambdaMART on raw historical clicks without propensity/position-bias weighting, teaching the ranker to imitate whatever the old system put at position 1.",
+        "Evaluating only offline NDCG on a small human-rated query set and skipping interleaving or A/B testing, missing conversion, stock-out or latency regressions."
+      ],
+      "answer_length_hint": "8–10 minutes; walk cleanly through hybrid retrieval, RankNet/LambdaMART intuition, debiasing and latency split."
+    },
+    "links": [
+      {
+        "title": "Burges, From RankNet to LambdaRank to LambdaMART: An Overview (Microsoft Research, 2010)",
+        "url": "https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/MSR-TR-2010-82.pdf",
+        "note": "Free PDF (MSR-TR-2010-82). Traces pairwise RankNet cross-entropy, LambdaRank's NDCG-scaled gradients without a global smooth cost, and LambdaMART's boosted-tree formulation."
+      }
+    ]
+  },
+  {
+    "id": "design-payment-fraud-detection-system",
+    "topic": "ML system design",
+    "subtopic": "Case studies",
+    "question": "How would you design a real-time payment fraud detection system?",
+    "level": "Advanced",
+    "length": "Long",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can design an ultra-low-latency scoring system under extreme class imbalance, weeks-long label delay, cost-based thresholding and strict analyst queue limits.",
+      "key_idea": "Payment fraud must be scored inline during card authorisation in under 100 ms, where blocking a genuine customer (false decline) costs lost sales and churn, while missing fraud brings chargeback losses. Production systems combine deterministic policy rules with a calibrated ML model using point-in-time velocity and entity-graph features, set action tiers via expected-cost thresholding, handle weeks-delayed chargeback labels via maturity windows, and size human review to analyst throughput.",
+      "steps": [
+        "Clarify requirements and scale: confirm scoring happens inline at payment authorisation with a hard SLA (service-level agreement) under $100\\text{ ms}$ p99 (99th-percentile) latency, extreme imbalance (often $0.1\\%$ fraud or lower) and actions (approve, step-up verification via 3DS (3-D Secure) or OTP (one-time password), hard block, or post-authorisation manual review). Back-of-envelope operational estimate: suppose a gateway processes $2 \\times 10^7$ transactions per day ($\\approx 231$ QPS average, $\\sim 1{,}000$ QPS peak). If a missed fraud costs $C_{\\text{FN}} = \\text{USD } 200$ and a false decline costs $C_{\\text{FP}} = \\text{USD } 10$, applying the cost-minimising threshold formula covered in `decision-threshold-with-costs`, $t^* = \\frac{C_{\\text{FP}}}{C_{\\text{FP}} + C_{\\text{FN}}}$, gives $t^* = \\frac{10}{10 + 200} = \\frac{1}{21} \\approx 0.0476$ ($4.8\\%$). Above $p \\ge 0.80$ ($0.1\\%$ of traffic $= 20{,}000$/day) you hard-block; between $t^* \\approx 0.048$ and $0.80$ you trigger lightweight step-up auth, and route high-value borderline cases ($0.03\\%$ of volume $= 2 \\times 10^7 \\times 0.0003 = 6{,}000$ alerts/day) to analysts, requiring $6{,}000 / 120 = 50$ analysts at 120 reviews per shift.",
+        "Define the ML objective and metrics: predict calibrated fraud probability $p = P(\\text{fraud} \\mid x)$ trained with weighted binary cross-entropy (or dollar-weighted loss so high-ticket frauds matter more). Offline, report PR-AUC (precision–recall area under the curve) and recall at fixed low FPR (false-positive rate, e.g. $\\le 0.1\\%$), plus transaction-value-weighted capture rate and ECE (expected calibration error). Online, measure chargeback rate (dollar and count basis), false-decline rate, step-up conversion drop-off and authorisation p99 latency.",
+        "Handle delayed and incomplete labels: chargebacks often arrive weeks to a few months after a transaction, and declined transactions never produce chargebacks (selection/censoring bias). Never label yesterday's un-disputed transactions as legitimate; wait for a maturity window (e.g. 30–60 days) for clean ground truth, or pair mature labels with fast proxy labels (analyst escalations, early issuer fraud alerts, customer disputes) and exploration/holdout slices (letting a tiny controlled low-risk slice pass with guardrails) to observe counterfactual outcomes.",
+        "Engineer point-in-time velocity and graph features: compute four feature groups: (1) streaming velocity features over sliding windows (5 minutes, 1 hour, 24 hours, 7 days): transaction count and total spend per card, device fingerprint, IP (Internet Protocol) address, email and merchant; (2) transaction and mismatch signals: amount vs user/merchant baseline, billing-vs-IP country distance, BIN (bank identification number) country, AVS/CVV (address verification / card verification value) result and time since account creation; (3) network/graph features: how many distinct cards share one device or shipping address, or whether an entity links to previously charged-back nodes; (4) merchant and global network history. Every historical and velocity aggregate must be computed strictly point-in-time during training to prevent future leakage.",
+        "Design rules plus ML models: start with an interpretable rule engine (sanctions/velocity caps, known stolen cards, compliance blocks) and a calibrated logistic regression baseline. Upgrade to GBDT (gradient-boosted decision trees) or a multi-branch DNN (deep neural network) over tabular and embedded categorical features (for instance, Stripe Radar moved from a hybrid XGBoost+DNN setup, where XGBoost is extreme gradient boosting, to a pure multi-branch DNN to simplify continuous retraining and cut training time), paired with post-hoc calibration (isotonic or Platt scaling) and human-readable reason codes so merchants and analysts understand why a payment was flagged.",
+        "Architect real-time serving within 100 ms: split the $100\\text{ ms}$ p99 budget into $10\\text{ ms}$ ingress and rule pre-checks, $35\\text{ ms}$ for parallel low-latency feature lookups from an in-memory streaming feature store (updating velocity counters asynchronously on every event via Kafka/Flink), $30\\text{ ms}$ for model inference (with graceful fallback to rules if ML times out), $10\\text{ ms}$ for cost-based tiering (block vs 3DS step-up vs review queue) and $15\\text{ ms}$ network/logging overhead. Interviewers will probe feature-store freshness vs p99 tail latency and how you keep the review queue strictly bounded to analyst capacity.",
+        "Evaluate and launch safely: validate offline on strict chronological splits shifted by the label-maturity gap, sliced by card network, merchant category, transaction amount and geography. Run shadow scoring in production to catch training–serving skew in streaming velocity counters, then canary on $1\\text{--}5\\%$ of low-risk volume while watching false-decline rates, step-up abandonment and latency before rolling out via merchant- or traffic-level A/B tests.",
+        "Monitor and iterate against adversarial drift: track PSI (population stability index) on predicted scores and key velocity features, sudden surges in step-up failures or merchant decline complaints, and emerging fraud rings via daily analyst feedback. Retrain frequently using a blend of mature chargebacks and high-confidence analyst/early-alert labels, and be ready to discuss interviewer trade-offs: false declines vs fraud loss, threshold tuning per merchant margin, and black-box DNN accuracy vs rule/SHAP (SHapley Additive exPlanations) explainability."
+      ],
+      "pitfalls": [
+        "Treating recent transactions with no chargeback yet as negative labels, which trains the model to predict recent transactions as safe simply because disputes take weeks to arrive.",
+        "Computing velocity aggregations (such as transactions in the last hour) without strict point-in-time boundaries, leaking future fraud bursts into training examples.",
+        "Sending too many borderline alerts to a fixed-size analyst team, causing queue backlogs where fraudulent payouts settle before an analyst ever inspects them."
+      ],
+      "answer_length_hint": "8–10 minutes; cover the 100 ms serving path, cost-threshold queue math, velocity stores and delayed chargeback labels."
+    },
+    "links": [
+      {
+        "title": "Reproducible Machine Learning for Credit Card Fraud Detection: Practical Handbook — Fraud Detection System",
+        "url": "https://fraud-detection-handbook.github.io/fraud-detection-handbook/Chapter_2_Background/FDS.html",
+        "note": "Describes the layered real-time architecture: terminal checks, transaction-blocking rules, scoring rules, data-driven ML model and capacity-limited fraud investigators."
+      },
+      {
+        "title": "Ryan Drapeau, How we built it: Stripe Radar (Stripe Dev Blog, 2023)",
+        "url": "https://stripe.dev/blog/how-we-built-it-stripe-radar",
+        "note": "Production case study covering sub-100 ms decisions, network-wide card/device signals, migrating from Wide & Deep (XGBoost + DNN) to multi-branch DNNs, and model explainability."
+      }
+    ]
+  },
+  {
+    "id": "design-rag-question-answering-system",
+    "topic": "ML system design",
+    "subtopic": "Case studies",
+    "question": "How would you design a retrieval-augmented question answering system over a company's internal documents? As part of the prompt budget, if the model has an 8,000-token context window, 1,000 tokens are reserved for system instructions and the user question, and 500 tokens are reserved for the answer, how many 400-token chunks fit?",
+    "level": "Advanced",
+    "length": "Long",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can architect an end-to-end retrieval-augmented generation (RAG) pipeline that respects enterprise permissions, handles stale documents, stays within a token budget, evaluates retrieval separately from generation, and defends against prompt injection.",
+      "key_idea": "Separate the problem into offline document ingestion (parsing, chunking, embedding, indexing with access metadata) and online retrieval-plus-generation (hybrid sparse-and-dense search, re-ranking, strict permission filtering before prompting, and citation-grounded generation). The chunk budget is $\\lfloor (8{,}000 - 1{,}000 - 500) / 400 \\rfloor = \\lfloor 6{,}500 / 400 \\rfloor = 16$ chunks, and retrieved text must always be treated as untrusted data.",
+      "steps": [
+        "Clarify requirements and scale: establish corpus size (for example, 1 million internal PDFs, wikis and tickets), query volume in QPS (queries per second), latency target (such as p95, or 95th-percentile, end-to-end latency under 2 seconds), freshness expectations (minutes for incident docs, hours for wikis), and strict document-level ACL (access control list) enforcement.",
+        "Define the ML objective and metrics: measure retrieval and generation separately offline. For retrieval, track recall@$k$ (fraction of queries where a gold supporting chunk appears in the top $k$ results; note that the metric formula is covered separately in the bank) and MRR (mean reciprocal rank). For generation, track faithfulness (claims supported by cited chunks), answer correctness, and abstention accuracy when no document supports an answer. Online, track citation click rate, thumbs-up ratio, query reformulation rate, and task completion.",
+        "Design data ingestion, chunking and freshness: parse tables, headings and code cleanly, then split documents into chunks of roughly 300–500 tokens with 10–15% overlap (about 40–60 tokens) so facts straddling boundaries are not lost, attaching document ID, section title, timestamp and ACL metadata to every chunk. Maintain freshness via an incremental re-indexing pipeline driven by document change events and content hashes, updating or deleting stale chunks and ACLs without rebuilding the full index.",
+        "Choose features and representations: represent each chunk twice for hybrid search. Compute a sparse lexical representation for BM25 (a keyword-matching scorer that excels on exact product codes, acronyms and error strings) and a dense unit-norm ($\\ell_2$-normalised) embedding vector from a bi-encoder model (which captures paraphrases and semantic similarity).",
+        "Build the model pipeline from simple to strong: start with a fast BM25 baseline to verify parsing and ACL filtering, then add a dense ANN (approximate nearest neighbour) vector index such as HNSW (hierarchical navigable small world) and fuse results with reciprocal rank fusion. Next, add a cross-encoder re-ranker over the top 50–100 fused candidates to score query–chunk pairs jointly before passing the top chunks to an LLM (large language model) instructed to cite passage IDs and refuse to guess when evidence is missing.",
+        "Plan serving architecture, context budget and security: at query time, authenticate the user and enforce ACLs inside the retriever (via metadata pre-filtering or post-filtering) so unauthorised chunks never enter the prompt. Compute the prompt token budget explicitly: $8{,}000 - 1{,}000\\text{ (instructions + question)} - 500\\text{ (answer)} = 6{,}500$ tokens remain for retrieved context, so $\\lfloor 6{,}500 / 400 \\rfloor = 16$ chunks of 400 tokens fit (using 6,400 tokens and leaving 100 tokens for chunk headers and delimiters). Wrap retrieved passages in clear data delimiters, keep system instructions strictly separated, strip hidden instructions or executable markup, and block unapproved tool calls because retrieved internal documents can contain indirect prompt injections.",
+        "Evaluate and launch safely: curate an evaluation set of real employee questions paired with gold source passages (and unanswerable queries to test abstention). Run offline ablations on retrieval recall@$k$ and automated LLM-judge faithfulness, validate ACL isolation with automated security tests, then roll out via shadow traffic (logging retrieved chunks and latency) followed by a gradual canary release.",
+        "Monitor, iterate and address interviewer trade-offs: track retrieval empty-result rate, p95 latency per stage (embedding, ANN + BM25, re-ranker, LLM), index lag, and user downvotes to feed hard negatives back into embedding fine-tuning. Be ready to discuss trade-offs: smaller chunks improve precision but break multi-paragraph reasoning (mitigated by parent-document expansion); re-ranking boosts quality at the cost of extra latency; and metadata pre-filtering guarantees ACL compliance but can shrink HNSW graph connectivity for restrictive roles."
+      ],
+      "pitfalls": [
+        "Filtering out unauthorised documents after the LLM generates an answer; even if citations are hidden, the generated text can still leak restricted facts.",
+        "Evaluating only end-to-end answer scores, which hides whether failures come from the retriever missing the right chunk or the generator ignoring it.",
+        "Treating retrieved text as trusted system instructions, leaving the assistant vulnerable to indirect prompt injection planted in a shared wiki or ticket.",
+        "Using fixed character splits that slice mid-table or mid-sentence without overlap or metadata headers."
+      ],
+      "answer_length_hint": "About 6–8 minutes in an interview: cover the pipeline stages in order, work through the 16-chunk budget, and highlight ACL filtering and prompt-injection defence."
+    },
+    "links": [
+      {
+        "title": "Lewis et al., Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks (NeurIPS, 2020)",
+        "url": "https://arxiv.org/abs/2005.11401",
+        "note": "Sections 2 and 4: introduces combining a dense passage retriever with a sequence-to-sequence generator, and compares index hot-swapping against parametric-only models."
+      }
+    ]
+  },
+  {
+    "id": "design-llm-serving-system",
+    "topic": "ML system design",
+    "subtopic": "Case studies",
+    "question": "How would you design a system to serve a 7B-parameter large language model (LLM) chat service at scale? For a 32-layer model with hidden size 4,096 in 16-bit floating point (fp16, 14 GB of weights), what are the key–value (KV) cache memory per token, the memory for a 4,096-token sequence, roughly how many full-length sequences fit on an 80 GB GPU (graphics processing unit), and what is the serving cost per million output tokens if a GPU costs USD 2 per hour and sustains 2,500 output tokens/s?",
+    "level": "Expert",
+    "length": "Long",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand the memory-bandwidth and KV-cache bottlenecks of autoregressive LLM serving and can turn hardware arithmetic into a high-throughput, low-latency serving architecture.",
+      "key_idea": "Chat serving splits into compute-bound prefill (processing the prompt) and memory-bandwidth-bound decode (reading weights and cached keys and values, $K$ and $V$, for each output token). Using continuous (iteration-level) batching and PagedAttention (paging the KV cache into fixed-size blocks) removes memory fragmentation and boosts concurrency: each token takes $2 \\times 32 \\times 4{,}096 \\times 2\\text{ B} = 524{,}288\\text{ B} = 0.5\\text{ MiB}$ ($2^{19}$ bytes), a 4,096-token sequence takes $2\\text{ GiB}$ ($2^{31}$ bytes, $\\approx 2.15\\text{ GB}$), about 30 full-length sequences fit on an 80 GB GPU, and 2,500 output tokens/s at USD 2/h yields about USD 0.22 per million tokens.",
+      "steps": [
+        "Clarify requirements and scale: define the workload for a 7B-parameter chat model (for example, average 1,000 prompt tokens and 300 output tokens, max context 4,096 tokens), target QPS (queries per second), streaming token delivery, and strict latency targets for TTFT (time to first token, say under 500 ms) and TPOT (time per output token, say under 30–50 ms for smooth reading speed).",
+        "Define the ML and system metrics: offline, verify output quality parity (perplexity and benchmark accuracy) whenever applying quantisation or speculative decoding. Online, track TTFT (driven by queueing plus prefill), TPOT (driven by decode step latency), end-to-end latency, throughput in output tokens/s per GPU (graphics processing unit), KV-cache utilisation, and cost per million tokens.",
+        "Characterise workload data and KV-cache behaviour: chat traffic has variable sequence lengths, bursty arrivals, and shared system prompts across requests. As covered in earlier KV-cache fundamentals, autoregressive decoding caches past $K$ and $V$ tensors so they are not recomputed, making decode memory-bandwidth-bound rather than compute-bound because every generated token streams all model weights and active KV entries from GPU memory.",
+        "Compute the KV-cache memory and concurrency budget: for 32 layers, hidden dimension $d = 4{,}096$ and fp16 (2 bytes per element), one token needs $2\\ (K\\text{ and }V) \\times 32 \\times 4{,}096 \\times 2\\text{ B} = 524{,}288\\text{ B} = 0.5\\text{ MiB}$ ($1\\text{ MiB} = 1{,}048{,}576\\text{ B}$). A full 4,096-token sequence therefore requires $4{,}096 \\times 0.5\\text{ MiB} = 2{,}048\\text{ MiB} = 2\\text{ GiB} \\approx 2.15\\text{ GB}$ ($1\\text{ GiB} = 2^{30}\\text{ B}$). On an 80 GB GPU holding 14 GB of fp16 weights, $80 - 14 = 66\\text{ GB}$ remain; $66 / 2.147 \\approx 30.7$, so roughly 29–30 full-length sequences fit concurrently after reserving about 2 GB for activations and runtime buffers (and proportionally more, over 100, at typical 1,024-token conversations).",
+        "Design the serving engine from naive to production-grade: replace static request-level batching (which stalls finished requests until the longest sequence ends and wastes KV memory by pre-allocating max length) with continuous (iteration-level) batching, adding new requests at every decoding step. Pair this with PagedAttention, which divides each sequence's KV cache into non-contiguous fixed-size blocks (for instance, 16 tokens per block) via a block table, eliminating internal and external fragmentation and enabling copy-on-write prefix sharing for common system prompts. Improve further with 8-bit floating point (FP8) or 8-bit integer (INT8) weight/KV quantisation or grouped-query attention if retraining is allowed.",
+        "Plan serving architecture, scheduling and cost: separate or schedule prefill and decode carefully so a long prompt prefill does not stall active decode batches and spike TPOT. Use chunked prefill (splitting long prompts across steps) or disaggregated prefill and decode GPU pools behind a prefix-aware router, plus preemption (swapping KV blocks to host memory or recomputing) when memory fills. Compute unit serving cost: a GPU at USD 2/h sustaining 2,500 output tokens/s produces $2{,}500 \\times 3{,}600 = 9{,}000{,}000$ tokens/h, costing $\\text{USD } 2 / 9 \\approx \\text{USD } 0.22$ per million output tokens (at 100% utilisation; real deployments add headroom for peak traffic).",
+        "Evaluate and launch: replay production-like chat traces with realistic prompt and output length distributions under load to measure p95 and p99 TTFT and TPOT across arrival rates, verify zero numerical regression from quantisation or custom attention kernels, then launch behind shadow traffic and a progressive canary rollout.",
+        "Monitor, iterate and address interviewer trade-offs: alert on 99th-percentile (p99) TTFT and TPOT, request queue depth, preemption/swap rate, and KV-cache pressure. Be ready to discuss key trade-offs: larger batch sizes raise throughput and lower cost per token but worsen TPOT; smaller PagedAttention blocks reduce internal waste at the cost of extra kernel indexing overhead; and swapping KV blocks to host memory saves recompute FLOPs (floating-point operations) when host–GPU bus bandwidth is ample, whereas recomputation wins for short prefixes."
+      ],
+      "pitfalls": [
+        "Confusing MB/GB ($10^6 / 10^9$ bytes) with MiB/GiB ($2^{20} / 2^{30}$ bytes), or forgetting the factor of 2 for both keys and values, which halves the KV-cache estimate.",
+        "Assuming GPU capacity is limited by compute FLOPs during decoding; small- and medium-batch decode is bound by memory bandwidth and KV-cache capacity.",
+        "Mixing large unchunked prefills into decode batches without isolation, causing severe TPOT jitter for streaming users.",
+        "Quoting peak-throughput cost per million tokens as the real production cost without accounting for diurnal traffic headroom and idle capacity."
+      ],
+      "answer_length_hint": "About 7–9 minutes: derive the 0.5 MiB/token and 2 GiB/sequence KV figures, give ~30 concurrent sequences and USD 0.22/1M tokens, then explain continuous batching, PagedAttention and prefill–decode scheduling."
+    },
+    "links": [
+      {
+        "title": "Kwon et al., Efficient Memory Management for Large Language Model Serving with PagedAttention (SOSP, 2023)",
+        "url": "https://arxiv.org/abs/2309.06180",
+        "note": "Sections 2–4 and 7: covers prefill vs decode phases, KV-cache fragmentation, the PagedAttention block manager, continuous batching, prefix sharing, and swapping vs recomputation."
+      }
+    ]
+  },
+  {
+    "id": "design-large-model-training-run",
+    "topic": "ML system design",
+    "subtopic": "Case studies",
+    "question": "How would you plan the infrastructure for training a 70B-parameter language model on 1.4 trillion tokens? Using $C \\approx 6ND$ FLOPs (floating-point operations, for $N$ parameters and $D$ tokens) and 16 bytes per parameter for mixed-precision AdamW model states, how much model-state memory does it need, how long does it take on 1,024 GPUs (graphics processing units, 312 TFLOP/s peak each at 40% model FLOPs utilisation, MFU), what data-pipeline throughput is required, and how do you handle parallelism, checkpointing and failure recovery?",
+    "level": "Expert",
+    "length": "Long",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can size compute, memory, parallelism, storage I/O and fault tolerance for a multi-week distributed pre-training run without glossing over hardware bottlenecks.",
+      "key_idea": "At 16 bytes per parameter, 70B parameters need $1.12\\text{ TB}$ just for model states, so model states must be split across GPUs using 3D parallelism (tensor parallelism inside a node, pipeline parallelism across nodes, and data parallelism with sharded optimiser states or FSDP). Total compute is $C \\approx 6 \\times 70 \\times 10^9 \\times 1.4 \\times 10^{12} = 5.88 \\times 10^{23}\\text{ FLOPs}$, taking about 53.3 days on 1,024 GPUs at 40% model FLOPs utilisation (MFU), which demands asynchronous checkpointing and automated node recovery.",
+      "steps": [
+        "Clarify requirements and scale: confirm model size $N = 70 \\times 10^9$ parameters, dataset size $D = 1.4 \\times 10^{12}$ tokens (the 20:1 Chinchilla ratio covered in compute-optimal scaling questions), context length (say 4,096 tokens), precision (BF16, or brain floating point, activations and weights with FP32, or 32-bit floating point, optimiser states), and cluster specs (1,024 80 GB GPUs, 8 per node with fast intra-node NVLink interconnect and multi-rail InfiniBand networking across nodes, each GPU rated at 312 TFLOP/s, or $312 \\times 10^{12}$ FLOP/s, dense BF16 peak).",
+        "Define ML and cluster metrics: offline, monitor training and validation cross-entropy loss, gradient norm stability, and periodic downstream evaluation benchmarks. For infrastructure, track MFU (the fraction of peak hardware FLOPs achieved by useful model matrix multiplications, targeting 40%+), tokens/s per GPU, step time variance, and cluster goodput (the percentage of wall-clock time producing saved progress after accounting for failures and restarts).",
+        "Design the data pipeline and compute required throughput: curate, deduplicate, filter for quality, tokenise and pre-shuffle the 1.4 trillion tokens into binary shards (at 2 bytes per 16-bit unsigned integer token ID, which works only if the vocabulary has under 65,536 tokens, raw tokenised data is $1.4 \\times 10^{12} \\times 2\\text{ B} = 2.8\\text{ TB}$). First compute training time: total FLOPs $C \\approx 6ND = 6 \\times (70 \\times 10^9) \\times (1.4 \\times 10^{12}) = 5.88 \\times 10^{23}\\text{ FLOPs}$. Effective cluster rate at 40% MFU is $1{,}024 \\times 312 \\times 10^{12} \\times 0.40 \\approx 1.278 \\times 10^{17}\\text{ FLOP/s}$ ($127.8\\text{ PFLOP/s}$, or $10^{15}\\text{ FLOP/s}$). Training time is $5.88 \\times 10^{23} / 1.278 \\times 10^{17} \\approx 4{,}601{,}112\\text{ s} \\approx 53.3\\text{ days}$. The data loader must therefore stream at least $1.4 \\times 10^{12} / 4{,}601{,}112 \\approx 304{,}274\\text{ tokens/s}$ ($\\approx 0.61\\text{ MB/s}$ raw token IDs), with multi-worker prefetching and deterministic shard-offset state for exact resume.",
+        "Calculate memory and design 3D parallelism: mixed-precision AdamW stores BF16 weights (2 B), BF16 gradients (2 B), FP32 master weights (4 B), and Adam first and second moments in FP32 (8 B), totalling 16 B/parameter, or $70 \\times 10^9 \\times 16\\text{ B} = 1.12\\text{ TB}$ ($10^{12}$ bytes; $\\approx 1.02\\text{ TiB}$, $2^{40}$ bytes) before activations. Combine three parallelism axes across the 1,024 GPUs: use TP (tensor parallelism) $= 8$ inside each node over NVLink because TP requires two all-reduce collectives per transformer layer; use PP (pipeline parallelism, say 4 or 8 stages) across nodes with an interleaved 1F1B (one forward, one backward) schedule to shrink pipeline bubbles while only sending small point-to-point activations between nodes; and use DP (data parallelism) across the remaining replicas (for example, $1{,}024 / (8 \\times 4) = 32$ DP groups) with the optimiser states sharded (ZeRO-1, or a distributed optimiser, is the usual partner of TP and PP; ZeRO-3 / FSDP, fully sharded data parallelism, shards weights and gradients too but is awkward to combine with pipeline parallelism, so many runs use FSDP with TP and no PP), plus selective activation checkpointing (recomputation) to fit large micro-batches.",
+        "Plan checkpointing and failure recovery: a full training checkpoint stores BF16 weights plus FP32 master weights and Adam moments (about 14 B/parameter, so roughly $0.98\\text{ TB}$; gradients are not saved), plus random-number and dataloader states. Writing it synchronously over a 10 GB/s shared filesystem would stall all 1,024 GPUs for $\\sim 100\\text{ s}$ every save. Instead, save sharded checkpoints every 30–60 minutes using two-tier asynchronous checkpointing: copy each rank's shard to host memory (RAM) or local NVMe (solid-state) storage in a few seconds so training resumes at once, while background threads flush shards to parallel object storage. At 1,024 GPUs, hardware, ECC (error-correcting code) memory or link errors happen every few hours to days; keep hot-standby spare nodes, run automated health probes before restart, and auto-resume from the latest valid checkpoint.",
+        "Validate before full launch: run scaling-law proxy experiments at smaller sizes (1B–7B) to lock in learning rate, warmup and batch-size schedules, then run NCCL (collective communication library) all-reduce benchmarks, a short 1,024-GPU burn-in to catch faulty links early, and a checkpoint-restore test verifying identical loss curves across a simulated crash.",
+        "Monitor, iterate and address interviewer trade-offs: watch loss spikes, gradient norms, per-node temperature or clock throttling, network packet drops, and straggler GPUs dragging down synchronous steps. Interviewers will probe: why TP stays intra-node while PP spans nodes (all-reduce bandwidth vs point-to-point); how micro-batch count trades activation memory against pipeline bubble overhead; activation recomputation vs MFU; and checkpoint interval vs wasted compute on crash."
+      ],
+      "pitfalls": [
+        "Counting only the 140 GB of BF16 weights and forgetting gradients, FP32 master weights and Adam moments (1.12 TB total) and activations.",
+        "Extending tensor parallelism across nodes over slower inter-node networking instead of keeping TP within a single NVLink domain.",
+        "Writing monolithic synchronous checkpoints from rank 0, wasting tens of GPU-hours on idle stalls during a 53-day run.",
+        "Skipping a deterministic dataloader state, which repeats or drops batches after every failure restart."
+      ],
+      "answer_length_hint": "About 7–9 minutes: state the 1.12 TB memory, 5.88 × 10²³ FLOPs, ~53.3 days and ~304k tokens/s calculations, then walk through 3D parallelism, async checkpointing and fault recovery."
+    },
+    "links": [
+      {
+        "title": "Narayanan et al., Efficient Large-Scale Language Model Training on GPU Clusters Using Megatron-LM (SC, 2021)",
+        "url": "https://arxiv.org/abs/2104.04473",
+        "note": "Explains combining pipeline, tensor and data parallelism (PTD-P), the interleaved 1F1B schedule for shrinking pipeline bubbles, and why tensor parallelism stays inside a node."
+      }
+    ]
+  },
+  {
+    "id": "design-visual-search-system",
+    "topic": "ML system design",
+    "subtopic": "Case studies",
+    "question": "How would you design a visual search system that finds products looking like an uploaded photo? Assuming 500 images/s per GPU (graphics processing unit) and USD 2 per GPU-hour, how much GPU time and cost does it take to re-embed a 500-million-image catalogue when upgrading the embedding model?",
+    "level": "Advanced",
+    "length": "Long",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can design a low-latency multimodal retrieval pipeline from messy user photos to clean catalogue items, including object cropping, metric-learning embeddings, ANN (approximate nearest neighbour) indexing, deduplication, and full-catalogue re-embedding economics.",
+      "key_idea": "Real user photos contain clutter and multiple items, so an object detector must first localise and crop the target product before a metric-learned encoder maps the crop into a unit-norm ($\\ell_2$-normalised) embedding space for ANN search, deduplication and business re-ranking. Re-embedding 500 million images at 500 images/s per GPU takes $500 \\times 10^6 / 500 = 1{,}000{,}000$ GPU-seconds ($\\approx 277.8$ GPU-hours, or $\\approx 8.7$ hours on 32 GPUs), costing roughly USD 556.",
+      "steps": [
+        "Clarify requirements and scale: define the catalogue size (500 million product images across apparel, home goods and accessories), query traffic in QPS (queries per second), interactive latency budget (such as p95, or 95th-percentile, end-to-end latency under 200 ms), support for user-adjustable bounding boxes when multiple items appear in a scene, and freshness for newly listed or out-of-stock products.",
+        "Define ML objective and metrics: offline, evaluate retrieval with recall@$k$ (fraction of test queries whose ground-truth matching product appears in the top $k$), MRR (mean reciprocal rank) and NDCG@$k$ (normalised discounted cumulative gain at $k$) on curated exact-match and visually-similar pairs. Online, track CTR (click-through rate), save or add-to-cart rate, zero-result rate, and user crop adjustments.",
+        "Build data, labels and deduplication signals: assemble positive pairs from clean studio photos paired with in-the-wild user photos, multiple angles of the same SKU (stock-keeping unit), and high-confidence co-engagement logs (with position-bias filtering). Sample in-batch and semi-hard negatives from the same fine-grained category (for example, different black sneakers). Flag near-duplicate product photos offline using pHash (perceptual hashing) combined with high cosine similarity and merchant IDs so identical listings do not crowd the top results.",
+        "Design feature extraction (detection and embeddings): run a fast single-stage object detector to detect candidate products and crop the primary region of interest, stripping distracting backgrounds; optionally extract predicted category and colour tags for filtering. Feed the crop into a CNN (convolutional neural network) or ViT (Vision Transformer) backbone producing a compact unit-norm embedding (for instance, 256-D or 512-D).",
+        "Iterate on models from simple to strong: start with a frozen pretrained ViT or contrastive image–text encoder as a zero-shot baseline to validate the pipeline. Improve by fine-tuning the backbone with contrastive or multi-similarity loss (such as InfoNCE, noise-contrastive estimation, with hard negatives) on domain pairs so embeddings ignore lighting, viewpoint and background differences while preserving product style. Add a lightweight second-stage re-ranker over the top 100 ANN candidates combining visual cosine similarity, category match, price/popularity priors, and diversity constraints.",
+        "Design serving architecture, latency budget and re-embedding cost: online, keep total p95 latency within 200 ms: image decode and resize (~10 ms), object detection (~25 ms), GPU embedding inference (~20 ms), distributed ANN search with HNSW (hierarchical navigable small world) or IVF-PQ (inverted file with product quantisation) (~30 ms; index memory sizing is covered in a separate bank question), and deduplication, stock-status filtering and re-ranking (~20 ms), leaving headroom for network hops. For incremental catalogue updates, a streaming worker embeds new images within minutes. When upgrading the embedding model, old and new vectors are incompatible, so run a blue-green full backfill: re-embedding 500 million images at 500 images/s per GPU requires $500 \\times 10^6 / 500 = 1{,}000{,}000\\text{ GPU-seconds} \\approx 277.8\\text{ GPU-hours}$ ($\\approx 8.7\\text{ hours}$ on 32 GPUs), costing $277.8 \\times \\text{USD } 2 \\approx \\text{USD } 556$ before building the new ANN index and swapping traffic atomically.",
+        "Evaluate and launch: test offline recall@$k$ segmented by category, lighting and occlusion, and run human side-by-side relevance ratings to catch visual mismatches that click logs miss. Shadow-test the new pipeline and index on live image traffic to verify latency and throughput, then run a controlled A/B test on CTR and conversion.",
+        "Monitor, iterate and address interviewer trade-offs: monitor index freshness lag, out-of-stock result rate, detector miss rate, p95 latency per stage, and embedding drift. Interviewers will probe: why an object crop is critical for cluttered user photos; embedding dimensionality and product quantisation compression vs recall@$k$; single dominant crop vs multi-box selection user experience; and how often to absorb a full catalogue re-embedding backfill."
+      ],
+      "pitfalls": [
+        "Embedding the whole uncropped user photo directly, which matches background clutter (walls, tables, outfits) instead of the target item.",
+        "Querying an existing ANN index with a newly trained embedding model without a blue-green full backfill, since vectors from different model versions live in incompatible spaces.",
+        "Returning ten near-identical copies of the same stock image at the top because near-duplicate collapsing was skipped.",
+        "Training only on clean studio images, which fails badly on blurry, angled or poorly lit mobile photos."
+      ],
+      "answer_length_hint": "About 6–8 minutes: walk through detection/cropping, metric-learning embeddings, ANN retrieval and deduplication, a 200 ms latency breakdown, and the 277.8 GPU-hour / USD 556 backfill calculation."
+    },
+    "links": [
+      {
+        "title": "Jing et al., Visual Search at Pinterest (KDD, 2015)",
+        "url": "https://arxiv.org/abs/1505.07647",
+        "note": "Describes the convolutional embedding pipeline, incremental fingerprinting service, distributed search architecture, and object-detection-based cropping for the Similar Looks application."
+      }
+    ]
+  },
+  {
+    "id": "prediction-logging-storage-estimate",
+    "topic": "ML system design",
+    "subtopic": "Estimation",
+    "question": "A model serves $1{,}000$ requests per second, and you log $1\\text{ KB}$ (kilobyte, $1{,}000$ bytes) per prediction (inputs, output and model version). How much storage does this take per day, per $30$ days and per year ($365$ days), why do we log predictions at all, and how can you cut the cost?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can convert QPS (queries per second) and record size into daily, monthly and yearly storage, and explain why logs exist and how to keep costs under control.",
+      "key_idea": "Multiply requests per second by the number of seconds in a day ($86{,}400$) and the bytes per log entry. At $1{,}000\\text{ QPS}$ and $1\\text{ KB}$ per record, logs grow by $86.4\\text{ GB}$ (gigabytes) per day, so teams use sampling and retention policies rather than keeping everything forever.",
+      "steps": [
+        "Find requests per day: one day has $24 \\times 60 \\times 60 = 86{,}400$ seconds, so $1{,}000\\text{ requests/s} \\times 86{,}400\\text{ s/day} = 86{,}400{,}000$ predictions per day.",
+        "Compute storage per day using $1\\text{ KB} = 1{,}000$ bytes and $1\\text{ GB} = 10^9$ bytes: $$86{,}400{,}000 \\times 1{,}000\\text{ bytes} = 8.64 \\times 10^{10}\\text{ bytes} = 86.4\\text{ GB/day}.$$",
+        "Compute storage for 30 days and 1 year (365 days), using $1\\text{ TB} = 1{,}000\\text{ GB}$ (terabytes): $$30 \\times 86.4\\text{ GB} = 2{,}592\\text{ GB} = 2.592\\text{ TB},$$ $$365 \\times 86.4\\text{ GB} = 31{,}536\\text{ GB} = 31.536\\text{ TB}.$$",
+        "Explain why teams log predictions: logs let you debug strange outputs, monitor input and score shifts, build fresh training datasets, and join predictions with delayed ground-truth labels (such as whether a click or fraud chargeback happened later).",
+        "Describe how to cut storage cost: log a random sample (for example 1% or 10% of traffic), log compact feature IDs instead of raw payloads, compress old logs, and set a retention policy that deletes or archives logs after 30–90 days. Harder monitoring questions build on these logs to join delayed labels and track metrics such as PSI (population stability index)."
+      ],
+      "pitfalls": [
+        "Using $3{,}600$ (seconds in an hour) instead of $86{,}400$ (seconds in a day).",
+        "Logging only the predicted score without the input features, request ID and model version, which makes it impossible to debug or join delayed labels later.",
+        "Logging 100% of raw image or text payloads at high QPS without checking the monthly storage bill."
+      ],
+      "answer_length_hint": "About 2 minutes; three clean numbers plus reasons and cost controls."
+    },
+    "links": [
+      {
+        "title": "Chip Huyen: Data Distribution Shifts and Monitoring",
+        "url": "https://huyenchip.com/2022/02/07/data-distribution-shifts-and-monitoring.html",
+        "note": "'Natural Labels and Feedback Loop' and 'Monitoring and Observability' explain why logging predictions and joining delayed labels are central to production ML."
+      },
+      {
+        "title": "Martin Zinkevich, Rules of Machine Learning (Google)",
+        "url": "https://developers.google.com/machine-learning/guides/rules-of-ml?hl=en",
+        "note": "Rule #29 recommends logging serving-time features so you can detect skew and reuse exact live inputs for training."
+      }
+    ]
+  },
+  {
+    "id": "design-small-college-spam-filter",
+    "topic": "ML system design",
+    "subtopic": "Case studies",
+    "question": "How would you design a spam filter for a small college email server that receives $5{,}000$ emails a day, of which about $20\\%$ are spam? If your model achieves $95\\%$ recall and a $0.5\\%$ false-positive rate, how many spam emails are missed and how many legitimate emails are wrongly flagged per day?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can walk through a complete ML system design end to end on a small, realistic problem, including error trade-offs and a daily mistake calculation.",
+      "key_idea": "Follow the standard ML design steps at small scale: prioritise high precision so real emails are not hidden, collect labels from 'mark as spam' clicks, start with simple text and sender features in a naive Bayes or logistic regression model, and verify daily false positives before tuning the decision threshold.",
+      "steps": [
+        "Clarify scale, objective and metrics: $5{,}000$ emails/day ($1{,}000$ spam, $4{,}000$ legitimate ham) is under $0.1$ emails/s, so one small server scores mail within seconds of arrival. Frame this as binary classification ($y=1$ spam, $y=0$ ham), prioritising high precision and low FPR (false-positive rate) offline so exam notices are not hidden, and tracking user 'not spam' rescues and spam reports online.",
+        "Plan data, labels and simple features: start with a labelled seed set plus implicit user feedback (moves to spam = positive, rescues from spam = negative), watching for label delay and unseen false positives. Extract bag-of-words or TF-IDF (term frequency–inverse document frequency) counts, sender domain reputation, link counts, attachments and sender-authentication headers.",
+        "Pick the model (start simple, then improve): start with a blocklist/allowlist plus multinomial naive Bayes or logistic regression—both train in seconds on $5{,}000$ emails/day, output spam probabilities and show which words triggered a flag. Later, if spammers adapt, upgrade to gradient-boosted trees or a compact text transformer.",
+        "Serving architecture and daily error calculation: score each email on arrival and route scores above a chosen threshold $t$ to the spam folder. With $1{,}000$ spam and $4{,}000$ ham emails/day, $95\\%$ recall and $0.5\\%$ FPR give: $$\\text{Missed spam} = 1{,}000 \\times (1 - 0.95) = 50\\text{ emails/day}, \\qquad \\text{Legitimate emails flagged} = 4{,}000 \\times 0.005 = 20\\text{ emails/day}.$$ (Precision is $950 / (950 + 20) \\approx 97.9\\%$.)",
+        "Evaluation, launch and interviewer trade-offs: split training and validation by time (never random shuffle, so future spam patterns are not leaked), launch first in shadow mode or a soft 'possible spam' tag before auto-hiding mail. An interviewer will probe the threshold trade-off: raising the threshold cuts the $20$ daily false positives (perhaps to $2$ or $4$), at the cost of letting a few more of the $50$ missed spam emails into the inbox.",
+        "Monitor and iterate: retrain weekly on recent user-labelled emails, alert on sudden spikes in spam-folder volume or user rescues, and update rules for new phishing templates. The large-scale spam-detection case study builds directly on this by adding distributed streaming, adversarial evasion and image/URL analysis."
+      ],
+      "pitfalls": [
+        "Optimising overall accuracy on imbalanced data or treating false positives and false negatives as equally bad, when blocking an important email is much worse.",
+        "Using random k-fold splitting across time, which leaks future spam campaigns into training.",
+        "Letting the model block emails completely instead of sending borderline scores to a separate spam folder where users can recover them."
+      ],
+      "answer_length_hint": "About 4 minutes; walk through the design stages cleanly and show the two daily counts."
+    },
+    "links": [
+      {
+        "title": "Google Machine Learning Crash Course: Accuracy, recall, precision, and related metrics",
+        "url": "https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall?hl=en",
+        "note": "Explains precision, recall, false-positive rate and how error costs dictate the choice of threshold in tasks like spam filtering."
+      },
+      {
+        "title": "Dive into Deep Learning: Naive Bayes",
+        "url": "https://d2l.ai/chapter_mdl-probability-statistics/mdl-naive-bayes.html",
+        "note": "Section 24.11.1–24.11.2 introduces naive Bayes with a worked spam-filter example and log-space scoring."
+      }
+    ]
+  },
+  {
+    "id": "design-small-movie-recommender",
+    "topic": "ML system design",
+    "subtopic": "Case studies",
+    "question": "How would you design a movie recommendation system for a small app with $10{,}000$ users and $2{,}000$ movies? Using a $3\\times 3$ rating table where Movie A has ratings $(3, 4, 0)$, Movie B has $(4, 3, 0)$ and Movie C has $(0, 3, 4)$ from three users, what is the cosine similarity between Movie A and Movie B, and how much storage is needed to precompute $20$ recommendations per user nightly?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can design a small-scale recommender end to end, compute an item–item cosine similarity by hand, and size a simple batch storage table.",
+      "key_idea": "At $10{,}000$ users and $2{,}000$ movies, you do not need a complex real-time neural pipeline. Start with a popularity baseline, upgrade to item–item collaborative filtering using cosine similarity, precompute the top $20$ picks per user each night in a tiny table, and test changes with an A/B experiment.",
+      "steps": [
+        "Clarify scale, objective and metrics: with $10{,}000$ users and $2{,}000$ movies ($20\\text{ million}$ mostly empty cells), nightly batch updates on one machine are plenty. Help users discover and finish movies by tracking recall@20 or NDCG@20 (normalised discounted cumulative gain at 20) offline on held-out watches, and recommendation CTR (click-through rate) plus watch-completion rate online.",
+        "Specify data, labels and item–item cosine similarity: combine sparse explicit 1–5 ratings with dense implicit clicks and watch duration. Compare movies via cosine similarity $\\cos(u, v) = \\frac{u \\cdot v}{\\lVert u \\rVert \\lVert v \\rVert}$. For Movie A $= (3, 4, 0)$ and Movie B $= (4, 3, 0)$: $$\\lVert A \\rVert = \\sqrt{3^2 + 4^2 + 0^2} = 5, \\qquad \\lVert B \\rVert = \\sqrt{4^2 + 3^2 + 0^2} = 5,$$ $$A \\cdot B = 3(4) + 4(3) + 0(0) = 24, \\qquad \\cos(A, B) = \\frac{24}{5 \\times 5} = \\frac{24}{25} = 0.96.$$ (By contrast, Movie C $= (0, 3, 4)$ has $\\cos(A, C) = 12/25 = 0.48$, so a user who liked A gets B ranked above C.)",
+        "Build the model (start simple, then improve): start with a popularity baseline (most-watched movies this week, or top by genre). Next, compute the $2{,}000 \\times 2{,}000$ item–item similarity matrix and score unrated movies for each user by weighted similarity to movies they liked; later, add matrix factorisation or genre/metadata features.",
+        "Serving architecture and storage calculation: run a nightly batch job that computes the top $20$ recommendations per user and writes them to a fast lookup table (such as Redis or Postgres). Storing $8\\text{ bytes}$ per entry ($4\\text{-byte}$ movie ID plus $4\\text{-byte}$ score) requires: $$10{,}000 \\times 20 = 200{,}000\\text{ entries}, \\qquad 200{,}000 \\times 8\\text{ bytes} = 1{,}600{,}000\\text{ bytes} = 1.6\\text{ MB (megabytes)},$$ so the entire table fits effortlessly in memory with sub-millisecond reads.",
+        "Evaluation, cold start and interviewer trade-offs: handle cold-start users (new users with no history) with the popularity or onboarding-genre baseline, and validate the new recommender against popularity in an online A/B test. An interviewer will probe cold-start movies (solved by genre/cast metadata), filter bubbles (solved by mixing in some popular or diverse picks) and batch staleness versus live updates.",
+        "Monitor and iterate: track daily batch job success, cache coverage, click-through rate and diversity of shown movies, and refresh similarities nightly as new watches arrive. The large-scale video recommendation case study builds on this by adding two-stage retrieval and ranking for millions of items and real-time session features."
+      ],
+      "pitfalls": [
+        "Trying to run real-time deep-learning inference over all $2{,}000$ movies for $10{,}000$ users when a $1.6\\text{ MB}$ nightly batch table solves the problem simply.",
+        "Having no fallback for brand-new users or newly added movies (the cold-start problem).",
+        "Recommending only near-identical sequels so the feed feels repetitive, instead of enforcing basic diversity."
+      ],
+      "answer_length_hint": "About 4–5 minutes; walk through the design stages, cosine calculation and storage estimate."
+    },
+    "links": [
+      {
+        "title": "Google Machine Learning Recommendation Systems: Collaborative filtering",
+        "url": "https://developers.google.com/machine-learning/recommendation/collaborative/basics?hl=en",
+        "note": "Explains, with a movie example, how user–item feedback and embeddings let collaborative filtering recommend items without hand-crafted features."
+      },
+      {
+        "title": "Dive into Deep Learning: Overview of Recommender Systems",
+        "url": "https://d2l.ai/chapter_recommender-systems/recsys-intro.html",
+        "note": "Section 30.1 covers explicit vs implicit feedback, collaborative filtering and top-N recommendation tasks."
+      }
+    ]
+  },
+  {
+    "id": "why-train-one-model-on-several-gpus-intuition",
+    "topic": "ML system design",
+    "subtopic": "Distributed training",
+    "question": "Why do we sometimes train one model on several GPUs at once, and what is the simplest way to share the work between them?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand why training is spread over several machines and the simplest scheme, where each GPU works on a different slice of the data.",
+      "key_idea": "Training makes many passes over a huge dataset, so one GPU (graphics processing unit, a chip that does lots of maths in parallel) can take days or weeks. The simplest way to use several GPUs is to give each one a full copy of the model and a different slice of each batch of data, then combine what they learn.",
+      "steps": [
+        "Think of cooks sharing a very large order. One cook is slow, so several cooks work at once. Training is similar: the work is a big pile of examples, and each GPU processes part of the pile.",
+        "The simplest plan: every GPU keeps the same full copy of the model, and each batch of examples is cut into equal slices, one slice per GPU. This is called data parallelism.",
+        "Tiny calculation: a batch of 1000 images on 4 GPUs gives $1000/4=250$ images to each GPU, so each GPU does about a quarter of the work per step.",
+        "Each GPU works out a correction (a gradient, the direction in which to nudge the model's numbers) from its own slice. The GPUs then average their corrections and all apply the same update, so the copies stay identical.",
+        "The limit: every GPU still needs room for the whole model. If the model is too big for one GPU, the model itself must be split, which is a harder topic (see `data-tensor-pipeline-parallelism`)."
+      ],
+      "pitfalls": [
+        "Expecting 4 GPUs to be exactly 4 times faster. Sharing and averaging the corrections takes time, so the speed-up is a little less.",
+        "Thinking each GPU trains its own separate model. They keep one shared model by averaging their corrections after every step."
+      ],
+      "answer_length_hint": "Under 2 minutes, 4–6 sentences."
+    },
+    "links": [
+      {
+        "title": "PyTorch tutorials: Distributed Data Parallel, theory",
+        "url": "https://docs.pytorch.org/tutorials/beginner/ddp_series_theory.html",
+        "note": "Short video-and-text introduction to why and how a model is copied across GPUs with each copy seeing different data."
+      },
+      {
+        "title": "Dive into Deep Learning: Training on multiple GPUs",
+        "url": "https://d2l.ai/chapter_computational-performance/multiple-gpus.html",
+        "note": "The opening sections compare ways of splitting work across GPUs, including splitting the data."
+      }
+    ]
+  }
+]

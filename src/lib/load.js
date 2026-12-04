@@ -1,42 +1,84 @@
-// Loads site.config.json and the question data (data/questions.json, or data/questions.csv).
+// Loads site.config.json and the question data. The data can live in one of three places:
+//   data/topics/<topic-slug>.json  one JSON array per topic (the default; small files, readable diffs)
+//   data/questions.json            one JSON array with every question
+//   data/questions.csv             a spreadsheet export (see README)
+// Exactly one must exist. data/redirects.json (optional) maps retired question ids to their replacements.
+// MLQS_DATA_DIR and MLQS_CONFIG override the locations (used by the tests).
 const fs = require('fs');
 const path = require('path');
+const { slug } = require('./enums');
 
 const ROOT = path.join(__dirname, '..', '..');
-const JSON_PATH = path.join(ROOT, 'data', 'questions.json');
-const CSV_PATH = path.join(ROOT, 'data', 'questions.csv');
+const DATA_DIR = process.env.MLQS_DATA_DIR ? path.resolve(process.env.MLQS_DATA_DIR) : path.join(ROOT, 'data');
+const CONFIG_PATH = process.env.MLQS_CONFIG ? path.resolve(process.env.MLQS_CONFIG) : path.join(ROOT, 'site.config.json');
+const TOPICS_DIR = path.join(DATA_DIR, 'topics');
+const JSON_PATH = path.join(DATA_DIR, 'questions.json');
+const CSV_PATH = path.join(DATA_DIR, 'questions.csv');
+const REDIRECTS_PATH = path.join(DATA_DIR, 'redirects.json');
+const rel = (p) => path.relative(ROOT, p) || p;
 
 function loadConfig() {
-  const p = path.join(ROOT, 'site.config.json');
   try {
-    return JSON.parse(fs.readFileSync(p, 'utf8'));
+    return JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8'));
   } catch (e) {
-    throw new Error(`site.config.json: ${e.message}`);
+    throw new Error(`${rel(CONFIG_PATH)}: ${e.message}`);
   }
+}
+
+function readJsonArray(file) {
+  const text = fs.readFileSync(file, 'utf8');
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch (e) {
+    throw new Error(`${rel(file)} is not valid JSON: ${e.message}${lineHint(text, e.message)}`);
+  }
+  if (!Array.isArray(data)) throw new Error(`${rel(file)} must be a JSON array: [ {...}, {...} ]`);
+  return data;
 }
 
 // Returns { questions, source }. Throws with a readable message on bad input.
 function loadQuestions() {
+  const hasTopics = fs.existsSync(TOPICS_DIR);
   const hasJson = fs.existsSync(JSON_PATH);
   const hasCsv = fs.existsSync(CSV_PATH);
-  if (hasJson && hasCsv) {
-    throw new Error('Both data/questions.json and data/questions.csv exist. Keep only one so you never edit the wrong file.');
+  if (hasTopics + hasJson + hasCsv > 1) {
+    const found = [hasTopics && 'data/topics/', hasJson && 'data/questions.json', hasCsv && 'data/questions.csv'].filter(Boolean);
+    throw new Error(`Found ${found.join(' and ')}. Keep only one so you never edit the wrong file.`);
   }
-  if (hasJson) {
-    const text = fs.readFileSync(JSON_PATH, 'utf8');
-    let data;
-    try {
-      data = JSON.parse(text);
-    } catch (e) {
-      throw new Error(`data/questions.json is not valid JSON: ${e.message}${lineHint(text, e.message)}`);
+  if (hasTopics) {
+    const files = fs.readdirSync(TOPICS_DIR).filter((f) => f.endsWith('.json')).sort();
+    if (!files.length) throw new Error('data/topics/ has no .json files.');
+    const questions = [];
+    for (const f of files) {
+      const file = path.join(TOPICS_DIR, f);
+      const fileSlug = f.replace(/\.json$/, '');
+      readJsonArray(file).forEach((q, i) => {
+        // A question in the wrong file is almost always a copy-paste slip; say where it should go.
+        if (q && typeof q.topic === 'string' && slug(q.topic) !== fileSlug) {
+          throw new Error(`${rel(file)}, entry ${i + 1}${q.id ? ` (${q.id})` : ''}: topic "${q.topic}" belongs in data/topics/${slug(q.topic)}.json`);
+        }
+        questions.push(q);
+      });
     }
-    if (!Array.isArray(data)) throw new Error('data/questions.json must be a JSON array: [ {...}, {...} ]');
-    return { questions: data, source: 'data/questions.json' };
+    return { questions, source: 'data/topics/' };
   }
-  if (hasCsv) {
-    return { questions: csvToQuestions(fs.readFileSync(CSV_PATH, 'utf8')), source: 'data/questions.csv' };
+  if (hasJson) return { questions: readJsonArray(JSON_PATH), source: 'data/questions.json' };
+  if (hasCsv) return { questions: csvToQuestions(fs.readFileSync(CSV_PATH, 'utf8')), source: 'data/questions.csv' };
+  throw new Error('No data found. Create data/topics/<topic>.json (or data/questions.json, or data/questions.csv).');
+}
+
+// { "old-id": "new-id", ... } from data/redirects.json, or {} when the file does not exist.
+function loadRedirects() {
+  if (!fs.existsSync(REDIRECTS_PATH)) return {};
+  let data;
+  try {
+    data = JSON.parse(fs.readFileSync(REDIRECTS_PATH, 'utf8'));
+  } catch (e) {
+    throw new Error(`data/redirects.json is not valid JSON: ${e.message}`);
   }
-  throw new Error('No data found. Create data/questions.json (or data/questions.csv).');
+  if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('data/redirects.json must be an object: { "old-id": "new-id" }');
+  return data;
 }
 
 function lineHint(text, msg) {
@@ -133,4 +175,4 @@ function questionsToCsv(questions) {
   return lines.join('\n') + '\n';
 }
 
-module.exports = { ROOT, loadConfig, loadQuestions, csvToQuestions, questionsToCsv };
+module.exports = { ROOT, DATA_DIR, TOPICS_DIR, loadConfig, loadQuestions, loadRedirects, csvToQuestions, questionsToCsv };

@@ -1,0 +1,1862 @@
+[
+  {
+    "id": "generalisation-gap-training-vs-true-error",
+    "topic": "Learning theory",
+    "subtopic": "Generalisation",
+    "question": "What is the difference between a model's training error and its true (population) error, and what does a generalisation guarantee promise about the gap between them?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you see that the error we can measure (on our sample) is only an estimate of the error we care about (on future data), and that learning theory is about bounding the distance between the two.",
+      "key_idea": "Think of a student who practises 30 past-paper questions. The score on those 30 is the training error $\\hat{L}(h)$. The score on every question the examiner could ever set is the true error $L(h)$. A generalisation guarantee says: with high probability, $L(h) \\le \\hat{L}(h) + \\text{gap}$, and the gap shrinks as the sample gets bigger and grows if the class of models is richer.",
+      "steps": [
+        "Define the two errors in plain words. Training error is the fraction of mistakes on the $m$ examples we trained on. True error is the fraction of mistakes on fresh examples drawn from the same source, which we can never list in full.",
+        "Explain why the first is only an estimate of the second. A model can look perfect on its training sample by luck or by memorising, just as a student can know exactly those 30 questions and nothing else.",
+        "Define the generalisation gap as $L(h) - \\hat{L}(h)$. Tiny example: a classifier makes 2% mistakes on its training data but 9% on a large fresh test set, so the gap is $9\\% - 2\\% = 7$ percentage points.",
+        "State what a guarantee promises: it does not say the gap is zero. It says that, with high probability over the random draw of the sample, the gap is at most some number that you can write down in advance.",
+        "Say what makes that number smaller or bigger. More training examples shrink it (more questions practised, a fairer picture). A richer set of possible models enlarges it (more ways to match the sample by luck). Later chapters make this precise with Hoeffding, VC dimension and uniform convergence."
+      ],
+      "pitfalls": [
+        "Treating training error as the true error. A low training error alone says nothing about new data.",
+        "Thinking a guarantee holds for sure. It holds only with high probability, because an unlucky sample can mislead any method.",
+        "Mixing up the test error with the true error. A test error is also an estimate; it is just an honest one because the test data were not used for training."
+      ],
+      "answer_length_hint": "About 2 minutes: two definitions, one picture (the student and the past papers) and the 7-point example."
+    },
+    "links": [
+      {
+        "title": "Dive into Deep Learning: Generalization",
+        "url": "https://d2l.ai/chapter_linear-regression/generalization.html",
+        "note": "Section 2.6.1 'Training Error and Generalization Error' defines both errors and the gap in plain words, and 2.6.2.4 'Dataset Size' shows the gap shrinking with more data."
+      },
+      {
+        "title": "Understanding Machine Learning: From Theory to Algorithms (Shalev-Shwartz and Ben-David), free PDF",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
+        "note": "Chapter 2 'A Gentle Start', Section 2.1 sets up the true error and Section 2.2 the training error (empirical risk), with the overfitting example in 2.2.1."
+      }
+    ]
+  },
+  {
+    "id": "no-free-lunch-intuition-prior-knowledge",
+    "topic": "Learning theory",
+    "subtopic": "No free lunch",
+    "question": "What does the no free lunch theorem say, and why does it not mean that learning is impossible?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can state the theorem in plain words and explain why prior assumptions (inductive bias) make real-world learning possible.",
+      "key_idea": "The no free lunch theorem says that no learning algorithm outperforms every other algorithm across *all* mathematically possible problems — for any learner, there exists a task on which it fails badly. Learning works in practice because real problems are not random noise, so choosing assumptions that match the problem lets a learner generalise.",
+      "steps": [
+        "State the theorem plainly: if you average over every possible way to assign labels to unseen points, every learning algorithm gets the same average error on unseen data — gains on some tasks are balanced by losses on others.",
+        "Explain the intuition: if unseen points could have completely arbitrary, unrelated labels, seeing the training set tells you nothing about what happens outside it.",
+        "Explain why learning still works: real-world datasets have structure (for instance, nearby images look alike, or trends are smooth), not random coin-flip labels.",
+        "State the practical takeaway: you must build prior assumptions (an inductive bias, such as smoothness or linearity) into your model choice — the formal statement and proof appear in later questions."
+      ],
+      "pitfalls": [
+        "Concluding that all ML algorithms perform equally well on real tasks; the theorem averages over all possible tasks, most of which are pure random noise.",
+        "Assuming you should never compare models; because different algorithms bake in different assumptions, you test which assumptions fit your task using validation data."
+      ],
+      "answer_length_hint": "3–4 sentences; about 1 minute."
+    },
+    "links": [
+      {
+        "title": "Understanding machine learning (Shalev-Shwartz and Ben-David)",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
+        "note": "Section 5.1 and 5.1.1: the no-free-lunch theorem (Theorem 5.1) and why prior knowledge, that is a restricted class, is the way out."
+      },
+      {
+        "title": "NPTEL: Pattern Recognition (IISc Bangalore, Prof. P.S. Sastry)",
+        "url": "https://nptel.ac.in/courses/117108048",
+        "note": "Module 10: No Free Lunch Theorem, which explains why no learner wins everywhere and why prior assumptions matter."
+      }
+    ]
+  },
+  {
+    "id": "mistake-bound-model-guessing-game",
+    "topic": "Learning theory",
+    "subtopic": "Mistake-bound model",
+    "question": "What is the mistake-bound (online learning) model, and how is it different from PAC learning? If a secret rule is one of 8 candidate rules and each mistake lets you throw away at least half of the candidates, how many mistakes can you make at most?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand learning as a repeated guessing game that is scored by the number of mistakes, and not by accuracy on a fixed test set.",
+      "key_idea": "In the mistake-bound model, examples arrive one at a time. For each one the learner first predicts the label, then is told the true label, then may update. The score is the total number of mistakes ever made, and we want a guarantee such as 'at most $M$ mistakes, however the examples are ordered'. There is no train/test split and no random sampling.",
+      "steps": [
+        "Describe one round with an everyday game: a friend thinks of a rule (for example 'the shop is open on this day'), shows you a day, you guess yes or no, then your friend reveals the answer. Then the next day comes.",
+        "Say what is counted: only the rounds where your guess was wrong. A mistake-bound guarantee says the total stays below a number $M$ forever, even if the friend picks the days in the nastiest order.",
+        "Contrast with PAC learning. PAC trains on a random sample, then judges the final model on fresh random data, with error and failure probabilities $\\epsilon$ and $\\delta$. The mistake-bound model has no randomness assumption, and the learner is judged while it is learning.",
+        "Do the tiny count. Start with 8 candidate rules. Guess by majority vote of the rules still alive. After any mistake, at least half of them voted wrongly and are thrown away, so the number alive goes $8 \\to 4 \\to 2 \\to 1$.",
+        "That is at most $\\log_2 8 = 3$ mistakes. Once only one rule is left it is the secret one, and it never errs again. This is the idea of the halving algorithm; the bank's later questions make it precise and extend it."
+      ],
+      "pitfalls": [
+        "Thinking the learner needs a separate test set. In this model the guessing is the test.",
+        "Saying the model needs random examples. The bound holds for any order of examples, which is why it is a strong guarantee.",
+        "Counting rounds instead of mistakes. The learner can see many examples; only wrong guesses are counted."
+      ],
+      "answer_length_hint": "About 2 minutes: the guessing-game picture, one contrast with PAC, then the 8-to-4-to-2-to-1 count."
+    },
+    "links": [
+      {
+        "title": "Understanding Machine Learning: From Theory to Algorithms (Shalev-Shwartz and Ben-David), free PDF",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
+        "note": "Chapter 21 'Online Learning' opens with the prediction game and its mistake bound; read its first pages for the idea and skip the proofs on a first pass."
+      },
+      {
+        "title": "Wikipedia: Online machine learning",
+        "url": "https://en.wikipedia.org/wiki/Online_machine_learning",
+        "note": "Overview of learning one example at a time; useful as a gentle first picture before the book chapter."
+      }
+    ]
+  },
+  {
+    "id": "pac-learning-definition",
+    "topic": "Learning theory",
+    "subtopic": "PAC learning",
+    "question": "What does it mean for a hypothesis class to be PAC (probably approximately correct) learnable, and what roles do $\\epsilon$ and $\\delta$ play?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand what \"probably\" and \"approximately correct\" mean intuitively and can separate the roles of $\\epsilon$ and $\\delta$.",
+      "key_idea": "A hypothesis class (a set of candidate models) is PAC learnable if, given enough random training examples, an algorithm can find a rule that is \"probably\" (with confidence at least $1 - \\delta$) \"approximately correct\" (with true error at most $\\epsilon$), no matter what the underlying data distribution looks like.",
+      "steps": [
+        "Explain \"approximately correct\" ($\\epsilon$): $\\epsilon$ is the error tolerance — we ask that the learned model's true error on future data be at most $\\epsilon$ (for example, at most $5\\%$ wrong).",
+        "Explain \"probably\" ($\\delta$): $\\delta$ is the failure probability — because an unlucky random training set can always mislead a learner, we only require the $\\le \\epsilon$ error guarantee to hold with probability at least $1 - \\delta$ over the sample draw.",
+        "Explain why it is distribution-free: the required number of training examples may grow as $\\epsilon$ or $\\delta$ gets smaller (or as the model class gets richer), but it must work for any data distribution.",
+        "Note what comes next: the formal sample-complexity function $m_H(\\epsilon, \\delta)$ and the agnostic setting (when no model in the class gets zero error) appear in later questions."
+      ],
+      "pitfalls": [
+        "Swapping the roles of the two parameters: $\\epsilon$ is the accuracy tolerance, while $\\delta$ is the allowed chance of getting a bad training sample.",
+        "Thinking the probability $1 - \\delta$ is over a single test point; it is over the random draw of the entire training set."
+      ],
+      "answer_length_hint": "3–4 sentences explaining 'probably', 'approximately correct' and the roles of $\\epsilon$ and $\\delta$."
+    },
+    "links": [
+      {
+        "title": "Shalev-Shwartz and Ben-David, Understanding Machine Learning, Chapter 3",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf#page=43",
+        "note": "Free PDF. Definition 3.1 (p. 43) for PAC learnability and Definition 3.3 (p. 46) for the agnostic version, with the roles of ε and δ explained right after."
+      },
+      {
+        "title": "Mohri, Rostamizadeh and Talwalkar, Foundations of Machine Learning (2nd ed.), Chapter 2",
+        "url": "https://cs.nyu.edu/~mohri/mlbook/",
+        "note": "Free PDF linked from this page. Section 2.1, Definition 2.3 (p. 11): PAC learning including the efficiency (polynomial-time) requirement, with a worked rectangle example."
+      },
+      {
+        "title": "NPTEL: Pattern Recognition (IISc Bangalore, Prof. P.S. Sastry)",
+        "url": "https://nptel.ac.in/courses/117108048",
+        "note": "Module 7: PAC learning framework, which defines PAC learnability and the roles of accuracy and confidence."
+      }
+    ]
+  },
+  {
+    "id": "growth-function-counting-labellings",
+    "topic": "Learning theory",
+    "subtopic": "VC dimension",
+    "question": "For a class of classifiers, what is the growth function, i.e. how many different ways can the class label $m$ points? For the one-dimensional thresholds $h_t(x)=\\mathbb 1[x\\ge t]$, how many labellings can they make on 3 points?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can count what a class can actually do on a sample, which is the idea behind VC dimension and Sauer's lemma.",
+      "key_idea": "A class is not as flexible as it first looks. On $m$ points there are $2^m$ imaginable $0/1$ labellings, but a given class can usually produce only some of them. The growth function $\\tau_H(m)$ is the largest number of different labellings that class $H$ can produce on any $m$ points. If $\\tau_H(m)=2^m$ the class can do everything on $m$ points (it shatters them).",
+      "steps": [
+        "Picture a row of $m$ points on a line, and a class of rules that colour each point 0 or 1. A labelling is one complete way of colouring the row, such as 0, 0, 1.",
+        "Count all possible labellings: each point has 2 choices, so there are $2^m$. For $m=3$ that is $2^3=8$.",
+        "Now count what thresholds can do. Sort the 3 points left to right. The rule gives 0 to points left of $t$ and 1 to points at or right of $t$, so the labels must look like a block of 0s followed by a block of 1s.",
+        "List them: 000, 001, 011, 111. That is 4 labellings, out of 8 possible. Patterns such as 010 or 101 are impossible for a threshold. In general thresholds give $m+1$ labellings on $m$ points.",
+        "Read off the meaning: $\\tau_H(3)=4<8$, so thresholds do not shatter 3 points. The growth function counts the labellings; the VC dimension is the largest $m$ for which the count is still $2^m$."
+      ],
+      "pitfalls": [
+        "Using $2^m$ as the number of labellings every class can make. Only a very rich class reaches it.",
+        "Forgetting that the growth function takes the best choice of points. We count the most labellings the class can produce on any $m$ points, not on one fixed set.",
+        "Confusing the growth function with the VC dimension. One is a count for every $m$; the other is a single number, where the count stops being $2^m$."
+      ],
+      "answer_length_hint": "About 2 minutes: define the count, then list the four threshold labellings."
+    },
+    "links": [
+      {
+        "title": "Understanding Machine Learning: From Theory to Algorithms (Shalev-Shwartz and Ben-David), free PDF",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
+        "note": "Chapter 6 'The VC-Dimension', Section 6.3.1 (threshold functions, shattering) and Section 6.5.1 (the growth function and Sauer's lemma)."
+      },
+      {
+        "title": "Wikipedia: Growth function",
+        "url": "https://en.wikipedia.org/wiki/Growth_function",
+        "note": "Short definition of the growth function, with the link to shattering and VC dimension."
+      }
+    ]
+  },
+  {
+    "id": "vc-shattering-definition-thresholds",
+    "topic": "Learning theory",
+    "subtopic": "VC dimension",
+    "question": "What does it mean for a set of classifiers to shatter a set of points, and how do one-dimensional threshold rules $h_t(x) = \\mathbb{1}[x \\ge t]$ (which predict $1$ if $x \\ge t$ and $0$ otherwise) shatter a single point?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand shattering as achieving every possible $0/1$ labelling on a set of points and can verify it on one point.",
+      "key_idea": "On $k$ points there are $2^k$ possible ways to assign $0$ and $1$ labels. A classifier family shatters those $k$ points if, for *every* one of those $2^k$ labellings, some classifier in the family produces that exact pattern.",
+      "steps": [
+        "Define shattering: a hypothesis class shatters a set of $k$ points if you can pick a classifier from the class to match every single one of the $2^k$ possible $0/1$ label assignments on those points.",
+        "Test one point, say $x_1 = 3$, with threshold rules $h_t(x) = \\mathbb{1}[x \\ge t]$: there are $2^1 = 2$ possible labels ($1$ or $0$).",
+        "Produce both labellings: choose threshold $t = 2$ (any $t \\le 3$) to give $h_t(3) = 1$, and choose $t = 5$ (any $t > 3$) to give $h_t(3) = 0$. Since both labellings occur, the set $\\{3\\}$ is shattered.",
+        "Note what comes next: proving why *no* two points can be shattered by thresholds — which makes their VC (Vapnik–Chervonenkis) dimension equal to $1$ — is covered at the next level."
+      ],
+      "pitfalls": [
+        "Checking only one labelling on the points; shattering requires realising *all* $2^k$ possible $0/1$ combinations.",
+        "Thinking shattering asks whether a single classifier gives all labellings; you are allowed to pick a different classifier (here a different threshold $t$) for each labelling."
+      ],
+      "answer_length_hint": "3–4 sentences defining shattering and showing both labellings for one point; under 2 minutes."
+    },
+    "links": [
+      {
+        "title": "Understanding machine learning (Shalev-Shwartz and Ben-David)",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
+        "note": "Sections 6.2 and 6.3.1: the definitions of shattering and VC dimension, then the threshold-function example done step by step."
+      },
+      {
+        "title": "NPTEL: Pattern Recognition (IISc Bangalore, Prof. P.S. Sastry)",
+        "url": "https://nptel.ac.in/courses/117108048",
+        "note": "Module 7: VC-Dimension and VC-Dimension Examples, which define shattering and work through simple classes."
+      }
+    ]
+  },
+  {
+    "id": "vc-dimension-halfspaces",
+    "topic": "Learning theory",
+    "subtopic": "VC dimension",
+    "question": "What is the VC dimension of linear classifiers (with a bias term) in $d$-dimensional space $\\mathbb{R}^d$, and how do you prove it?",
+    "level": "Expert",
+    "length": "Long",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can prove both a lower bound (exhibit a shattered set) and an upper bound (no set of $d+2$ points can be shattered).",
+      "key_idea": "A set of points is shattered if the classifiers can produce every possible labelling of it, and the VC (Vapnik–Chervonenkis) dimension is the size of the largest shattered set. The answer here is $d+1$. The origin plus the $d$ standard basis vectors can be shattered. For any $d+2$ points, Radon’s theorem splits them into two groups whose convex hulls intersect, and that labelling cannot be realised.",
+      "steps": [
+        "Define shattering and the VC dimension.",
+        "Lower bound: take $x_0 = 0$ and $x_i = e_i$, the $i$-th standard basis vector. For any labels $y_i \\in \\{-1,+1\\}$, choose $b = y_0/2$ and $w_i = y_i - b$, so that $\\operatorname{sign}(w^\\top x_i + b) = y_i$ for every point.",
+        "Upper bound: by Radon’s theorem, any $d+2$ points in $\\mathbb{R}^d$ can be split into groups $A$ and $B$ with $\\operatorname{conv}(A)\\cap\\operatorname{conv}(B)\\neq\\emptyset$. Here $\\operatorname{conv}(A)$, the convex hull, is the smallest convex set containing $A$.",
+        "Label $A$ positive and $B$ negative. Each side of a hyperplane is convex, so a point in both hulls would have to lie strictly on both sides, which is a contradiction.",
+        "Conclude that the VC dimension is $d+1$. Connect it to sample complexity: roughly $O\\big((d + \\log(1/\\delta))/\\epsilon^2\\big)$ samples, where $\\epsilon$ is the allowed excess error and $\\delta$ is the failure probability."
+      ],
+      "pitfalls": [
+        "Showing one set of $d+1$ points is shattered and stopping. The upper bound is the hard part.",
+        "Thinking the VC dimension requires every set of that size to be shattered. Only one set needs to be.",
+        "Forgetting that without a bias term the answer is $d$."
+      ],
+      "answer_length_hint": "One page; 5–8 minutes."
+    },
+    "links": [
+      {
+        "title": "Shalev-Shwartz and Ben-David, Understanding Machine Learning",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/",
+        "note": "Free PDF. Chapter 6 (VC dimension) and Chapter 9 (halfspaces)."
+      },
+      {
+        "title": "NPTEL: Pattern Recognition (IISc Bangalore, Prof. P.S. Sastry)",
+        "url": "https://nptel.ac.in/courses/117108048",
+        "note": "Module 7: VC-Dimension of hyperplanes, which works through the VC dimension of linear classifiers."
+      }
+    ]
+  },
+  {
+    "id": "hoeffding-test-set-size",
+    "topic": "Learning theory",
+    "subtopic": "Concentration inequalities",
+    "question": "Using Hoeffding's inequality, how large must a test set be so that the measured error of a fixed classifier is within $0.02$ of its true error with probability at least 95%?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can apply Hoeffding's inequality to 0-1 losses and solve for $m$.",
+      "key_idea": "Let $L$ be the true error and $\\hat L$ the error measured on $m$ test points. For i.i.d. losses in $[0,1]$, $\\Pr\\big[|\\hat L - L| > \\epsilon\\big] \\le 2e^{-2m\\epsilon^2}$. Setting the right side to $\\delta$ gives $m \\ge \\frac{\\ln(2/\\delta)}{2\\epsilon^2}$.",
+      "steps": [
+        "Note that each test loss $\\mathbb 1[h(x_i)\\ne y_i]$ lies in $[0,1]$, has mean $L$, and the losses are i.i.d. because the classifier was fixed before the test set was drawn.",
+        "Set $2e^{-2m\\epsilon^2}\\le\\delta$ and solve: $m\\ge\\ln(2/\\delta)/(2\\epsilon^2)$.",
+        "Plug in $\\epsilon = 0.02$, $\\delta = 0.05$: $m \\ge \\ln 40/(2\\times0.0004) = 3.689/0.0008\\approx4611.1$, so $m = 4612$.",
+        "Remark: halving $\\epsilon$ quadruples $m$. If you evaluate $k$ models on the same test set and report the best, a union bound replaces $\\ln(2/\\delta)$ with $\\ln(2k/\\delta)$."
+      ],
+      "pitfalls": [
+        "Forgetting the factor 2 that comes from the two-sided bound.",
+        "Applying the bound to the training error of a hypothesis chosen using that same data; the losses then depend on the choice.",
+        "Rounding down. $m$ must be the next integer up."
+      ],
+      "answer_length_hint": "Three lines of algebra and one number."
+    },
+    "links": [
+      {
+        "title": "Shalev-Shwartz and Ben-David, Understanding Machine Learning, Section 11.1",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf#page=146",
+        "note": "Free PDF. Theorem 11.1 (p. 146): the validation-set bound |L_V(h) − L_D(h)| ≤ √(log(2/δ)/(2m_v)), which is exactly this calculation; Hoeffding itself is Lemma 4.5 (p. 56)."
+      }
+    ]
+  },
+  {
+    "id": "finite-hypothesis-class-sample-complexity",
+    "topic": "Learning theory",
+    "subtopic": "PAC learning",
+    "question": "Show that for a finite hypothesis class $H$ in the realisable setting, any learner that outputs a hypothesis consistent with the training data is PAC with $m \\ge \\frac{1}{\\epsilon}\\left(\\ln|H| + \\ln\\frac1\\delta\\right)$ samples. How many samples are needed when $|H| = 10^6$, $\\epsilon = 0.05$ and $\\delta = 0.01$?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can bound the probability that a bad hypothesis survives the training data, and use the union bound.",
+      "key_idea": "Write $L_D(h)$ for the true error of $h$ on the data distribution $D$. A fixed $h$ with $L_D(h)>\\epsilon$ is consistent with $m$ i.i.d. samples with probability less than $(1-\\epsilon)^m\\le e^{-\\epsilon m}$. A union bound over at most $|H|$ bad hypotheses gives failure probability at most $|H|e^{-\\epsilon m}$; set this $\\le\\delta$ and solve for $m$.",
+      "steps": [
+        "Define the bad hypotheses $H_B = \\{h\\in H: L_D(h)>\\epsilon\\}$. A consistent learner fails only if some $h\\in H_B$ has zero training error.",
+        "For one $h\\in H_B$: each sample is classified correctly with probability less than $1-\\epsilon$, so $\\Pr[h \\text{ consistent on all } m] < (1-\\epsilon)^m \\le e^{-\\epsilon m}$, using $1-x\\le e^{-x}$.",
+        "Union bound: $\\Pr[\\exists h\\in H_B \\text{ consistent}] \\le |H_B|\\,e^{-\\epsilon m} \\le |H|\\,e^{-\\epsilon m}$.",
+        "Solve $|H|\\,e^{-\\epsilon m}\\le\\delta$: $m\\ge\\frac1\\epsilon\\big(\\ln|H| + \\ln\\frac1\\delta\\big)$.",
+        "Numbers: $\\ln 10^6\\approx13.82$ and $\\ln100\\approx4.61$, sum $18.42$; divided by $0.05$ this is $368.4$, so $m = 369$.",
+        "Interpret: $m$ grows only logarithmically in $|H|$, and as $1/\\epsilon$ rather than the $1/\\epsilon^2$ needed in the agnostic case."
+      ],
+      "pitfalls": [
+        "Bounding the probability that a good hypothesis is consistent. The argument is about bad hypotheses surviving.",
+        "Forgetting the union bound, or not noting that $|H_B|\\le|H|$.",
+        "Using this $1/\\epsilon$ rate in the agnostic setting, where no hypothesis may be consistent and the rate is $1/\\epsilon^2$."
+      ],
+      "answer_length_hint": "Half a page; 4–5 minutes."
+    },
+    "links": [
+      {
+        "title": "Shalev-Shwartz and Ben-David, Understanding Machine Learning, Section 2.3.1",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf#page=37",
+        "note": "Free PDF. Section 2.3.1, Finite Hypothesis Classes (pp. 37–40): the bad-hypothesis plus union-bound argument, ending in Corollary 2.3, m ≥ log(|H|/δ)/ε."
+      },
+      {
+        "title": "Mohri, Rostamizadeh and Talwalkar, Foundations of Machine Learning (2nd ed.), Section 2.2",
+        "url": "https://cs.nyu.edu/~mohri/mlbook/",
+        "note": "Free PDF linked from this page. Theorem 2.5 (p. 15): the same consistent-case bound with a slightly different proof and a worked example."
+      },
+      {
+        "title": "NPTEL: Introduction to Machine Learning - IITKGP (IIT Kharagpur, Prof. Sudeshna Sarkar)",
+        "url": "https://nptel.ac.in/courses/106105152",
+        "note": "Week 7: Sample Complexity: Finite Hypothesis Space, which derives the sample size needed for a consistent learner over a finite class."
+      }
+    ]
+  },
+  {
+    "id": "uniform-convergence-erm-agnostic",
+    "topic": "Learning theory",
+    "subtopic": "Uniform convergence",
+    "question": "In the agnostic setting, why does empirical risk minimisation (ERM) return a hypothesis within $\\epsilon$ of the best in $H$ when every $h\\in H$ satisfies $|L_S(h) - L_D(h)|\\le\\epsilon/2$? What sample complexity does this give for finite $H$, and how does the excess risk split into approximation and estimation error?",
+    "level": "Advanced",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand why ERM needs uniform convergence, not just convergence for each fixed hypothesis, and the bias–complexity trade-off.",
+      "key_idea": "Write $L_S(h)$ for the training error and $L_D(h)$ for the true error. Call the sample $S$ $\\frac\\epsilon2$-representative if $|L_S(h) - L_D(h)|\\le\\frac\\epsilon2$ for every $h\\in H$. Then for the ERM output $h_S$ and any $h\\in H$: $L_D(h_S)\\le L_S(h_S)+\\frac\\epsilon2\\le L_S(h)+\\frac\\epsilon2\\le L_D(h)+\\epsilon$. For finite $H$, Hoeffding plus a union bound makes $S$ representative with probability at least $1-\\delta$ once $m\\ge\\frac{2\\ln(2|H|/\\delta)}{\\epsilon^2}$.",
+      "steps": [
+        "Chain the three inequalities in the key idea. The middle one is the definition of ERM: $L_S(h_S)\\le L_S(h)$ for all $h$.",
+        "For one fixed $h$, Hoeffding gives $\\Pr\\big[|L_S(h) - L_D(h)|>\\epsilon/2\\big]\\le 2e^{-2m(\\epsilon/2)^2} = 2e^{-m\\epsilon^2/2}$.",
+        "Union bound over $H$: failure probability $\\le2|H|e^{-m\\epsilon^2/2}$, which is $\\le\\delta$ when $m\\ge\\frac{2\\ln(2|H|/\\delta)}{\\epsilon^2}$.",
+        "Explain why uniformity is needed: $h_S$ is chosen using $S$, so Hoeffding for a fixed $h$ does not apply to it directly. Controlling every $h$ at once does.",
+        "Decompose the excess risk over the Bayes error $L^{*}$: $$L_D(h_S) - L^{*} = \\underbrace{\\Big(\\min_{h\\in H}L_D(h) - L^{*}\\Big)}_{\\text{approximation}} + \\underbrace{\\Big(L_D(h_S) - \\min_{h\\in H}L_D(h)\\Big)}_{\\text{estimation}}.$$ A larger $H$ lowers the approximation error but raises the $\\ln|H|$ term that controls the estimation error."
+      ],
+      "pitfalls": [
+        "Applying Hoeffding directly to $h_S$ as if it had been fixed before seeing the data.",
+        "Using $\\epsilon$ instead of $\\epsilon/2$ for representativeness and ending up with $2\\epsilon$.",
+        "Confusing this $1/\\epsilon^2$ agnostic rate with the $1/\\epsilon$ realisable rate."
+      ],
+      "answer_length_hint": "About half a page; 5 minutes."
+    },
+    "links": [
+      {
+        "title": "Shalev-Shwartz and Ben-David, Understanding Machine Learning, Chapter 4",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf#page=54",
+        "note": "Free PDF. Definition 4.1 and Lemma 4.2 (pp. 54–55) for ε/2-representative samples, and Corollary 4.6 (p. 57) for m ≥ 2 log(2|H|/δ)/ε²."
+      },
+      {
+        "title": "Shalev-Shwartz and Ben-David, Understanding Machine Learning, Section 5.2",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf#page=64",
+        "note": "Free PDF. Section 5.2, Error Decomposition (pp. 64–65): approximation versus estimation error and the bias–complexity trade-off."
+      },
+      {
+        "title": "NPTEL: Pattern Recognition (IISc Bangalore, Prof. P.S. Sastry)",
+        "url": "https://nptel.ac.in/courses/117108048",
+        "note": "Module 7: Empirical Risk Minimization and Consistency of Empirical Risk Minimization, which cover why ERM works when empirical and true risks converge uniformly."
+      }
+    ]
+  },
+  {
+    "id": "rademacher-complexity-intuition",
+    "topic": "Learning theory",
+    "subtopic": "Rademacher complexity",
+    "question": "What is the empirical Rademacher complexity of a function class, and why does it measure capacity? What is it for (a) a class containing one function and (b) the class of all $\\pm1$ labellings of $m$ distinct points, and what generalisation bound does it give?",
+    "level": "Advanced",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand Rademacher complexity as how well a class can correlate with random noise, and can compute the two extreme cases.",
+      "key_idea": "$\\hat{\\mathfrak R}_S(F) = \\mathbb E_\\sigma\\big[\\sup_{f\\in F}\\frac1m\\sum_{i=1}^m\\sigma_i f(x_i)\\big]$ with i.i.d. uniform signs $\\sigma_i\\in\\{-1,+1\\}$. A class that can fit random signs has complexity near 1 and can overfit. For a class $G$ of losses with values in $[0,1]$, with probability at least $1-\\delta$, every $g\\in G$ satisfies $\\mathbb E[g]\\le\\hat{\\mathbb E}_S[g] + 2\\mathfrak R_m(G) + \\sqrt{\\frac{\\ln(1/\\delta)}{2m}}$.",
+      "steps": [
+        "Define $\\hat{\\mathfrak R}_S$ and read it: draw random labels $\\sigma$, let the class pick the function most correlated with them, and average over $\\sigma$.",
+        "(a) One function $f$: $\\mathbb E_\\sigma\\big[\\frac1m\\sum_i\\sigma_if(x_i)\\big] = 0$ because $\\mathbb E[\\sigma_i] = 0$. No capacity, so no overfitting.",
+        "(b) All labellings: for each $\\sigma$ pick $f(x_i) = \\sigma_i$, so the sup equals $\\frac1m\\sum_i\\sigma_i^2 = 1$. Maximal capacity; the bound says nothing.",
+        "In between: for a finite class with values in $[-1,1]$, Massart's lemma gives $\\hat{\\mathfrak R}_S(F)\\le\\sqrt{2\\ln|F|/m}$; for linear functions with $\\lVert w\\rVert_2\\le B$ and $\\lVert x\\rVert_2\\le R$, it is at most $BR/\\sqrt m$.",
+        "State the bound in the key idea, applied to the loss class. For 0-1 loss with $\\pm1$ labels, the loss class has exactly half the Rademacher complexity of $H$. Note that the empirical version is computable from data, which can make it tighter than a VC bound."
+      ],
+      "pitfalls": [
+        "Forgetting the expectation over $\\sigma$ and computing the sup for a single sign vector.",
+        "Dropping the factor 2 in front of the Rademacher term.",
+        "Mixing up the empirical $\\hat{\\mathfrak R}_S$ and the expected $\\mathfrak R_m = \\mathbb E_S[\\hat{\\mathfrak R}_S]$. The bound with $\\hat{\\mathfrak R}_S$ needs a larger confidence term, $3\\sqrt{\\ln(2/\\delta)/(2m)}$."
+      ],
+      "answer_length_hint": "About half a page; 4–5 minutes."
+    },
+    "links": [
+      {
+        "title": "Mohri, Rostamizadeh and Talwalkar, Foundations of Machine Learning (2nd ed.), Section 3.1",
+        "url": "https://cs.nyu.edu/~mohri/mlbook/",
+        "note": "Free PDF linked from this page. Section 3.1 (pp. 29–35): Definition 3.1, Theorem 3.3 (the bound with 2R_m and the 3√(log(2/δ)/2m) empirical version), Lemma 3.4 (loss class has half the complexity) and Massart’s lemma."
+      },
+      {
+        "title": "Shalev-Shwartz and Ben-David, Understanding Machine Learning, Chapter 26",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf#page=375",
+        "note": "Free PDF. Section 26.1 (pp. 375–383): Rademacher complexity as correlation with random signs, its generalisation bound, and the linear-class bounds in 26.2."
+      }
+    ]
+  },
+  {
+    "id": "double-descent",
+    "topic": "Learning theory",
+    "subtopic": "Generalisation",
+    "question": "What is double descent? Why can test error fall again once a model has more parameters than training points, and how does this fit with the classical bias–variance picture?",
+    "level": "Advanced",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can explain the interpolation threshold, the role of implicit regularisation through minimum-norm solutions, and what the classical U-curve leaves out.",
+      "key_idea": "Let $p$ be the number of parameters and $n$ the number of training points. Test error peaks near the interpolation threshold ($p\\approx n$), where essentially one fit matches the data exactly and it is very sensitive to noise. Beyond it, many interpolating solutions exist and training picks a small-norm one: for least squares with $p>n$, gradient descent from zero converges to $\\hat w = X^\\top(XX^\\top)^{-1}y$, whose norm, and hence variance, tends to fall as $p$ grows.",
+      "steps": [
+        "Describe the curve: the classical U-shape for $p<n$, a spike at $p\\approx n$, then a second descent for $p>n$, sometimes below the classical minimum. It also appears as a function of training epochs and of sample size.",
+        "Explain the spike: at $p = n$, $X$ is square and often badly conditioned, with smallest singular value near 0, so $\\hat w = X^{-1}y$ amplifies the label noise enormously.",
+        "Explain the second descent: with $p>n$ there are infinitely many interpolators. Gradient descent from zero stays in the row space of $X$ and converges to the minimum-norm one, $\\hat w = X^\\top(XX^\\top)^{-1}y$. More features spread the fit over more directions, lowering the norm and the variance.",
+        "Reconcile with bias–variance: the decomposition still holds. What fails is the assumption that parameter count measures capacity; the effective complexity (norm, implicit regularisation) can fall as $p$ grows.",
+        "Practical point: well-tuned explicit regularisation (ridge with a good $\\lambda$) largely removes the peak."
+      ],
+      "pitfalls": [
+        "Saying double descent disproves the bias–variance trade-off.",
+        "Claiming more parameters always help. The peak is real, and without regularisation it can be severe.",
+        "Ignoring label noise. The peak grows with noise and is much smaller on clean data."
+      ],
+      "answer_length_hint": "2–3 minutes, ideally with a sketch of the curve."
+    },
+    "links": [
+      {
+        "title": "Belkin, Hsu, Ma and Mandal, Reconciling Modern Machine-Learning Practice and the Classical Bias–Variance Trade-off (PNAS, 2019)",
+        "url": "https://arxiv.org/abs/1812.11118",
+        "note": "The paper that named double descent: Figure 1 shows the curve and interpolation threshold, and Section 1 explains the minimum-norm inductive bias."
+      },
+      {
+        "title": "Schaeffer et al., Double Descent Demystified (2023)",
+        "url": "https://arxiv.org/abs/2303.14151",
+        "note": "Section 4, Mathematical Intuition from Ordinary Linear Regression: shows the peak comes from tiny singular values of X at p ≈ n, and the minimum-norm solution beyond it."
+      }
+    ]
+  },
+  {
+    "id": "sauer-lemma-growth-function",
+    "topic": "Learning theory",
+    "subtopic": "VC theory",
+    "question": "Define the growth function $\\tau_H(m)$. State and prove Sauer's lemma: if $\\operatorname{VCdim}(H) = d$, then $\\tau_H(m)\\le\\sum_{i=0}^d\\binom mi$. Why does this matter for generalisation?",
+    "level": "Expert",
+    "length": "Long",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can prove the polynomial bound on the number of labellings, which is what makes infinite classes with finite VC dimension learnable.",
+      "key_idea": "Prove the stronger claim that for every finite set $C$, $|H_C|\\le\\big|\\{B\\subseteq C: H \\text{ shatters } B\\}\\big|$, by induction on $|C|$. No set larger than $d$ is shattered, so the count is at most $\\sum_{i=0}^d\\binom mi\\le\\left(\\frac{em}d\\right)^d$ for $m\\ge d$: polynomial in $m$ instead of $2^m$.",
+      "steps": [
+        "Define $H_C$, the set of labellings of $C$ realised by $H$, and $\\tau_H(m) = \\max_{|C| = m}|H_C|$. Note $\\tau_H(m) = 2^m$ for $m\\le d$.",
+        "Base case $|C| = 1$: if $H$ realises one label on $c$, both sides are 1 (only $\\emptyset$ is shattered); if it realises both, both sides are 2.",
+        "Inductive step: let $C = \\{c_1,\\dots,c_m\\}$ and $C' = \\{c_2,\\dots,c_m\\}$. Define $Y_0 = \\{(y_2,\\dots,y_m): (0,y_2,\\dots,y_m)\\in H_C \\text{ or } (1,y_2,\\dots,y_m)\\in H_C\\}$ and $Y_1 = \\{(y_2,\\dots,y_m): (0,y_2,\\dots,y_m)\\in H_C \\text{ and } (1,y_2,\\dots,y_m)\\in H_C\\}$. Then $|H_C| = |Y_0| + |Y_1|$.",
+        "$Y_0 = H_{C'}$, so by induction $|Y_0|$ is at most the number of subsets of $C'$ shattered by $H$, which equals the number of shattered $B\\subseteq C$ with $c_1\\notin B$.",
+        "Let $H' = \\{h\\in H: \\exists h'\\in H \\text{ with } h'(c_1) = 1 - h(c_1) \\text{ and } h' = h \\text{ on } C'\\}$. Then $Y_1 = H'_{C'}$, and if $H'$ shatters $B\\subseteq C'$ then $H$ shatters $B\\cup\\{c_1\\}$. By induction, $|Y_1|$ is at most the number of shattered $B\\subseteq C$ with $c_1\\in B$. Adding the two bounds proves the claim.",
+        "Connect to generalisation: the classical bound $\\Pr\\big[\\sup_{h\\in H}|L_S(h)-L_D(h)|>\\epsilon\\big]\\le4\\,\\tau_H(2m)\\,e^{-m\\epsilon^2/8}$ is useless if $\\tau_H(2m) = 2^{2m}$, but with Sauer's lemma the polynomial beats the exponential, giving uniform convergence with $m = O\\big((d\\ln(d/\\epsilon) + \\ln(1/\\delta))/\\epsilon^2\\big)$. So finite VC dimension implies PAC learnability."
+      ],
+      "pitfalls": [
+        "Proving only $\\tau_H(m)\\le2^m$, or arguing from the case $m\\le d$ alone.",
+        "In the induction, counting $Y_1$ with $H$ instead of $H'$. The point is that $c_1$ can be added to every set that $H'$ shatters.",
+        "Confusing the growth function (number of labellings of the worst-case set of $m$ points) with $|H|$, which may be infinite."
+      ],
+      "answer_length_hint": "One page; about 10 minutes."
+    },
+    "links": [
+      {
+        "title": "Shalev-Shwartz and Ben-David, Understanding Machine Learning, Section 6.5.1",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf#page=73",
+        "note": "Free PDF. Section 6.5.1 (pp. 73–75): Definition 6.9 (growth function), Lemma 6.10 (Sauer–Shelah–Perles) and the inductive proof via shattered subsets that this answer follows; Theorem 6.11 links it to uniform convergence."
+      },
+      {
+        "title": "NPTEL: Pattern Recognition (IISc Bangalore, Prof. P.S. Sastry)",
+        "url": "https://nptel.ac.in/courses/117108048",
+        "note": "Module 7: Complexity of Learning problems and VC-Dimension, which links VC dimension to how many labellings a class can realise."
+      }
+    ]
+  },
+  {
+    "id": "pac-realisable-vs-agnostic-settings",
+    "topic": "Learning theory",
+    "subtopic": "PAC learning",
+    "question": "What is the difference between the realisable and the agnostic settings in PAC (probably approximately correct) learning?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know the modelling assumption separating realisable from agnostic learning.",
+      "key_idea": "In the realisable setting, some model inside your hypothesis class achieves zero true error on the task; in the agnostic setting, no perfect model is assumed (labels may be noisy or the true rule may sit outside your class), so you only aim to come close to the best model available in your class.",
+      "steps": [
+        "Define the realisable setting: we assume there is a true rule $h^*$ inside our model class (the set of models the learner is allowed to choose from) that matches every example perfectly (zero true error), so any rule with zero training error is a natural candidate.",
+        "Define the agnostic setting: we drop that assumption — labels may be noisy, or even the best model in our class makes some mistakes — so our goal is to perform nearly as well as the best model in the class.",
+        "Give a simple example: fitting a straight line to two cleanly separated groups is realisable for linear classifiers, whereas predicting noisy exam pass/fail outcomes where no straight line separates everyone is agnostic.",
+        "Note what comes next: proving why the agnostic setting needs roughly $1/\\epsilon^2$ samples instead of $1/\\epsilon$ samples (for error tolerance $\\epsilon$) is covered at later levels."
+      ],
+      "pitfalls": [
+        "Saying \"realisable\" only means there is no label noise; it also assumes your chosen model family is expressive enough to represent the true rule exactly.",
+        "Thinking agnostic learning guarantees low error overall; it only guarantees being close to the best rule *in your chosen class*, which can still have high error if the class is too simple."
+      ],
+      "answer_length_hint": "3–4 sentences defining both settings with one example."
+    },
+    "links": [
+      {
+        "title": "Understanding machine learning (Shalev-Shwartz and Ben-David)",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
+        "note": "Section 2.3.1 (Corollary 2.3) for the realisable bound, then sections 3.1–3.2 and 4.2 for agnostic PAC learning and its $1/\\epsilon^2$ sample complexity."
+      },
+      {
+        "title": "NPTEL: Pattern Recognition (IISc Bangalore, Prof. P.S. Sastry)",
+        "url": "https://nptel.ac.in/courses/117108048",
+        "note": "Module 7: PAC learning framework and Overview of Statistical Learning Theory, which set out the PAC setting and the role of empirical risk."
+      }
+    ]
+  },
+  {
+    "id": "bias-complexity-approximation-estimation",
+    "topic": "Learning theory",
+    "subtopic": "Bias–complexity trade-off",
+    "question": "In the bias–complexity trade-off, what are the approximation error and the estimation error, and how does each change as the hypothesis class gets richer?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can split total error into underfitting (class limitations) and overfitting (limited data) and say how model flexibility affects each.",
+      "key_idea": "Total error splits into approximation error (how far the best possible model in your chosen family is from perfect) and estimation error (the extra mistake from picking a model using a finite training sample instead of infinite data). Making the model family richer shrinks approximation error but increases estimation error.",
+      "steps": [
+        "Define approximation error (also called bias): the error of the very best predictor inside your chosen hypothesis class — for example, fitting a straight line to curved data leaves unavoidable error no matter how much data you collect.",
+        "Define estimation error: the extra error you suffer because you only had a finite training sample and could not pick that ideal model inside the class, so your learned model may fit random sample noise.",
+        "Explain how richness changes both: a richer, more flexible class contains better curves (lowering approximation error), yet also has more ways to memorise noise in a finite dataset (raising estimation error).",
+        "State the trade-off: too simple a class underfits (high approximation error), while too rich a class overfits (high estimation error); you pick complexity to balance them for your sample size (formal decompositions come later)."
+      ],
+      "pitfalls": [
+        "Saying more training data reduces approximation error; more data shrinks only estimation error, not the limitation of the model family itself.",
+        "Assuming the simplest model family is always best; with large datasets, richer classes reduce approximation error without blowing up estimation error."
+      ],
+      "answer_length_hint": "One short paragraph explaining both errors in plain words; 1–2 minutes."
+    },
+    "links": [
+      {
+        "title": "Understanding machine learning (Shalev-Shwartz and Ben-David)",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
+        "note": "Section 5.2 (error decomposition): the split into approximation error and estimation error, with the role of the class size."
+      }
+    ]
+  },
+  {
+    "id": "regret-definition-sublinear",
+    "topic": "Learning theory",
+    "subtopic": "Online learning and regret",
+    "question": "In online prediction with expert advice, what is regret, and what does it mean for an algorithm to have sublinear regret?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know what regret measures in sequential prediction and why sublinear growth means the learner catches up with the best expert on average.",
+      "key_idea": "Regret is your algorithm's total loss over $T$ rounds minus the total loss of the single best expert in hindsight. Having sublinear regret means that extra loss grows slower than $T$ (for example like $\\sqrt{T}$), so your *average* extra loss per round shrinks toward zero as rounds go on.",
+      "steps": [
+        "Describe the setup: over $T$ rounds (say, predicting daily rain using $N$ weather forecasters), your algorithm makes a prediction each round, sees the actual losses of all experts, and updates its trust in them.",
+        "Define regret: it equals your total loss across all $T$ rounds minus the total loss of whichever *single* expert ended up best over those $T$ rounds.",
+        "Define sublinear regret: regret grows more slowly than $T$, so dividing regret by $T$ goes to $0$ as $T$ grows large — meaning your average per-round loss approaches that of the best expert.",
+        "Note why it matters: sublinear regret guarantees the learner adapts well even when data are non-stationary or adversarial (algorithms and exact bounds come later)."
+      ],
+      "pitfalls": [
+        "Comparing against the best expert on *each* round separately; standard regret compares against the best *single* expert across the entire sequence.",
+        "Confusing sublinear regret with small total loss; if every expert suffers loss every round, your total loss still grows linearly while your *regret* grows sublinearly."
+      ],
+      "answer_length_hint": "3–4 sentences in plain words; about 1 minute."
+    },
+    "links": [
+      {
+        "title": "Introduction to online convex optimization (Hazan)",
+        "url": "https://arxiv.org/pdf/1909.05207",
+        "note": "Section 1.3 (learning from expert advice): the setting, the definition of regret against the best expert, and why sublinear regret is the goal."
+      },
+      {
+        "title": "The multiplicative weights update method (Arora, Hazan and Kale)",
+        "url": "https://www.theoryofcomputing.org/articles/v008a006/v008a006.pdf",
+        "note": "Sections 1.1 and 2: the same setting from the multiplicative weights viewpoint, with Hedge and its regret bound."
+      }
+    ]
+  },
+  {
+    "id": "vc-dimension-intervals-on-line",
+    "topic": "Learning theory",
+    "subtopic": "VC dimension",
+    "question": "What is the VC dimension of the class of closed intervals $h_{a,b}(x)=\\mathbb 1[a\\le x\\le b]$ on the real line, and why?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can prove a VC dimension exactly, both by shattering a set and by finding a labelling that cannot occur.",
+      "key_idea": "Two points can be shattered but three cannot, because the labelling $(1,0,1)$ is impossible for an interval. So $\\operatorname{VCdim}=2$.",
+      "steps": [
+        "Lower bound: take $x_1<x_2$. Labelling $(1,1)$: an interval covering both. $(1,0)$: an interval around $x_1$ that stops before $x_2$. $(0,1)$: the mirror image. $(0,0)$: an interval far from both points. All four labellings occur, so $\\operatorname{VCdim}\\ge2$.",
+        "Upper bound: take any three points $x_1<x_2<x_3$ and the labelling $(1,0,1)$.",
+        "An interval is a single connected piece. If it contains $x_1$ and $x_3$ it contains everything in between, including $x_2$. So $x_2$ would be labelled $1$, a contradiction.",
+        "So no set of three points is shattered (and the same argument works for any larger set). Hence $\\operatorname{VCdim}=2$."
+      ],
+      "pitfalls": [
+        "Checking only that some three points fail. You need that every three points fail, which the $(1,0,1)$ argument gives for any order of points.",
+        "Forgetting the labelling $(0,0)$. It is realised by an interval placed away from the points (or an empty interval).",
+        "Guessing \"number of parameters, so 2\" without a proof. That coincides here but is not a proof."
+      ],
+      "answer_length_hint": "Half a page; about 3 minutes."
+    },
+    "links": [
+      {
+        "title": "Understanding machine learning (Shalev-Shwartz and Ben-David)",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
+        "note": "Section 6.3.2: intervals on the real line, with the lower bound by shattering two points and the upper bound by the $(1,0,1)$ labelling."
+      },
+      {
+        "title": "NPTEL: Pattern Recognition (IISc Bangalore, Prof. P.S. Sastry)",
+        "url": "https://nptel.ac.in/courses/117108048",
+        "note": "Module 7: VC-Dimension Examples, which compute VC dimension for simple classes."
+      }
+    ]
+  },
+  {
+    "id": "halving-algorithm-mistake-count-1000",
+    "topic": "Learning theory",
+    "subtopic": "Mistake-bound model",
+    "question": "The halving algorithm is run on a finite class of $1000$ hypotheses and the labels are realisable (some hypothesis in the class is always correct). What is the largest number of mistakes it can make, and why?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can apply the halving argument and handle the integer rounding.",
+      "key_idea": "Each mistake removes at least half of the remaining hypotheses and the version space never becomes empty, so the number of mistakes $M$ satisfies $1000/2^M\\ge1$.",
+      "steps": [
+        "Halving algorithm: keep the set $V$ of hypotheses consistent with all examples so far. Predict by majority vote of $V$. After the true label arrives, remove every hypothesis that was wrong.",
+        "If the algorithm errs, the majority was wrong, so at least $\\frac{|V|}2$ hypotheses are deleted. Thus after each mistake $|V|$ is at most halved.",
+        "After $M$ mistakes, $|V|\\le1000/2^M$.",
+        "Realisability means the true hypothesis is never deleted, so $|V|\\ge1$. Therefore $2^M\\le1000$, i.e. $M\\le\\log_21000\\approx9.97$.",
+        "$M$ is an integer, so $M\\le9$ (since $2^{9}=512\\le1000<1024=2^{10}$). In general $M\\le\\lfloor\\log_2|H|\\rfloor$."
+      ],
+      "pitfalls": [
+        "Answering $10$ by rounding up. The bound is the floor, because $M=10$ would need $|V|\\le1000/1024<1$.",
+        "Forgetting that the bound needs realisability. If no hypothesis is perfect, the version space can become empty.",
+        "Using a random member of $V$ as the predictor. Majority voting is what guarantees the halving."
+      ],
+      "answer_length_hint": "4 lines; about 1 minute."
+    },
+    "links": [
+      {
+        "title": "Understanding machine learning (Shalev-Shwartz and Ben-David)",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
+        "note": "Section 21.1 (Halving algorithm, Theorem 21.3): the proof that it makes at most $\\log_2|H|$ mistakes in the realisable case."
+      }
+    ]
+  },
+  {
+    "id": "conjunctions-boolean-sample-complexity",
+    "topic": "Learning theory",
+    "subtopic": "PAC learning",
+    "question": "A learner must find a conjunction of literals over $n=10$ Boolean variables (each variable may appear positively, negated, or not at all) in the realisable setting. Treat the class as having $3^{10}+1$ hypotheses (the extra one is the always-false conjunction). How many examples guarantee error at most $0.1$ with probability at least $0.95$?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can count a hypothesis class and plug it into the realisable finite-class bound.",
+      "key_idea": "$m\\ge\\frac1\\epsilon\\left(\\ln|H|+\\ln\\frac1\\delta\\right)$ with $|H|=3^{10}+1=59050$.",
+      "steps": [
+        "Count $|H|$: each of the $10$ variables has $3$ choices (positive literal, negated literal, absent), giving $3^{10}=59049$, plus the always-false conjunction, so $|H|=59050$.",
+        "Set $\\epsilon=0.1$ and $\\delta=0.05$.",
+        "Compute $\\ln|H|=\\ln59050\\approx10.986$ and $\\ln\\frac1\\delta=\\ln20\\approx2.996$. The sum is about $13.982$.",
+        "Divide by $\\epsilon$: $m\\ge13.982/0.1=139.82$. Round up to $m=140$.",
+        "Note that $\\ln|H|\\approx n\\ln3$ grows linearly in $n$, so the sample size is linear in the number of variables, even though $|H|$ is exponential."
+      ],
+      "pitfalls": [
+        "Using $\\log_2$ instead of the natural logarithm. The bound uses $\\ln$.",
+        "Forgetting to round up. $m=139$ does not satisfy the inequality.",
+        "Using the agnostic bound with $\\frac1{\\epsilon^2}$. The problem is realisable, so $\\frac1\\epsilon$ is correct."
+      ],
+      "answer_length_hint": "4–5 lines; about 2 minutes."
+    },
+    "links": [
+      {
+        "title": "Understanding machine learning (Shalev-Shwartz and Ben-David)",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
+        "note": "Section 2.3.1 (Corollary 2.3) for the finite-class bound and section 8.2.3 for learning Boolean conjunctions and counting the class."
+      },
+      {
+        "title": "NPTEL: Introduction to Machine Learning - IITKGP (IIT Kharagpur, Prof. Sudeshna Sarkar)",
+        "url": "https://nptel.ac.in/courses/106105152",
+        "note": "Week 7: Sample Complexity: Finite Hypothesis Space, which gives the sample bound for a finite class such as conjunctions."
+      }
+    ]
+  },
+  {
+    "id": "perceptron-mistake-bound-numerical-scaling",
+    "topic": "Learning theory",
+    "subtopic": "Mistake-bound model",
+    "question": "A perceptron is run on linearly separable data with $\\|x_i\\|\\le5$ for all $i$. Some unit vector $w^*$ separates it with margin $y_i\\,w^*\\!\\cdot x_i\\ge0.5$. What upper bound does Novikoff's theorem give on the number of mistakes? What changes if all inputs are multiplied by $10$?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can apply Novikoff's bound and notice that it is scale invariant.",
+      "key_idea": "$M\\le\\left(\\frac R\\gamma\\right)^2$, where $R$ bounds $\\|x_i\\|$ and $\\gamma$ is the margin of a unit-norm separator.",
+      "steps": [
+        "Read off $R=5$ and $\\gamma=0.5$. The margin is measured with a unit vector $w^*$, which is what the theorem needs.",
+        "Apply the bound: $M\\le\\left(\\frac{5}{0.5}\\right)^2=10^2=100$ mistakes.",
+        "Scale all inputs by $10$: now $R=50$. The margin $y_i\\,w^*\\!\\cdot x_i$ also scales to $\\gamma=5$, because $w^*$ is still a unit vector.",
+        "The bound becomes $\\left(\\frac{50}{5}\\right)^2=100$. It is unchanged, as expected: scaling inputs does not change which points the perceptron misclassifies in a run from $w=0$, so the number of mistakes cannot change."
+      ],
+      "pitfalls": [
+        "Using $R/\\gamma$ instead of $(R/\\gamma)^2$.",
+        "Not normalising $w^*$. The margin is only meaningful for a unit vector.",
+        "Thinking that a bound of $100$ means exactly $100$ mistakes. It is an upper bound for any order of data."
+      ],
+      "answer_length_hint": "3–4 lines; about 1 minute."
+    },
+    "links": [
+      {
+        "title": "Cornell CS4780 lecture 3: the perceptron",
+        "url": "https://www.cs.cornell.edu/courses/cs4780/2018fa/lectures/lecturenote03.html",
+        "note": "Section on the perceptron convergence proof: the margin $\\gamma$, the bound on the number of updates, and the quiz on what a large margin means."
+      },
+      {
+        "title": "Understanding machine learning (Shalev-Shwartz and Ben-David)",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
+        "note": "Section 21.4 (Theorem 21.16): the online perceptron mistake bound stated with both the radius $R$ and the margin."
+      },
+      {
+        "title": "NPTEL: Pattern Recognition (IISc Bangalore, Prof. P.S. Sastry)",
+        "url": "https://nptel.ac.in/courses/117108048",
+        "note": "Module 6: Perceptron - Learning Algorithm and convergence proof, which gives the bound on mistakes in terms of margin and data radius."
+      }
+    ]
+  },
+  {
+    "id": "weighted-majority-two-rounds-worked",
+    "topic": "Learning theory",
+    "subtopic": "Mistake-bound model",
+    "question": "Run the weighted majority algorithm by hand with $5$ experts, all starting with weight $1$, and penalty factor $\\beta=\\frac12$ (the weight of a wrong expert is multiplied by $\\beta$). In round 1, experts $1,2,3$ predict $1$ and experts $4,5$ predict $0$, and the true label is $0$. In round 2, experts $1,2$ predict $0$ and experts $3,4,5$ predict $1$, and the true label is $1$. What does the algorithm predict, and what are the weights, after each round?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can carry out the weighted vote and update step correctly on a small example.",
+      "key_idea": "Predict the label with more total weight; after the true label is revealed multiply the weight of each wrong expert by $\\beta$.",
+      "steps": [
+        "Round 1 vote: weight on label $1$ is $1+1+1=3$ and on label $0$ is $1+1=2$. The algorithm predicts $1$.",
+        "True label $0$, so the algorithm makes a mistake. Experts $1,2,3$ were wrong, so their weights become $0.5$. The weights are $(0.5,0.5,0.5,1,1)$ with total $3.5$.",
+        "Round 2 vote: weight on $1$ is $0.5+1+1=2.5$ (experts $3,4,5$), and on $0$ is $0.5+0.5=1$ (experts $1,2$). The algorithm predicts $1$.",
+        "True label $1$, so the algorithm is correct. Experts $1,2$ were wrong, so their weights are halved: $(0.25,0.25,0.5,1,1)$, total $3.0$.",
+        "Check: after a mistake the total weight must be at most $\\frac{1+\\beta}{2}$ times the old total: $3.5\\le5\\times0.75=3.75$. ✓"
+      ],
+      "pitfalls": [
+        "Updating the weights of the correct experts too. Only wrong experts are penalised.",
+        "Updating only when the algorithm errs. Experts are penalised every round they are wrong.",
+        "Using the number of experts for the vote and not the sum of weights."
+      ],
+      "answer_length_hint": "A small table of weights per round; 3 minutes."
+    },
+    "links": [
+      {
+        "title": "The multiplicative weights update method (Arora, Hazan and Kale)",
+        "url": "https://www.theoryofcomputing.org/articles/v008a006/v008a006.pdf",
+        "note": "Section 1.1: the weighted majority algorithm with penalty $1-\\eta$ (here $\\beta=\\frac12$) and its potential-function analysis, which is the check in the last step."
+      },
+      {
+        "title": "Understanding machine learning (Shalev-Shwartz and Ben-David)",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
+        "note": "Section 21.2.1: the Weighted-Majority algorithm in the same setting, with pseudocode."
+      }
+    ]
+  },
+  {
+    "id": "sauer-bound-numerical-d3-m10",
+    "topic": "Learning theory",
+    "subtopic": "VC dimension",
+    "question": "A class has VC dimension $3$. By Sauer's lemma, at most how many different labellings can it produce on $10$ points? What fraction of all $2^{10}$ labellings is that, and what does the bound say for $m=3$?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can evaluate the Sauer–Shelah bound and see how it transitions from exponential to polynomial growth.",
+      "key_idea": "$\\tau_H(m)\\le\\sum_{i=0}^{d}\\binom mi$ for $\\operatorname{VCdim}(H)=d$. Here $d=3$, $m=10$.",
+      "steps": [
+        "Write the bound with $d=3$ and $m=10$: $\\sum_{i=0}^{3}\\binom{10}{i}=\\binom{10}{0}+\\binom{10}{1}+\\binom{10}{2}+\\binom{10}{3}$.",
+        "Evaluate: $1+10+45+120=176$ labellings at most.",
+        "Compare with $2^{10}=1024$: $176/1024\\approx0.172$, so at most about $17\\%$ of the labellings can appear.",
+        "For $m=3$: $\\binom30+\\binom31+\\binom32+\\binom33=8=2^3$. Nothing is ruled out, as it should be, since $3$ points may be shattered.",
+        "For $m>d$ the bound is a polynomial of degree $d$ in $m$ (about $(em/d)^d$), which is why finite VC dimension gives uniform convergence."
+      ],
+      "pitfalls": [
+        "Summing $i$ from $0$ only up to $d-1$, or from $1$. The term $i=0$ is included, and the sum goes up to $d$.",
+        "Reading the bound as the exact number of labellings. It is an upper bound for the worst class of that VC dimension.",
+        "Concluding that the VC dimension is $3$ because $\\tau_H(3)=2^3$. That only shows that $\\operatorname{VCdim}\\ge3$ if some $3$ points are shattered."
+      ],
+      "answer_length_hint": "3–4 lines of arithmetic; about 1 minute."
+    },
+    "links": [
+      {
+        "title": "Understanding machine learning (Shalev-Shwartz and Ben-David)",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
+        "note": "Section 6.5.1 (Lemma 6.10): the Sauer–Shelah lemma and the growth function, with the sum of binomial coefficients."
+      }
+    ]
+  },
+  {
+    "id": "adaboost-rounds-needed-gamma-0-1",
+    "topic": "Learning theory",
+    "subtopic": "Boosting theory",
+    "question": "In AdaBoost each weak learner has weighted error $\\epsilon_t=0.4$. Using the bound $\\exp(-2\\gamma^2T)$ on training error, how many rounds $T$ guarantee training error below $1\\%$? How does the exact product of the $Z_t$ compare with the bound?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can use the AdaBoost training-error bound numerically and see that it is a bound and not an equality.",
+      "key_idea": "Training error $\\le\\prod_tZ_t$ with $Z_t=2\\sqrt{\\epsilon_t(1-\\epsilon_t)}\\le e^{-2\\gamma_t^2}$, where $\\gamma_t=\\frac12-\\epsilon_t$ is the edge of the weak learner.",
+      "steps": [
+        "Compute the edge: $\\gamma=\\frac12-0.4=0.1$, so the bound is $e^{-2(0.01)T}=e^{-0.02T}$.",
+        "Solve from the bound: require $e^{-0.02T}<0.01$, i.e. $T>\\frac{\\ln100}{0.02}\\approx\\frac{4.605}{0.02}=230.26$, so $T=231$ rounds are enough.",
+        "Compute the exact normalisation factor per round: $Z=2\\sqrt{0.4\\times0.6}=2\\sqrt{0.24}\\approx0.9798$, with $\\ln Z\\approx-0.02041$.",
+        "Solve from the exact product: require $Z^T<0.01$, i.e. $T>\\frac{4.605}{0.02041}\\approx225.6$, so $T=226$ rounds suffice. The bound ($231$) is slightly pessimistic because $\\sqrt{1-4\\gamma^2}\\le e^{-2\\gamma^2}$.",
+        "Interpret: even a weak learner only $10\\%$ better than a coin flip drives training error down exponentially in $T$. With $m<100$ training points, a bound below $1\\%$ means the training error is exactly $0$."
+      ],
+      "pitfalls": [
+        "Using $\\epsilon_t$ in place of $\\gamma_t=\\frac12-\\epsilon_t$ in the exponent, which wrongly gives $e^{-2(0.4)^2T}$.",
+        "Forgetting to round up to an integer number of rounds.",
+        "Thinking this bounds the test error; it bounds only the training error."
+      ],
+      "answer_length_hint": "5–6 lines with both calculations; 2–3 minutes."
+    },
+    "links": [
+      {
+        "title": "The boosting approach to machine learning: an overview (Schapire)",
+        "url": "https://www.cis.upenn.edu/~mkearns/teaching/COLT/schapire.pdf",
+        "note": "Section 3 (analysing the training error): the product of the $Z_t$ and the bound $\\exp(-2\\sum_t\\gamma_t^2)$."
+      },
+      {
+        "title": "Understanding machine learning (Shalev-Shwartz and Ben-David)",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
+        "note": "Section 10.2 (Theorem 10.2): the AdaBoost training-error bound and its proof."
+      }
+    ]
+  },
+  {
+    "id": "kernel-ridge-regression-representer-two-points",
+    "topic": "Learning theory",
+    "subtopic": "RKHS and the representer theorem",
+    "question": "In kernel ridge regression, predictions take the form $f(x) = \\sum_{i=1}^n \\alpha_i k(x_i, x)$ with weights $\\alpha = (K + \\lambda I)^{-1} y$, where $K_{ij} = k(x_i, x_j)$ is the kernel matrix, $y$ is the vector of targets, $\\lambda > 0$ is the regularisation parameter and $I$ is the identity matrix. For two training points with $K = \\begin{pmatrix}1 & 0.5 \\\\ 0.5 & 1\\end{pmatrix}$, $y = (1, 0)^\\top$ and $\\lambda = 0.5$, what are $\\alpha$ and the prediction $f(x)$ at a new point with $k(x_1, x) = 0.8$ and $k(x_2, x) = 0.2$?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can solve the $2 \\times 2$ kernel ridge linear system and compute the resulting kernel prediction at a test point.",
+      "key_idea": "Add $\\lambda I$ to the diagonal of $K$, invert the $2 \\times 2$ matrix to find the dual weights $\\alpha = (K + \\lambda I)^{-1} y$, and take the weighted sum $\\alpha_1 k(x_1, x) + \\alpha_2 k(x_2, x)$ using the kernel similarities to the new point.",
+      "steps": [
+        "Form $K + \\lambda I$: adding $\\lambda = 0.5$ to the diagonal gives $K + \\lambda I = \\begin{pmatrix}1.5 & 0.5 \\\\ 0.5 & 1.5\\end{pmatrix}$.",
+        "Invert the $2 \\times 2$ matrix: the determinant is $1.5^2 - 0.5^2 = 2.25 - 0.25 = 2$, so $$(K + \\lambda I)^{-1} = \\frac{1}{2}\\begin{pmatrix}1.5 & -0.5 \\\\ -0.5 & 1.5\\end{pmatrix}.$$",
+        "Solve for $\\alpha$: multiplying by $y = (1, 0)^\\top$ selects the first column, giving $\\alpha = \\frac{1}{2}\\begin{pmatrix}1.5 \\\\ -0.5\\end{pmatrix} = \\begin{pmatrix}0.75 \\\\ -0.25\\end{pmatrix}$.",
+        "Compute the prediction at $x$: $f(x) = \\alpha_1 k(x_1, x) + \\alpha_2 k(x_2, x) = 0.75(0.8) - 0.25(0.2) = 0.60 - 0.05 = 0.55$ (why the solution takes this kernel form is proved by the representer theorem at later levels)."
+      ],
+      "pitfalls": [
+        "Using $K^{-1} y$ without adding $\\lambda I$; that drops regularisation and interpolates the targets exactly.",
+        "Plugging $K$ instead of the new point's kernel vector $(k(x_1, x), k(x_2, x))$ into the prediction step.",
+        "Forgetting to negate the off-diagonal entries when inverting a $2 \\times 2$ matrix."
+      ],
+      "answer_length_hint": "4–5 lines of arithmetic; 2–3 minutes."
+    },
+    "links": [
+      {
+        "title": "Understanding machine learning (Shalev-Shwartz and Ben-David)",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
+        "note": "Section 16.2 (Theorem 16.1): the representer theorem and how it turns the problem into one in the coefficients $\\alpha$."
+      },
+      {
+        "title": "Cornell CS4780 lecture 13: kernels",
+        "url": "https://www.cs.cornell.edu/courses/cs4780/2018fa/lectures/lecturenote13.html",
+        "note": "Lecture 13: how least squares is written entirely in terms of kernel values, which is the step behind $\\alpha=(K+\\lambda I)^{-1}y$."
+      }
+    ]
+  },
+  {
+    "id": "vc-dimension-at-most-log-class-size",
+    "topic": "Learning theory",
+    "subtopic": "VC dimension",
+    "question": "Why is $\\operatorname{VCdim}(H)\\le\\log_2|H|$ for a finite class $H$, and is the bound tight?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can connect shattering to a counting argument on the number of hypotheses.",
+      "key_idea": "Shattering $d$ points needs $2^d$ distinct labellings, each produced by a different hypothesis, so $2^d\\le|H|$.",
+      "steps": [
+        "Suppose $H$ shatters a set $C$ of size $d$. Then every one of the $2^d$ labellings of $C$ is produced by some $h\\in H$.",
+        "Two hypotheses that give different labellings of $C$ are different functions. So $H$ contains at least $2^d$ distinct hypotheses: $|H|\\ge2^d$.",
+        "Take $\\log_2$: $d\\le\\log_2|H|$. This holds for every shattered set, so $\\operatorname{VCdim}(H)\\le\\log_2|H|$.",
+        "Tightness: the class of all functions on $d$ points has $|H|=2^d$ and VC dimension $d$, so equality can hold. It can be very loose: thresholds on $n$ ordered points have $n+1$ hypotheses on those points but VC dimension $1$."
+      ],
+      "pitfalls": [
+        "Assuming the VC dimension of a finite class equals $\\log_2|H|$. That is only an upper bound.",
+        "Using $\\log|H|$ with an unspecified base. The counting gives base $2$.",
+        "Applying it to an infinite class. Then $\\log_2|H|$ is infinite and the bound says nothing."
+      ],
+      "answer_length_hint": "3–4 sentences; about 1 minute."
+    },
+    "links": [
+      {
+        "title": "Understanding machine learning (Shalev-Shwartz and Ben-David)",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
+        "note": "Section 6.3.4 (finite classes): the counting argument that $\\mathrm{VCdim}(H)\\le\\log_2|H|$."
+      }
+    ]
+  },
+  {
+    "id": "vc-dimension-axis-aligned-rectangles",
+    "topic": "Learning theory",
+    "subtopic": "VC dimension",
+    "question": "What is the VC dimension of axis-aligned rectangles in $\\mathbb R^2$, and how do you prove it?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can construct a shattered configuration and find an argument that rules out every set of five points.",
+      "key_idea": "A \"diamond\" of $4$ points can be shattered, and among any $5$ points the extreme points (leftmost, rightmost, lowest, highest) force the remaining point inside their bounding box. So $\\operatorname{VCdim}=4$.",
+      "steps": [
+        "Lower bound: take $N=(0,1)$, $S=(0,-1)$, $E=(1,0)$, $W=(-1,0)$. For each subset, the smallest rectangle containing it must contain no other chosen point.",
+        "Check subsets: a single point gets a tiny rectangle. $\\{N,S\\}$ gets a thin rectangle around $x=0$, which misses $E$ and $W$ since they are at $x=\\pm1$. $\\{N,E\\}$ gets $[0,1]\\times[0,1]$, which contains neither $S$ nor $W$. Three points such as $\\{N,E,S\\}$ get $[0,1]\\times[-1,1]$, which excludes $W$. All four get the big square. The empty set gets a rectangle elsewhere. So all $16$ labellings occur and $\\operatorname{VCdim}\\ge4$.",
+        "Upper bound: take any $5$ points. Choose up to $4$ of them as extreme: one with the smallest $x$, one with the largest $x$, one with the smallest $y$ and one with the largest $y$ (ties broken arbitrarily).",
+        "At least one of the $5$ points is not chosen. It lies inside the bounding box of the chosen points.",
+        "Consider the labelling with all chosen points positive and this extra point negative. Any rectangle containing the chosen points contains their bounding box, hence the extra point. So the labelling is impossible, no $5$ points are shattered, and $\\operatorname{VCdim}=4$."
+      ],
+      "pitfalls": [
+        "Placing the four points in a way that cannot be shattered, for example four collinear points. A shattered set needs a good configuration (the diamond). Only one configuration is needed.",
+        "Proving the upper bound only for one set of five points. The extremes argument works for every set.",
+        "Forgetting the labelling of the empty set, or of the whole set."
+      ],
+      "answer_length_hint": "Half a page; 4–5 minutes."
+    },
+    "links": [
+      {
+        "title": "Understanding machine learning (Shalev-Shwartz and Ben-David)",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
+        "note": "Section 6.3.3: axis-aligned rectangles, with the four-point shattered set and the argument for five points."
+      },
+      {
+        "title": "NPTEL: Pattern Recognition (IISc Bangalore, Prof. P.S. Sastry)",
+        "url": "https://nptel.ac.in/courses/117108048",
+        "note": "Module 7: VC-Dimension Examples, which show how to find a shattered set and prove an upper bound."
+      }
+    ]
+  },
+  {
+    "id": "perceptron-mistake-bound-proof-novikoff",
+    "topic": "Learning theory",
+    "subtopic": "Mistake-bound model",
+    "question": "How do you prove the perceptron convergence theorem (Novikoff): if $\\|x_i\\|\\le R$ and some unit vector $w^*$ has $y_i\\,w^*\\!\\cdot x_i\\ge\\gamma>0$ for all $i$, then the perceptron makes at most $R^2/\\gamma^2$ mistakes?",
+    "level": "Intermediate",
+    "length": "Long",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can combine a lower bound on the growth of $w\\cdot w^*$ with an upper bound on the growth of $\\|w\\|$.",
+      "key_idea": "After $M$ mistakes, $w\\cdot w^*\\ge M\\gamma$ but $\\|w\\|^2\\le MR^2$. Cauchy–Schwarz gives $M\\gamma\\le\\sqrt MR$.",
+      "steps": [
+        "Setup: start with $w_0=0$. On a mistake, meaning $y_t\\,w_{t}\\cdot x_t\\le0$, update $w_{t+1}=w_t+y_tx_t$. Let $w_M$ be the weight vector after $M$ mistakes.",
+        "Lower bound: $w_{t+1}\\cdot w^*=w_t\\cdot w^*+y_t\\,x_t\\cdot w^*\\ge w_t\\cdot w^*+\\gamma$. By induction $w_M\\cdot w^*\\ge M\\gamma$.",
+        "Upper bound: $\\|w_{t+1}\\|^2=\\|w_t\\|^2+2y_t\\,w_t\\cdot x_t+\\|x_t\\|^2\\le\\|w_t\\|^2+R^2$, because the middle term is $\\le0$ on a mistake. By induction $\\|w_M\\|^2\\le MR^2$.",
+        "Combine with Cauchy–Schwarz and $\\|w^*\\|=1$: $M\\gamma\\le w_M\\cdot w^*\\le\\|w_M\\|\\le\\sqrt M\\,R$.",
+        "Divide by $\\sqrt M\\gamma$ (if $M>0$): $\\sqrt M\\le R/\\gamma$, so $M\\le R^2/\\gamma^2$.",
+        "Remark: the bound does not depend on the dimension or on the number of examples, only on the margin."
+      ],
+      "pitfalls": [
+        "Forgetting that the cross term $2y_t\\,w_t\\cdot x_t$ is non-positive only because the update happens only on a mistake.",
+        "Not using $\\|w^*\\|=1$ in the Cauchy–Schwarz step. If $w^*$ is not a unit vector, the margin must be divided by $\\|w^*\\|$.",
+        "Claiming the algorithm stops after $R^2/\\gamma^2$ examples. It makes at most that many mistakes, but data may be cycled through many times."
+      ],
+      "answer_length_hint": "One page; 5 minutes."
+    },
+    "links": [
+      {
+        "title": "Cornell CS4780 lecture 3: the perceptron",
+        "url": "https://www.cs.cornell.edu/courses/cs4780/2018fa/lectures/lecturenote03.html",
+        "note": "The perceptron convergence proof: $w\\cdot w^*$ grows by at least $\\gamma$ per update, $\\|w\\|^2$ grows by at most $1$ (data scaled so that $R=1$), then Cauchy–Schwarz."
+      },
+      {
+        "title": "Understanding machine learning (Shalev-Shwartz and Ben-David)",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
+        "note": "Section 21.4 (Theorem 21.16): the same proof with a general radius $R$, giving $R^2/\\gamma^2$."
+      },
+      {
+        "title": "NPTEL: Pattern Recognition (IISc Bangalore, Prof. P.S. Sastry)",
+        "url": "https://nptel.ac.in/courses/117108048",
+        "note": "Module 6: Perceptron - Learning Algorithm and convergence proof, which proves the convergence theorem for separable data."
+      }
+    ]
+  },
+  {
+    "id": "online-mistake-lower-bound-vc-dimension",
+    "topic": "Learning theory",
+    "subtopic": "Mistake-bound model",
+    "question": "How do you show that if $H$ has VC dimension $d$, then every deterministic online learner can be forced to make at least $d$ mistakes even in the realisable setting?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can use an adversary argument with a shattered set.",
+      "key_idea": "Present a shattered set one point at a time and always reveal the label opposite to the learner's prediction. Shattering guarantees some $h\\in H$ is consistent.",
+      "steps": [
+        "Since $\\operatorname{VCdim}(H)=d$, pick a shattered set $\\{x_1,\\dots,x_d\\}$.",
+        "In round $t=1,\\dots,d$ show $x_t$. The learner is deterministic, so the adversary can compute its prediction $\\hat y_t$ before choosing the label.",
+        "The adversary reveals $y_t=1-\\hat y_t$. The learner makes a mistake in every one of the $d$ rounds.",
+        "Is this sequence realisable? The labels $(y_1,\\dots,y_d)$ are one labelling of the shattered set, so some $h\\in H$ produces it. The learner has not been given an unrealisable task.",
+        "Hence the worst-case mistake count is at least $d$. Combined with the halving bound $\\log_2|H|$, this is consistent with the fact $d\\le\\log_2|H|$ for finite classes."
+      ],
+      "pitfalls": [
+        "Forgetting that the learner is deterministic. A randomised learner can only be forced to make about $d/2$ mistakes in expectation.",
+        "Claiming this makes the VC dimension equal to the optimal mistake bound. The optimal bound is the Littlestone dimension, which can be larger than the VC dimension.",
+        "Revealing labels without checking that they are consistent with $H$. Shattering is what guarantees consistency."
+      ],
+      "answer_length_hint": "Half a page; 3 minutes."
+    },
+    "links": [
+      {
+        "title": "Understanding machine learning (Shalev-Shwartz and Ben-David)",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
+        "note": "Section 21.1.1: Littlestone dimension, Lemma 21.6 (the adversary lower bound) and Theorem 21.9 ($\\mathrm{VCdim}\\le\\mathrm{Ldim}$)."
+      }
+    ]
+  },
+  {
+    "id": "weighted-majority-mistake-bound-derivation",
+    "topic": "Learning theory",
+    "subtopic": "Mistake-bound model",
+    "question": "How do you derive the mistake bound of the weighted majority algorithm, with $N$ experts, penalty factor $\\beta\\in(0,1)$, and an expert that makes $m$ mistakes, so that the algorithm makes at most $\\frac{\\ln N+m\\ln(1/\\beta)}{\\ln\\frac{2}{1+\\beta}}$ mistakes?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can track the total weight with an upper bound and a lower bound and combine them.",
+      "key_idea": "The total weight $W$ shrinks by a factor at most $\\frac{1+\\beta}2$ at each algorithm mistake, but it never falls below the weight $\\beta^m$ of the best expert.",
+      "steps": [
+        "Start with all weights $1$, so $W_0=N$. Predict the label with larger total weight. After each round, multiply the weight of each wrong expert by $\\beta$.",
+        "Upper bound: if the algorithm makes a mistake, at least half of the total weight was on the wrong label. That weight is multiplied by $\\beta$, so the new total is at most $\\frac W2+\\beta\\frac W2=\\frac{1+\\beta}2W$.",
+        "After $M$ algorithm mistakes: $W\\le N\\left(\\frac{1+\\beta}2\\right)^M$.",
+        "Lower bound: the best expert made $m$ mistakes, so its weight is $\\beta^m$. The total weight is at least this: $W\\ge\\beta^m$.",
+        "Combine: $\\beta^m\\le N\\left(\\frac{1+\\beta}2\\right)^M$. Take logs: $-m\\ln\\frac1\\beta\\le\\ln N-M\\ln\\frac2{1+\\beta}$.",
+        "Rearrange: $M\\le\\frac{\\ln N+m\\ln(1/\\beta)}{\\ln\\frac2{1+\\beta}}$. For $\\beta=\\frac12$ we have $\\ln\\frac43\\approx0.288$ and $\\ln2\\approx0.693$, so $M\\le2.41\\,m+3.48\\ln N$ approximately. The algorithm makes at most a constant times $m$ mistakes, plus a term in $\\ln N$."
+      ],
+      "pitfalls": [
+        "Multiplying the weights of all experts by $\\beta$ after an algorithm mistake. Only the experts that were wrong are penalised, and the shrinkage factor $\\frac{1+\\beta}2$ is for the total weight.",
+        "Not noting that the factor $\\frac{1+\\beta}{2}$ applies only on rounds where the algorithm errs.",
+        "Dividing by $\\ln\\frac2{1+\\beta}$ without checking its sign. It is positive because $\\frac{2}{1+\\beta}>1$."
+      ],
+      "answer_length_hint": "Half a page; 4 minutes."
+    },
+    "links": [
+      {
+        "title": "The multiplicative weights update method (Arora, Hazan and Kale)",
+        "url": "https://www.theoryofcomputing.org/articles/v008a006/v008a006.pdf",
+        "note": "Theorem 1.1 and its proof in section 1.1: the potential function drops by a factor at most $1-\\eta/2$ per mistake, then compare with the best expert."
+      },
+      {
+        "title": "Understanding machine learning (Shalev-Shwartz and Ben-David)",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
+        "note": "Section 21.2.1: the Weighted-Majority algorithm and its regret bound (Theorem 21.11)."
+      }
+    ]
+  },
+  {
+    "id": "sauer-sum-bound-em-over-d-power-d",
+    "topic": "Learning theory",
+    "subtopic": "VC dimension",
+    "question": "Show that for $m\\ge d\\ge1$, $\\sum_{i=0}^{d}\\binom mi\\le\\left(\\frac{em}d\\right)^d$. Why does this bound matter for generalisation?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can bound a binomial sum by a polynomial using a standard trick, so that Sauer's lemma becomes usable.",
+      "key_idea": "Multiply the sum by $(d/m)^d\\le(d/m)^i$ and extend it to the full binomial expansion of $(1+d/m)^m\\le e^d$.",
+      "steps": [
+        "Since $0<\\frac dm\\le1$ and $i\\le d$, we have $\\left(\\frac dm\\right)^d\\le\\left(\\frac dm\\right)^i$.",
+        "So $\\left(\\frac dm\\right)^d\\sum_{i=0}^d\\binom mi\\le\\sum_{i=0}^d\\binom mi\\left(\\frac dm\\right)^i$.",
+        "Add the remaining non-negative terms ($i=d+1,\\dots,m$): the right side is at most $\\sum_{i=0}^m\\binom mi\\left(\\frac dm\\right)^i=\\left(1+\\frac dm\\right)^m$ by the binomial theorem.",
+        "Use $1+x\\le e^x$: $\\left(1+\\frac dm\\right)^m\\le e^{d}$.",
+        "Therefore $\\sum_{i=0}^d\\binom mi\\le e^d\\left(\\frac md\\right)^d=\\left(\\frac{em}d\\right)^d$.",
+        "Meaning: the growth function is only polynomial, about $m^d$, not $2^m$. The uniform-convergence bound has a term $\\ln\\tau_H(2m)\\approx d\\ln\\frac{2em}d$, which is small relative to $m$, so enough samples give small generalisation error."
+      ],
+      "pitfalls": [
+        "Using the bound for $m<d$. Then the sum is $2^m$ and the bound can be false.",
+        "Dropping the condition $\\frac dm\\le1$, which is what gives $\\left(\\frac dm\\right)^d\\le\\left(\\frac dm\\right)^i$.",
+        "Treating it as an equality. It is loose for small $m$: for $d=3$, $m=10$ the sum is $176$ while the bound is about $744$."
+      ],
+      "answer_length_hint": "Half a page; 4 minutes."
+    },
+    "links": [
+      {
+        "title": "Understanding machine learning (Shalev-Shwartz and Ben-David)",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
+        "note": "Section 6.5.1 (Lemma 6.10): Sauer’s lemma and the bound by $(em/d)^d$, with the binomial-theorem trick."
+      }
+    ]
+  },
+  {
+    "id": "margin-generalisation-bound-numerical-svm",
+    "topic": "Learning theory",
+    "subtopic": "Margin bounds",
+    "question": "Linear classifiers $x\\mapsto\\operatorname{sign}(w\\cdot x)$ with $\\|w\\|\\le1$ are trained on $m=10^4$ points with $\\|x\\|\\le R=1$. A classifier has margin at least $\\rho=0.1$ on $95\\%$ of the training points. Using $L_D\\le\\hat L_\\rho+\\frac{2R}{\\rho\\sqrt m}+\\sqrt{\\frac{\\ln(1/\\delta)}{2m}}$ with $\\delta=0.05$, what true-error bound do you get? What if $m$ were four times larger?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can evaluate a margin bound and see which terms shrink with $m$ and which do not depend on the dimension.",
+      "key_idea": "The true error $L_D$ is bounded by the empirical margin loss $\\hat L_\\rho$ (the fraction of training points failing margin $\\rho$) plus a capacity term $\\frac{2R}{\\rho\\sqrt m}$ plus a confidence term. The feature dimension does not appear.",
+      "steps": [
+        "Read off the empirical margin loss: since $95\\%$ of training points achieve margin at least $\\rho$, the remaining fraction failing margin $\\rho$ is $\\hat L_\\rho=1-0.95=0.05$.",
+        "Compute the capacity term: $\\frac{2R}{\\rho\\sqrt m}=\\frac{2\\times1}{0.1\\times100}=0.2$.",
+        "Compute the confidence term: $\\sqrt{\\frac{\\ln(1/0.05)}{2\\times10^4}}=\\sqrt{\\frac{\\ln 20}{20000}}\\approx\\sqrt{1.498\\times10^{-4}}\\approx0.0122$.",
+        "Sum the three terms: $L_D\\le0.05+0.2+0.0122\\approx0.262$ with probability at least $1 - \\delta = 95\\%$.",
+        "Scale to $m=4\\times10^4$: $\\sqrt{m}$ doubles from $100$ to $200$, so the capacity term halves to $0.1$ and the confidence term halves to $0.0061$, giving $0.05+0.1+0.0061\\approx0.156$.",
+        "Note the insight: the bound depends on $R/\\rho$, not on the number of features, which is why a large-margin classifier can generalise even in very high dimension."
+      ],
+      "pitfalls": [
+        "Using the fraction with margin above $\\rho$ ($0.95$) instead of the fraction below $\\rho$ ($0.05$); $\\hat L_\\rho$ counts the margin violations.",
+        "Expecting the bound to be tight; it is an upper bound and is often far above actual test error.",
+        "Forgetting that the margin $\\rho$ assumes $\\|w\\|\\le1$; if the weight vector has larger norm, the margin must be rescaled by $\\|w\\|$."
+      ],
+      "answer_length_hint": "6–7 lines of arithmetic; 3 minutes."
+    },
+    "links": [
+      {
+        "title": "Understanding machine learning (Shalev-Shwartz and Ben-David)",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
+        "note": "Section 26.3 (Theorem 26.13): the margin-based generalisation bound for linear classes with $\\|w\\|$ and $\\|x\\|$ bounded."
+      },
+      {
+        "title": "Rademacher and Gaussian complexities (Bartlett and Mendelson, JMLR 2002)",
+        "url": "https://www.jmlr.org/papers/volume3/bartlett02a/bartlett02a.pdf",
+        "note": "Theorem 7: the original margin bound in terms of Rademacher complexity."
+      }
+    ]
+  },
+  {
+    "id": "rademacher-complexity-norm-bounded-linear-class",
+    "topic": "Learning theory",
+    "subtopic": "Rademacher complexity",
+    "question": "How do you show that the empirical Rademacher complexity of $F=\\{x\\mapsto w\\cdot x:\\|w\\|_2\\le B\\}$ on a sample $x_1,\\dots,x_m$ with $\\|x_i\\|_2\\le R$ is at most $\\frac{BR}{\\sqrt m}$?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can evaluate the supremum over a norm ball and then use Jensen's inequality.",
+      "key_idea": "$\\hat{\\mathfrak R}_S(F)=\\frac Bm\\,\\mathbb E\\left\\|\\sum_i\\sigma_ix_i\\right\\|\\le\\frac Bm\\sqrt{\\sum_i\\|x_i\\|^2}\\le\\frac{BR}{\\sqrt m}$.",
+      "steps": [
+        "Definition: $\\hat{\\mathfrak R}_S(F)=\\mathbb E_\\sigma\\sup_{f\\in F}\\frac1m\\sum_{i}\\sigma_if(x_i)$, where the $\\sigma_i$ are independent signs, each $\\pm1$ with probability $\\frac12$.",
+        "Insert $f(x)=w\\cdot x$: $\\frac1m\\sum_i\\sigma_iw\\cdot x_i=\\frac1m\\,w\\cdot\\sum_i\\sigma_ix_i$.",
+        "The supremum over $\\|w\\|\\le B$ of $w\\cdot v$ equals $B\\|v\\|$ (take $w$ in the direction of $v$). So $\\hat{\\mathfrak R}_S(F)=\\frac Bm\\,\\mathbb E\\left\\|\\sum_i\\sigma_ix_i\\right\\|$.",
+        "By Jensen's inequality (the square root is concave), $\\mathbb E\\|v\\|\\le\\sqrt{\\mathbb E\\|v\\|^2}$.",
+        "Expand: $\\mathbb E\\left\\|\\sum_i\\sigma_ix_i\\right\\|^2=\\sum_{i,j}\\mathbb E[\\sigma_i\\sigma_j]\\,x_i\\cdot x_j=\\sum_i\\|x_i\\|^2$, because $\\mathbb E[\\sigma_i\\sigma_j]=0$ for $i\\ne j$ and $1$ for $i=j$.",
+        "Hence $\\hat{\\mathfrak R}_S(F)\\le\\frac Bm\\sqrt{mR^2}=\\frac{BR}{\\sqrt m}$. It decays as $\\frac1{\\sqrt m}$ and does not depend on the dimension of $x$."
+      ],
+      "pitfalls": [
+        "Forgetting that the supremum is taken inside the expectation. The $w$ that achieves it depends on $\\sigma$.",
+        "Applying Jensen in the wrong direction. $\\mathbb E\\|v\\|\\le\\sqrt{\\mathbb E\\|v\\|^2}$, not the opposite.",
+        "Keeping cross terms. They vanish because the signs are independent with zero mean."
+      ],
+      "answer_length_hint": "Half a page; 4–5 minutes."
+    },
+    "links": [
+      {
+        "title": "Understanding machine learning (Shalev-Shwartz and Ben-David)",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
+        "note": "Section 26.2 (Lemma 26.10): the Rademacher complexity of a norm-bounded linear class, with the Jensen step."
+      }
+    ]
+  },
+  {
+    "id": "vc-dimension-disks-in-plane",
+    "topic": "Learning theory",
+    "subtopic": "VC dimension",
+    "question": "What is the VC dimension of the class of disks (interior and boundary) in $\\mathbb R^2$, with points inside labelled $1$, and how do you prove it?",
+    "level": "Advanced",
+    "length": "Long",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can prove a non-obvious upper bound with a geometric argument (power of a point).",
+      "key_idea": "Three points in an equilateral triangle can be shattered. For four points, either one lies in the convex hull of the others, or the two diagonal labellings cannot both be realised, by the intersecting-chords theorem. So $\\operatorname{VCdim}=3$.",
+      "steps": [
+        "Lower bound: take the vertices of an equilateral triangle with side $1$. A single point: a tiny disk. A pair: the closed disk whose diameter is that side, with radius $\\frac12$. The third vertex is at distance $\\frac{\\sqrt3}2\\approx0.87>\\frac12$ from the centre, so it is outside. All three: a large disk. None: a disk elsewhere. So $\\operatorname{VCdim}\\ge3$.",
+        "Upper bound, case 1: among $4$ points, one lies in the convex hull of the others. A disk is convex, so a disk containing the other points contains this point as well. Labelling it $0$ and the others $1$ is impossible.",
+        "Case 2: the $4$ points $A,B,C,D$ are in convex position, in this cyclic order. The diagonals $AC$ and $BD$ meet at a point $P$ strictly inside both segments.",
+        "Suppose a (closed) disk $\\Delta$ contains $A,C$ and excludes $B,D$. Points on the circle count as inside, so \"excludes\" means strictly outside. By convexity $P\\in\\Delta$. The line $AC$ cuts $\\Delta$ in a chord $A'C'$ containing $A$ and $C$, so $PA\\le PA'$ and $PC\\le PC'$. The line $BD$ cuts $\\Delta$ in a chord $B'D'$ that excludes $B$ and $D$, so $PB'<PB$ and $PD'<PD$.",
+        "By the intersecting-chords theorem (power of the point $P$), $PA'\\cdot PC'=PB'\\cdot PD'$. Hence $PA\\cdot PC\\le PA'\\cdot PC'=PB'\\cdot PD'<PB\\cdot PD$.",
+        "By symmetry, a disk containing $B,D$ and excluding $A,C$ forces $PB\\cdot PD<PA\\cdot PC$. The two inequalities contradict each other, so at most one of the two diagonal labellings can occur. So no four points are shattered and $\\operatorname{VCdim}=3$."
+      ],
+      "pitfalls": [
+        "Arguing that \"a fourth point is always outside\" for one example. The upper bound must cover all configurations of four points.",
+        "Forgetting the convex-hull case or the case of three collinear points. A disk is convex, so a middle point cannot be excluded.",
+        "Assuming disks behave like halfspaces in the plane. Halfspaces also have VC dimension $3$ in $\\mathbb R^2$, but that is a separate fact and needs its own proof."
+      ],
+      "answer_length_hint": "One page with a sketch of the diagonals; 7–8 minutes."
+    },
+    "links": [
+      {
+        "title": "CMSC 754 lecture 19: VC-dimension (Mount, Maryland)",
+        "url": "https://www.cs.umd.edu/class/fall2023/cmsc754/Lects/lect19-vc-dim.pdf",
+        "note": "Section on Euclidean disks: a shattered triple, the convex-hull case and a different argument (Delaunay triangulation) for four points in convex position."
+      },
+      {
+        "title": "NPTEL: Pattern Recognition (IISc Bangalore, Prof. P.S. Sastry)",
+        "url": "https://nptel.ac.in/courses/117108048",
+        "note": "Module 7: VC-Dimension Examples, which show how to find a shattered set and prove an upper bound."
+      }
+    ]
+  },
+  {
+    "id": "hedge-regret-bound-derivation",
+    "topic": "Learning theory",
+    "subtopic": "Online learning and regret",
+    "question": "How do you derive the regret bound for the Hedge (exponential weights) algorithm, with $N$ experts, losses in $[0,1]$ and learning rate $\\eta$, so that $\\text{Regret}_T\\le\\frac{\\ln N}\\eta+\\frac{\\eta T}8$, and what is the best $\\eta$?",
+    "level": "Advanced",
+    "length": "Long",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can use a potential function (the log of the total weight) together with Hoeffding's lemma.",
+      "key_idea": "Track $W_t=\\sum_iw_t(i)$ with $w_t(i)=e^{-\\eta L_{t-1}(i)}$. Hoeffding's lemma bounds each round's decrease and the best expert bounds the final weight from below.",
+      "steps": [
+        "Hedge keeps $w_t(i)=\\exp(-\\eta L_{t-1}(i))$, where $L_{t-1}(i)$ is expert $i$'s cumulative loss so far. It plays $p_t(i)=w_t(i)/W_t$ with $W_t=\\sum_iw_t(i)$. Its loss in round $t$ is $p_t\\cdot\\ell_t$.",
+        "One round: $\\frac{W_{t+1}}{W_t}=\\sum_ip_t(i)e^{-\\eta\\ell_t(i)}$. This is $\\mathbb E_{i\\sim p_t}[e^{-\\eta\\ell_t(i)}]$. By Hoeffding's lemma for a variable in $[0,1]$, this is at most $\\exp\\left(-\\eta\\,p_t\\cdot\\ell_t+\\frac{\\eta^2}8\\right)$.",
+        "Telescope the logs: $\\ln\\frac{W_{T+1}}{W_1}\\le-\\eta L_{\\text{alg}}+\\frac{\\eta^2T}8$, where $L_{\\text{alg}}=\\sum_tp_t\\cdot\\ell_t$.",
+        "Lower bound: $W_1=N$ and $W_{T+1}\\ge e^{-\\eta L^*}$ where $L^*$ is the loss of the best expert. So $\\ln\\frac{W_{T+1}}{W_1}\\ge-\\eta L^*-\\ln N$.",
+        "Combine and divide by $\\eta$: $L_{\\text{alg}}-L^*\\le\\frac{\\ln N}\\eta+\\frac{\\eta T}8$.",
+        "Minimise over $\\eta$: the two terms are equal when $\\eta=\\sqrt{\\frac{8\\ln N}T}$, giving $\\text{Regret}_T\\le\\sqrt{\\frac{T\\ln N}2}$. For $N=100$ and $T=10^4$ this is about $152$, only about $1.5\\%$ of the total number of rounds."
+      ],
+      "pitfalls": [
+        "Mixing up the sign: the weights decrease with the loss, so the exponent is $-\\eta L$.",
+        "Forgetting that the optimal $\\eta$ needs $T$ in advance. If $T$ is unknown use the doubling trick or a decreasing $\\eta_t$.",
+        "Claiming this beats the best expert. Regret is against the best fixed expert, and the bound says the per-round gap is $O(\\sqrt{\\ln N/T})$."
+      ],
+      "answer_length_hint": "One page; 6–7 minutes."
+    },
+    "links": [
+      {
+        "title": "Introduction to online convex optimization (Hazan)",
+        "url": "https://arxiv.org/pdf/1909.05207",
+        "note": "Section 1.3.3 (Hedge): the algorithm and its regret bound, with the choice of the learning rate."
+      },
+      {
+        "title": "The multiplicative weights update method (Arora, Hazan and Kale)",
+        "url": "https://www.theoryofcomputing.org/articles/v008a006/v008a006.pdf",
+        "note": "Section 2.1 (Theorem 2.3): the Hedge bound, with the potential-function analysis of the multiplicative weights version in section 2."
+      }
+    ]
+  },
+  {
+    "id": "uniform-stability-implies-generalisation",
+    "topic": "Learning theory",
+    "subtopic": "Algorithmic stability",
+    "question": "What is uniform stability of a learning algorithm $A$, and how do you prove that a $\\beta$-uniformly stable algorithm has expected generalisation gap at most $\\beta$? What is an example of a stable algorithm with its $\\beta$?",
+    "level": "Advanced",
+    "length": "Long",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can use the replace-one trick to relate training and true error.",
+      "key_idea": "$\\mathbb E[L_D(A(S))-L_S(A(S))]=\\frac1m\\sum_i\\mathbb E[\\ell(A(S^{(i)}),z_i)-\\ell(A(S),z_i)]\\le\\beta$ by the replace-one trick.",
+      "steps": [
+        "Definition: $A$ is $\\beta$-uniformly stable if for every sample $S$ of size $m$, every index $i$, and every replacement $z_i'$, the sample $S^{(i)}$ (with $z_i$ replaced by $z_i'$) satisfies $|\\ell(A(S),z)-\\ell(A(S^{(i)}),z)|\\le\\beta$ for all $z$.",
+        "Training term: $\\mathbb E_S[L_S(A(S))]=\\frac1m\\sum_i\\mathbb E\\,\\ell(A(S),z_i)$.",
+        "True-error term: $\\mathbb E_S[L_D(A(S))]=\\mathbb E_{S,z'}\\,\\ell(A(S),z')$. Here $z'$ is a fresh example. For any fixed $i$, swap the names of $z_i$ and $z'$ (they are identically distributed). Then this equals $\\mathbb E\\,\\ell(A(S^{(i)}),z_i)$.",
+        "Average this over $i$ and subtract: $\\mathbb E[L_D(A(S))-L_S(A(S))]=\\frac1m\\sum_i\\mathbb E\\left[\\ell(A(S^{(i)}),z_i)-\\ell(A(S),z_i)\\right]$.",
+        "Each term in the sum is at most $\\beta$ by stability, so the gap is at most $\\beta$.",
+        "Example: regularised ERM, that is, minimise $L_S(w)+\\lambda\\|w\\|^2$ (average loss plus penalty), with a convex loss that is $L$-Lipschitz in $w$. It has $\\beta\\le\\frac{2L^2}{\\lambda m}$. For $L=1$, $\\lambda=0.1$, $m=10^4$ this is $0.002$. Stronger regularisation gives more stability, but a larger approximation error."
+      ],
+      "pitfalls": [
+        "Treating the stability as a statement about the output of $A$ for a different sample size. It compares samples of the same size that differ in one point.",
+        "Forgetting that this is an expectation bound. A high-probability bound needs a further concentration argument (McDiarmid).",
+        "Thinking stability needs a finite hypothesis class. Stability is independent of the class's VC dimension, which is why it applies to large models."
+      ],
+      "answer_length_hint": "One page; 6 minutes."
+    },
+    "links": [
+      {
+        "title": "Understanding machine learning (Shalev-Shwartz and Ben-David)",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
+        "note": "Sections 13.2 and 13.3 (Theorem 13.2, Corollary 13.6): the replace-one argument and the stability of regularised loss minimisation."
+      },
+      {
+        "title": "Stability and generalization (Bousquet and Elisseeff, JMLR 2002)",
+        "url": "https://www.jmlr.org/papers/volume2/bousquet02a/bousquet02a.pdf",
+        "note": "The original paper: definition of uniform stability and the bound for regularised algorithms (see section 5.2 on RKHS regularisation)."
+      }
+    ]
+  },
+  {
+    "id": "representer-theorem-proof-rkhs",
+    "topic": "Learning theory",
+    "subtopic": "RKHS and the representer theorem",
+    "question": "How do you state and prove the representer theorem: for a kernel $k$ with RKHS $\\mathcal H$, every minimiser of $\\sum_{i=1}^m\\ell(f(x_i),y_i)+g(\\|f\\|_{\\mathcal H})$ with $g$ strictly increasing has the form $f=\\sum_i\\alpha_ik(x_i,\\cdot)$?",
+    "level": "Advanced",
+    "length": "Long",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can use the reproducing property and an orthogonal decomposition.",
+      "key_idea": "Split $f=f_\\parallel+f_\\perp$ with $f_\\parallel\\in\\operatorname{span}\\{k(x_i,\\cdot)\\}$. The data term sees only $f_\\parallel$, and the norm term is minimised by $f_\\perp=0$.",
+      "steps": [
+        "Reproducing property: $f(x)=\\langle f,k(x,\\cdot)\\rangle_{\\mathcal H}$ for all $f\\in\\mathcal H$.",
+        "Let $V=\\operatorname{span}\\{k(x_1,\\cdot),\\dots,k(x_m,\\cdot)\\}$. Any $f\\in\\mathcal H$ splits uniquely as $f=f_\\parallel+f_\\perp$ with $f_\\parallel\\in V$ and $f_\\perp\\perp V$.",
+        "On training points: $f(x_i)=\\langle f_\\parallel,k(x_i,\\cdot)\\rangle+\\langle f_\\perp,k(x_i,\\cdot)\\rangle=f_\\parallel(x_i)$, since $f_\\perp$ is orthogonal to $k(x_i,\\cdot)\\in V$. So the loss term is the same for $f$ and $f_\\parallel$.",
+        "Norm: $\\|f\\|^2=\\|f_\\parallel\\|^2+\\|f_\\perp\\|^2\\ge\\|f_\\parallel\\|^2$ (Pythagoras). Since $g$ is strictly increasing, $g(\\|f\\|)>g(\\|f_\\parallel\\|)$ unless $f_\\perp=0$.",
+        "So any minimiser must have $f_\\perp=0$, i.e. $f=f_\\parallel=\\sum_i\\alpha_ik(x_i,\\cdot)$.",
+        "Consequence: the problem is finite-dimensional. With $f(x_i)=(K\\alpha)_i$ and $\\|f\\|^2=\\alpha^\\top K\\alpha$ we optimise over $\\alpha\\in\\mathbb R^m$ only, even if $\\mathcal H$ is infinite-dimensional (for example for the Gaussian kernel)."
+      ],
+      "pitfalls": [
+        "Forgetting that $g$ must be increasing. The theorem is about penalties that grow with the norm.",
+        "Saying the solution is a combination of the kernel at all points. It is a combination only over the training points.",
+        "Claiming that the coefficients are unique for every loss. The function is determined, but $\\alpha$ is unique only if $K$ is invertible."
+      ],
+      "answer_length_hint": "One page; 5–6 minutes."
+    },
+    "links": [
+      {
+        "title": "Understanding machine learning (Shalev-Shwartz and Ben-David)",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
+        "note": "Section 16.2 (Theorem 16.1): the orthogonal-decomposition proof of the representer theorem."
+      },
+      {
+        "title": "A generalized representer theorem (Schölkopf, Herbrich and Smola)",
+        "url": "https://alex.smola.org/papers/2001/SchHerSmo01.pdf",
+        "note": "The generalised representer theorem with a proof for RKHS and strictly increasing penalties, as in the question."
+      }
+    ]
+  },
+  {
+    "id": "thresholds-vc-one-but-infinite-mistakes",
+    "topic": "Learning theory",
+    "subtopic": "Mistake-bound model",
+    "question": "The class of thresholds $h_t(x)=\\mathbb 1[x\\ge t]$ on $[0,1]$ has VC dimension $1$. Show that no online learner can guarantee a finite number of mistakes on it in the realisable setting. What does this say about the relation between VC dimension and online learnability?",
+    "level": "Advanced",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can build an adversary strategy (binary search) and understand that online learnability needs more than finite VC dimension.",
+      "key_idea": "The adversary asks about the midpoint of the interval of thresholds still consistent and always returns the label opposite to the learner's prediction. The learner errs on every round.",
+      "steps": [
+        "Maintain an interval $(a,b]$ of thresholds consistent with everything revealed so far, starting from $(0,1]$. Every $t\\in(a,b]$ is still a candidate target.",
+        "In each round present $x=\\frac{a+b}2$. The learner predicts $\\hat y$. The adversary replies with the label $y=1-\\hat y$, so the learner errs.",
+        "Update the interval: if $y=1$, then $x\\ge t$, so $t\\le x$ and the new interval is $(a,x]$. If $y=0$, then $x<t$ and the new interval is $(x,b]$.",
+        "The interval has half the length but is never empty. All previous labels remain consistent with every $t$ in it, so the sequence stays realisable.",
+        "This continues for any number of rounds $T$ (real numbers can be bisected forever). So the learner makes $T$ mistakes for any $T$.",
+        "Conclusion: the VC dimension (which controls batch learning, by the fundamental theorem) is $1$, but online learning is impossible with a finite mistake bound. The right dimension for online learning is the Littlestone dimension, which is infinite here. On a finite domain of $n$ points the optimal mistake bound is about $\\log_2n$, matching the halving bound."
+      ],
+      "pitfalls": [
+        "Concluding that thresholds are not PAC learnable. They are PAC learnable, since the VC dimension is finite. The failure is only for the online worst-case setting.",
+        "Forgetting that the adversary can choose the label after seeing the prediction. This is allowed only for deterministic learners; a randomised learner makes about half as many mistakes in expectation, which is still unbounded.",
+        "Not checking that the sequence is realisable. The shrinking interval is exactly what guarantees it."
+      ],
+      "answer_length_hint": "Half a page; 4 minutes."
+    },
+    "links": [
+      {
+        "title": "Understanding machine learning (Shalev-Shwartz and Ben-David)",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
+        "note": "Section 21.1.1 (Example 21.4 and Theorem 21.9): thresholds have VC dimension 1 but infinite Littlestone dimension."
+      }
+    ]
+  },
+  {
+    "id": "rademacher-complexity-rkhs-ball-trace-bound",
+    "topic": "Learning theory",
+    "subtopic": "Rademacher complexity",
+    "question": "Let $F=\\{f\\in\\mathcal H_k:\\|f\\|_{\\mathcal H}\\le B\\}$ be a ball in an RKHS, with $k(x,x)\\le R^2$. Show that $\\hat{\\mathfrak R}_S(F)\\le\\frac B m\\sqrt{\\operatorname{tr}K}\\le\\frac{BR}{\\sqrt m}$, where $K$ is the kernel matrix of the sample. Why is this significant for the Gaussian kernel?",
+    "level": "Advanced",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can use the reproducing property to move the Rademacher complexity from function space into feature space.",
+      "key_idea": "$f(x_i)=\\langle f,k(x_i,\\cdot)\\rangle$, so the supremum over the ball equals $B\\left\\|\\sum_i\\sigma_ik(x_i,\\cdot)\\right\\|$, and Jensen gives $\\sqrt{\\operatorname{tr}K}$.",
+      "steps": [
+        "By the reproducing property, $\\sum_i\\sigma_if(x_i)=\\left\\langle f,\\sum_i\\sigma_ik(x_i,\\cdot)\\right\\rangle$.",
+        "The supremum of an inner product over $\\|f\\|\\le B$ is $B$ times the norm of the other vector, so $\\hat{\\mathfrak R}_S(F)=\\frac Bm\\,\\mathbb E\\left\\|\\sum_i\\sigma_ik(x_i,\\cdot)\\right\\|$.",
+        "By Jensen, $\\mathbb E\\|v\\|\\le\\sqrt{\\mathbb E\\|v\\|^2}$. The squared norm is $\\sum_{i,j}\\sigma_i\\sigma_jk(x_i,x_j)$, and its expectation is $\\sum_ik(x_i,x_i)=\\operatorname{tr}K$ because $\\mathbb E[\\sigma_i\\sigma_j]=\\delta_{ij}$.",
+        "So $\\hat{\\mathfrak R}_S(F)\\le\\frac Bm\\sqrt{\\operatorname{tr}K}$. With $k(x_i,x_i)\\le R^2$, we get $\\operatorname{tr}K\\le mR^2$, so the bound is at most $\\frac{BR}{\\sqrt m}$.",
+        "Gaussian kernel: $k(x,x)=1$, so $R=1$. The feature space is infinite-dimensional, so VC arguments based on dimension give nothing. Yet the Rademacher bound is $\\frac B{\\sqrt m}$ and is dimension-free. Capacity is controlled by the norm bound $B$ (the regularisation), not by the number of parameters."
+      ],
+      "pitfalls": [
+        "Forgetting the reproducing property, and trying to compute with the (infinite) feature vector explicitly.",
+        "Reading $\\operatorname{tr}K$ as the sum of all entries of $K$. It is the sum of the diagonal.",
+        "Concluding that every Gaussian-kernel model generalises. The bound is only meaningful when the norm $B$ needed to fit the data is small."
+      ],
+      "answer_length_hint": "Half a page; 4–5 minutes."
+    },
+    "links": [
+      {
+        "title": "Understanding machine learning (Shalev-Shwartz and Ben-David)",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
+        "note": "Section 26.2 (Lemma 26.10): the Rademacher complexity of a norm ball in a Hilbert space, which is exactly the RKHS case through the kernel."
+      }
+    ]
+  },
+  {
+    "id": "no-free-lunch-theorem-proof",
+    "topic": "Learning theory",
+    "subtopic": "No free lunch",
+    "question": "How do you prove the no free lunch theorem: for any learning algorithm $A$ for binary classification with the $0$-$1$ loss over a domain $X$, and any training size $m<|X|/2$, there is a distribution $D$ and a labelling function $f$ with $L_D(f)=0$ such that with probability at least $\\frac17$ over $S\\sim D^m$, $L_D(A(S))\\ge\\frac18$?",
+    "level": "Expert",
+    "length": "Long",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can run the averaging argument over all labellings of a $2m$-point set and then convert an expectation bound into a probability bound.",
+      "key_idea": "Averaged over all $2^{2m}$ labellings of a $2m$-point set, the algorithm has expected error at least $\\frac14$ on the unseen half. Some labelling therefore has expected error $\\ge\\frac14$, and a reverse-Markov argument gives $\\Pr[L\\ge\\frac18]\\ge\\frac17$.",
+      "steps": [
+        "Choose $C\\subset X$ with $|C|=2m$. Let $f_1,\\dots,f_T$ be all $T=2^{2m}$ labellings of $C$, and let $D_i$ be uniform on $C$ with labels $f_i(x)$, so $L_{D_i}(f_i)=0$.",
+        "There are $k=(2m)^m$ possible training sequences $S_1,\\dots,S_k$ of unlabelled points. Let $S_j^i$ be $S_j$ labelled by $f_i$. Then $\\max_i\\mathbb E_{S\\sim D_i^m}L_{D_i}(A(S))\\ge\\frac1T\\sum_{i}\\frac1k\\sum_jL_{D_i}(A(S_j^i))\\ge\\min_j\\frac1T\\sum_iL_{D_i}(A(S_j^i))$.",
+        "Fix a sequence $S_j$. At least $p\\ge m$ points $v_1,\\dots,v_p$ of $C$ do not occur in $S_j$. For any hypothesis $h$, $L_{D_i}(h)\\ge\\frac1{2m}\\sum_{r=1}^p\\mathbb 1[h(v_r)\\ne f_i(v_r)]\\ge\\frac1{2p}\\sum_{r=1}^p\\mathbb 1[h(v_r)\\ne f_i(v_r)]$.",
+        "Average over $i$: $\\frac1T\\sum_iL_{D_i}(A(S_j^i))\\ge\\frac1{2p}\\sum_r\\frac1T\\sum_i\\mathbb 1[A(S_j^i)(v_r)\\ne f_i(v_r)]\\ge\\frac12\\min_r\\frac1T\\sum_i\\mathbb 1[\\dots]$.",
+        "For a fixed $r$, pair the labellings $f_i,f_{i'}$ that differ only at $v_r$. They agree on $S_j$, so the algorithm outputs the same hypothesis, hence the same prediction at $v_r$, and exactly one of the pair is wrong at $v_r$. The average is $\\frac12$. Therefore the expected error is at least $\\frac12\\cdot\\frac12=\\frac14$.",
+        "So some $D_i$ has $\\mathbb E[L_{D_i}(A(S))]\\ge\\frac14$. Since $L\\in[0,1]$, the reverse Markov inequality gives $\\Pr[L\\ge\\frac18]\\ge\\frac{\\mathbb E L-1/8}{1-1/8}\\ge\\frac{1/8}{7/8}=\\frac17$."
+      ],
+      "pitfalls": [
+        "Taking $C$ with $|C|=m$. Then the training set could cover $C$ completely. You need $2m$ points so that at least half are unseen.",
+        "Forgetting the pairing argument. The key fact is that unseen points are labelled arbitrarily, so no algorithm can do better than guessing on them.",
+        "Using Markov in the wrong direction. A lower bound on the probability that $L$ is large needs the upper bound $L\\le1$.",
+        "Claiming the theorem holds for a fixed distribution. The distribution depends on the algorithm."
+      ],
+      "answer_length_hint": "One to one and a half pages; 8–10 minutes."
+    },
+    "links": [
+      {
+        "title": "Understanding machine learning (Shalev-Shwartz and Ben-David)",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
+        "note": "Section 5.1 (Theorem 5.1): the full proof over all labellings of a $2m$-point set, including the pairing argument and the conversion to a probability bound."
+      }
+    ]
+  },
+  {
+    "id": "rademacher-generalisation-bound-symmetrisation",
+    "topic": "Learning theory",
+    "subtopic": "Rademacher complexity",
+    "question": "How do you prove that for a class of functions $F$ with values in $[0,1]$, with probability at least $1-\\delta$ over a sample $S$ of size $m$, every $f\\in F$ satisfies $\\mathbb E[f]\\le\\hat{\\mathbb E}_S[f]+2\\mathfrak R_m(F)+\\sqrt{\\frac{\\ln(1/\\delta)}{2m}}$, where $\\mathfrak R_m$ is the expected Rademacher complexity?",
+    "level": "Expert",
+    "length": "Long",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can combine McDiarmid's concentration inequality with symmetrisation through a ghost sample.",
+      "key_idea": "Write $\\Phi(S)=\\sup_f(\\mathbb E f-\\hat{\\mathbb E}_Sf)$. McDiarmid bounds $\\Phi$ by its expectation, and symmetrisation bounds $\\mathbb E\\Phi$ by $2\\mathfrak R_m$.",
+      "steps": [
+        "Bounded differences: changing one example in $S$ changes $\\hat{\\mathbb E}_Sf$ by at most $\\frac1m$ for each $f$, so changes $\\Phi$ by at most $\\frac1m$. McDiarmid gives $\\Pr[\\Phi-\\mathbb E\\Phi\\ge t]\\le e^{-2mt^2}$. Set $t=\\sqrt{\\frac{\\ln(1/\\delta)}{2m}}$ to get $\\Phi\\le\\mathbb E\\Phi+t$ with probability at least $1-\\delta$.",
+        "Ghost sample: let $S'$ be an independent copy of $S$. Then $\\mathbb Ef=\\mathbb E_{S'}\\hat{\\mathbb E}_{S'}f$, so $\\mathbb E\\Phi=\\mathbb E_S\\sup_f\\mathbb E_{S'}[\\hat{\\mathbb E}_{S'}f-\\hat{\\mathbb E}_Sf]\\le\\mathbb E_{S,S'}\\sup_f(\\hat{\\mathbb E}_{S'}f-\\hat{\\mathbb E}_Sf)$, because a supremum of expectations is at most the expectation of a supremum.",
+        "Introduce signs: the pair $(z_i,z_i')$ is exchangeable. Swapping them in the $i$-th term flips the sign of $f(z_i')-f(z_i)$. So the expectation is unchanged if we insert independent signs $\\sigma_i$: $\\mathbb E\\sup_f\\frac1m\\sum_i\\sigma_i(f(z_i')-f(z_i))$.",
+        "Split the supremum: $\\sup(a+b)\\le\\sup a+\\sup b$, and the distribution of $-\\sigma_i$ is the same as that of $\\sigma_i$. So this is at most $\\mathbb E\\sup_f\\frac1m\\sum_i\\sigma_if(z_i')+\\mathbb E\\sup_f\\frac1m\\sum_i\\sigma_if(z_i)=2\\mathfrak R_m(F)$.",
+        "Combine: with probability at least $1-\\delta$, $\\sup_f(\\mathbb Ef-\\hat{\\mathbb E}_Sf)\\le2\\mathfrak R_m(F)+\\sqrt{\\frac{\\ln(1/\\delta)}{2m}}$, which is the claim.",
+        "Application: for binary classification, take $f=\\ell\\circ h$ with the $0$-$1$ loss. Then $\\mathfrak R_m(\\ell\\circ H)=\\frac12\\mathfrak R_m(H)$, giving the generalisation bound $L_D(h)\\le L_S(h)+\\mathfrak R_m(H)+\\sqrt{\\frac{\\ln(1/\\delta)}{2m}}$."
+      ],
+      "pitfalls": [
+        "Treating the sign insertion as a trick without checking exchangeability. It depends on $z_i$ and $z_i'$ being identically distributed and independent.",
+        "Moving the supremum inside the expectation in the wrong direction at the ghost-sample step. $\\sup\\mathbb E\\le\\mathbb E\\sup$, which is the useful direction here.",
+        "Forgetting that the final bound uses the expected Rademacher complexity. The empirical one needs a second application of McDiarmid and a union bound, which changes $\\delta$ to $\\delta/2$."
+      ],
+      "answer_length_hint": "One and a half pages; 10 minutes."
+    },
+    "links": [
+      {
+        "title": "Understanding machine learning (Shalev-Shwartz and Ben-David)",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
+        "note": "Section 26.1 (Theorem 26.5): the proof using McDiarmid’s inequality and the ghost-sample symmetrisation."
+      },
+      {
+        "title": "Rademacher and Gaussian complexities (Bartlett and Mendelson, JMLR 2002)",
+        "url": "https://www.jmlr.org/papers/volume3/bartlett02a/bartlett02a.pdf",
+        "note": "Theorem 8 and its proof: the Rademacher generalisation bound for bounded losses."
+      }
+    ]
+  },
+  {
+    "id": "massart-lemma-vc-generalisation-bound",
+    "topic": "Learning theory",
+    "subtopic": "Rademacher complexity",
+    "question": "How do you prove Massart's finite class lemma: for a finite set $A\\subset\\mathbb R^m$ with $\\|a\\|_2\\le r$ for all $a\\in A$, $\\mathbb E_\\sigma\\sup_{a\\in A}\\frac1m\\sum_i\\sigma_ia_i\\le\\frac{r\\sqrt{2\\ln|A|}}m$. How do you use it with Sauer's lemma to bound the Rademacher complexity of a class of VC dimension $d$?",
+    "level": "Expert",
+    "length": "Long",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can use the moment generating function trick and connect it to the growth function.",
+      "key_idea": "Bound $\\exp(\\lambda\\,\\mathbb E\\sup)$ by the sum of moment generating functions, use $\\cosh x\\le e^{x^2/2}$, then optimise $\\lambda$. For binary vectors, $|A|\\le\\tau_H(m)\\le(em/d)^d$.",
+      "steps": [
+        "For $\\lambda>0$, Jensen gives $\\exp\\left(\\lambda\\,\\mathbb E\\sup_a\\sum_i\\sigma_ia_i\\right)\\le\\mathbb E\\exp\\left(\\lambda\\sup_a\\sum_i\\sigma_ia_i\\right)\\le\\sum_{a\\in A}\\mathbb E\\exp\\left(\\lambda\\sum_i\\sigma_ia_i\\right)$.",
+        "By independence, $\\mathbb E\\exp(\\lambda\\sum_i\\sigma_ia_i)=\\prod_i\\cosh(\\lambda a_i)\\le\\prod_ie^{\\lambda^2a_i^2/2}=e^{\\lambda^2\\|a\\|^2/2}\\le e^{\\lambda^2r^2/2}$, using $\\cosh x\\le e^{x^2/2}$.",
+        "So $\\exp(\\lambda\\,\\mathbb E\\sup)\\le|A|e^{\\lambda^2r^2/2}$. Take logs and divide by $\\lambda$: $\\mathbb E\\sup_a\\sum_i\\sigma_ia_i\\le\\frac{\\ln|A|}\\lambda+\\frac{\\lambda r^2}2$.",
+        "Choose $\\lambda=\\frac{\\sqrt{2\\ln|A|}}r$ to balance the two terms: the bound becomes $r\\sqrt{2\\ln|A|}$. Divide by $m$ to get the lemma.",
+        "Apply to $H$ with VC dimension $d$ and a sample $S$: let $A=\\{(h(x_1),\\dots,h(x_m)):h\\in H\\}\\subset\\{\\pm1\\}^m$. Then $r=\\sqrt m$ and, by Sauer's lemma (and $\\sum_{i\\le d}\\binom mi\\le(em/d)^d$ for $m\\ge d$), $|A|\\le(em/d)^d$.",
+        "Result: $\\hat{\\mathfrak R}_S(H)\\le\\frac{\\sqrt m\\sqrt{2d\\ln(em/d)}}m=\\sqrt{\\frac{2d\\ln(em/d)}m}$. Inserting into the Rademacher generalisation bound gives a gap of order $\\sqrt{\\frac{d\\ln(m/d)}m}$, which matches the VC bound up to the logarithm."
+      ],
+      "pitfalls": [
+        "Forgetting that the lemma needs a finite set. The growth function is what makes the class effectively finite on the sample.",
+        "Optimising $\\lambda$ before bounding the cosh terms. The optimisation is over the final upper bound.",
+        "Treating the $\\ln(m/d)$ factor as necessary. A chaining argument removes it, but it needs more machinery."
+      ],
+      "answer_length_hint": "One page; 8–10 minutes."
+    },
+    "links": [
+      {
+        "title": "Understanding machine learning (Shalev-Shwartz and Ben-David)",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
+        "note": "Section 26.1.1 (Lemma 26.8): Massart’s lemma with its proof, used with the growth function to bound the Rademacher complexity of a VC class."
+      }
+    ]
+  },
+  {
+    "id": "regret-lower-bound-sqrt-t-two-experts",
+    "topic": "Learning theory",
+    "subtopic": "Online learning and regret",
+    "question": "How do you show that no online algorithm can guarantee regret $o(\\sqrt T)$ against even $N=2$ experts, by constructing a loss sequence for which every algorithm has expected regret at least $\\sqrt{T/8}$?",
+    "level": "Expert",
+    "length": "Long",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can build a random adversary, compute the algorithm's expected loss exactly, and bound the best expert's loss with a random walk.",
+      "key_idea": "Give the two experts complementary random losses. Every algorithm has expected loss $\\frac T2$, while the best expert has $\\frac T2-\\frac12\\mathbb E|\\sum_t\\sigma_t|$, and $\\mathbb E|\\sum_t\\sigma_t|\\ge\\sqrt{T/2}$.",
+      "steps": [
+        "Let $\\xi_1,\\dots,\\xi_T$ be independent fair bits. In round $t$, expert $1$ has loss $\\xi_t$ and expert $2$ has loss $1-\\xi_t$. The bits are generated independently of what the algorithm does.",
+        "Algorithm's loss: in round $t$ it plays $p_t\\in[0,1]$ (the weight on expert $1$), which depends only on past bits. Its expected loss is $p_t\\mathbb E\\xi_t+(1-p_t)\\mathbb E(1-\\xi_t)=\\frac12$. So $\\mathbb EL_{\\text{alg}}=\\frac T2$ for every algorithm.",
+        "Best expert: $L_1=\\sum_t\\xi_t$ and $L_2=T-L_1$. With signs $\\sigma_t=2\\xi_t-1$, $L_1=\\frac T2+\\frac12\\sum_t\\sigma_t$. So $\\min(L_1,L_2)=\\frac T2-\\frac12\\left|\\sum_t\\sigma_t\\right|$.",
+        "Expected regret: $\\mathbb E[L_{\\text{alg}}-\\min(L_1,L_2)]=\\frac12\\mathbb E\\left|\\sum_{t=1}^T\\sigma_t\\right|$.",
+        "By Khintchine's inequality (with the optimal constant due to Szarek), $\\mathbb E\\left|\\sum_t\\sigma_t\\right|\\ge\\sqrt{\\frac T2}$. So the expected regret is at least $\\frac12\\sqrt{\\frac T2}=\\sqrt{\\frac T8}\\approx0.354\\sqrt T$.",
+        "An expectation over random losses is at least $\\sqrt{T/8}$, so there exists a particular loss sequence with at least that regret. Compare with Hedge's upper bound $\\sqrt{\\frac{T\\ln2}2}\\approx0.589\\sqrt T$ for $N=2$. The rate $\\sqrt T$ is therefore optimal. (For general $N$ the same idea gives $\\Omega(\\sqrt{T\\ln N})$.)"
+      ],
+      "pitfalls": [
+        "Letting the adversary see the algorithm's random choices. Here the losses are drawn independently, so the argument holds even against randomised algorithms.",
+        "Forgetting that regret is measured against the best expert after seeing all the bits, which gives the $\\left|\\sum\\sigma_t\\right|$ term. Without it the regret would be zero.",
+        "Citing \"$\\sqrt T$ by the central limit theorem\" without the non-asymptotic constant. The Khintchine bound is non-asymptotic: it holds for every $T$."
+      ],
+      "answer_length_hint": "One page; 7–8 minutes."
+    },
+    "links": [
+      {
+        "title": "The multiplicative weights update method (Arora, Hazan and Kale)",
+        "url": "https://www.theoryofcomputing.org/articles/v008a006/v008a006.pdf",
+        "note": "Section 4 (Theorem 4.1): the probabilistic-method lower bound $\\Omega(\\sqrt{T\\ln n})$ for any algorithm, with random costs independent of the algorithm."
+      }
+    ]
+  },
+  {
+    "id": "markov-chebyshev-vs-hoeffding-bounds-numeric",
+    "topic": "Learning theory",
+    "subtopic": "Concentration inequalities",
+    "question": "A coin is tossed $n=100$ times and $\\hat p$ is the fraction of heads. Using Chebyshev with variance at most $1/4$, and Hoeffding, bound $P(|\\hat p-p|\\ge\\epsilon)$ for $\\epsilon=0.1$ and $\\epsilon=0.2$. Which bound is tighter in each case? Also, for a non-negative $X$ with mean 50, what does Markov say about $P(X\\ge100)$?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know the three standard tail bounds, can compute them, and see that exponential bounds win only for large deviations.",
+      "key_idea": "Markov: $P(X\\ge a)\\le E[X]/a$. Chebyshev: $P(|Y-EY|\\ge\\epsilon)\\le\\text{Var}(Y)/\\epsilon^2$. Hoeffding for $n$ variables in $[0,1]$: $P(|\\hat p-p|\\ge\\epsilon)\\le2e^{-2n\\epsilon^2}$.",
+      "steps": [
+        "Markov first: $P(X\\ge100)\\le50/100=0.5$. It needs only $X\\ge0$ and the mean.",
+        "Chebyshev: $\\text{Var}(\\hat p)=p(1-p)/n\\le\\frac1{4n}=0.0025$. So $P(|\\hat p-p|\\ge\\epsilon)\\le\\frac{0.0025}{\\epsilon^2}$.",
+        "For $\\epsilon=0.1$ this is $0.25$. For $\\epsilon=0.2$ it is $0.0625$.",
+        "Hoeffding: $2e^{-2n\\epsilon^2}$. For $\\epsilon=0.1$: $2e^{-2}=0.271$. For $\\epsilon=0.2$: $2e^{-8}=0.00067$.",
+        "At $\\epsilon=0.1$ Chebyshev (0.25) is slightly tighter than Hoeffding (0.271). At $\\epsilon=0.2$ Hoeffding is about 90 times tighter.",
+        "Lesson: Chebyshev decays like $1/\\epsilon^2$ while Hoeffding decays like $e^{-2n\\epsilon^2}$. Exponential decay wins once $n\\epsilon^2$ is moderately large. Hoeffding also gives $\\log(1/\\delta)$ sample complexity, which is what PAC bounds use."
+      ],
+      "pitfalls": [
+        "Applying Markov to a variable that can be negative.",
+        "Writing Chebyshev with $\\sigma$ instead of the variance in the numerator.",
+        "Believing Hoeffding is always tighter. For small deviations or small $n$ it may be looser.",
+        "Forgetting the factor 2 in the two-sided Hoeffding bound."
+      ],
+      "answer_length_hint": "Half a page with a small table; 3–4 minutes."
+    },
+    "links": [
+      {
+        "title": "Understanding Machine Learning (Shalev-Shwartz and Ben-David, free PDF)",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
+        "note": "Appendix B on concentration: Markov, Chebyshev and Hoeffding inequalities with proofs."
+      }
+    ]
+  },
+  {
+    "id": "leave-one-out-error-unbiased-estimate-proof",
+    "topic": "Learning theory",
+    "subtopic": "Generalisation",
+    "question": "For a learning algorithm $\\mathcal A$ and a training set of $m$ i.i.d. examples, let the leave-one-out error be $\\hat L_{\\text{loo}}=\\frac1m\\sum_{i=1}^m\\ell\\big(\\mathcal A(S^{\\setminus i}),z_i\\big)$. Prove that its expectation equals the expected true risk of $\\mathcal A$ trained on $m-1$ examples. Why is it not an unbiased estimate of the risk for $m$ examples, and why can its variance still be large?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can prove unbiasedness by conditioning on the held-out example, and know what the estimator is and is not unbiased for.",
+      "key_idea": "Each term uses a model trained without $z_i$, so $z_i$ is a fresh test point for that model. Each term therefore has expectation equal to the risk of a size-$(m-1)$ model, and the average has the same expectation.",
+      "steps": [
+        "Fix $i$. The model $h_i=\\mathcal A(S^{\\setminus i})$ depends only on the $m-1$ examples other than $z_i$. Because examples are i.i.d., $z_i$ is independent of $h_i$.",
+        "Condition on $S^{\\setminus i}$: $E[\\ell(h_i,z_i)\\mid S^{\\setminus i}]=L(h_i)$, where $L(h)=E_z[\\ell(h,z)]$ is the true risk.",
+        "Take the expectation over $S^{\\setminus i}$: $E[\\ell(h_i,z_i)]=E_{S'\\sim D^{m-1}}[L(\\mathcal A(S'))]$. This does not depend on $i$.",
+        "Average over $i$: $E[\\hat L_{\\text{loo}}]=E_{S'\\sim D^{m-1}}[L(\\mathcal A(S'))]$.",
+        "So it is unbiased for the expected risk of training on $m-1$ points. For $m$ points the true expected risk is usually a little lower, so the estimate is slightly pessimistic. The gap is small for large $m$.",
+        "The $m$ terms are not independent because the training sets overlap in $m-2$ points. The terms are positively correlated for unstable algorithms, so the variance of $\\hat L_{\\text{loo}}$ does not shrink like $1/m$. Stability of $\\mathcal A$ is what controls it."
+      ],
+      "pitfalls": [
+        "Claiming that the terms are independent and so the variance is $\\text{Var}/m$.",
+        "Saying LOO is unbiased for the risk of the model trained on all $m$ points. It is unbiased for the size $m-1$ expected risk.",
+        "Forgetting that the training and held-out points must be independent. Without i.i.d. data the proof fails.",
+        "Treating LOO as free of selection bias when it is used to choose among many models. The selected value is optimistic."
+      ],
+      "answer_length_hint": "Half a page; 4–5 minutes."
+    },
+    "links": [
+      {
+        "title": "The Elements of Statistical Learning (free from the authors)",
+        "url": "https://hastie.su.domains/ElemStatLearn/",
+        "note": "Chapter 7, section 7.10 on cross-validation: what K-fold and leave-one-out estimate, and their bias and variance."
+      },
+      {
+        "title": "scikit-learn user guide: cross-validation",
+        "url": "https://scikit-learn.org/stable/modules/cross_validation.html#leave-one-out-loo",
+        "note": "The leave-one-out section, with a note on its high variance."
+      }
+    ]
+  },
+  {
+    "id": "structural-risk-minimisation-penalised-bound-numeric",
+    "topic": "Learning theory",
+    "subtopic": "Structural risk minimisation",
+    "question": "Three nested hypothesis classes have VC dimensions $d=3,\\,10,\\,40$ and the best training errors on $m=1000$ examples are $0.12,\\,0.06,\\,0.04$. Using the penalised bound $\\hat L+\\sqrt{\\frac{d\\ln(m/d)+\\ln(1/\\delta)}{m}}$ with $\\delta=0.05$, which class does structural risk minimisation pick? Why is picking the lowest training error wrong?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can apply a complexity-penalised bound to choose a model class and explain the trade-off behind it.",
+      "key_idea": "SRM (structural risk minimisation) picks the class that minimises (training error + complexity penalty), where the penalty grows with VC (Vapnik–Chervonenkis) dimension. The bound is a high-probability upper bound on true error, so minimising it controls the true error.",
+      "steps": [
+        "Write the penalty as $\\text{pen}(d)=\\sqrt{\\frac{d\\ln(m/d)+\\ln(1/\\delta)}{m}}$, with $\\ln(1/0.05)=\\ln 20 \\approx 2.996$.",
+        "For $d=3$: $d\\ln(m/d)=3\\ln(1000/3)\\approx 3(5.809)=17.43$. Adding $2.996$ gives $20.42$, dividing by $1000$ gives $0.02042$, and the root is $0.143$.",
+        "For $d=10$: $10\\ln 100 \\approx 46.05$. Adding $2.996$ gives $49.05$, so the root of $0.04905$ is $0.221$.",
+        "For $d=40$: $40\\ln 25 \\approx 128.76$. Adding $2.996$ gives $131.75$, so the root of $0.13175$ is $0.363$.",
+        "Compute total bounds: $0.12+0.143=0.263$, $0.06+0.221=0.281$, and $0.04+0.363=0.403$.",
+        "Pick the winner: SRM selects $d=3$, which has the smallest bound $0.263$. Training error falls as $d$ grows, but the penalty rises faster here.",
+        "Explain why lowest training error fails: picking the lowest training error chooses $d=40$, whose bound on true error is $0.403$. Richer classes can fit noise so their training error is optimistic; SRM trades fit against capacity, just like regularisation."
+      ],
+      "pitfalls": [
+        "Choosing the class with the lowest training error, which ignores the capacity penalty.",
+        "Treating the bound value as the actual test error; it is only an upper bound and is usually loose.",
+        "Using $\\ln(m)$ instead of $\\ln(m/d)$, or forgetting that the penalty depends on $d$.",
+        "Applying SRM to classes that are not nested or ordered by complexity without justification."
+      ],
+      "answer_length_hint": "Half a page with a small table; 4 minutes."
+    },
+    "links": [
+      {
+        "title": "Understanding Machine Learning (Shalev-Shwartz and Ben-David, free PDF)",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
+        "note": "Chapter 7, section 7.2 on structural risk minimisation: choosing among nested classes with a penalised bound."
+      }
+    ]
+  },
+  {
+    "id": "pac-bayes-mcallester-bound-gaussian-kl-numeric",
+    "topic": "Learning theory",
+    "subtopic": "PAC-Bayes",
+    "question": "A PAC-Bayes bound says that, with probability at least $1-\\delta$ over $m$ examples, every posterior $Q$ satisfies $L(Q)\\le\\hat L(Q)+\\sqrt{\\frac{\\text{KL}(Q\\|P)+\\ln(2\\sqrt m/\\delta)}{2m}}$. Take $P=\\mathcal N(0,I_{100})$ and $Q=\\mathcal N(w,I_{100})$ with $\\|w\\|^2=100$. Compute the KL, and the bound for $m=10000$, $\\delta=0.05$ and $\\hat L(Q)=0.08$. Why does the bound beat a naive one for a large network?",
+    "level": "Advanced",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can evaluate a PAC-Bayes bound, including the KL between Gaussians, and explain what it measures.",
+      "key_idea": "The prior $P$ is fixed before seeing data and $Q$ is any data-dependent posterior over hypotheses. The bound depends on how far $Q$ moves from $P$, measured by $\\text{KL}(Q\\|P)$, not on the size of the hypothesis class.",
+      "steps": [
+        "For Gaussians with equal covariance $\\sigma^2I$, the KL is $\\frac{\\|w-0\\|^2}{2\\sigma^2}$. Here $\\sigma=1$ and $\\|w\\|^2=100$, so $\\text{KL}(Q\\|P)=100/2=50$.",
+        "Compute the log term: $\\ln(2\\sqrt{10000}/0.05)=\\ln(200/0.05)=\\ln4000=8.294$.",
+        "Add: $50+8.294=58.294$. Divide by $2m=20000$ to get $0.002915$.",
+        "Take the square root: $\\sqrt{0.002915}=0.0540$.",
+        "Bound: $L(Q)\\le0.08+0.054=0.134$. About 40% of the bound is the complexity term.",
+        "Here $L(Q)$ is the expected risk of a random classifier drawn from $Q$. It is not the risk of one fixed weight vector.",
+        "Why it is useful: a large network has a huge VC dimension, but if $Q$ stays close to the prior (small KL), the bound is still small. Good priors and flat posteriors give non-vacuous bounds, which is why PAC-Bayes is used for deep nets."
+      ],
+      "pitfalls": [
+        "Choosing the prior after looking at the data. The proof needs $P$ to be fixed in advance.",
+        "Mixing up the direction $\\text{KL}(Q\\|P)$ and $\\text{KL}(P\\|Q)$.",
+        "Forgetting that the bound is for the randomised (Gibbs) predictor.",
+        "Dropping the factor $1/2$ in the KL of two unit-variance Gaussians."
+      ],
+      "answer_length_hint": "Half a page; 5 minutes."
+    },
+    "links": [
+      {
+        "title": "McAllester, A PAC-Bayesian tutorial with a dropout bound",
+        "url": "https://arxiv.org/abs/1307.2118",
+        "note": "Clear statement of the PAC-Bayes bound with the KL term and a derivation."
+      }
+    ]
+  },
+  {
+    "id": "online-gradient-descent-regret-bound-derivation",
+    "topic": "Learning theory",
+    "subtopic": "Online learning and regret",
+    "question": "For convex losses $f_t$ with gradients satisfying $\\|g_t\\|\\le G$, online gradient descent plays $w_{t+1}=\\Pi(w_t-\\eta g_t)$, where $\\Pi$ projects onto the ball $\\{\\|w\\|\\le D\\}$. Prove that regret against any $u$ in the ball is at most $\\frac{\\|u-w_1\\|^2}{2\\eta}+\\frac{\\eta G^2T}2$. What are the best $\\eta$ and the resulting bound for $D=1$, $G=2$, $T=10000$?",
+    "level": "Advanced",
+    "length": "Long",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can derive the $O(\\sqrt T)$ regret bound for online gradient descent using convexity and a telescoping sum.",
+      "key_idea": "Convexity turns regret into a sum of linear terms $g_t^\\top(w_t-u)$. One step of projected gradient descent controls each term by the change in squared distance to $u$, and these changes telescope.",
+      "steps": [
+        "Convexity: $f_t(w_t)-f_t(u)\\le g_t^\\top(w_t-u)$. So regret $\\le\\sum_t g_t^\\top(w_t-u)$.",
+        "Projection onto a convex set does not increase the distance to any point $u$ in the set. So $\\|w_{t+1}-u\\|^2\\le\\|w_t-\\eta g_t-u\\|^2=\\|w_t-u\\|^2-2\\eta g_t^\\top(w_t-u)+\\eta^2\\|g_t\\|^2$.",
+        "Rearrange: $g_t^\\top(w_t-u)\\le\\frac{\\|w_t-u\\|^2-\\|w_{t+1}-u\\|^2}{2\\eta}+\\frac\\eta2\\|g_t\\|^2$.",
+        "Sum over $t=1,\\dots,T$. The first terms telescope to $\\frac{\\|w_1-u\\|^2-\\|w_{T+1}-u\\|^2}{2\\eta}\\le\\frac{\\|w_1-u\\|^2}{2\\eta}$. The second terms sum to at most $\\frac{\\eta G^2T}2$.",
+        "So regret $\\le\\frac{\\|w_1-u\\|^2}{2\\eta}+\\frac{\\eta G^2T}2$. Take $w_1=0$ and $\\|u\\|\\le D$, giving $\\frac{D^2}{2\\eta}+\\frac{\\eta G^2T}2$.",
+        "Minimise over $\\eta$: set the derivative to zero, $-\\frac{D^2}{2\\eta^2}+\\frac{G^2T}2=0$, so $\\eta=\\frac D{G\\sqrt T}$. The bound becomes $DG\\sqrt T$.",
+        "Numbers: $\\eta=\\frac{1}{2\\cdot100}=0.005$ and regret $\\le1\\cdot2\\cdot\\sqrt{10000}=200$. Average regret is $200/10000=0.02$, which goes to 0 like $1/\\sqrt T$, so the algorithm is no-regret."
+      ],
+      "pitfalls": [
+        "Skipping convexity. Without it $f_t(w_t)-f_t(u)$ is not bounded by the linear term.",
+        "Forgetting that projection does not increase distance to points inside the set.",
+        "Using a fixed $\\eta$ independent of $T$. Then the two terms do not balance and the regret is linear.",
+        "Mixing up the cumulative regret $O(\\sqrt T)$ with the average regret $O(1/\\sqrt T)$."
+      ],
+      "answer_length_hint": "One page; 6–8 minutes."
+    },
+    "links": [
+      {
+        "title": "Hazan, Introduction to online convex optimization",
+        "url": "https://arxiv.org/abs/1909.05207",
+        "note": "Chapter 3 on online gradient descent: the telescoping proof and the choice of step size giving a square-root-of-T bound."
+      }
+    ]
+  },
+  {
+    "id": "cover-theorem-linearly-separable-dichotomies-count",
+    "topic": "Learning theory",
+    "subtopic": "Capacity of linear classifiers",
+    "question": "Cover's counting function says that $N$ points in general position in $\\mathbb R^d$ have $C(N,d)=2\\sum_{k=0}^{d-1}\\binom{N-1}{k}$ dichotomies realisable by a hyperplane through the origin. Derive it from the recurrence $C(N+1,d)=C(N,d)+C(N,d-1)$, and compute the fraction of the $2^N$ labellings that are separable for $d=3$ and $N=4,6,8$. What does this say about capacity?",
+    "level": "Advanced",
+    "length": "Long",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can count linearly separable labellings with Cover's recurrence and see that capacity is about $2d$ points.",
+      "key_idea": "Adding a point splits the dichotomies of the old points into those that can be extended in both ways and those that can be extended in one way only. The doubled ones correspond to hyperplanes forced through the new point, which live in $d-1$ dimensions.",
+      "steps": [
+        "Let $C(N,d)$ be the number of separable labellings of $N$ points in general position. Add a point $x_{N+1}$. Each old dichotomy extends in at least one way, so $C(N+1,d)=C(N,d)+D$, where $D$ counts old dichotomies that extend both ways.",
+        "A dichotomy extends both ways exactly when a separating hyperplane can be moved to pass through $x_{N+1}$. Restrict to the $(d-1)$-dimensional subspace perpendicular to $x_{N+1}$. The $N$ points project to general position there, so $D=C(N,d-1)$.",
+        "This gives $C(N+1,d)=C(N,d)+C(N,d-1)$ with $C(1,d)=2$ and $C(N,1)=2$. By induction this is solved by $C(N,d)=2\\sum_{k=0}^{d-1}\\binom{N-1}{k}$.",
+        "For $d=3$, $N=4$: $2(1+3+3)=14$ out of $16$, a fraction of $0.875$.",
+        "For $N=6$: $2(1+5+10)=32$ out of $64$, a fraction of $0.5$.",
+        "For $N=8$: $2(1+7+21)=58$ out of $256$, a fraction of $0.227$.",
+        "Capacity: for $N\\le d$ every labelling is separable. For $N=2d$ exactly half are, since $\\sum_{k<d}\\binom{2d-1}{k}=2^{2d-2}$. Beyond $2d$ the fraction falls fast. So a linear unit has capacity about $2d$ points: twice its VC dimension $d$, because VC asks for all labellings while capacity asks when a random labelling is separable with probability one half."
+      ],
+      "pitfalls": [
+        "Forgetting the general-position assumption. Collinear or coplanar points give fewer dichotomies.",
+        "Confusing the homogeneous count (hyperplane through the origin) with the affine one. Affine has $d+1$ in place of $d$.",
+        "Mixing up the VC dimension, where all labellings are realisable, with capacity, where half of random labellings are.",
+        "Using the sum up to $d$ instead of $d-1$."
+      ],
+      "answer_length_hint": "One page; 6–8 minutes."
+    },
+    "links": [
+      {
+        "title": "MacKay, Information Theory, Inference, and Learning Algorithms (free PDF)",
+        "url": "http://www.inference.org.uk/itprnn/book.pdf",
+        "note": "Chapter 40, capacity of a single neuron: Cover counting of linearly separable labellings and the capacity of 2N."
+      }
+    ]
+  },
+  {
+    "id": "mcdiarmid-bounded-differences-uniform-deviation-concentration",
+    "topic": "Learning theory",
+    "subtopic": "Concentration inequalities",
+    "question": "State McDiarmid's bounded-differences inequality. For a loss in $[0,1]$ and a hypothesis class $\\mathcal H$, show that $\\Phi(S)=\\sup_{h}\\big(L(h)-\\hat L_S(h)\\big)$ satisfies bounded differences with constant $1/m$. Hence, how do you show that, with probability at least $1-\\delta$, $\\Phi\\le E[\\Phi]+\\sqrt{\\frac{\\ln(1/\\delta)}{2m}}$, and what is the deviation term for $m=2000$ and $\\delta=0.01$?",
+    "level": "Expert",
+    "length": "Long",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can verify the bounded-difference condition for a supremum of empirical risks and use McDiarmid to concentrate the worst-case generalisation gap.",
+      "key_idea": "If changing any one input changes $\\Phi$ by at most $c_i$, then $P(\\Phi-E\\Phi\\ge\\epsilon)\\le\\exp\\!\\big(-2\\epsilon^2/\\sum_ic_i^2\\big)$. For the generalisation gap $c_i=1/m$, so $\\sum c_i^2=1/m$.",
+      "steps": [
+        "McDiarmid: let $S=(z_1,\\dots,z_m)$ be independent and $\\Phi$ satisfy $|\\Phi(S)-\\Phi(S')|\\le c_i$ whenever $S,S'$ differ only in coordinate $i$. Then $P(\\Phi-E\\Phi\\ge\\epsilon)\\le\\exp\\!\\big(-\\frac{2\\epsilon^2}{\\sum_ic_i^2}\\big)$.",
+        "Let $S'$ replace $z_i$ by $z_i'$. For any fixed $h$, $|\\hat L_S(h)-\\hat L_{S'}(h)|=\\frac1m|\\ell(h,z_i)-\\ell(h,z_i')|\\le\\frac1m$ since the loss lies in $[0,1]$. The true risk $L(h)$ does not depend on the sample.",
+        "Supremum is 1-Lipschitz in the sup norm: $|\\sup_ha(h)-\\sup_hb(h)|\\le\\sup_h|a(h)-b(h)|$. Hence $|\\Phi(S)-\\Phi(S')|\\le\\frac1m$, so $c_i=1/m$ and $\\sum_ic_i^2=m\\cdot\\frac1{m^2}=\\frac1m$.",
+        "Apply McDiarmid: $P(\\Phi-E\\Phi\\ge\\epsilon)\\le e^{-2m\\epsilon^2}$.",
+        "Set the right side to $\\delta$: $\\epsilon=\\sqrt{\\frac{\\ln(1/\\delta)}{2m}}$. So with probability at least $1-\\delta$, $\\Phi\\le E\\Phi+\\sqrt{\\frac{\\ln(1/\\delta)}{2m}}$.",
+        "Numbers: $\\ln(100)=4.605$, so $\\epsilon=\\sqrt{4.605/4000}=0.0339$. The worst-case gap is within about 0.034 of its mean with 99% confidence.",
+        "The remaining task is to bound $E[\\Phi]$. A symmetrisation argument bounds it by twice the expected Rademacher complexity $2\\mathfrak R_m(\\ell\\circ\\mathcal H)$. This gives the standard Rademacher generalisation bound."
+      ],
+      "pitfalls": [
+        "Using the bounded-difference constant $1$ instead of $1/m$. This loses the factor $m$ in the exponent.",
+        "Claiming the bound controls $\\Phi$ itself. It only controls its deviation from the mean $E\\Phi$, which must be bounded separately.",
+        "Forgetting that the loss must be bounded. For unbounded losses the differences are not bounded.",
+        "Applying McDiarmid to dependent data. The $z_i$ must be independent."
+      ],
+      "answer_length_hint": "One page; 7–9 minutes."
+    },
+    "links": [
+      {
+        "title": "Understanding Machine Learning (Shalev-Shwartz and Ben-David, free PDF)",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
+        "note": "Chapter 26 on Rademacher complexities: McDiarmid inequality and its use to concentrate the worst-case gap."
+      }
+    ]
+  }
+]

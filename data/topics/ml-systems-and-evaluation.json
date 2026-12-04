@@ -1,0 +1,1976 @@
+[
+  {
+    "id": "precision-vs-recall-plain-meaning",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Classification metrics",
+    "question": "In plain words, what are precision and recall for a binary classifier? A spam filter flags 10 emails and 8 of them are truly spam, while the inbox holds 16 spam emails in all. What are its precision and recall?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can state the two metrics as answers to two different everyday questions before using them in F-scores or curves.",
+      "key_idea": "Precision answers: of the things I flagged, how many were really positive? It equals $\\frac{TP}{TP+FP}$, where TP (true positives) are correct flags and FP (false positives) are wrong flags. Recall answers: of all the real positives, how many did I catch? It equals $\\frac{TP}{TP+FN}$, where FN (false negatives) are missed positives.",
+      "steps": [
+        "Use a fishing net picture. Precision asks how much of what is in the net is fish. Recall asks how many of the fish in the lake ended up in the net.",
+        "Read off the counts for the spam filter: flagged 10, of which 8 are spam, so $TP=8$ and $FP=2$. Spam in the inbox is 16, so the filter missed $FN=16-8=8$.",
+        "Precision $=\\frac{TP}{TP+FP}=\\frac{8}{8+2}=\\frac{8}{10}=0.8$. Four in five flags were right.",
+        "Recall $=\\frac{TP}{TP+FN}=\\frac{8}{8+8}=\\frac{8}{16}=0.5$. Half the spam was caught.",
+        "Say why both are needed: a filter that flags almost nothing can have high precision and poor recall, while one that flags everything has perfect recall and poor precision. Raising the decision threshold usually trades recall for precision."
+      ],
+      "pitfalls": [
+        "Mixing up the denominators. Precision divides by what you flagged; recall divides by what is truly positive.",
+        "Using accuracy alone on rare events. A filter that flags nothing can still be 'accurate' when spam is rare.",
+        "Quoting one number without the other. A high precision with a low recall hides how much is being missed."
+      ],
+      "answer_length_hint": "About 2 minutes: the net picture, then 0.8 and 0.5."
+    },
+    "links": [
+      {
+        "title": "Google Machine Learning Crash Course: Accuracy, recall, precision, and related metrics",
+        "url": "https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall?hl=en",
+        "note": "The 'Recall, or true positive rate' and 'Precision' sections define each metric in words with worked examples; 'Choice of metric and tradeoffs' covers the threshold trade-off."
+      }
+    ]
+  },
+  {
+    "id": "what-is-an-ab-test-and-significance",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Online experiments",
+    "question": "What is an online A/B test, why are users split at random between the two versions, and what does 'statistically significant' roughly mean? If version A gets 50 clicks from 1000 users and B gets 60 from 1000, can you already say B is better?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand why we compare a new model with the old one live on randomly split users, and why a difference alone is not proof.",
+      "key_idea": "An A/B test shows version A (control) to one random group of users and version B (treatment) to another, at the same time, and compares a chosen metric such as click-through rate. Random assignment makes the groups alike, so a difference can be put down to the change. 'Statistically significant' roughly means: a gap this large would be unlikely if the two versions were truly the same.",
+      "steps": [
+        "State the setup: split users at random, show A to one half and B to the other, run both at once, and measure the same metric for each group.",
+        "Explain the randomisation: if the best users all saw B, B would look better for the wrong reason. Random assignment spreads such differences evenly, and running both at once avoids confusing the change with the day of the week.",
+        "Compute the observed gap: A has $50/1000=5\\%$ and B has $60/1000=6\\%$, so B is 1 percentage point higher.",
+        "Ask whether it could be luck. Click counts are noisy, and a second run of the same experiment could easily show 5.4% against 5.6%. With only 1000 users each, a 1-point gap is small compared to that noise.",
+        "Define significance: a test asks how likely a gap this big would be if A and B were truly equal. If that chance (the p-value) is below a threshold fixed in advance, commonly 0.05, we call the result significant. So we cannot yet call B better; we need a significance test or more users."
+      ],
+      "pitfalls": [
+        "Declaring a winner from a raw difference. Any gap must be compared with the noise in the metric.",
+        "Splitting by a non-random rule such as time of day or region. This brings back confounding.",
+        "Reading 'significant' as 'large' or 'important'. It speaks of evidence against pure luck, not size of the benefit."
+      ],
+      "answer_length_hint": "About 2 minutes: the setup, why random, and the 5% versus 6% example."
+    },
+    "links": [
+      {
+        "title": "Evan Miller: How Not To Run an A/B Test",
+        "url": "https://www.evanmiller.org/how-not-to-run-an-ab-test.html",
+        "note": "The 'Background' and 'Example' sections explain what a significance test says about a click-rate difference, and why peeking early misleads."
+      },
+      {
+        "title": "Wikipedia: A/B testing",
+        "url": "https://en.wikipedia.org/wiki/A/B_testing",
+        "note": "Overview of control and treatment groups, random assignment and statistical comparison."
+      }
+    ]
+  },
+  {
+    "id": "training-serving-skew",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Deployment",
+    "question": "What is training–serving skew?",
+    "level": "Beginner",
+    "length": "One-liner",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know that a model can fail in production even when the world has not changed, because its inputs are computed differently.",
+      "key_idea": "Training–serving skew is any difference between the features or preprocessing the model saw in training and what it receives at serving time. Example: a feature computed by a batch SQL job for training but re-implemented in the online service with a different default for missing values.",
+      "steps": [
+        "Define it in one sentence as a mismatch between the training pipeline and the serving pipeline.",
+        "Give one cause: duplicated feature code, different aggregation windows, or training on a value that is not yet available at prediction time.",
+        "Give the fix: one shared feature pipeline or feature store, and logging the features seen at serving time so their distributions can be compared with training."
+      ],
+      "pitfalls": [
+        "Confusing it with data drift. Skew can exist on day one with no change in the world.",
+        "Treating it as a modelling problem. It is a pipeline bug, and retraining does not fix it."
+      ],
+      "answer_length_hint": "One sentence; one more with an example if asked."
+    },
+    "links": [
+      {
+        "title": "Google, Rules of Machine Learning",
+        "url": "https://developers.google.com/machine-learning/guides/rules-of-ml#training-serving_skew",
+        "note": "Section ‘Training-Serving Skew’, Rules #29–#37: its causes (different code paths, changing joined tables, feedback loops) and fixes such as logging serving features and sharing code."
+      },
+      {
+        "title": "Chip Huyen, Data Distribution Shifts and Monitoring",
+        "url": "https://huyenchip.com/2022/02/07/data-distribution-shifts-and-monitoring.html#train-serving-skew",
+        "note": "Section ‘Production data differing from training data’: separates skew present from day one from shifts that happen over time."
+      }
+    ]
+  },
+  {
+    "id": "stratified-k-fold-purpose",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Cross-validation",
+    "question": "What is stratified $k$-fold cross-validation, and why is it preferred over ordinary $k$-fold on imbalanced classification datasets?",
+    "level": "Beginner",
+    "length": "One-liner",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know how stratified splitting preserves class ratios across folds and why that reduces validation variance.",
+      "key_idea": "Stratified $k$-fold cross-validation partitions the dataset into $k$ folds so that each fold has roughly the same class proportions as the full dataset, preventing folds with very few or zero minority-class examples.",
+      "steps": [
+        "Define stratified $k$-fold: split each class separately into $k$ roughly equal parts and combine one part from each class to form each fold.",
+        "Contrast with ordinary $k$-fold: random splitting on an imbalanced dataset (say 2% positives) can produce folds with almost no positive examples, making per-fold precision, recall or AUC undefined or noisy.",
+        "Conclude that stratification keeps class proportions nearly constant across folds, giving lower-variance metric estimates without changing the overall dataset."
+      ],
+      "pitfalls": [
+        "Using stratified $k$-fold on grouped or time-series data where observations are not independent; patient or temporal structure takes priority over class balance.",
+        "Confusing stratification (balancing fold class ratios to match the data) with oversampling (duplicating minority examples inside training)."
+      ],
+      "answer_length_hint": "1–2 sentences."
+    },
+    "links": [
+      {
+        "title": "scikit-learn user guide: cross-validation",
+        "url": "https://scikit-learn.org/stable/modules/cross_validation.html",
+        "note": "Section on cross-validation iterators with stratification: shows how StratifiedKFold keeps class proportions in every fold."
+      },
+      {
+        "title": "NPTEL: Introduction to Machine Learning (IIT Madras, Prof. Balaraman Ravindran)",
+        "url": "https://nptel.ac.in/courses/106106139",
+        "note": "Week 7, Evaluation and Evaluation Measures II - Bootstrapping and Cross Validation, which covers k-fold cross-validation and its use for estimating performance."
+      }
+    ]
+  },
+  {
+    "id": "roc-auc-vs-pr-auc",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Metrics",
+    "question": "When would you prefer PR-AUC over ROC-AUC?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand how class imbalance affects each metric, and can choose a metric for the real problem.",
+      "key_idea": "ROC-AUC is the area under the ROC curve, and PR-AUC is the area under the precision–recall curve. ROC uses the false positive rate $FP/(FP+TN)$, where $TP$, $FP$ and $TN$ count true positives, false positives and true negatives. This rate barely moves when negatives are plentiful. Precision, $TP/(TP+FP)$, reacts directly to false positives. So when positives are rare and you care about the positive class, PR-AUC is more informative.",
+      "steps": [
+        "Define TPR (true positive rate, also called recall), FPR (false positive rate) and precision.",
+        "Explain that ROC-AUC is the probability that a random positive is ranked above a random negative.",
+        "Show it with numbers: with 1% positives, an FPR of 1% can mean as many false positives as true positives, yet the ROC curve still looks excellent.",
+        "Note that the baseline PR-AUC, from random guessing, is the positive rate, not 0.5.",
+        "Conclude: use PR-AUC for rare-event detection (fraud, retrieval). Use ROC-AUC when both classes matter, or when you want a measure that ignores the class ratio."
+      ],
+      "pitfalls": [
+        "Saying ROC-AUC is “wrong” under imbalance. It is invariant to the class ratio, which is sometimes exactly what you want.",
+        "Comparing PR-AUC values across datasets with different positive rates.",
+        "Forgetting that both are threshold-free. You still have to choose an operating point (the threshold used in practice)."
+      ],
+      "answer_length_hint": "2–3 minutes, ideally with one worked number."
+    },
+    "links": [
+      {
+        "title": "Google Machine Learning Crash Course: ROC and AUC",
+        "url": "https://developers.google.com/machine-learning/crash-course/classification/roc-and-auc",
+        "note": "Short, interactive introduction."
+      },
+      {
+        "title": "Saito and Rehmsmeier, The Precision-Recall Plot Is More Informative than the ROC Plot (PLOS ONE, 2015)",
+        "url": "https://doi.org/10.1371/journal.pone.0118432",
+        "note": "Open access; the evidence for imbalanced data."
+      },
+      {
+        "title": "NPTEL: Introduction to Machine Learning (IIT Madras, Prof. Balaraman Ravindran)",
+        "url": "https://nptel.ac.in/courses/106106139",
+        "note": "Week 7, 2 Class Evaluation Measures and The ROC Curve, which cover precision, recall and how ROC curves are constructed and read."
+      }
+    ]
+  },
+  {
+    "id": "accuracy-vs-f1-vs-auc",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Classification metrics",
+    "question": "How do accuracy, F1 score and ROC-AUC compare as evaluation metrics for a binary classifier, and when is each appropriate, considering threshold dependence, class imbalance and whether each measures ranking quality or decision quality (use a small confusion-matrix example)?",
+    "level": "Intermediate",
+    "length": "Long",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can match a metric to the problem instead of reciting definitions, and back the argument with numbers.",
+      "key_idea": "Accuracy $= \\frac{TP+TN}{N}$ and F1 $= \\frac{2PR}{P+R} = \\frac{2TP}{2TP+FP+FN}$ judge decisions at one threshold; AUC $= \\Pr\\big(s(x^+) > s(x^-)\\big)$ judges the ranking over all thresholds. Accuracy is dominated by the majority class, F1 ignores true negatives and focuses on the positive class, and AUC ignores both the threshold and calibration.",
+      "steps": [
+        "Draw the confusion matrix: $TP$ (true positives), $FP$ (false positives), $FN$ (false negatives) and $TN$ (true negatives). Define precision $P = \\frac{TP}{TP+FP}$, recall $R = \\frac{TP}{TP+FN}$, and the three metrics.",
+        "Set up an example: 1000 transactions, 50 of them fraud (5%). Model A predicts \"not fraud\" for everything. Model B has $TP = 40$, $FN = 10$, $FP = 60$, $TN = 890$.",
+        "Accuracy: A gets $950/1000 = 95\\%$; B gets $(40+890)/1000 = 93\\%$. Accuracy prefers the useless model.",
+        "F1: A has $TP = 0$, so recall is 0 and F1 $= 0$. B has $P = 40/100 = 0.4$ and $R = 40/50 = 0.8$, so F1 $= \\frac{2\\times0.4\\times0.8}{0.4+0.8}\\approx0.533$. F1 exposes the difference.",
+        "AUC: if A outputs a constant score, its AUC is $0.5$. B's AUC depends on its scores, not on the threshold that produced the matrix above. AUC answers \"does the model rank positives above negatives?\", which suits comparing models before a threshold is chosen, or when the operating point will change.",
+        "Summarise: accuracy for roughly balanced classes with similar error costs; F1 when positives are rare, you care about them, and a threshold is fixed (use $F_\\beta$ if precision and recall matter unequally); ROC-AUC for threshold-free comparison of rankers, insensitive to the class ratio (prefer PR-AUC when positives are very rare).",
+        "Close by noting that none of them uses the real error costs. For deployment, choose the threshold that minimises expected cost on validation data."
+      ],
+      "pitfalls": [
+        "Describing AUC as \"accuracy averaged over thresholds\". It is a ranking probability, and a high-AUC model can still have badly calibrated scores or a badly chosen threshold.",
+        "Calling F1 \"imbalance-proof\". It ignores true negatives, and its value changes when the class ratio changes, because precision does.",
+        "Comparing accuracy or F1 of two models at arbitrary thresholds; both metrics move with the threshold.",
+        "Averaging F1 over classes without saying macro or micro."
+      ],
+      "answer_length_hint": "About a page with the worked example; 6–8 minutes in an exam."
+    },
+    "links": [
+      {
+        "title": "Google Machine Learning Crash Course: Accuracy, recall, precision and related metrics",
+        "url": "https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall",
+        "note": "Shows why accuracy misleads on imbalanced data, defines precision and recall, and the optional F1 section explains when to prefer it."
+      },
+      {
+        "title": "Google Machine Learning Crash Course: ROC and AUC",
+        "url": "https://developers.google.com/machine-learning/crash-course/classification/roc-and-auc",
+        "note": "AUC as the probability that a random positive is ranked above a random negative, and how to read the ROC curve across thresholds."
+      },
+      {
+        "title": "Saito and Rehmsmeier, The Precision-Recall Plot Is More Informative than the ROC Plot on Imbalanced Datasets (PLOS ONE, 2015)",
+        "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0118432",
+        "note": "Open access. Evidence for why ROC-AUC can look flattering when positives are rare, and why PR curves are preferred there."
+      }
+    ]
+  },
+  {
+    "id": "covariate-drift-vs-concept-drift",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Monitoring",
+    "question": "What is the difference between covariate (data) drift and concept drift, what is an example of each, and how would you detect each in production?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can say which part of $p(x,y) = p(y\\mid x)\\,p(x)$ changes in each case, and know that they need different monitoring.",
+      "key_idea": "Covariate drift: $p(x)$ changes but $p(y\\mid x)$ stays the same. Concept drift: $p(y\\mid x)$ changes, so the same input should now get a different label. The first can be detected from inputs alone; the second needs labels or a proxy for them.",
+      "steps": [
+        "Factor $p(x,y) = p(y\\mid x)\\,p(x)$ and define the two drifts. Mention label (prior) shift, where $p(y)$ changes but $p(x\\mid y)$ does not, as a third type.",
+        "Covariate example: a loan model trained on salaried applicants starts seeing many gig workers. Concept example: during a lockdown, a purchase pattern that used to signal fraud becomes normal.",
+        "Detect covariate drift by comparing live input statistics with a training reference: population stability index, KL divergence, or per-feature two-sample tests such as Kolmogorov–Smirnov.",
+        "Detect concept drift by tracking performance on labels as they arrive (often delayed), or proxies such as shifts in the prediction distribution and user feedback. Respond by retraining on recent data or weighting it more heavily."
+      ],
+      "pitfalls": [
+        "Assuming every input drift hurts accuracy. If the model is already right on the new region of $x$, covariate drift can be harmless.",
+        "Assuming no input drift means the model is fine. Concept drift can happen with $p(x)$ unchanged.",
+        "Alerting on raw p-values with huge production samples, where every tiny shift is \"significant\". Use effect sizes and agreed thresholds."
+      ],
+      "answer_length_hint": "4–6 sentences with one example each."
+    },
+    "links": [
+      {
+        "title": "Chip Huyen, Data Distribution Shifts and Monitoring",
+        "url": "https://huyenchip.com/2022/02/07/data-distribution-shifts-and-monitoring.html#data-shift-types",
+        "note": "Sections ‘Types of Data Distribution Shifts’ and ‘Detecting Data Distribution Shifts’: covariate shift, label shift and concept drift via p(x, y), with practical detection methods and time windows."
+      },
+      {
+        "title": "Rabanser, Günnemann and Lipton, Failing Loudly: An Empirical Study of Methods for Detecting Dataset Shift (NeurIPS, 2019)",
+        "url": "https://arxiv.org/abs/1810.11953",
+        "note": "Section 3: dimensionality reduction plus two-sample tests (KS, MMD) for detecting input drift, and how to judge whether a detected shift actually hurts."
+      }
+    ]
+  },
+  {
+    "id": "precision-at-k-ndcg",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Ranking metrics",
+    "question": "A search system returns four documents whose graded relevance, in rank order, is $[3, 2, 0, 1]$ (higher is more relevant; 0 is irrelevant). What are precision@3 and NDCG@4, using $\\mathrm{DCG}@k = \\sum_{i=1}^{k} \\frac{rel_i}{\\log_2(i+1)}$?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can compute position-aware ranking metrics and normalise them correctly.",
+      "key_idea": "Precision@k is the fraction of the top $k$ results that are relevant. DCG (discounted cumulative gain) adds up relevance grades, dividing each by $\\log_2(i+1)$ so that lower ranks count less. NDCG@k (normalised DCG) discounts graded gains by $\\log_2(i+1)$ and divides by the DCG of the ideal ordering, so it lies in $[0,1]$.",
+      "steps": [
+        "Precision@3: treat $rel>0$ as relevant. The top 3 are $[3,2,0]$, with 2 relevant, so $P@3 = 2/3\\approx0.667$.",
+        "DCG@4: $\\frac31 + \\frac2{\\log_2 3} + \\frac0{\\log_2 4} + \\frac1{\\log_2 5} = 3 + 1.262 + 0 + 0.431 = 4.693$.",
+        "Ideal order $[3,2,1,0]$: $\\mathrm{IDCG}@4 = 3 + 1.262 + \\frac12 + 0 = 4.762$.",
+        "$\\mathrm{NDCG}@4 = 4.693/4.762\\approx0.985$. The only mistake is swapping the relevance-1 and relevance-0 documents near the bottom, which costs little.",
+        "Contrast: precision ignores grades and order within the top $k$; NDCG rewards putting the most relevant items first. Mention MRR (the reciprocal rank of the first relevant item) and the alternative gain $2^{rel}-1$, which emphasises highly relevant documents."
+      ],
+      "pitfalls": [
+        "Computing IDCG only from the returned list when other relevant documents exist that were not returned. IDCG should use the best possible ranking of all judged documents.",
+        "Using $\\log_2 i$ instead of $\\log_2(i+1)$, which divides by zero at rank 1.",
+        "Using different gain conventions ($rel$ versus $2^{rel}-1$) for DCG and IDCG."
+      ],
+      "answer_length_hint": "Four lines of arithmetic and two sentences of interpretation; about 3 minutes."
+    },
+    "links": [
+      {
+        "title": "Stanford CS276 (Manning, Nayak and Raghavan), Lecture 8: Evaluation",
+        "url": "https://web.stanford.edu/class/cs276/handouts/lecture8-evaluation_2013_1_per_page.pdf#page=15",
+        "note": "Free PDF. Slide 15 (Precision@K) and slides 24–29 (DCG and NDCG with a worked example). These slides discount by log₂ i from rank 2 onwards, not log₂(i + 1), so their numbers differ slightly from this question’s convention."
+      },
+      {
+        "title": "scikit-learn User Guide: Normalized Discounted Cumulative Gain",
+        "url": "https://scikit-learn.org/stable/modules/model_evaluation.html#ndcg",
+        "note": "Section ‘Normalized Discounted Cumulative Gain’: DCG@K and normalisation by the ideal ranking; ndcg_score uses the 1/log₂(i + 1) discount and is handy for checking hand calculations."
+      }
+    ]
+  },
+  {
+    "id": "time-series-cross-validation",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Validation",
+    "question": "Why is ordinary shuffled k-fold cross-validation wrong for time-series data, and what should you do instead?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you recognise temporal leakage and know forward-chaining validation.",
+      "key_idea": "Shuffled k-fold trains on the future to predict the past and puts autocorrelated neighbours in both training and validation folds, so the score is optimistic. Validate the way you deploy: train on data up to time $t$, validate on data after $t$, and roll forward.",
+      "steps": [
+        "Name the two problems: look-ahead (future information in training) and dependence (neighbouring points are near-copies, so the validation data is not really unseen).",
+        "Describe forward chaining (expanding window): fold $k$ trains on periods $1,\\dots,k$ and validates on period $k+1$. Use a sliding window of fixed length instead if old data is stale.",
+        "Add a gap (embargo) between training and validation at least as long as the feature look-back or the label horizon, so overlapping windows cannot leak.",
+        "Fit all preprocessing (scalers, target encodings, lag features) on each training fold only. Keep the most recent period as a final test set."
+      ],
+      "pitfalls": [
+        "Fitting a scaler or feature selection on the whole series before splitting.",
+        "Forgetting the gap when labels look into the future, for example \"churns in the next 30 days\".",
+        "Reporting only the average over folds when performance clearly trends over time; show the per-fold scores."
+      ],
+      "answer_length_hint": "4–5 sentences, ideally with a small diagram of the folds."
+    },
+    "links": [
+      {
+        "title": "Hyndman and Athanasopoulos, Forecasting: Principles and Practice (3rd ed.), Section 5.10",
+        "url": "https://otexts.com/fpp3/tscv.html",
+        "note": "Section 5.10, Time Series Cross-validation: evaluation on a rolling forecasting origin, with diagrams for one-step and multi-step forecasts."
+      },
+      {
+        "title": "scikit-learn User Guide: Time Series Split",
+        "url": "https://scikit-learn.org/stable/modules/cross_validation.html#time-series-split",
+        "note": "Section ‘Cross validation of time series data’: why shuffled k-fold leaks, and TimeSeriesSplit with its gap and max_train_size options."
+      }
+    ]
+  },
+  {
+    "id": "calibration-ece-temperature-scaling",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Calibration",
+    "question": "What does it mean for a classifier to be calibrated? Compute the expected calibration error (ECE) for two confidence bins: 60 predictions with mean confidence 0.9 and accuracy 0.75, and 40 predictions with mean confidence 0.6 and accuracy 0.55. How does temperature scaling fix miscalibration?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know that calibration is separate from accuracy, can compute ECE, and know the standard post-hoc fix.",
+      "key_idea": "Calibrated means $\\Pr(Y = \\hat y\\mid \\hat p = p) = p$ for all $p$: among predictions made with confidence $0.8$, about $80\\%$ are correct. Expected calibration error is $\\mathrm{ECE} = \\sum_b\\frac{n_b}{N}\\big|\\mathrm{acc}(b) - \\mathrm{conf}(b)\\big|$, where $n_b$ is the count in bin $b$, $N$ is the total predictions, $\\mathrm{acc}(b)$ is bin accuracy and $\\mathrm{conf}(b)$ is bin mean confidence. Temperature scaling divides the logits $z$ (the scores before softmax) by one number $T>0$ fitted on validation data: $\\hat p = \\operatorname{softmax}(z/T)$.",
+      "steps": [
+        "Define calibration and describe the reliability diagram: plot accuracy against confidence per bin, where the diagonal represents perfect calibration and points below it indicate overconfidence.",
+        "Compute ECE: $\\frac{60}{100}|0.75 - 0.9| + \\frac{40}{100}|0.55 - 0.6| = 0.6\\times0.15 + 0.4\\times0.05 = 0.09 + 0.02 = 0.11$. The model is overconfident in both bins.",
+        "Explain temperature scaling: fit $T$ by minimising NLL (negative log-likelihood) on a held-out validation set; $T>1$ softens overconfident predictions. Dividing all logits by the same positive $T$ keeps the top-scoring class (argmax) unchanged, so accuracy does not change.",
+        "Other fixes exist, such as Platt scaling and isotonic regression, but they need more care and more validation data; they come at a later level.",
+        "State why calibration matters: cost-based decision thresholds, risk scores and model averaging all assume predicted probabilities reflect true frequencies, and modern deep networks are often overconfident."
+      ],
+      "pitfalls": [
+        "Thinking high accuracy implies good calibration, or that temperature scaling changes accuracy.",
+        "Fitting the temperature on the training set, where the model is most overconfident. Use a separate validation set.",
+        "Treating ECE as exact. It depends on the binning, and a useless model that always predicts the base rate has ECE 0."
+      ],
+      "answer_length_hint": "3–4 minutes: the definition, the ECE arithmetic, and the temperature formula."
+    },
+    "links": [
+      {
+        "title": "Guo, Pleiss, Sun and Weinberger, On Calibration of Modern Neural Networks (ICML, 2017)",
+        "url": "https://arxiv.org/abs/1706.04599",
+        "note": "Section 2 defines perfect calibration, reliability diagrams and ECE; Section 4.2 introduces temperature scaling and why it leaves accuracy unchanged."
+      },
+      {
+        "title": "scikit-learn User Guide: Probability calibration",
+        "url": "https://scikit-learn.org/stable/modules/calibration.html",
+        "note": "Calibration curves, plus Platt (sigmoid) scaling and isotonic regression, with advice on using held-out data."
+      }
+    ]
+  },
+  {
+    "id": "ab-test-sample-size",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Online experiments",
+    "question": "Your current click-through rate is 10%. How many users per arm does an A/B test need to detect an absolute increase to 11%, with a two-sided significance level of 5% and 80% power?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can turn a significance level, power and effect size into a sample size, and know what drives it.",
+      "key_idea": "For two proportions, $$n \\approx \\frac{(z_{1-\\alpha/2} + z_{1-\\beta})^2\\,\\big[p_1(1-p_1) + p_2(1-p_2)\\big]}{(p_2 - p_1)^2}$$ per arm. Here $z_q$ is the point below which a standard normal variable falls with probability $q$: $z_{0.975} = 1.96$ and $z_{0.8} \\approx 0.84$.",
+      "steps": [
+        "State the test: $H_0: p_A = p_B$ against $H_1: p_A\\ne p_B$, with $\\alpha = 0.05$ (false-positive rate) and power $1-\\beta = 0.8$ at the minimum detectable effect $\\Delta = 0.01$.",
+        "Explain the formula: the difference of the two sample proportions has standard error $\\sqrt{\\big(p_1(1-p_1) + p_2(1-p_2)\\big)/n}$, and the gap $\\Delta$ must be $z_{1-\\alpha/2} + z_{1-\\beta}$ standard errors wide.",
+        "Variance term: $0.1\\times0.9 + 0.11\\times0.89 = 0.09 + 0.0979 = 0.1879$.",
+        "$(1.96 + 0.84)^2 = 2.80^2 = 7.84$, so $n\\approx7.84\\times0.1879/0.01^2\\approx$ 14,730 users per arm, or about 29,500 in total.",
+        "Interpret: $n\\propto1/\\Delta^2$, so detecting a 0.5-point lift needs about four times as many users. Fix the sample size in advance; stopping as soon as $p<0.05$ (\"peeking\") inflates the false-positive rate."
+      ],
+      "pitfalls": [
+        "Using the relative lift (10%) instead of the absolute difference (0.01) in the denominator.",
+        "Using $z = 1.645$, which is for a one-sided test.",
+        "Randomising by page view but analysing by user (or the reverse), which breaks independence and understates the variance."
+      ],
+      "answer_length_hint": "The formula and three lines of arithmetic; about 3 minutes."
+    },
+    "links": [
+      {
+        "title": "Kohavi, Longbotham, Sommerfield and Henne, Controlled Experiments on the Web: Survey and Practical Guide (2009)",
+        "url": "https://ai.stanford.edu/~ronnyk/2009controlledExperimentsOnTheWebSurvey.pdf#page=12",
+        "note": "Free PDF. Section 3.2, Hypothesis Testing and Sample Size (PDF pp. 12–13): the n = 16σ²/Δ² rule for 5% significance and 80% power, and what drives sample size."
+      },
+      {
+        "title": "Evan Miller, How Not To Run an A/B Test",
+        "url": "https://www.evanmiller.org/how-not-to-run-an-ab-test.html",
+        "note": "Shows with simulations why peeking and stopping at the first p < 0.05 inflates false positives, and why the sample size must be fixed in advance."
+      }
+    ]
+  },
+  {
+    "id": "decision-threshold-with-costs",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Decision thresholds",
+    "question": "A calibrated fraud model outputs $p = P(\\text{fraud}\\mid x)$. Missing a fraud costs ₹10,000 and flagging a legitimate transaction costs ₹1,000 in review effort. Derive the cost-minimising threshold. What would you do if the model were not calibrated?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can turn error costs into a decision rule instead of defaulting to 0.5.",
+      "key_idea": "Flag when the expected cost of flagging is lower than the expected cost of not flagging: $(1-p)\\,C_{FP} < p\\,C_{FN}$, which gives $p > t^* = \\frac{C_{FP}}{C_{FP} + C_{FN}}$.",
+      "steps": [
+        "Write the expected cost of each action given $p$, taking correct decisions to cost 0: not flagging costs $p\\,C_{FN}$; flagging costs $(1-p)\\,C_{FP}$.",
+        "Flag if and only if $(1-p)\\,C_{FP} < p\\,C_{FN}$, that is, $p > \\frac{C_{FP}}{C_{FP}+C_{FN}}$.",
+        "Numbers: $t^* = \\frac{1000}{1000 + 10000} = \\frac1{11}\\approx0.091$. Because a miss is ten times as costly, you flag even at a 9% fraud probability.",
+        "If the model is not calibrated: either calibrate it first (Platt scaling or isotonic regression on held-out data), or sweep thresholds on a validation set and pick the one with the lowest total cost $C_{FN}\\cdot FN(t) + C_{FP}\\cdot FP(t)$.",
+        "Note a common practical limit: if the review team can only handle $k$ flags a day, the threshold is set by capacity (flag the top $k$), and precision@k becomes the metric that matters."
+      ],
+      "pitfalls": [
+        "Using 0.5 by default; it is optimal only when the two error costs are equal.",
+        "Putting the costs the wrong way round and getting $t^* = 10/11$.",
+        "Plugging uncalibrated scores (raw SVM margins, an overconfident network) into the formula.",
+        "Training on rebalanced data (oversampling fraud) and using the outputs as deployment probabilities without correcting for the changed class prior."
+      ],
+      "answer_length_hint": "Three lines of derivation, one number, and two sentences on calibration; about 3 minutes."
+    },
+    "links": [
+      {
+        "title": "Elkan, The Foundations of Cost-Sensitive Learning (IJCAI, 2001)",
+        "url": "https://cseweb.ucsd.edu/~elkan/rescale.pdf#page=2",
+        "note": "Free PDF. Section 1.3, Making Optimal Decisions (p. 2): derives the threshold p* = c₁₀/(c₁₀ + c₀₁) from expected costs, and Section 3 covers correcting for a changed base rate."
+      },
+      {
+        "title": "scikit-learn User Guide: Tuning the decision threshold",
+        "url": "https://scikit-learn.org/stable/modules/classification_threshold.html",
+        "note": "Why 0.5 is rarely right and how to pick a threshold on validation data with a cost-based score, using TunedThresholdClassifierCV."
+      }
+    ]
+  },
+  {
+    "id": "offline-vs-online-metrics",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Online experiments",
+    "question": "A new recommender model improves offline AUC on logged data, but an online A/B test shows no gain. What are the likely reasons, and how can you make offline evaluation more predictive of online results?",
+    "level": "Advanced",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand the gap between a proxy metric on biased logged data and the business outcome measured on live traffic.",
+      "key_idea": "Logged data was produced by the old policy, so it only contains feedback on items the old system chose to show, in the positions it chose (selection and position bias), and offline AUC is only a proxy for the online goal. Counterfactual estimators such as inverse propensity scoring, $\\hat V(\\pi) = \\frac1n\\sum_i r_i\\frac{\\pi(a_i\\mid x_i)}{\\mu(a_i\\mid x_i)}$, correct for this. Here $r_i$ is the logged reward, $\\mu(a_i\\mid x_i)$ is the probability that the old (logging) policy showed item $a_i$, and $\\pi(a_i\\mid x_i)$ is the probability that the new policy would show it.",
+      "steps": [
+        "Metric mismatch: AUC measures pairwise ranking of logged clicks, while the business tracks sessions, purchases or revenue. Quality at the top of the list (NDCG@k) matters more than global ranking.",
+        "Selection bias: there is no feedback on items the old model never showed, so a model that would surface new good items gets no offline credit, and the offline metric favours models that imitate the old one.",
+        "Position and presentation bias: clicks depend on rank, so a click at position 1 is weaker evidence of relevance than a click at position 10.",
+        "Other causes: training–serving skew, extra latency, feedback loops, novelty effects, and an A/B test with too little power to detect the effect.",
+        "Fixes: log propensities and use IPS or doubly robust estimators (clip the weights to control variance); send a small slice of traffic to a randomised policy to collect unbiased data; use interleaving for sensitive online comparisons; and check which offline metrics have historically agreed with A/B results."
+      ],
+      "pitfalls": [
+        "Assuming the A/B test must be wrong. If it is well designed and powered, it is the ground truth.",
+        "Using IPS without logged propensities, or with propensities near zero, which makes the variance explode.",
+        "Treating a small offline gain as real without a confidence interval over resamples or time periods."
+      ],
+      "answer_length_hint": "3–4 minutes: four or five causes, then the fixes."
+    },
+    "links": [
+      {
+        "title": "Gilotte et al., Offline A/B Testing for Recommender Systems (WSDM, 2018)",
+        "url": "https://arxiv.org/abs/1801.07030",
+        "note": "Why offline metrics on logged data disagree with A/B results, and how capped and normalised importance-sampling estimators correct for the logging policy."
+      },
+      {
+        "title": "Li, Chu, Langford and Wang, Unbiased Offline Evaluation of Contextual-Bandit-Based News Article Recommendation (WSDM, 2011)",
+        "url": "https://arxiv.org/abs/1003.5956",
+        "note": "Section 3: the replay method on randomly logged traffic, and the comparison showing offline replay matching online bucket results."
+      }
+    ]
+  },
+  {
+    "id": "demographic-parity-vs-equalised-odds",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Fairness",
+    "question": "What is the difference between demographic parity and equalised odds, and why can a perfect classifier violate demographic parity?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand the difference between equal overall approval rates across groups and equal error rates across groups, using a simple intuitive example.",
+      "key_idea": "Demographic parity requires a model to give positive predictions (such as loan approvals) at the same overall rate across groups, whereas equalised odds requires equal accuracy on qualified individuals and equal false-alarm rates on unqualified individuals across groups. Whenever groups have different true qualification rates (base rates), a 100%-accurate classifier must approve groups at different rates, so it satisfies equalised odds while breaking demographic parity.",
+      "steps": [
+        "Define demographic parity (also called statistical parity): the fraction of people receiving a positive prediction must be the same across protected groups (such as gender or region), regardless of who truly qualifies.",
+        "Define equalised odds: among people who truly belong to the positive class (for instance, would repay a loan), every group must have the same chance of being predicted positive (true positive rate), and among people who truly belong to the negative class, every group must have the same chance of being wrongly predicted positive (false positive rate).",
+        "Give the perfect-classifier example: suppose 60% of applicants in Group A would repay a loan and 30% in Group B would repay. A perfect classifier approves 100% of qualified applicants and 0% of unqualified ones in both groups (satisfying equalised odds), yet it approves 60% of Group A and only 30% of Group B, violating demographic parity."
+      ],
+      "pitfalls": [
+        "Assuming that hiding the group attribute (such as gender or region) from the inputs guarantees fairness; correlated features like postcode can still act as proxies for the group.",
+        "Confusing equal opportunity (equal true positive rates only) with equalised odds (both true positive rates and false positive rates equal)."
+      ],
+      "answer_length_hint": "3–5 sentences (under 2 minutes) with the loan-approval example."
+    },
+    "links": [
+      {
+        "title": "Fairness and machine learning, chapter 2: classification",
+        "url": "https://fairmlbook.org/classification.html",
+        "note": "Defines independence (demographic parity), separation (equalised odds) and sufficiency, with the criteria compared on one page."
+      },
+      {
+        "title": "Equality of opportunity in supervised learning (Hardt et al.)",
+        "url": "https://arxiv.org/abs/1610.02413",
+        "note": "The original paper that defines equalised odds and equal opportunity."
+      }
+    ]
+  },
+  {
+    "id": "confounding-and-randomisation",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Causal inference",
+    "question": "What is a confounding variable, and how does randomising treatment assignment in an experiment remove confounding bias?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know why correlation fails to imply causation in observational data and how randomisation fixes it.",
+      "key_idea": "A confounder $Z$ is a common cause of both the treatment $T$ and the outcome $Y$, creating a spurious correlation between $T$ and $Y$; randomisation makes $T$ independent of $Z$, leaving only the causal effect.",
+      "steps": [
+        "Define a confounder: a variable $Z$ that influences both who receives the treatment $T$ and what outcome $Y$ occurs (for example, age affecting both exercise habits and heart health).",
+        "Explain the bias: comparing treated and untreated groups in observational data mixes the true causal effect of $T$ on $Y$ with pre-existing differences in $Z$.",
+        "Explain how randomisation works: assigning $T$ randomly (such as by a coin flip) severs the link from $Z$ to $T$, so treated and control groups have the same distribution of both observed and unobserved confounders in expectation."
+      ],
+      "pitfalls": [
+        "Calling a mediator (a variable on the causal path $T \\to M \\to Y$) a confounder; controlling for a mediator blocks part of the causal effect you want to measure.",
+        "Claiming randomisation removes all differences in a small sample; it balances confounders in expectation, while finite samples can still have chance imbalances."
+      ],
+      "answer_length_hint": "3–5 sentences with one concrete example."
+    },
+    "links": [
+      {
+        "title": "Causal inference: what if (Hernán and Robins)",
+        "url": "https://miguelhernan.org/whatifbook",
+        "note": "Part I, chapters 1–2: causal effects, confounding and why randomisation gives exchangeability; free book PDF."
+      }
+    ]
+  },
+  {
+    "id": "shadow-vs-canary-deployment",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Deployment",
+    "question": "What is the difference between a shadow deployment and a canary rollout when releasing a new ML model?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know how staged deployment patterns reduce production risk before full traffic cutover.",
+      "key_idea": "In a shadow deployment, the new model scores live requests in the background without users seeing its outputs; in a canary rollout, a small percentage of live users actually receive the new model’s predictions.",
+      "steps": [
+        "Define shadow deployment: live traffic is mirrored to the candidate model asynchronously, and its predictions and latencies are logged for comparison against the production model while users still see only the old model.",
+        "Define canary rollout: a small slice of real traffic (such as 1–5%) is routed to the new model, monitoring error rates, latency and business guardrails before ramping up.",
+        "Contrast what each catches: shadow deployment safely detects crashes, latency spikes and training–serving skew with zero user impact, whereas a canary rollout tests true user behaviour and downstream feedback."
+      ],
+      "pitfalls": [
+        "Thinking shadow deployment can measure online business lift; because users never see the shadow predictions, you cannot measure changes in clicks or conversions.",
+        "Treating a small canary rollout as a statistically powered A/B test; canaries are primarily for safety checks, not subtle effect-size estimation."
+      ],
+      "answer_length_hint": "3–4 sentences."
+    },
+    "links": [
+      {
+        "title": "Chip Huyen: real-time machine learning, challenges and solutions",
+        "url": "https://huyenchip.com/2022/01/02/real-time-machine-learning-challenges-and-solutions.html",
+        "note": "Discusses testing in production, including shadow deployment and canary release, with trade-offs."
+      },
+      {
+        "title": "Martin Fowler: canary release",
+        "url": "https://martinfowler.com/bliki/CanaryRelease.html",
+        "note": "Short explanation of routing a small share of live traffic to a new version."
+      }
+    ]
+  },
+  {
+    "id": "roc-auc-ranked-scores-numeric",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Classification metrics",
+    "question": "A binary classifier outputs predicted probabilities $[0.90, 0.80, 0.70, 0.60, 0.40, 0.20]$ for six test examples with true labels $[1, 0, 1, 1, 0, 0]$. What are the $(\\mathrm{FPR}, \\mathrm{TPR})$ points on the ROC curve, and what is the exact ROC-AUC?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can sweep a decision threshold to trace an ROC curve and compute ROC-AUC both geometrically and via concordant pairs.",
+      "key_idea": "Lowering the threshold from $1$ to $0$ moves through the sorted scores, stepping up in true positive rate $\\mathrm{TPR} = TP/P$ when a positive is included and right in false positive rate $\\mathrm{FPR} = FP/N$ when a negative is included (where $TP$ and $FP$ count true and false positives, and $P$ and $N$ are total positives and negatives); the area under this staircase equals the fraction of positive–negative pairs ranked in the right order.",
+      "steps": [
+        "Count positives $P = 3$ and negatives $N = 3$. Start at threshold $> 0.90$ with $(\\mathrm{FPR}, \\mathrm{TPR}) = (0, 0)$.",
+        "Sweep the threshold $\\tau$ down across each score (predicting positive when score $\\ge \\tau$): at $\\tau = 0.90$, $(0, 1/3)$; at $\\tau = 0.80$, $(1/3, 1/3)$; at $\\tau = 0.70$, $(1/3, 2/3)$; at $\\tau = 0.60$, $(1/3, 1)$; at $\\tau = 0.40$, $(2/3, 1)$; at $\\tau = 0.20$, $(1, 1)$.",
+        "Compute the area under the step curve: from $\\mathrm{FPR}=0$ to $1/3$, height is $1/3$, giving $\\frac13 \\times \\frac13 = \\frac19$; from $\\mathrm{FPR}=1/3$ to $1$, height is $1$, giving $\\frac23 \\times 1 = \\frac69$.",
+        "Sum the regions: $\\mathrm{ROC\\text{-}AUC} = \\frac19 + \\frac69 = \\frac79 \\approx 0.778$.",
+        "Verify with pairwise concordance over the $3 \\times 3 = 9$ positive–negative pairs: the $0.90$ positive beats all $3$ negatives, while the $0.70$ and $0.60$ positives each beat $2$ negatives ($0.40$ and $0.20$), giving $(3+2+2)/9 = 7/9$."
+      ],
+      "pitfalls": [
+        "Dividing by the total sample size $6$ instead of $P$ and $N$ separately when computing $\\mathrm{TPR}$ and $\\mathrm{FPR}$.",
+        "Forgetting to count tied scores as $0.5$ in the pairwise formula (or connecting tied points diagonally in the trapezoidal rule) when ties occur."
+      ],
+      "answer_length_hint": "List of 7 ROC points and four lines of arithmetic; 3–4 minutes."
+    },
+    "links": [
+      {
+        "title": "scikit-learn user guide: model evaluation (ROC)",
+        "url": "https://scikit-learn.org/stable/modules/model_evaluation.html",
+        "note": "Section on receiver operating characteristic (ROC) and roc_auc_score: how thresholds trace the curve and AUC is computed."
+      },
+      {
+        "title": "NPTEL: Introduction to Machine Learning (IIT Madras, Prof. Balaraman Ravindran)",
+        "url": "https://nptel.ac.in/courses/106106139",
+        "note": "Week 7, The ROC Curve, which shows how to build the curve from ranked scores and read off the area."
+      }
+    ]
+  },
+  {
+    "id": "f-beta-score-confusion-matrix",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Classification metrics",
+    "question": "A disease screening model tested on 200 patients produces $TP = 36$, $FN = 4$, $FP = 24$ and $TN = 136$. What are precision, recall, $F_1$ and $F_2$, and why does a screening task favour $\\beta > 1$?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can compute $F_\\beta$ from a confusion matrix and interpret the trade-off parameter $\\beta$.",
+      "key_idea": "The general $F_\\beta$ score is the weighted harmonic mean $F_\\beta = \\frac{(1+\\beta^2)PR}{\\beta^2 P + R}$, which weights recall $R$ as $\\beta$ times as important as precision $P$ (so $\\beta^2$ appears in the formula).",
+      "steps": [
+        "Compute precision: $P = \\frac{TP}{TP+FP} = \\frac{36}{36+24} = \\frac{36}{60} = 0.60$.",
+        "Compute recall: $R = \\frac{TP}{TP+FN} = \\frac{36}{36+4} = \\frac{36}{40} = 0.90$.",
+        "Compute $F_1$ ($\\beta = 1$): $F_1 = \\frac{2PR}{P+R} = \\frac{2 \\times 0.60 \\times 0.90}{0.60 + 0.90} = \\frac{1.08}{1.50} = 0.72$.",
+        "Compute $F_2$ ($\\beta = 2$): $F_2 = \\frac{(1+2^2)PR}{2^2 P + R} = \\frac{5 \\times 0.60 \\times 0.90}{4(0.60) + 0.90} = \\frac{2.70}{3.30} = \\frac{9}{11} \\approx 0.818$.",
+        "Interpret: missing a sick patient ($FN$) is much worse than a follow-up test on a false alarm ($FP$), so medical screening favours $\\beta > 1$ (like $F_2$), which pulls the score closer to recall ($0.90$) than $F_1$ does."
+      ],
+      "pitfalls": [
+        "Swapping $P$ and $R$ in the denominator ($P + \\beta^2 R$ instead of $\\beta^2 P + R$); remember that as $\\beta \\to \\infty$, $F_\\beta$ must approach recall $R$.",
+        "Using the arithmetic mean instead of the harmonic mean; the harmonic mean penalises models that score well on one metric by sacrificing the other."
+      ],
+      "answer_length_hint": "Four formulas with numbers and two sentences of interpretation; 3 minutes."
+    },
+    "links": [
+      {
+        "title": "scikit-learn user guide: model evaluation (precision, recall and F-measures)",
+        "url": "https://scikit-learn.org/stable/modules/model_evaluation.html",
+        "note": "Section on precision, recall and F-measures: the F-beta formula and what beta does."
+      },
+      {
+        "title": "NPTEL: Introduction to Machine Learning (IIT Madras, Prof. Balaraman Ravindran)",
+        "url": "https://nptel.ac.in/courses/106106139",
+        "note": "Week 7, 2 Class Evaluation Measures, which covers precision, recall and F-measures from the confusion matrix."
+      }
+    ]
+  },
+  {
+    "id": "binary-log-loss-confidence-numeric",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Classification metrics",
+    "question": "On four test examples with true labels $y = [1, 1, 0, 0]$, Model A predicts probabilities $[0.90, 0.90, 0.10, 0.99]$ and Model B predicts $[0.70, 0.70, 0.30, 0.55]$. Both achieve 75% accuracy at threshold 0.5; what is the binary log loss of each model, and why do they differ so sharply?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can compute binary cross-entropy (log loss) and understand why it penalises overconfident errors.",
+      "key_idea": "Binary log loss is $L = -\\frac{1}{N}\\sum_{i=1}^N \\big[y_i\\ln \\hat p_i + (1-y_i)\\ln(1-\\hat p_i)\\big]$, where $N$ is the number of examples and $\\hat p_i$ is the predicted probability of class 1; as the probability assigned to the true class approaches 0, $-\\ln(\\cdot)$ grows toward $\\infty$.",
+      "steps": [
+        "For Model A on $y = [1,1,0,0]$, the probabilities assigned to the true classes are $[0.90, 0.90, 0.90, 0.01]$.",
+        "Compute Model A’s log loss (in nats): $L_A = -\\frac14\\big(3\\ln 0.90 + \\ln 0.01\\big) \\approx -\\frac14\\big(3(-0.10536) - 4.60517\\big) = \\frac{4.92125}{4} \\approx 1.230$.",
+        "For Model B, the true-class probabilities are $[0.70, 0.70, 0.70, 0.45]$, giving $L_B = -\\frac14\\big(3\\ln 0.70 + \\ln 0.45\\big) \\approx -\\frac14\\big(3(-0.35667) - 0.79851\\big) = \\frac{1.86852}{4} \\approx 0.467$.",
+        "Explain the gap: accuracy treats both 0.99 and 0.55 on the fourth point as identical mistakes, whereas log loss heavily penalises Model A’s 99% confidence on a false positive ($-\\ln 0.01 \\approx 4.61$ vs $-\\ln 0.45 \\approx 0.80$)."
+      ],
+      "pitfalls": [
+        "Forgetting to take $1 - \\hat p_i$ when the true label is $y_i = 0$, especially on the fourth example ($1 - 0.99 = 0.01$).",
+        "Mixing natural logarithms (nats) and base-2 logarithms (bits) when comparing log-loss values across models."
+      ],
+      "answer_length_hint": "Four lines of arithmetic and two sentences of interpretation; 3 minutes."
+    },
+    "links": [
+      {
+        "title": "scikit-learn user guide: model evaluation (log loss)",
+        "url": "https://scikit-learn.org/stable/modules/model_evaluation.html",
+        "note": "Section on log loss (cross-entropy) for binary and multiclass classification, with the formula."
+      }
+    ]
+  },
+  {
+    "id": "mae-vs-rmse-outliers",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Regression metrics",
+    "question": "A regression model predicts $\\hat y = [2, 4, 6, 8]$ for true targets $y = [2, 4, 6, 12]$. What are the MAE and RMSE, why is RMSE strictly larger here, and when is each metric preferred?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can compute MAE and RMSE, explain why squaring amplifies outliers, and link each metric to its Bayes-optimal predictor.",
+      "key_idea": "$\\mathrm{MAE} = \\frac{1}{n}\\sum_i |y_i - \\hat y_i|$ weights all errors linearly across the $n$ examples, whereas $\\mathrm{RMSE} = \\sqrt{\\frac{1}{n}\\sum_i (y_i - \\hat y_i)^2}$ squares errors first, giving disproportionate weight to large residuals.",
+      "steps": [
+        "Compute the residuals $e_i = y_i - \\hat y_i$: $[0, 0, 0, 4]$.",
+        "Compute $\\mathrm{MAE} = \\frac{0+0+0+4}{4} = 1$, and $\\mathrm{RMSE} = \\sqrt{\\frac{0^2+0^2+0^2+4^2}{4}} = \\sqrt{4} = 2$.",
+        "Explain the gap: Jensen’s inequality (or Cauchy–Schwarz) gives $\\mathrm{MAE} \\le \\mathrm{RMSE}$, while $\\|e\\|_2 \\le \\|e\\|_1$ gives $\\mathrm{RMSE} \\le \\sqrt{n}\\,\\mathrm{MAE}$; equality with the upper bound $\\sqrt{4}\\times 1 = 2$ occurs because all error sits on a single outlier.",
+        "Choose by goal: use MAE when targets have heavy outliers or you want to estimate the conditional median; use RMSE when large errors are genuinely much worse than small ones or you want to estimate the conditional mean."
+      ],
+      "pitfalls": [
+        "Saying RMSE is always bigger than MAE; when all residuals have the exact same magnitude, $\\mathrm{RMSE} = \\mathrm{MAE}$.",
+        "Comparing RMSE against MSE directly; MSE is in squared units while RMSE and MAE share the target’s units."
+      ],
+      "answer_length_hint": "Two lines of arithmetic and 3–4 sentences."
+    },
+    "links": [
+      {
+        "title": "Chai and Draxler (2014): root mean square error or mean absolute error?",
+        "url": "https://gmd.copernicus.org/articles/7/1247/2014/",
+        "note": "Open-access paper comparing RMSE and MAE, including outlier sensitivity and the bound between them."
+      }
+    ]
+  },
+  {
+    "id": "mrr-and-map-ranking-numeric",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Ranking metrics",
+    "question": "A search engine returns 4 results for three queries with binary relevance $[0, 1, 0, 1]$, $[1, 0, 1, 0]$ and $[0, 0, 1, 0]$, where 1 means relevant and each query has exactly 2 relevant documents in the corpus. What are MRR and MAP, and when would you prefer each?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can compute reciprocal rank and average precision accurately—including handling unretrieved relevant documents—and pick the right ranking metric.",
+      "key_idea": "MRR averages $1/\\mathrm{rank}_1$ across queries (where $\\mathrm{rank}_1$ is the position of the first relevant hit), whereas MAP averages $\\mathrm{AP} = \\frac{1}{R}\\sum_{k} P@k \\cdot \\mathrm{rel}_k$ across queries, where $P@k$ is precision at rank $k$, $\\mathrm{rel}_k \\in \\{0,1\\}$ indicates relevance at rank $k$, and $R$ is the total number of relevant documents in the corpus.",
+      "steps": [
+        "Compute reciprocal rank (RR) for each query from the first relevant rank: $\\mathrm{RR}_1 = 1/2 = 0.500$, $\\mathrm{RR}_2 = 1/1 = 1.000$, $\\mathrm{RR}_3 = 1/3 \\approx 0.333$.",
+        "Average to get $\\mathrm{MRR} = \\frac13(0.5 + 1 + 1/3) = \\frac{11}{18} \\approx 0.611$.",
+        "Compute average precision (AP) with $R = 2$ total relevant items per query: for query 1, hits at ranks 2 and 4 give $P@2 = 1/2$ and $P@4 = 2/4$, so $\\mathrm{AP}_1 = \\frac12(1/2 + 1/2) = 0.500$.",
+        "For query 2, hits at ranks 1 and 3 give $\\mathrm{AP}_2 = \\frac12(1/1 + 2/3) = 5/6 \\approx 0.833$; for query 3, one hit at rank 3 (and the second relevant item missed) gives $\\mathrm{AP}_3 = \\frac12(1/3 + 0) = 1/6 \\approx 0.167$.",
+        "Average to get $\\mathrm{MAP} = \\frac13(1/2 + 5/6 + 1/6) = 0.500$. Use MRR for navigational or question-answering tasks where one good answer suffices, and MAP when the user needs all relevant items retrieved high up."
+      ],
+      "pitfalls": [
+        "Dividing $\\mathrm{AP}_3$ by 1 (the number of retrieved relevant items) instead of $R = 2$ (the total relevant items in the corpus), which hides missing relevant items.",
+        "Using MRR or MAP when relevance has graded levels (0 to 3); use NDCG for graded relevance."
+      ],
+      "answer_length_hint": "Five lines of arithmetic and two sentences comparing MRR and MAP; 3–4 minutes."
+    },
+    "links": [
+      {
+        "title": "scikit-learn user guide: model evaluation (ranking metrics)",
+        "url": "https://scikit-learn.org/stable/modules/model_evaluation.html",
+        "note": "Sections on average precision and label ranking average precision, the building blocks of MAP."
+      }
+    ]
+  },
+  {
+    "id": "group-k-fold-patient-leakage",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Cross-validation",
+    "question": "You are training a pneumonia detector on 5,000 chest X-rays collected from 500 patients (10 scans per patient). Why does standard or stratified $k$-fold cross-validation overestimate test accuracy, and how does group $k$-fold fix it?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you recognise group-level dependence across samples and match the validation split to deployment.",
+      "key_idea": "If scans from the same patient appear in both training and validation folds, the model can memorise patient-specific anatomy, scanner marks or baseline traits rather than disease features; group $k$-fold keeps every group (all scans of a patient) strictly in one fold.",
+      "steps": [
+        "Identify the leak: multiple scans from the same patient are strongly correlated, sharing body shape, implants, hospital background and patient history.",
+        "Explain the failure of ordinary or stratified $k$-fold: splitting at the scan level lets the model recognise a patient from training folds and predict their diagnosis in the validation fold, inflating accuracy.",
+        "Describe group $k$-fold: assign each patient ID to exactly one fold so training and validation patients are disjoint, matching deployment on unseen patients (use stratified group $k$-fold if classes are also imbalanced)."
+      ],
+      "pitfalls": [
+        "Splitting randomly by image or recording when groups exist in medical data, user click logs, or video frames from the same clip.",
+        "Using group $k$-fold without checking group sizes; if one hospital or patient has half the data, folds become unbalanced unless you use stratified group $k$-fold."
+      ],
+      "answer_length_hint": "3–5 sentences."
+    },
+    "links": [
+      {
+        "title": "scikit-learn user guide: cross-validation",
+        "url": "https://scikit-learn.org/stable/modules/cross_validation.html",
+        "note": "Section on cross-validation iterators for grouped data (GroupKFold, StratifiedGroupKFold) and why groups must not be split."
+      }
+    ]
+  },
+  {
+    "id": "ab-test-sample-ratio-mismatch",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Online experiments",
+    "question": "An online A/B test configured for a 50/50 split logs 50,800 users in control and 49,200 in treatment out of 100,000 total. What does a $\\chi^2$ goodness-of-fit test at $\\alpha = 0.01$ (critical value $\\chi^2_{1, 0.99} = 6.635$) show about sample ratio mismatch (SRM), and why must metric analysis stop if SRM fails?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can run the standard SRM diagnostic test and understand why an unbalanced split invalidates causal inference.",
+      "key_idea": "Under a valid 50/50 split of $N$ users, expected counts are $E_C = E_T = N/2$, and $\\chi^2 = \\sum \\frac{(O_i - E_i)^2}{E_i}$ tests whether observed counts $O_i$ deviate beyond random chance; a failed SRM test signals selection or logging bias that ruins treatment comparability.",
+      "steps": [
+        "State the null hypothesis $H_0: p_C = p_T = 0.5$ (where $p_C$ and $p_T$ are the control and treatment assignment probabilities) on $N = 100{,}000$ users, giving expected counts $E_C = E_T = 50{,}000$.",
+        "Compute the test statistic: $\\chi^2 = \\frac{(50{,}800 - 50{,}000)^2}{50{,}000} + \\frac{(49{,}200 - 50{,}000)^2}{50{,}000} = \\frac{800^2 + (-800)^2}{50{,}000} = \\frac{1{,}280{,}000}{50{,}000} = 25.6$.",
+        "Compare with the critical value: $25.6 > 6.635$ (in fact $p < 10^{-6}$), so reject $H_0$ and declare a sample ratio mismatch.",
+        "Explain why to halt analysis: an 800-user deficit in treatment is rarely benign—it often happens when treatment crashes or adds latency so users drop off before logging, leaving a biased subset of survivors whose metrics cannot be trusted."
+      ],
+      "pitfalls": [
+        "Thinking a 50.8% vs 49.2% split is \"close enough to 50/50\" without running the test; with 100,000 users, standard deviation is only $\\sqrt{100{,}000 \\times 0.25} \\approx 158$ users, so an 800-user gap is over 5 standard errors.",
+        "Trying to fix SRM by subsampling control down to 49,200 users; if missing treatment users dropped out non-randomly, subsampling does not remove the bias."
+      ],
+      "answer_length_hint": "Three lines of arithmetic and two sentences on why SRM invalidates the test; 3 minutes."
+    },
+    "links": [
+      {
+        "title": "Diagnosing sample ratio mismatch in online controlled experiments (Fabijan et al., KDD 2019)",
+        "url": "https://www.exp-platform.com/Documents/2019_KDDFabijanGupchupFuptaOmhoverVermeerDmitriev.pdf",
+        "note": "Explains the chi-squared SRM check and the common causes of mismatch, with case studies."
+      },
+      {
+        "title": "MIT OCW: 18.650 Statistics for Applications",
+        "url": "https://ocw.mit.edu/courses/18-650-statistics-for-applications-fall-2016/resources/lecture-6-testing-goodness-of-fit/",
+        "note": "Testing goodness of fit, which covers the chi-squared goodness-of-fit test used to check an observed split against an expected one."
+      }
+    ]
+  },
+  {
+    "id": "unstructured-vs-structured-pruning",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Model compression",
+    "question": "What is the difference between unstructured magnitude pruning and structured pruning, and why does 80% unstructured sparsity often give little wall-clock speedup on standard GPUs?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you distinguish reducing the count of non-zero weights from actually shrinking the dense matrix dimensions that standard hardware executes.",
+      "key_idea": "Unstructured pruning sets individual small weights anywhere in a matrix to zero without changing its shape, whereas structured pruning removes whole neurons, channels or attention heads so the remaining matrices are physically smaller. Standard GPUs (graphics processing units) are built to multiply regular dense blocks of numbers, so irregular zero entries still get processed or add lookup overhead unless specialised hardware support is used.",
+      "steps": [
+        "Define unstructured magnitude pruning: set individual weights $w_{ij}$ whose magnitude $|w_{ij}| < \\tau$ (for a chosen threshold $\\tau$) to zero; the count of non-zero parameters drops, while the matrix shape stays unchanged.",
+        "Define structured pruning: remove entire units such as neurons, convolutional filters or attention heads (for example, by total weight magnitude), shrinking a $d \\times d$ matrix into a genuinely smaller dense $d \\times k$ matrix ($k < d$).",
+        "Explain the GPU speedup gap: standard GPUs run fastest on regular, contiguous blocks of weights, so scattered zeros either stay in dense arrays and still get multiplied, or need extra position lists whose irregular memory lookups slow computation unless sparsity is extreme or follows a regular hardware-supported pattern (such as keeping 2 non-zeros in every 4 weights)."
+      ],
+      "pitfalls": [
+        "Assuming that zeroing out 80% of weights automatically translates into a $5\\times$ speedup on a standard GPU.",
+        "Assuming 80% unstructured sparsity always saves 80% of memory; sparse storage must also record the positions of the non-zero weights, which reduces the memory saving."
+      ],
+      "answer_length_hint": "4–5 sentences (under 2 minutes)."
+    },
+    "links": [
+      {
+        "title": "Learning both weights and connections for efficient neural networks (Han et al.)",
+        "url": "https://arxiv.org/abs/1506.02626",
+        "note": "Classic magnitude-pruning paper: prune small weights, retrain, and the resulting sparsity."
+      },
+      {
+        "title": "Accelerating sparse deep neural networks (Mishra et al.)",
+        "url": "https://arxiv.org/abs/2104.08378",
+        "note": "Explains why hardware needs structured patterns such as 2:4 sparsity to give real speedups."
+      }
+    ]
+  },
+  {
+    "id": "macro-vs-micro-f1-multiclass",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Classification metrics",
+    "question": "A three-class classifier produces confusion matrix rows (true classes A, B, C; predicted columns A, B, C) of $[45, 5, 0]$, $[6, 21, 3]$ and $[4, 4, 12]$. What are macro-F1 and micro-F1, why does micro-F1 equal overall accuracy here, and when is macro-F1 preferred?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can compute multi-class F1 averages and understand how class imbalance separates micro- and macro-averaging.",
+      "key_idea": "Macro-F1 averages $F_1$ equally across all classes regardless of support, whereas micro-F1 pools all true positives ($TP$), false positives ($FP$) and false negatives ($FN$) globally; in single-label multi-class classification, every error is simultaneously one $FP$ and one $FN$, forcing micro-averaged precision $\\text{micro-}P$, micro-averaged recall $\\text{micro-}R$, $\\text{micro-}F_1$ and accuracy to be equal.",
+      "steps": [
+        "Extract per-class counts from the matrix (total $N = 100$): Class A has $TP_A=45, FN_A=5, FP_A=10$; Class B has $TP_B=21, FN_B=9, FP_B=9$; Class C has $TP_C=12, FN_C=8, FP_C=3$.",
+        "Compute per-class $F_1$ (a single score that combines precision and recall) $= \\frac{2TP}{2TP+FP+FN}$: $F_{1,A} = \\frac{90}{105} = \\frac67 \\approx 0.857$; $F_{1,B} = \\frac{42}{60} = 0.700$; $F_{1,C} = \\frac{24}{35} \\approx 0.686$.",
+        "Compute macro-F1: $\\frac13\\left(\\frac67 + \\frac{7}{10} + \\frac{24}{35}\\right) = \\frac{157}{210} \\approx 0.748$.",
+        "Compute micro-F1: total $TP = 45+21+12 = 78$, total $FP = 10+9+3 = 22$, total $FN = 5+9+8 = 22$. Thus $\\text{micro-}F_1 = \\frac{2(78)}{2(78)+22+22} = \\frac{78}{100} = 0.780$, which equals overall accuracy ($78/100$).",
+        "Explain why micro-F1 equals accuracy: each misclassified example creates one false negative for its true class and one false positive for its predicted class, so $\\sum FP_c = \\sum FN_c = N - \\sum TP_c$. Prefer macro-F1 when minority classes (like C) matter as much as the majority class."
+      ],
+      "pitfalls": [
+        "Averaging per-class precision and recall first and then taking their harmonic mean; macro-F1 averages the per-class $F_1$ scores directly.",
+        "Claiming micro-F1 equals accuracy in multi-label classification; that identity only holds when each item has exactly one true label and one predicted label."
+      ],
+      "answer_length_hint": "Five lines of arithmetic plus two sentences explaining the identity and choice; 4 minutes."
+    },
+    "links": [
+      {
+        "title": "scikit-learn user guide: model evaluation (multiclass and multilabel averaging)",
+        "url": "https://scikit-learn.org/stable/modules/model_evaluation.html",
+        "note": "Section on multiclass and multilabel classification: the micro, macro and weighted averaging definitions."
+      }
+    ]
+  },
+  {
+    "id": "r-squared-and-adjusted-r-squared",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Regression metrics",
+    "question": "For true values $y = [2, 4, 6, 8]$ and linear-regression predictions $\\hat y = [3, 3, 7, 7]$ (fitted with $p=1$ feature), what are $R^2$ and adjusted $R^2$, how can test-set $R^2$ become negative, and why does adding a pure-noise feature never reduce training $R^2$ whereas adjusted $R^2$ penalises it?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand the variance-explained formula for $R^2$, its out-of-sample behaviour, and the degrees-of-freedom penalty in adjusted $R^2$.",
+      "key_idea": "$R^2 = 1 - \\frac{SS_{\\text{res}}}{SS_{\\text{tot}}}$ compares a model’s squared error against predicting the sample mean $\\bar y$; adding a feature never increases training $SS_{\\text{res}}$, while $R^2_{\\text{adj}} = 1 - \\frac{(1-R^2)(n-1)}{n-p-1}$ (for $n$ examples and $p$ features excluding the intercept) divides by residual degrees of freedom $n-p-1$ so a new feature improves $R^2_{\\text{adj}}$ only if its error drop outweighs losing a degree of freedom.",
+      "steps": [
+        "Compute $\\bar y = 5$, total sum of squares $SS_{\\text{tot}} = (2-5)^2 + (4-5)^2 + (6-5)^2 + (8-5)^2 = 20$, and residual sum of squares $SS_{\\text{res}} = (2-3)^2 + (4-3)^2 + (6-7)^2 + (8-7)^2 = 4$.",
+        "Compute $R^2 = 1 - \\frac{4}{20} = 0.80$, and adjusted $R^2$ for $n=4, p=1$: $R^2_{\\text{adj}} = 1 - \\frac{(1-0.80)(4-1)}{4-1-1} = 1 - \\frac{0.60}{2} = 0.70$.",
+        "Explain negative $R^2$: on a test set (or for a model without an intercept, or a poor non-linear model), predictions can be worse than simply predicting $\\bar y_{\\text{test}}$, making $SS_{\\text{res}} > SS_{\\text{tot}}$ and $R^2 < 0$.",
+        "Explain adding noise features: OLS can always set the new weight to $0$, so training $SS_{\\text{res}}$ can only stay flat or drop (meaning training $R^2$ is monotonically non-decreasing in $p$), whereas $R^2_{\\text{adj}}$ increases only if the drop in $SS_{\\text{res}}$ outweighs the loss of one degree of freedom in $n-p-1$."
+      ],
+      "pitfalls": [
+        "Saying $R^2$ must always lie in $[0, 1]$; that only holds on training data for OLS regression with an intercept.",
+        "Equating $R^2$ with the square of Pearson correlation $r^2$ between $y$ and $\\hat y$ in general; $R^2 = r^2$ holds for training OLS with an intercept, not on test sets or regularised models."
+      ],
+      "answer_length_hint": "Three lines of arithmetic and 4–5 sentences; 4 minutes."
+    },
+    "links": [
+      {
+        "title": "An introduction to statistical learning (ISLR, first edition PDF)",
+        "url": "https://www.statlearning.com/s/ISLR-Seventh-Printing.pdf",
+        "note": "Section 3.1.3 for $R^2$ and section 6.1.3 for adjusted $R^2$, with the formulas."
+      }
+    ]
+  },
+  {
+    "id": "preprocessing-leakage-in-pipeline",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Data leakage",
+    "question": "A student standardises features and applies PCA on the full dataset before running 5-fold cross-validation, obtaining 92% accuracy, whereas fitting both inside each fold yields 81%. Why does the first setup leak information, how does a pipeline fix it, and why is supervised feature selection before CV even more damaging?",
+    "level": "Intermediate",
+    "length": "Short",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand how out-of-fold statistics leak into validation splits and how supervised selection magnifies the bias.",
+      "key_idea": "Any preprocessing step whose parameters depend on the data—means, variances, PCA components or feature scores—is part of the fitted model; estimating it on the full dataset lets validation points influence the representation before evaluation.",
+      "steps": [
+        "Explain unsupervised leakage: computing global mean, standard deviation or PCA directions across all rows allows the validation fold’s distribution (its outliers and covariance structure) to shape the training features.",
+        "Explain the pipeline fix: wrap standardiser, PCA and classifier in a pipeline so `.fit()` estimates preprocessing parameters strictly on the 4 training folds and `.transform()` applies those fixed parameters to the held-out validation fold.",
+        "Contrast with supervised feature selection: selecting the top-$k$ features correlated with target labels $y$ across all $n$ samples uses the validation labels directly, so even pure random noise features when $p \\gg n$ (far more features $p$ than samples $n$) can look highly predictive in CV."
+      ],
+      "pitfalls": [
+        "Thinking unsupervised steps like scaling or imputation cannot cause leakage because they do not touch $y$; they still leak feature distribution and outlier bounds (such as min-max scaling).",
+        "Fitting SMOTE or class oversampling before cross-validation, which puts synthetic duplicates of validation points into the training folds."
+      ],
+      "answer_length_hint": "4–5 sentences."
+    },
+    "links": [
+      {
+        "title": "scikit-learn: common pitfalls and recommended practices",
+        "url": "https://scikit-learn.org/stable/common_pitfalls.html",
+        "note": "Section on data leakage: why scaling and feature selection must be fitted inside a Pipeline."
+      }
+    ]
+  },
+  {
+    "id": "nested-cross-validation-design",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Cross-validation",
+    "question": "Why does reporting the best validation score from $k$-fold hyperparameter tuning give an optimistically biased error estimate, how does nested cross-validation fix this, and how many total model fits are required for 5 outer folds, 4 inner folds and 6 hyperparameter candidates?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand model-selection optimism (\"winner’s curse\") and can trace and cost a nested CV loop.",
+      "key_idea": "Selecting the best hyperparameter setting by its $k$-fold score picks whichever candidate got luckiest on those folds; nested CV isolates an untouched outer test fold to evaluate the entire tuning procedure, requiring $K_{\\text{out}}(K_{\\text{in}} \\cdot G + 1)$ model fits for $K_{\\text{out}}$ outer folds, $K_{\\text{in}}$ inner folds and $G$ hyperparameter candidates.",
+      "steps": [
+        "Explain selection bias: evaluating $G$ candidates on the same $k$ folds and reporting $\\max_g \\text{score}(g)$ has positive bias (the winner’s curse), because random fold noise helps whichever candidate overfits the validation folds.",
+        "Describe the outer and inner loops: split data into $K_{\\text{out}} = 5$ outer folds; inside each outer training split ($4/5$ of the data), run $K_{\\text{in}} = 4$-fold inner CV across all $G = 6$ candidates to pick the best setting, refit that winner on the outer training split, and score it on the unseen outer fold.",
+        "Count the fits: each outer fold runs $4 \\times 6 = 24$ inner fits plus $1$ outer refit $= 25$ fits, so 5 outer folds require $5 \\times 25 = 125$ model fits.",
+        "Note final deployment: nested CV produces an unbiased estimate of the tuning pipeline’s generalisation performance, not a single deployable model—to ship one model, run one final 5-fold CV on all data ($5 \\times 6 + 1 = 31$ more fits) to pick the final model."
+      ],
+      "pitfalls": [
+        "Forgetting the outer refit ($+1$ per outer fold) or thinking nested CV outputs a single set of hyperparameters instead of an unbiased performance estimate.",
+        "Computing $5 \\times 4 \\times 6 = 120$ and missing that the outer loop still needs a refit on the full outer training split to evaluate on the outer test fold."
+      ],
+      "answer_length_hint": "4–5 sentences plus the fit arithmetic; 3–4 minutes."
+    },
+    "links": [
+      {
+        "title": "Cawley and Talbot (2010): on over-fitting in model selection",
+        "url": "https://jmlr.org/papers/v11/cawley10a.html",
+        "note": "Shows the selection bias from tuning on the evaluation folds and motivates nested cross-validation."
+      },
+      {
+        "title": "scikit-learn example: nested versus non-nested cross-validation",
+        "url": "https://scikit-learn.org/stable/auto_examples/model_selection/plot_nested_cross_validation_iris.html",
+        "note": "Runnable example of the inner and outer loops and the optimistic bias of non-nested scores."
+      }
+    ]
+  },
+  {
+    "id": "ab-test-multiple-metrics-bonferroni",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Online experiments",
+    "question": "An A/B test evaluates 20 independent metrics at significance level $\\alpha = 0.05$ when the treatment actually has zero effect on all of them. What is the probability of getting at least one false positive, how does Bonferroni correction adjust the threshold, and why does sequential peeking cause a similar problem?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can quantify family-wise error inflation from multiple comparisons and connect it to repeated significance testing over time.",
+      "key_idea": "Testing $m$ independent null hypotheses at level $\\alpha$ yields a family-wise error rate ($\\mathrm{FWER}$, the probability of at least one false positive) of $1 - (1-\\alpha)^m$; Bonferroni divides $\\alpha$ by $m$ so the union bound guarantees $\\mathrm{FWER} \\le \\alpha$.",
+      "steps": [
+        "Compute the false-positive probability across $m = 20$ independent null metrics: $P(\\ge 1 \\text{ false positive}) = 1 - (1 - 0.05)^{20} = 1 - 0.95^{20} \\approx 1 - 0.3585 = 0.6415$ ($64.2\\%$).",
+        "Apply Bonferroni correction: test each metric at $\\alpha_{\\text{adj}} = \\frac{\\alpha}{m} = \\frac{0.05}{20} = 0.0025$; by Boole’s (union) inequality, $\\mathrm{FWER} \\le 20 \\times 0.0025 = 0.05$.",
+        "Note the trade-off: Bonferroni is conservative when metrics are correlated and reduces statistical power (making real effects harder to detect), so teams often pre-specify a single primary metric instead of testing many metrics equally.",
+        "Connect to peeking: checking the $p$-value every day and stopping as soon as $p < 0.05$ is multiple testing over time (repeated looks at correlated cumulative data), which likewise pushes the true false-positive rate well above 5% unless sequential stopping boundaries are used."
+      ],
+      "pitfalls": [
+        "Multiplying $20 \\times 0.05 = 1.00$ and saying a false positive is guaranteed with probability 1; $m\\alpha$ is an upper bound, not the exact probability.",
+        "Correcting for multiple metrics while still peeking daily at the dashboard without sequential boundaries."
+      ],
+      "answer_length_hint": "Two lines of arithmetic and 3–4 sentences; 3 minutes."
+    },
+    "links": [
+      {
+        "title": "Stanford STATS 200, lecture 11: testing multiple hypotheses",
+        "url": "https://web.stanford.edu/class/archive/stats/stats200/stats200.1172/Lecture11.pdf",
+        "note": "Family-wise error rate, the Bonferroni correction and Benjamini–Hochberg."
+      },
+      {
+        "title": "Always valid inference: bringing sequential analysis to A/B testing",
+        "url": "https://arxiv.org/abs/1512.04922",
+        "note": "Why continuous monitoring (peeking) inflates false positives and how sequential tests fix it."
+      }
+    ]
+  },
+  {
+    "id": "brier-score-proper-scoring-rule",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Calibration",
+    "question": "On four binary outcomes $y = [1, 0, 1, 0]$, Forecaster A predicts $\\hat p_A = [0.8, 0.2, 0.8, 0.2]$ and Forecaster B predicts $\\hat p_B = [1.0, 0.5, 0.5, 0.0]$. What are their Brier scores, and how do you prove that the Brier score is a strictly proper scoring rule?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can compute the Brier score and prove why proper scoring rules incentivise honest probability reporting.",
+      "key_idea": "The Brier score $\\mathrm{BS} = \\frac{1}{N}\\sum_{i=1}^N (\\hat p_i - y_i)^2$ over $N$ examples has expected value $\\mathbb{E}[(\\hat p - Y)^2 \\mid X=x] = (\\hat p - p)^2 + p(1-p)$, where $Y \\in \\{0,1\\}$ is the binary outcome, $X$ is the feature vector and $p = P(Y=1\\mid X=x)$, so $\\hat p = p$ is its unique minimiser.",
+      "steps": [
+        "Compute Forecaster A’s Brier score: $\\mathrm{BS}_A = \\frac14\\big[(0.8-1)^2 + (0.2-0)^2 + (0.8-1)^2 + (0.2-0)^2\\big] = \\frac14(0.04\\times 4) = 0.04$.",
+        "Compute Forecaster B’s Brier score: $\\mathrm{BS}_B = \\frac14\\big[(1.0-1)^2 + (0.5-0)^2 + (0.5-1)^2 + (0.0-0)^2\\big] = \\frac14(0 + 0.25 + 0.25 + 0) = 0.125$. Lower is better, so A wins.",
+        "Prove strict properness: let $p = \\mathbb{E}[Y\\mid X=x]$. Expand the expected loss of reporting $\\hat p$: $\\mathbb{E}[(\\hat p - Y)^2 \\mid X=x] = \\hat p^2 - 2\\hat p\\,p + \\mathbb{E}[Y^2\\mid X=x]$.",
+        "Complete the square using $\\mathbb{E}[Y^2\\mid X=x] = p$ (since $Y \\in \\{0,1\\}$): $\\mathbb{E}[(\\hat p - Y)^2 \\mid X=x] = (\\hat p - p)^2 + p(1-p)$.",
+        "Conclude: since $(\\hat p - p)^2 \\ge 0$ with equality if and only if $\\hat p = p$, predicting the true probability $p$ uniquely minimises the expected Brier score."
+      ],
+      "pitfalls": [
+        "Thinking a strictly proper scoring rule cannot be beaten by a constant prediction in small samples; it guarantees optimality in expectation, not on 4 points.",
+        "Confusing properness with calibration: a constant base-rate predictor is perfectly calibrated (expected calibration error $\\mathrm{ECE}=0$) yet scores worse on Brier score than an informative calibrated model because it lacks sharpness (resolution)."
+      ],
+      "answer_length_hint": "Two numerical lines and a three-line proof; 4 minutes."
+    },
+    "links": [
+      {
+        "title": "Gneiting and Raftery (2007): strictly proper scoring rules, prediction and estimation",
+        "url": "https://sites.stat.washington.edu/raftery/Research/PDF/Gneiting2007jasa.pdf",
+        "note": "Section 1–2: proper scoring rules, with the Brier score as the standard example."
+      },
+      {
+        "title": "scikit-learn user guide: model evaluation (Brier score loss)",
+        "url": "https://scikit-learn.org/stable/modules/model_evaluation.html",
+        "note": "Section on brier_score_loss: definition and use for probabilistic classifiers."
+      }
+    ]
+  },
+  {
+    "id": "fairness-metrics-confusion-matrix-numeric",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Fairness",
+    "question": "A loan classifier is evaluated on two demographic groups of 100 applicants each: Group A has $TP=48, FN=12, FP=12, TN=28$ and Group B has $TP=24, FN=6, FP=21, TN=49$. What are the positive prediction rate, $\\mathrm{TPR}$, $\\mathrm{FPR}$ and $\\mathrm{PPV}$ for each group, and which fairness criteria are satisfied or violated?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can compute group fairness metrics from confusion matrices and see the tension between them empirically.",
+      "key_idea": "Using confusion-matrix counts ($TP$, $FP$, $FN$, $TN$ for true/false positives and negatives, with group size $N = TP+FP+FN+TN$), comparing selection rate $(TP+FP)/N$, true positive rate $\\mathrm{TPR} = TP/(TP+FN)$, false positive rate $\\mathrm{FPR} = FP/(FP+TN)$, and positive predictive value $\\mathrm{PPV} = TP/(TP+FP)$ (precision) across groups shows that equalised odds can hold even while demographic parity and predictive parity fail.",
+      "steps": [
+        "Group A (60 positives, 40 negatives): positive prediction rate $= (48+12)/100 = 0.60$; $\\mathrm{TPR}_A = 48/60 = 0.80$; $\\mathrm{FPR}_A = 12/40 = 0.30$; $\\mathrm{PPV}_A = 48/60 = 0.80$.",
+        "Group B (30 positives, 70 negatives): positive prediction rate $= (24+21)/100 = 0.45$; $\\mathrm{TPR}_B = 24/30 = 0.80$; $\\mathrm{FPR}_B = 21/70 = 0.30$; $\\mathrm{PPV}_B = 24/45 = \\frac{8}{15} \\approx 0.533$.",
+        "Evaluate equalised odds and equal opportunity: both $\\mathrm{TPR}_A = \\mathrm{TPR}_B = 0.80$ and $\\mathrm{FPR}_A = \\mathrm{FPR}_B = 0.30$, so both equal opportunity (equal $\\mathrm{TPR}$) and equalised odds (equal $\\mathrm{TPR}$ and $\\mathrm{FPR}$) are exactly satisfied.",
+        "Evaluate demographic parity and predictive parity: demographic parity (equal positive prediction rates) is violated (gap $0.60 - 0.45 = 0.15$), and predictive parity (equal $\\mathrm{PPV}$ / precision) is violated (gap $0.80 - 0.533 = 0.267$), driven by the different base rates ($0.60$ vs $0.30$)."
+      ],
+      "pitfalls": [
+        "Dividing $TP$ by $100$ instead of the group’s actual positive count ($60$ or $30$) when computing $\\mathrm{TPR}$.",
+        "Assuming that satisfying equalised odds automatically makes precision ($\\mathrm{PPV}$) equal across groups; unequal base rates break $\\mathrm{PPV}$ equality whenever $\\mathrm{FPR} > 0$ and $\\mathrm{TPR} > 0$ (so $0 < \\mathrm{PPV} < 1$)."
+      ],
+      "answer_length_hint": "Eight rates across two groups and 2–3 sentences assessing the criteria; 4 minutes."
+    },
+    "links": [
+      {
+        "title": "Fairness and machine learning, chapter 2: classification",
+        "url": "https://fairmlbook.org/classification.html",
+        "note": "Independence, separation and sufficiency expressed through rates from the confusion matrix."
+      }
+    ]
+  },
+  {
+    "id": "permutation-feature-importance-pitfall",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Interpretability",
+    "question": "How does permutation feature importance measure a feature’s contribution, why must it be computed on held-out validation data rather than training data, and what happens when two strongly correlated features ($x_1 \\approx x_2$) are evaluated with it?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know the permutation importance algorithm, why overfitting distorts training importance, and how multicollinearity hides feature signal.",
+      "key_idea": "Permutation importance measures the increase in model loss $\\Delta L = L(y, f(X^{\\text{perm}(j)})) - L(y, f(X))$ (or drop in score) when column $j$ of the feature matrix $X$ is randomly shuffled into $X^{\\text{perm}(j)}$ for fitted model $f$ and targets $y$; correlated features cover for one another when shuffled individually, depressing both importances.",
+      "steps": [
+        "Describe the algorithm: evaluate baseline loss $L_0$ on validation data $(X, y)$; for feature $j$, randomly permute column $j$ across rows (breaking its relationship with $y$ while keeping its marginal distribution), recompute loss $L_j$, and report $L_j - L_0$ (averaged over several shuffles).",
+        "Explain why validation data is needed: on training data, an overfitted model can rely on pure noise features to memorise training labels, making irrelevant features appear highly important even though they hurt generalisation.",
+        "Explain the correlation pitfall: if $x_1 \\approx x_2$ and a linear or tree model splits weight between them, shuffling $x_1$ alone barely hurts predictions because $x_2$ still carries almost the same signal—or even worse, creates unrealistic $(x_1, x_2)$ combinations off the data manifold.",
+        "State the remedy: group correlated features and permute them together, or inspect conditional permutation importance."
+      ],
+      "pitfalls": [
+        "Confusing tree impurity reduction (Gini/entropy importance, computed during training and biased toward high-cardinality features) with permutation importance.",
+        "Concluding that a feature with near-zero permutation importance has no causal or predictive value when it is strongly collinear with another feature."
+      ],
+      "answer_length_hint": "4–5 sentences."
+    },
+    "links": [
+      {
+        "title": "scikit-learn user guide: permutation feature importance",
+        "url": "https://scikit-learn.org/stable/modules/permutation_importance.html",
+        "note": "The algorithm, why to use held-out data, and the section on misleading results with correlated features."
+      }
+    ]
+  },
+  {
+    "id": "int8-affine-quantisation-numeric",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Model compression",
+    "question": "A weight tensor of 100 million parameters stored in FP32 (4 bytes each) spans the range $[-0.64, +1.91]$. What are the unsigned INT8 ($[0, 255]$) affine scale $s$ and zero-point $z$, what are the quantised and dequantised values and error for $w = 0.314$, and how much parameter memory is saved?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can perform affine uniform quantisation and compute both reconstruction error and memory savings.",
+      "key_idea": "Affine quantisation maps real values $w \\in [w_{\\min}, w_{\\max}]$ to integers $q \\in [0, 255]$ via $s = \\frac{w_{\\max} - w_{\\min}}{255}$ and $z = \\operatorname{round}(-w_{\\min}/s)$, with $q = \\operatorname{clamp}(\\operatorname{round}(w/s) + z, 0, 255)$ and $\\hat w = s(q - z)$.",
+      "steps": [
+        "Compute the scale: $s = \\frac{1.91 - (-0.64)}{255 - 0} = \\frac{2.55}{255} = 0.01$.",
+        "Compute the zero-point so that $w = 0$ maps cleanly to an integer: $z = \\operatorname{round}\\!\\left(0 - \\frac{-0.64}{0.01}\\right) = 64$.",
+        "Quantise $w = 0.314$: $q = \\operatorname{round}(0.314 / 0.01) + 64 = \\operatorname{round}(31.4) + 64 = 31 + 64 = 95$.",
+        "Dequantise: $\\hat w = s(q - z) = 0.01 \\times (95 - 64) = 0.31$. The absolute quantisation error is $|0.314 - 0.31| = 0.004$ (within the maximum rounding bound $s/2 = 0.005$).",
+        "Compute memory savings: FP32 uses $100\\times 10^6 \\times 4 = 400\\text{ MB}$; INT8 uses $100\\times 10^6 \\times 1 = 100\\text{ MB}$ (plus negligible per-tensor $s$ and $z$ metadata), saving $300\\text{ MB}$ ($75\\%$ reduction, or $4\\times$ smaller)."
+      ],
+      "pitfalls": [
+        "Dividing by $256$ instead of $255$ ($2^8 - 1$) when mapping endpoints $[w_{\\min}, w_{\\max}]$ onto $[0, 255]$.",
+        "Forgetting to ensure that $w = 0$ is representable without error (zero-padding in convolutions requires $0$ to map to an exact integer $z$)."
+      ],
+      "answer_length_hint": "Five lines of arithmetic; 3–4 minutes."
+    },
+    "links": [
+      {
+        "title": "Quantization and training of neural networks for efficient integer-arithmetic-only inference (Jacob et al.)",
+        "url": "https://arxiv.org/abs/1712.05877",
+        "note": "Section 2: the affine scheme $r = S(q - Z)$ with scale and zero-point, including exact representation of zero."
+      },
+      {
+        "title": "A white paper on neural network quantization (Nagel et al.)",
+        "url": "https://arxiv.org/abs/2106.08295",
+        "note": "Section 2.1: uniform affine quantisation, with scale, zero-point and rounding error."
+      }
+    ]
+  },
+  {
+    "id": "lime-vs-pdp-extrapolation",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Interpretability",
+    "question": "How do partial dependence plots (PDP) and LIME explain a black-box model, why do correlated features mislead both via out-of-distribution extrapolation, and how do individual conditional expectation (ICE) plots fix a separate weakness of PDPs?",
+    "level": "Advanced",
+    "length": "Medium",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand the mechanics of global marginalisation (PDP) and local surrogate fitting (LIME), and their shared failure under correlated inputs.",
+      "key_idea": "PDP averages the black-box prediction $f(x_S, X_C^{(i)})$ over the marginal distribution of other features $X_C$ as target feature(s) $x_S$ vary, while LIME fits a sparse linear surrogate around perturbed neighbours of one point $x$; both evaluate $f$ at unrealistic combinations off the true data manifold when features correlate, and ICE plots keep per-instance curves instead of averaging cancelling effects.",
+      "steps": [
+        "Define PDP (global): for target feature(s) $S$, complement $C$, and $n$ dataset instances, $\\hat f_S(x_S) = \\frac{1}{n}\\sum_{i=1}^n f(x_S, x_C^{(i)})$ plots the average predicted output as $x_S$ varies while holding other features at their empirical values.",
+        "Define LIME (local): generate perturbed samples $z$ around one instance $x$, weight them by proximity $\\pi_x(z)$, and fit an interpretable linear model $g(z')$ on the interpretable representation $z'$ of $z$ by minimising weighted squared loss plus a sparsity penalty.",
+        "Explain the correlation flaw: if height and weight correlate strongly, varying height independently in PDP (or perturbing features independently in LIME) queries the black box at impossible pairs like 2.0 m and 40 kg, where the model behaves arbitrarily.",
+        "Explain ICE plots: averaging across all $n$ instances in a PDP hides heterogeneous effects (for instance, $+10$ effect for half the population and $-10$ for the other half averages to a flat line); ICE plots draw one curve $f(x_S, x_C^{(i)})$ per instance so opposing slopes become visible."
+      ],
+      "pitfalls": [
+        "Interpreting a flat PDP as \"the feature has no effect\" without checking ICE curves for cancelling positive and negative interactions.",
+        "Treating LIME weights as stable global coefficients; changing the perturbation kernel width or random seed can flip LIME explanations on non-linear boundaries."
+      ],
+      "answer_length_hint": "5–6 sentences covering PDP, LIME, extrapolation and ICE."
+    },
+    "links": [
+      {
+        "title": "Interpretable machine learning (Molnar): partial dependence plot",
+        "url": "https://christophm.github.io/interpretable-ml-book/pdp.html",
+        "note": "PDP definition, estimation and the correlated-features disadvantage."
+      },
+      {
+        "title": "Interpretable machine learning (Molnar): individual conditional expectation",
+        "url": "https://christophm.github.io/interpretable-ml-book/ice.html",
+        "note": "ICE curves and how they reveal heterogeneous effects hidden by PDP averaging."
+      },
+      {
+        "title": "\"Why should I trust you?\" (Ribeiro et al., LIME)",
+        "url": "https://arxiv.org/abs/1602.04938",
+        "note": "Section 3: the LIME objective with proximity-weighted surrogate fitting."
+      }
+    ]
+  },
+  {
+    "id": "shapley-values-three-feature-numeric",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Interpretability",
+    "question": "What are the Shapley value formula and its four uniqueness axioms, and for a 3-feature model $F = \\{1, 2, 3\\}$ with coalition values $v(\\emptyset)=10$, $v(\\{1\\})=14$, $v(\\{2\\})=12$, $v(\\{3\\})=11$, $v(\\{1,2\\})=20$, $v(\\{1,3\\})=15$, $v(\\{2,3\\})=13$ and $v(\\{1,2,3\\})=25$, what are the exact Shapley attributions $\\phi_1, \\phi_2, \\phi_3$ (verifying efficiency)?",
+    "level": "Advanced",
+    "length": "Long",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know the cooperative-game foundation of SHAP and can compute exact Shapley marginal contributions across subsets.",
+      "key_idea": "The Shapley value $\\phi_i = \\sum_{S \\subseteq F\\setminus\\{i\\}} \\frac{|S|!(|F|-|S|-1)!}{|F|!}\\big[v(S\\cup\\{i\\}) - v(S)\\big]$ averages feature $i$’s marginal contribution across every subset $S$ not containing $i$ (with coalition value $v(S)$) over all $|F|!$ feature arrival orderings, uniquely satisfying efficiency, symmetry, dummy and additivity.",
+      "steps": [
+        "Write the formula and state the four axioms: efficiency ($\\sum_i \\phi_i = v(F) - v(\\emptyset)$), symmetry (equal marginal contributions give equal $\\phi_i$), dummy (zero marginal contribution gives $\\phi_i = 0$), and additivity ($\\phi_i(v+w) = \\phi_i(v) + \\phi_i(w)$ for any two coalition value functions $v$ and $w$).",
+        "For $|F|=3$, the subset weights $\\frac{|S|!(2-|S|)!}{6}$ are: $\\frac13$ for $|S|=0$, $\\frac16$ for each $|S|=1$ subset, and $\\frac13$ for $|S|=2$.",
+        "Compute $\\phi_1$: $\\frac13(14-10) + \\frac16(20-12) + \\frac16(15-11) + \\frac13(25-13) = \\frac43 + \\frac86 + \\frac46 + \\frac{12}{3} = \\frac{8+8+4+24}{6} = \\frac{44}{6} = \\frac{22}{3} \\approx 7.333$.",
+        "Compute $\\phi_2$: $\\frac13(12-10) + \\frac16(20-14) + \\frac16(13-11) + \\frac13(25-15) = \\frac23 + \\frac66 + \\frac26 + \\frac{10}{3} = \\frac{4+6+2+20}{6} = \\frac{32}{6} = \\frac{16}{3} \\approx 5.333$.",
+        "Compute $\\phi_3$: $\\frac13(11-10) + \\frac16(15-14) + \\frac16(13-12) + \\frac13(25-20) = \\frac13 + \\frac16 + \\frac16 + \\frac53 = \\frac{2+1+1+10}{6} = \\frac{14}{6} = \\frac73 \\approx 2.333$.",
+        "Verify efficiency: $\\phi_1 + \\phi_2 + \\phi_3 = \\frac{22+16+7}{3} = \\frac{45}{3} = 15 = 25 - 10 = v(F) - v(\\emptyset)$.",
+        "Note the practical caveat: exact Shapley values scale as $O(2^{|F|})$ in general, and defining $v(S)$ via marginal vs conditional expectations faces the same off-manifold issue as PDP unless TreeSHAP or conditional samplers are used."
+      ],
+      "pitfalls": [
+        "Weighting all $2^{|F|-1}$ subsets equally ($1/4$ each here) instead of using $\\frac{|S|!(|F|-|S|-1)!}{|F|!}$ ($1/3, 1/6, 1/6, 1/3$).",
+        "Checking efficiency against $v(F)$ instead of $v(F) - v(\\emptyset)$; Shapley values explain the difference from the baseline $v(\\emptyset)$."
+      ],
+      "answer_length_hint": "Half a page with all three sums and axiom list; 6–8 minutes."
+    },
+    "links": [
+      {
+        "title": "Interpretable machine learning (Molnar): Shapley values",
+        "url": "https://christophm.github.io/interpretable-ml-book/shapley.html",
+        "note": "The Shapley formula, the efficiency, symmetry, dummy and additivity axioms, and a worked example."
+      },
+      {
+        "title": "A unified approach to interpreting model predictions (Lundberg and Lee)",
+        "url": "https://arxiv.org/abs/1705.07874",
+        "note": "Connects Shapley values to feature attribution (SHAP)."
+      }
+    ]
+  },
+  {
+    "id": "knowledge-distillation-temperature-loss",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Model compression",
+    "question": "In knowledge distillation, the student minimises $L = (1-\\alpha)L_{\\mathrm{CE}}(y, p_S) + \\alpha T^2 \\mathrm{KL}(p_T^{(T)} \\Vert p_S^{(T)})$, where $p^{(T)} = \\operatorname{softmax}(z/T)$ uses temperature $T > 1$. How do you derive the gradient of $\\mathrm{KL}(p_T^{(T)} \\Vert p_S^{(T)})$ with respect to student logit $z_i$ in the high-temperature limit to show why the $T^2$ multiplier is needed?",
+    "level": "Advanced",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can differentiate the temperature-scaled cross-entropy/KL objective and understand why soft-target gradients shrink as $1/T^2$.",
+      "key_idea": "Differentiating $\\mathrm{KL}(p_T^{(T)}\\Vert p_S^{(T)})$ with respect to student logits $z_i$ brings out a factor of $1/T$, and in the high-temperature limit $T \\gg |z_i|$ the probability difference $(p_{S,i}^{(T)} - p_{T,i}^{(T)})$ itself scales as $1/T$, so the gradient scales as $1/T^2$ unless multiplied by $T^2$.",
+      "steps": [
+        "Write the KL term up to a constant independent of the student: $\\mathrm{KL}(p_T^{(T)}\\Vert p_S^{(T)}) = -\\sum_k p_{T,k}^{(T)}\\ln p_{S,k}^{(T)} + \\text{const}$, where $p_{S,k}^{(T)} = \\frac{\\exp(z_k/T)}{\\sum_j \\exp(z_j/T)}$.",
+        "Differentiate with respect to student logit $z_i$ by the chain rule: since $\\frac{\\partial}{\\partial (z_i/T)}\\big(-\\sum_k p_{T,k}^{(T)}\\ln p_{S,k}^{(T)}\\big) = p_{S,i}^{(T)} - p_{T,i}^{(T)}$, dividing by $T$ gives $\\frac{\\partial \\mathrm{KL}}{\\partial z_i} = \\frac{1}{T}\\big(p_{S,i}^{(T)} - p_{T,i}^{(T)}\\big)$.",
+        "Take the high-temperature limit ($T \\gg |z_j|, |v_j|$, where $v_j$ are teacher logits): using $e^{u} \\approx 1 + u$, for zero-mean logits ($\\sum_j z_j = \\sum_j v_j = 0$) we get $p_{S,i}^{(T)} \\approx \\frac{1 + z_i/T}{K}$ and $p_{T,i}^{(T)} \\approx \\frac{1 + v_i/T}{K}$, where $K$ is the number of classes.",
+        "Substitute into the gradient: $\\frac{\\partial \\mathrm{KL}}{\\partial z_i} \\approx \\frac{1}{K T^2}(z_i - v_i)$ (and without zero-meaning, $\\frac{1}{KT^2}[(z_i - \\bar z) - (v_i - \\bar v)]$, where $\\bar z$ and $\\bar v$ are the mean student and teacher logits).",
+        "Conclude: the gradient shrinks by $1/T^2$ as $T$ grows, so multiplying the soft KL loss by $T^2$ keeps its gradient magnitude comparable to the hard cross-entropy gradient as $T$ varies."
+      ],
+      "pitfalls": [
+        "Forgetting one of the two $1/T$ factors (thinking the gradient scales as $1/T$ instead of $1/T^2$ and scaling the KL term by $T$ instead of $T^2$), which under-weights the teacher signal at $T = 4$ by $4\\times$.",
+        "Omitting the $T^2$ factor in code when tuning temperature $T$, which changes the effective balance between hard and soft losses every time $T$ changes."
+      ],
+      "answer_length_hint": "Four to five lines of calculus and two sentences of interpretation; 4–5 minutes."
+    },
+    "links": [
+      {
+        "title": "Distilling the knowledge in a neural network (Hinton et al.)",
+        "url": "https://arxiv.org/abs/1503.02531",
+        "note": "Section 2: temperature softmax, the gradient of the soft loss and why it is scaled by $T^2$."
+      }
+    ]
+  },
+  {
+    "id": "psi-drift-numerical",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Monitoring",
+    "question": "A credit score model’s training score distribution across four equal-frequency bins is $[0.25, 0.25, 0.25, 0.25]$, while live production traffic shifts to $[0.10, 0.20, 0.30, 0.40]$. What is the population stability index (PSI), how severe is the drift under standard thresholds, and why should rising PSI trigger investigation rather than automatic blind retraining?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can compute PSI to quantify distribution shift and reason carefully about operational responses to drift.",
+      "key_idea": "$\\mathrm{PSI} = \\sum_{b} (p_b^{\\text{prod}} - p_b^{\\text{train}})\\ln\\frac{p_b^{\\text{prod}}}{p_b^{\\text{train}}}$ (where $p_b^{\\text{prod}}$ and $p_b^{\\text{train}}$ are the production and training proportions in bin $b$) is the symmetric KL divergence (Jeffreys divergence) between production and reference bin proportions; rules of thumb flag $<0.10$ as negligible, $0.10\\text{–}0.25$ as moderate, and $>0.25$ as major shift.",
+      "steps": [
+        "Compute each bin’s term $(p_b^{\\text{prod}} - p_b^{\\text{train}})\\ln(p_b^{\\text{prod}}/p_b^{\\text{train}})$: Bin 1 gives $(0.10-0.25)\\ln(0.4) \\approx (-0.15)(-0.9163) \\approx 0.1374$; Bin 2 gives $(-0.05)\\ln(0.8) \\approx (-0.05)(-0.2231) \\approx 0.0112$.",
+        "Compute Bins 3 and 4: Bin 3 gives $(0.05)\\ln(1.2) \\approx (0.05)(0.1823) \\approx 0.0091$; Bin 4 gives $(0.15)\\ln(1.6) \\approx (0.15)(0.4700) \\approx 0.0705$.",
+        "Sum all terms: $\\mathrm{PSI} = 0.1374 + 0.0112 + 0.0091 + 0.0705 = 0.2282$.",
+        "Interpret: since $0.10 \\le 0.2282 \\le 0.25$, this is a moderate-to-borderline-major shift toward higher-score bins.",
+        "Explain why not to retrain blindly: first rule out pipeline bugs or training–serving skew; second, if the input distribution $p(x)$ shifted only in regions where $p(y\\mid x)$ (target $y$ given features $x$) is unchanged and the model is already accurate, retraining on recent biased or unverified labels (before delayed chargeback labels arrive) can actually degrade calibration and performance."
+      ],
+      "pitfalls": [
+        "Using one-sided KL divergence instead of $(p_b^{\\text{prod}} - p_b^{\\text{train}})\\ln(p_b^{\\text{prod}}/p_b^{\\text{train}})$, or dividing by zero when an empty bin occurs (smooth tiny counts first).",
+        "Assuming high PSI in a feature automatically means model accuracy dropped; covariate shift only hurts if the model errs on the newly populated region."
+      ],
+      "answer_length_hint": "Four bin calculations, total PSI, and 3–4 sentences on actionability; 4–5 minutes."
+    },
+    "links": [
+      {
+        "title": "A proposed simulation technique for population stability testing in credit risk scorecards",
+        "url": "https://arxiv.org/abs/2206.11344",
+        "note": "Defines the population stability index, its usual thresholds, and their limits."
+      }
+    ]
+  },
+  {
+    "id": "cuped-variance-reduction-derivation",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Online experiments",
+    "question": "In online A/B testing, CUPED reduces metric variance by replacing the outcome $Y$ with $Y_{\\mathrm{cuped}} = Y - \\theta(X - \\mathbb{E}[X])$, where $X$ is a pre-experiment covariate unaffected by treatment. How do you show that $\\mathbb{E}[Y_{\\mathrm{cuped}}] = \\mathbb{E}[Y]$ (unbiasedness), derive the variance-minimising $\\theta^*$, and prove that the minimum variance is $\\operatorname{Var}(Y)(1 - \\rho^2)$ where $\\rho = \\operatorname{Corr}(X, Y)$?",
+    "level": "Advanced",
+    "length": "Long",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can derive the CUPED estimator from first principles and understand its equivalence to OLS residualisation.",
+      "key_idea": "Because $X$ is measured before randomisation, $\\mathbb{E}[X\\mid T=1] = \\mathbb{E}[X\\mid T=0] = \\mathbb{E}[X]$ (where $T \\in \\{0,1\\}$ is the treatment indicator), so subtracting $\\theta(X - \\mathbb{E}[X])$ leaves the average treatment effect untouched while removing the component of $Y$ linearly explained by $X$.",
+      "steps": [
+        "Prove unbiasedness: by linearity of expectation, $\\mathbb{E}[Y_{\\mathrm{cuped}}] = \\mathbb{E}[Y] - \\theta(\\mathbb{E}[X] - \\mathbb{E}[X]) = \\mathbb{E}[Y]$; because $X$ is pre-treatment, $\\mathbb{E}[X\\mid T=1] = \\mathbb{E}[X\\mid T=0]$, so $\\mathbb{E}[Y_{\\mathrm{cuped}}\\mid T=1] - \\mathbb{E}[Y_{\\mathrm{cuped}}\\mid T=0] = \\mathbb{E}[Y\\mid T=1] - \\mathbb{E}[Y\\mid T=0]$.",
+        "Write the variance as a quadratic in $\\theta$ (using pooled data across both arms): $\\operatorname{Var}(Y_{\\mathrm{cuped}}) = \\operatorname{Var}(Y - \\theta X) = \\operatorname{Var}(Y) - 2\\theta\\operatorname{Cov}(X, Y) + \\theta^2\\operatorname{Var}(X)$.",
+        "Differentiate with respect to $\\theta$ and set to zero: $\\frac{d}{d\\theta}\\operatorname{Var}(Y_{\\mathrm{cuped}}) = -2\\operatorname{Cov}(X, Y) + 2\\theta\\operatorname{Var}(X) = 0$, yielding $\\theta^* = \\frac{\\operatorname{Cov}(X, Y)}{\\operatorname{Var}(X)}$ (the second derivative $2\\operatorname{Var}(X) > 0$ confirms a minimum).",
+        "Substitute $\\theta^*$ back: $\\operatorname{Var}(Y_{\\mathrm{cuped}}^*) = \\operatorname{Var}(Y) - \\frac{\\operatorname{Cov}(X, Y)^2}{\\operatorname{Var}(X)} = \\operatorname{Var}(Y)\\left(1 - \\frac{\\operatorname{Cov}(X, Y)^2}{\\operatorname{Var}(X)\\operatorname{Var}(Y)}\\right) = \\operatorname{Var}(Y)(1 - \\rho^2)$.",
+        "Interpret: if pre-experiment spend correlates with experiment spend at $\\rho = 0.8$, variance drops by $1 - 0.64 = 0.36$, cutting required sample size or test duration by nearly two-thirds (estimate $\\theta^*$ on pooled data to preserve unbiasedness)."
+      ],
+      "pitfalls": [
+        "Using a post-treatment covariate for $X$ (such as concurrent session count), which can be affected by the treatment and bias the treatment effect estimate.",
+        "Expecting a large gain from a weakly correlated covariate; the variance falls only by the factor $1-\\rho^2$, so $\\rho = 0.3$ cuts variance by just $9\\%$."
+      ],
+      "answer_length_hint": "Half a page of clean algebra; 5–7 minutes."
+    },
+    "links": [
+      {
+        "title": "Improving the sensitivity of online controlled experiments by utilizing pre-experiment data (Deng et al., CUPED)",
+        "url": "https://www.exp-platform.com/Documents/2013-02-CUPED-ImprovingSensitivityOfControlledExperiments.pdf",
+        "note": "The original CUPED paper: the control-variate adjustment, optimal $\\theta$ and the $1-\\rho^2$ variance reduction."
+      }
+    ]
+  },
+  {
+    "id": "simpsons-paradox-backdoor-adjustment",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Causal inference",
+    "question": "In a hospital study of 1,000 patients split evenly between mild ($Z=0$) and severe ($Z=1$) cases, recovery rates for treated ($T=1$) vs untreated ($T=0$) patients are $90/100$ vs $320/400$ among mild cases and $200/400$ vs $40/100$ among severe cases. How do these numbers exhibit Simpson’s paradox, what is the causal DAG and backdoor-adjusted effect $P(Y=1\\mid \\operatorname{do}(T=1)) - P(Y=1\\mid \\operatorname{do}(T=0))$, and why does adjusting for a collider instead of a confounder introduce bias?",
+    "level": "Advanced",
+    "length": "Long",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can work through Simpson’s paradox numerically, apply Pearl’s backdoor adjustment formula, and distinguish confounders from colliders.",
+      "key_idea": "In the causal DAG $Z \\to T$, $Z \\to Y$, $T \\to Y$, severity $Z$ is a confounder; naive pooling reverses the sign of the treatment effect, whereas the backdoor formula $P(Y=1\\mid\\operatorname{do}(T=t)) = \\sum_z P(Y=1\\mid T=t, Z=z)P(Z=z)$ recovers the true causal effect.",
+      "steps": [
+        "Check subgroup rates: for mild patients ($Z=0$), recovery is $90/100 = 0.90$ ($T=1$) vs $320/400 = 0.80$ ($T=0$), a $+0.10$ benefit; for severe patients ($Z=1$), recovery is $200/400 = 0.50$ ($T=1$) vs $40/100 = 0.40$ ($T=0$), also a $+0.10$ benefit.",
+        "Compute naive pooled rates: treated overall is $(90+200)/(100+400) = 290/500 = 0.58$; untreated overall is $(320+40)/(400+100) = 360/500 = 0.72$. The naive difference is $0.58 - 0.72 = -0.14$, falsely making the drug look harmful (Simpson’s paradox, because doctors gave the drug mostly to severe cases).",
+        "State the causal DAG ($Z \\to T$, $Z \\to Y$, $T \\to Y$), where confounder $Z$ creates the non-causal backdoor path $T \\leftarrow Z \\to Y$. Conditioning on $Z$ blocks this path, so Pearl’s backdoor adjustment with $P(Z=0) = 500/1000 = 0.5$ and $P(Z=1) = 0.5$ gives $P(Y=1\\mid\\operatorname{do}(T=1)) = 0.90(0.5) + 0.50(0.5) = 0.70$ and $P(Y=1\\mid\\operatorname{do}(T=0)) = 0.80(0.5) + 0.40(0.5) = 0.60$.",
+        "Conclude the causal average treatment effect is $0.70 - 0.60 = +0.10$: the drug increases recovery by 10 percentage points.",
+        "Contrast with a collider ($T \\to C \\leftarrow Y$): while conditioning on a confounder $Z$ blocks a non-causal backdoor path, conditioning on a common effect (collider) $C$ opens a spurious path between $T$ and $Y$, creating selection bias (Berkson’s paradox)."
+      ],
+      "pitfalls": [
+        "Assuming you should always adjust for every available pre- or post-treatment variable; adjusting for a collider or a post-treatment mediator breaks causal identification.",
+        "Weighting subgroup differences by $P(Z=z\\mid T=t)$ instead of the marginal $P(Z=z)$ in the backdoor formula."
+      ],
+      "answer_length_hint": "Half a page with the arithmetic, DAG paths and collider contrast; 6–8 minutes."
+    },
+    "links": [
+      {
+        "title": "Causal inference in statistics: an overview (Pearl, 2009)",
+        "url": "https://ftp.cs.ucla.edu/pub/stat_ser/r350.pdf",
+        "note": "Section 3.3 (confounding and the back-door criterion) and the discussion of Simpson’s paradox."
+      }
+    ]
+  },
+  {
+    "id": "brier-score-murphy-decomposition",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Calibration",
+    "question": "For a probabilistic binary classifier issuing discrete forecast values $f_1, \\dots, f_K$ with bin sizes $n_1, \\dots, n_K$ (summing to $N$), bin observed frequencies $\\bar o_k = \\frac{1}{n_k}\\sum_{i \\in B_k} y_i$ and overall base rate $\\bar o = \\frac{1}{N}\\sum_{i=1}^N y_i$, how do you derive Murphy’s three-term decomposition of the Brier score into reliability, resolution and uncertainty, and what does each term measure?",
+    "level": "Expert",
+    "length": "Long",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can prove the calibration–sharpness decomposition of the Brier score and interpret the trade-off between reliability and resolution.",
+      "key_idea": "Adding and subtracting the within-bin observed frequency $\\bar o_k$ inside $(f_k - y_i)^2$ for each $i \\in B_k$ and cancelling cross-terms yields $\\mathrm{BS} = \\underbrace{\\frac1N\\sum_k n_k(f_k - \\bar o_k)^2}_{\\text{reliability (calibration)}} - \\underbrace{\\frac1N\\sum_k n_k(\\bar o_k - \\bar o)^2}_{\\text{resolution}} + \\underbrace{\\bar o(1-\\bar o)}_{\\text{uncertainty}}$.",
+      "steps": [
+        "Group the Brier score by forecast bins $B_k$ (the set of examples receiving forecast $f_k$): $\\mathrm{BS} = \\frac1N\\sum_{k=1}^K \\sum_{i \\in B_k} (f_k - y_i)^2$.",
+        "Insert $\\pm \\bar o_k$ inside the square: $(f_k - y_i)^2 = (f_k - \\bar o_k)^2 + 2(f_k - \\bar o_k)(\\bar o_k - y_i) + (\\bar o_k - y_i)^2$. Summing over $i \\in B_k$, the cross-term vanishes because $\\sum_{i \\in B_k}(\\bar o_k - y_i) = n_k\\bar o_k - n_k\\bar o_k = 0$, leaving $\\mathrm{BS} = \\frac1N\\sum_k n_k(f_k - \\bar o_k)^2 + \\frac1N\\sum_k\\sum_{i\\in B_k}(\\bar o_k - y_i)^2$.",
+        "Decompose the total outcome variance $\\bar o(1-\\bar o) = \\frac1N\\sum_{i=1}^N (y_i - \\bar o)^2$ (since $y_i \\in \\{0,1\\}$ implies $y_i^2 = y_i$) identically by inserting $\\pm \\bar o_k$: $\\frac1N\\sum_k\\sum_{i\\in B_k}(y_i - \\bar o_k + \\bar o_k - \\bar o)^2 = \\frac1N\\sum_k\\sum_{i\\in B_k}(y_i - \\bar o_k)^2 + \\frac1N\\sum_k n_k(\\bar o_k - \\bar o)^2$, because the cross-term again sums to zero within each bin.",
+        "Substitute $\\frac1N\\sum_k\\sum_{i\\in B_k}(\\bar o_k - y_i)^2 = \\bar o(1-\\bar o) - \\frac1N\\sum_k n_k(\\bar o_k - \\bar o)^2$ back into Step 2 to obtain $\\mathrm{BS} = \\mathrm{REL} - \\mathrm{RES} + \\mathrm{UNC}$.",
+        "Interpret each term: $\\mathrm{REL} \\ge 0$ measures miscalibration (zero if $f_k = \\bar o_k$ everywhere); $\\mathrm{RES} \\ge 0$ measures sharpness, i.e., how well forecasts separate different risk groups away from $\\bar o$ (subtracted, so higher resolution lowers the Brier score); $\\mathrm{UNC} = \\bar o(1-\\bar o)$ is the inherent dataset variance independent of the model (achieved when always predicting $\\bar o$, where $\\mathrm{REL}=0$ and $\\mathrm{RES}=0$)."
+      ],
+      "pitfalls": [
+        "Getting the sign of resolution backwards; resolution helps the forecaster, so it enters with a minus sign ($-\\mathrm{RES}$).",
+        "Forgetting why the cross-terms vanish: $\\bar o_k$ must be the exact empirical mean of $y_i$ inside bin $B_k$ (if forecasts are binned by ranges rather than exact discrete values, a small within-bin residual from varying $f_i$ inside each bin appears)."
+      ],
+      "answer_length_hint": "About one page with the two square expansions and interpretation; 7–9 minutes."
+    },
+    "links": [
+      {
+        "title": "Reliability, sufficiency, and the decomposition of proper scores (Bröcker)",
+        "url": "https://arxiv.org/abs/0806.0813",
+        "note": "Generalises the reliability, resolution and uncertainty decomposition of proper scores such as the Brier score."
+      }
+    ]
+  },
+  {
+    "id": "fairness-impossibility-theorem-proof",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Fairness",
+    "question": "For a binary classifier evaluated on a demographic group with base rate $p = P(Y=1\\mid A=a) \\in (0, 1)$, how do you derive Chouldechova’s identity relating false positive rate ($\\mathrm{FPR}$), false negative rate ($\\mathrm{FNR}$), positive predictive value ($\\mathrm{PPV}$) and $p$, and why does it prove that an imperfect classifier cannot satisfy both predictive parity and equalised odds when two groups have unequal base rates?",
+    "level": "Expert",
+    "length": "Long",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can prove the fundamental impossibility trade-off among fairness definitions from Bayes’ rule.",
+      "key_idea": "Expressing expected positives and false positives in terms of $p$, $\\mathrm{FPR}$, $\\mathrm{FNR}$ and $\\mathrm{PPV}$ yields $\\mathrm{FPR} = \\frac{p}{1-p}\\frac{1-\\mathrm{PPV}}{\\mathrm{PPV}}(1-\\mathrm{FNR})$; holding $\\mathrm{PPV}$ and $\\mathrm{FNR}$ fixed across groups with different $p$ forces $\\mathrm{FPR}$ to differ unless the classifier is perfect.",
+      "steps": [
+        "Write $\\mathrm{PPV} = P(Y=1\\mid \\hat Y=1) = \\frac{P(\\hat Y=1, Y=1)}{P(\\hat Y=1, Y=1) + P(\\hat Y=1, Y=0)}$ (within group $A=a$).",
+        "Substitute $P(\\hat Y=1, Y=1) = p\\,(1-\\mathrm{FNR})$ and $P(\\hat Y=1, Y=0) = (1-p)\\,\\mathrm{FPR}$: $\\mathrm{PPV} = \\frac{p(1-\\mathrm{FNR})}{p(1-\\mathrm{FNR}) + (1-p)\\mathrm{FPR}}$.",
+        "Invert to isolate the odds $\\frac{1-\\mathrm{PPV}}{\\mathrm{PPV}} = \\frac{(1-p)\\mathrm{FPR}}{p(1-\\mathrm{FNR})}$, and rearrange to obtain Chouldechova’s identity: $\\mathrm{FPR} = \\frac{p}{1-p}\\cdot\\frac{1-\\mathrm{PPV}}{\\mathrm{PPV}}\\cdot(1-\\mathrm{FNR})$.",
+        "Prove the impossibility: suppose predictive parity holds ($\\mathrm{PPV}_A = \\mathrm{PPV}_B = q$) and equalised odds holds ($\\mathrm{FPR}_A = \\mathrm{FPR}_B$ and $\\mathrm{FNR}_A = \\mathrm{FNR}_B$). If $0 < q < 1$ and $\\mathrm{FNR} < 1$ (so the factor $\\frac{1-q}{q}(1-\\mathrm{FNR}) > 0$), then $\\mathrm{FPR}_A = \\mathrm{FPR}_B$ forces $\\frac{p_A}{1-p_A} = \\frac{p_B}{1-p_B}$, hence $p_A = p_B$.",
+        "Conclude: whenever base rates differ ($p_A \\ne p_B$) and $0 < q < 1$ (the classifier makes both false positives and true positives), you must choose which criterion to relax (predictive parity vs equalised odds); both hold together only when $p_A = p_B$ or in boundary cases with $q = 1$ ($\\mathrm{FPR}=0$, including a perfect classifier) or $q = 0$ ($\\mathrm{FNR}=1$)."
+      ],
+      "pitfalls": [
+        "Assuming the trade-off can be fixed by collecting more features or using a deeper neural network; as long as both false positives and true positives occur ($0 < \\mathrm{PPV} < 1$) and $p_A \\ne p_B$, the mathematical identity holds for any classifier.",
+        "Claiming demographic parity and equalised odds are also mutually consistent when $p_A \\ne p_B$; equalised odds plus demographic parity likewise fails whenever a classifier is informative ($\\mathrm{TPR} \\ne \\mathrm{FPR}$) and base rates differ."
+      ],
+      "answer_length_hint": "Five lines of probability algebra and a three-line contradiction proof; 6–8 minutes."
+    },
+    "links": [
+      {
+        "title": "Fair prediction with disparate impact (Chouldechova)",
+        "url": "https://arxiv.org/abs/1703.00056",
+        "note": "Derives the identity linking FPR, FNR, PPV and prevalence, and the resulting impossibility."
+      },
+      {
+        "title": "Inherent trade-offs in the fair determination of risk scores (Kleinberg et al.)",
+        "url": "https://arxiv.org/abs/1609.05807",
+        "note": "Companion impossibility result for calibration and balance conditions."
+      }
+    ]
+  },
+  {
+    "id": "doubly-robust-ips-unbiasedness-proof",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Causal inference",
+    "question": "In off-policy evaluation with context $x$, action $a$, reward $r$, logging policy $\\mu(a\\mid x) > 0$ and target policy $\\pi(a\\mid x)$, the inverse propensity scoring (IPS) estimator is $\\hat V_{\\mathrm{IPS}} = \\frac{1}{n}\\sum_{i=1}^n r_i\\frac{\\pi(a_i\\mid x_i)}{\\mu(a_i\\mid x_i)}$ and the doubly robust (DR) estimator is $\\hat V_{\\mathrm{DR}} = \\frac{1}{n}\\sum_{i=1}^n\\Big[\\hat V_{\\hat r}(x_i) + \\frac{\\pi(a_i\\mid x_i)}{\\hat\\mu(a_i\\mid x_i)}\\big(r_i - \\hat r(x_i, a_i)\\big)\\Big]$, where $\\hat V_{\\hat r}(x) = \\sum_a \\pi(a\\mid x)\\hat r(x, a)$. How do you prove that IPS is unbiased, and why is DR unbiased whenever either the propensity model $\\hat\\mu = \\mu$ or the reward model $\\hat r(x, a) = \\mathbb{E}[r\\mid x, a]$ is exact?",
+    "level": "Expert",
+    "length": "Long",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can prove unbiasedness of importance-weighted counterfactual estimators and establish the double-robustness property.",
+      "key_idea": "IPS reweights samples from $\\mu$ to match $\\pi$ in expectation; DR adds a control-variate reward model $\\hat r$ whose expectation cancels out if $\\hat\\mu = \\mu$, while the importance-weighted residual cancels out if $\\hat r = \\mathbb{E}[r\\mid x, a]$.",
+      "steps": [
+        "Write the true policy value: $V(\\pi) = \\mathbb{E}_{x\\sim d}\\big[\\sum_a \\pi(a\\mid x)\\,\\bar r(x, a)\\big]$, where $\\bar r(x, a) = \\mathbb{E}[r\\mid x, a]$ and $d$ is the context distribution.",
+        "Prove IPS unbiasedness under positivity ($\\mu(a\\mid x) > 0$ whenever $\\pi(a\\mid x) > 0$): condition on $x$ and sum over $a\\sim\\mu(\\cdot\\mid x)$: $\\mathbb{E}_{a\\sim\\mu, r}\\big[r\\frac{\\pi(a\\mid x)}{\\mu(a\\mid x)}\\mid x\\big] = \\sum_a \\mu(a\\mid x)\\frac{\\pi(a\\mid x)}{\\mu(a\\mid x)}\\bar r(x, a) = \\sum_a \\pi(a\\mid x)\\bar r(x, a)$; taking expectation over $x$ gives $V(\\pi)$.",
+        "For DR, let $\\hat V_{\\mathrm{DR}, i}$ be the $i$-th summand and take its conditional expectation given $x_i = x$ with $a_i \\sim \\mu(\\cdot\\mid x)$: $\\mathbb{E}[\\hat V_{\\mathrm{DR}, i}\\mid x] = \\sum_a \\pi(a\\mid x)\\hat r(x, a) + \\sum_a \\mu(a\\mid x)\\frac{\\pi(a\\mid x)}{\\hat\\mu(a\\mid x)}\\big(\\bar r(x, a) - \\hat r(x, a)\\big)$.",
+        "Case 1 (propensity model is exact, $\\hat\\mu = \\mu$, even if $\\hat r$ is wrong): under positivity, $\\mu/\\hat\\mu = 1$, so the $\\sum_a \\pi(a\\mid x)\\hat r(x, a)$ terms cancel, leaving $\\sum_a \\pi(a\\mid x)\\bar r(x, a)$; averaging over $x \\sim d$ gives $V(\\pi)$.",
+        "Case 2 (reward model is exact, $\\hat r(x, a) = \\bar r(x, a)$, even if $\\hat\\mu$ is misspecified, provided $\\hat\\mu(a\\mid x) > 0$ whenever $\\mu(a\\mid x)\\pi(a\\mid x) > 0$): $\\bar r(x, a) - \\hat r(x, a) = 0$, so the second sum vanishes and the first sum gives $\\sum_a \\pi(a\\mid x)\\bar r(x, a)$; averaging over $x \\sim d$ again gives $V(\\pi)$.",
+        "Note the practical benefit: even when $\\hat\\mu = \\mu$ is known, subtracting $\\hat r$ acts as a control variate that shrinks variance compared to raw IPS."
+      ],
+      "pitfalls": [
+        "Forgetting the positivity (common support) assumption $\\mu(a\\mid x) > 0$ whenever $\\pi(a\\mid x) > 0$; if $\\mu = 0$ on an action $\\pi$ takes, neither IPS nor DR can fix the missing support without relying solely on $\\hat r$ extrapolation.",
+        "Confusing \"unbiased if either model is exact\" with \"low variance if both are terrible\"; if $\\hat\\mu$ is near zero and $\\hat r$ is wrong, DR variance still blows up unless weights are clipped."
+      ],
+      "answer_length_hint": "About one page with the conditional expectations for IPS and both DR cases; 8–10 minutes."
+    },
+    "links": [
+      {
+        "title": "Doubly robust policy evaluation and learning (Dudík, Langford and Li)",
+        "url": "https://arxiv.org/abs/1103.4601",
+        "note": "Defines the IPS and doubly robust estimators and proves bias bounds when either model is correct."
+      }
+    ]
+  },
+  {
+    "id": "accuracy-confidence-interval-test-size",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Evaluation statistics",
+    "question": "A classifier gets 340 of 400 test examples right. Give an approximate 95% confidence interval for its true accuracy. How large must the test set be to estimate accuracy to within $\\pm2$ percentage points at 95% confidence, if you have no prior idea of the accuracy?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can attach uncertainty to a single test accuracy using the binomial standard error, and invert it to size a test set.",
+      "key_idea": "The number of correct predictions is binomial, so the standard error ($\\mathrm{SE}$) of the sample accuracy $\\hat p$ on $n$ examples is $\\sqrt{\\hat p(1-\\hat p)/n}$, and an approximate 95% confidence interval is $\\hat p\\pm1.96\\,\\mathrm{SE}$.",
+      "steps": [
+        "Compute the sample accuracy and standard error: $\\hat p = 340/400 = 0.85$, so $\\mathrm{SE} = \\sqrt{0.85\\times 0.15/400} = \\sqrt{0.00031875} \\approx 0.0179$.",
+        "Construct the 95% interval: $0.85 \\pm 1.96 \\times 0.0179 \\approx 0.85 \\pm 0.035$, giving $[0.815,\\,0.885]$.",
+        "Invert the formula for margin of error $m = 0.02$: we need $1.96\\sqrt{p(1-p)/n} \\le m$, so $n \\ge 1.96^2\\,p(1-p)/m^2$.",
+        "Use the worst-case prior $p = 0.5$ (where $p(1-p) = 0.25$ is largest): $n \\ge 3.8416 \\times 0.25 / 0.0004 = 2{,}401$ examples.",
+        "Compare with trusting $p \\approx 0.85$: you would need only $n \\ge 3.8416 \\times 0.1275 / 0.0004 = 1{,}224.51$, so at least $1{,}225$ examples—roughly half as many.",
+        "State the takeaway: small test sets yield wide intervals, so a 1-percentage-point accuracy gain on 400 examples sits well inside sampling noise."
+      ],
+      "pitfalls": [
+        "Dividing by $n$ instead of taking the square root of the ratio, for example $\\hat p(1-\\hat p)/n$, which gives a standard error that is far too small.",
+        "Reading the interval as 'the accuracy on a new test set lies here with 95% probability'. It is a statement about the true accuracy, and it ignores variation from the training data.",
+        "Using the normal approximation when $n\\hat p$ or $n(1-\\hat p)$ is small (below about 10). Use a Wilson or exact interval instead."
+      ],
+      "answer_length_hint": "Half a page; 4 minutes."
+    },
+    "links": [
+      {
+        "title": "Raschka, Model evaluation, model selection, and algorithm selection in machine learning",
+        "url": "https://arxiv.org/pdf/1811.12808",
+        "note": "Section 2 on confidence intervals via the normal approximation of the binomial proportion, as used here."
+      }
+    ]
+  },
+  {
+    "id": "mcnemar-test-two-classifiers",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Evaluation statistics",
+    "question": "Two classifiers A and B are evaluated on the same 200 test examples. Both are right on 150, both are wrong on 15, only A is right on 25 and only B is right on 10. Test at the 5% level, using McNemar's statistic $\\chi^2=(b-c)^2/(b+c)$ (where $b$ and $c$ count the examples on which only one of the two classifiers is right) and the 5% critical value $3.84$, whether the difference in accuracy is real. Why not simply compare the two accuracies?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know the paired test for comparing two classifiers on one test set and can compute it from the disagreement counts.",
+      "key_idea": "Only the examples where the classifiers disagree carry information. Under the null hypothesis each disagreement is equally likely to favour either classifier, so the statistic $\\chi^2=(b-c)^2/(b+c)$ follows approximately a $\\chi^2_1$ (chi-square with 1 degree of freedom) distribution.",
+      "steps": [
+        "Compute the two accuracies: A $= (150+25)/200 = 0.875$ and B $= (150+10)/200 = 0.800$, a gap of $7.5$ percentage points.",
+        "Identify the disagreement counts and null hypothesis: let $b = 25$ (A right, B wrong) and $c = 10$ (A wrong, B right); the 150 and 15 agreements cancel out. Under the null hypothesis of equal error rates, each disagreement favours A with probability $1/2$, giving expected counts $(b+c)/2 = 17.5$.",
+        "Compute McNemar's statistic: without continuity correction, $\\chi^2 = (25-10)^2/35 = 225/35 \\approx 6.43$. With the continuity correction, $(|b-c|-1)^2/(b+c) = 14^2/35 = 5.60$.",
+        "Compare with the 5% critical value of $\\chi^2_1$, which is $3.84$: both $6.43$ and $5.60$ exceed $3.84$ ($p \\approx 0.011$ and $0.018$), so we reject the null and conclude A is significantly better than B on this test set (when $b+c$ is below about 25, use an exact binomial test of $b$ out of $b+c$ with $p=0.5$).",
+        "Explain why comparing the two accuracies alone is inferior: comparing raw accuracies ignores that both models were evaluated on the exact same 200 examples; McNemar's paired test removes example-to-example variation and has greater statistical power."
+      ],
+      "pitfalls": [
+        "Including the 150 and 15 agreement counts in the statistic. They cancel out of the test.",
+        "Using the unpaired two-proportion $z$-test, which ignores the pairing and so has less power.",
+        "Concluding that A is better in general. The test only says so for this test distribution, and it does not account for variation from retraining."
+      ],
+      "answer_length_hint": "Half a page; 5 minutes."
+    },
+    "links": [
+      {
+        "title": "Raschka, Model evaluation, model selection, and algorithm selection in machine learning",
+        "url": "https://arxiv.org/pdf/1811.12808",
+        "note": "Section 4.3, comparing two models with the McNemar test, including the 2 by 2 table and the statistic."
+      }
+    ]
+  },
+  {
+    "id": "matthews-correlation-imbalanced",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Classification metrics",
+    "question": "A classifier on 1,000 test examples has TP = 10, FN = 10, FP = 5 and TN = 975. Compute the accuracy, the F1 score and the Matthews correlation coefficient, $\\mathrm{MCC}=\\dfrac{TP\\cdot TN-FP\\cdot FN}{\\sqrt{(TP+FP)(TP+FN)(TN+FP)(TN+FN)}}$. What do these give for a model that always predicts negative?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can compute MCC from a confusion matrix and explain why it is more informative than accuracy on imbalanced data.",
+      "key_idea": "$\\mathrm{MCC}=\\dfrac{TP\\cdot TN-FP\\cdot FN}{\\sqrt{(TP+FP)(TP+FN)(TN+FP)(TN+FN)}}$, where $TP, FN, FP, TN$ are true positives, false negatives, false positives and true negatives. It is the correlation between predicted and true labels, from $-1$ to $+1$, and uses all four cells.",
+      "steps": [
+        "Compute accuracy: $(10+975)/1000 = 0.985$. This looks high, yet only $2\\%$ of the examples are positive.",
+        "Compute precision, recall and $F_1$: precision $= 10/15 \\approx 0.667$, recall $= 10/20 = 0.500$, so $F_1 = 2\\cdot 10/(2\\cdot 10+5+10) = 20/35 \\approx 0.571$.",
+        "Compute MCC: the numerator is $10\\times 975 - 5\\times 10 = 9{,}750 - 50 = 9{,}700$, and the denominator is $\\sqrt{15\\times 20\\times 980\\times 985} = \\sqrt{289{,}590{,}000} \\approx 17{,}017.3$, giving $\\mathrm{MCC} \\approx 9{,}700/17{,}017.3 \\approx 0.570$.",
+        "Evaluate the always-negative model ($TP = FP = 0$, $FN = 20$, $TN = 980$): accuracy is $980/1000 = 0.980$ (only $0.5$ percentage points below our model), while recall and $F_1$ drop to $0$.",
+        "Evaluate MCC for the always-negative model: the factor $TP + FP = 0$ makes the denominator zero, so by convention $\\mathrm{MCC}$ is set to $0$ (no better than chance), matching intuition since the model learnt nothing.",
+        "Compare the metrics: accuracy barely separates a useful model from a trivial one ($0.985$ vs $0.980$), whereas $\\mathrm{MCC}$ separates them clearly ($0.570$ vs $0$) and, unlike $F_1$, also rewards correct negatives so it treats both classes symmetrically."
+      ],
+      "pitfalls": [
+        "Forgetting the square root in the denominator, or using $(TP+FP)(TP+FN)$ only.",
+        "Reporting MCC as undefined for the all-negative model. Libraries return $0$ by convention, and the answer should say what it means.",
+        "Treating MCC and $F_1$ as interchangeable because they are close here (0.570 and 0.571). That is a coincidence; $F_1$ ignores true negatives and MCC does not."
+      ],
+      "answer_length_hint": "Half a page; 4 minutes."
+    },
+    "links": [
+      {
+        "title": "scikit-learn user guide: model evaluation, Matthews correlation coefficient",
+        "url": "https://scikit-learn.org/stable/modules/model_evaluation.html#matthews-corrcoef",
+        "note": "The formula for the coefficient and a note on why it suits imbalanced classes."
+      }
+    ]
+  },
+  {
+    "id": "rag-retrieval-recall-at-k",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Retrieval evaluation",
+    "question": "How do you evaluate the retriever in a RAG (retrieval-augmented generation) system separately from the generator? Suppose three queries have relevant chunk IDs $R_1 = \\{c_2, c_5\\}$, $R_2 = \\{c_8, c_9, c_{10}\\}$ and $R_3 = \\{c_{12}\\}$, and the retriever returns top-5 lists $L_1 = [c_1, c_2, c_4, c_5, c_7]$, $L_2 = [c_8, c_1, c_3, c_6, c_{11}]$ and $L_3 = [c_3, c_4, c_7, c_9, c_{15}]$. What are the recall@5, precision@5, hit rate@5 and MRR (mean reciprocal rank), and how does scoring both retrieval and generation let you separate a retrieval miss from a generation error?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can decouple retrieval quality from LLM (large language model) generation quality in a RAG (retrieval-augmented generation) pipeline and compute standard top-$k$ retrieval metrics.",
+      "key_idea": "Evaluating a RAG system end to end hides where errors happen, so you score the retriever against ground-truth relevant chunks and the generator against both the retrieved context and the reference answer. Recall@5 measures coverage of relevant chunks, precision@5 measures how clean the top 5 are, hit rate@5 checks whether at least one relevant chunk appeared, and MRR (mean reciprocal rank) averages the inverse rank of the first hit.",
+      "steps": [
+        "Define the four top-$k$ retrieval metrics for $k = 5$ across $Q = 3$ queries: for query $q$ with relevant set $R_q$ and retrieved top-5 list $L_q$, $\\text{recall}@5 = |L_q \\cap R_q| / |R_q|$, $\\text{precision}@5 = |L_q \\cap R_q| / 5$, $\\text{hit}@5 = 1$ if $L_q \\cap R_q \\neq \\emptyset$ else $0$, and reciprocal rank $\\text{RR}_q = 1 / r_q$ where $r_q$ is the rank of the first relevant chunk (or $0$ if none is retrieved).",
+        "Score query 1 ($R_1 = \\{c_2, c_5\\}$, $L_1 = [c_1, c_2, c_4, c_5, c_7]$): two relevant chunks appear at ranks 2 and 4, so $\\text{recall}@5 = 2/2 = 1.00$, $\\text{precision}@5 = 2/5 = 0.40$, $\\text{hit}@5 = 1$, and $\\text{RR}_1 = 1/2 = 0.50$.",
+        "Score query 2 ($R_2 = \\{c_8, c_9, c_{10}\\}$, $L_2 = [c_8, c_1, c_3, c_6, c_{11}]$): only $c_8$ appears (at rank 1), so $\\text{recall}@5 = 1/3 \\approx 0.333$, $\\text{precision}@5 = 1/5 = 0.20$, $\\text{hit}@5 = 1$, and $\\text{RR}_2 = 1/1 = 1.00$.",
+        "Score query 3 ($R_3 = \\{c_{12}\\}$, $L_3 = [c_3, c_4, c_7, c_9, c_{15}]$): no relevant chunk appears, so $\\text{recall}@5 = 0$, $\\text{precision}@5 = 0$, $\\text{hit}@5 = 0$, and $\\text{RR}_3 = 0$.",
+        "Average across the three queries: $\\text{mean recall}@5 = (1 + 1/3 + 0)/3 = 4/9 \\approx 0.444$, $\\text{mean precision}@5 = (0.40 + 0.20 + 0)/3 = 0.20$, $\\text{hit rate}@5 = (1 + 1 + 0)/3 = 2/3 \\approx 0.667$, and $\\text{MRR} = (0.50 + 1.00 + 0)/3 = 0.50$.",
+        "Evaluate the generator separately using two checks: faithfulness (groundedness, whether every claim in the answer is supported by the retrieved chunks rather than hallucinated) and answer correctness (whether the answer matches the ground-truth answer). Scoring both sides isolates failures: low recall@5 with a wrong answer points to a retrieval miss (as in query 3), whereas high recall@5 with low faithfulness or low answer correctness points to a generation or prompting error."
+      ],
+      "pitfalls": [
+        "Evaluating only final answer accuracy; when answers are wrong, you cannot tell whether to fix chunking and embeddings or change the prompt and LLM.",
+        "Optimising precision@5 at the expense of recall@5; for multi-fact questions, missing even one required chunk prevents a grounded generator from answering completely.",
+        "Assuming high faithfulness means the answer is correct; a generator can faithfully summarise irrelevant retrieved chunks and still produce a wrong answer."
+      ],
+      "answer_length_hint": "About 3–4 minutes: per-query numbers, four averages, and two sentences on generator metrics and error attribution."
+    },
+    "links": [
+      {
+        "title": "Es et al., Ragas: Automated Evaluation of Retrieval Augmented Generation (2023)",
+        "url": "https://arxiv.org/abs/2309.15217",
+        "note": "Proposes reference-free metrics that score the retrieved context (context relevance) separately from the generation (faithfulness and answer relevance)."
+      },
+      {
+        "title": "Lewis et al., Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks (NeurIPS, 2020)",
+        "url": "https://arxiv.org/abs/2005.11401",
+        "note": "Introduces the RAG architecture combining a dense retriever and a generator, motivating component-level evaluation."
+      }
+    ]
+  },
+  {
+    "id": "covariate-shift-importance-weighting",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Distribution shift",
+    "question": "Under covariate shift, how do you derive the importance-weighted loss $\\mathbb{E}_{\\text{test}}[\\ell] = \\mathbb{E}_{\\text{train}}[w(x)\\,\\ell]$ and estimate $w(x)$ using a domain classifier? Given $n_{\\text{train}} = 800$ training points and $n_{\\text{test}} = 200$ unlabelled test points, four training examples receive calibrated domain probabilities $P(\\text{test}\\mid x) = [0.2, 0.2, 0.5, 0.8]$ and per-example losses $[0.1, 0.2, 0.3, 0.8]$: what are their importance weights, the weighted loss, and the ESS (effective sample size), and why does this fail under concept drift?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can derive importance-weighted risk estimation and training under covariate shift, estimate density ratios with a domain classifier, diagnose variance via ESS (effective sample size), and recognise when the assumption breaks.",
+      "key_idea": "Covariate shift assumes the input density changes from $p_{\\text{train}}(x)$ to $p_{\\text{test}}(x)$ while the conditional label distribution $p(y\\mid x)$ stays fixed. Multiplying and dividing the test expectation by $p_{\\text{train}}(x)$ yields $\\mathbb{E}_{\\text{test}}[\\ell] = \\mathbb{E}_{\\text{train}}[w(x)\\,\\ell]$ with $w(x) = p_{\\text{test}}(x)/p_{\\text{train}}(x)$, letting you evaluate or retrain a model on labelled training data as if it were drawn from the test distribution.",
+      "steps": [
+        "Derive the identity: let $\\ell = \\ell(f(x), y)$ be the loss of predictor $f$ on input $x$ and label $y$. Assuming $p_{\\text{train}}(x) > 0$ wherever $p_{\\text{test}}(x) > 0$ and $p_{\\text{test}}(y\\mid x) = p_{\\text{train}}(y\\mid x) = p(y\\mid x)$, rewrite the test expected loss as $$\\mathbb{E}_{p_{\\text{test}}}[\\ell] = \\iint \\ell\\,p_{\\text{test}}(x)\\,p(y\\mid x)\\,dx\\,dy = \\iint \\frac{p_{\\text{test}}(x)}{p_{\\text{train}}(x)}\\,\\ell\\,p_{\\text{train}}(x)\\,p(y\\mid x)\\,dx\\,dy = \\mathbb{E}_{p_{\\text{train}}}[w(x)\\,\\ell],$$ with importance weight $w(x) = p_{\\text{test}}(x)/p_{\\text{train}}(x)$.",
+        "Estimate $w(x)$ with a domain classifier: pool the $n_{\\text{train}}$ training inputs (label $s = 0$) and $n_{\\text{test}}$ unlabelled test inputs (label $s = 1$), giving prior ratio $P(s=0)/P(s=1) = n_{\\text{train}}/n_{\\text{test}}$. By Bayes' rule on $p_{\\text{test}}(x) = p(x\\mid s=1)$ and $p_{\\text{train}}(x) = p(x\\mid s=0)$, $$w(x) = \\frac{p(x\\mid s=1)}{p(x\\mid s=0)} = \\frac{P(s=1\\mid x)}{P(s=0\\mid x)}\\cdot\\frac{P(s=0)}{P(s=1)} = \\frac{P(\\text{test}\\mid x)}{P(\\text{train}\\mid x)}\\cdot\\frac{n_{\\text{train}}}{n_{\\text{test}}}.$$",
+        "Compute the weights on the example: here $n_{\\text{train}}/n_{\\text{test}} = 800/200 = 4$ and $P(\\text{train}\\mid x) = 1 - P(\\text{test}\\mid x)$. Thus $w_1 = \\frac{0.2}{0.8}\\cdot 4 = 1$, $w_2 = \\frac{0.2}{0.8}\\cdot 4 = 1$, $w_3 = \\frac{0.5}{0.5}\\cdot 4 = 4$, and $w_4 = \\frac{0.8}{0.2}\\cdot 4 = 16$.",
+        "Compute the weighted loss and ESS: the unweighted mean loss is $(0.1+0.2+0.3+0.8)/4 = 0.35$. With $\\sum w_i = 22$, the self-normalised weighted loss is $(1\\cdot 0.1 + 1\\cdot 0.2 + 4\\cdot 0.3 + 16\\cdot 0.8)/22 = 14.3/22 = 0.65$. Since $\\sum w_i^2 = 1^2 + 1^2 + 4^2 + 16^2 = 274$, the effective sample size is $\\text{ESS} = \\frac{(\\sum w_i)^2}{\\sum w_i^2} = \\frac{22^2}{274} = \\frac{484}{274} \\approx 1.77$ out of $4$.",
+        "Control variance with weight clipping: one example with $w_4 = 16$ carries $16/22 \\approx 73\\%$ of the total weight, inflating variance for both evaluation and reweighted training. Clipping weights at a cap $M$ (for instance $M = 5$ gives $w = [1, 1, 4, 5]$, raising ESS to $11^2 / 43 \\approx 2.81$ and weighted loss to $0.50$) trades a small bias for much steadier estimates.",
+        "Explain why fixed $p(y\\mid x)$ matters: the derivation relies on $p_{\\text{test}}(y\\mid x) = p_{\\text{train}}(y\\mid x)$. Under concept drift, where $p(y\\mid x)$ itself changes between training and deployment, reweighting $x$ cannot correct shifted labels, so you need fresh target labels to evaluate or retrain."
+      ],
+      "pitfalls": [
+        "Forgetting the sample-size ratio $n_{\\text{train}}/n_{\\text{test}}$ when the domain classifier is trained on unequal counts of training and test points.",
+        "Plugging an uncalibrated domain classifier into the odds ratio; probabilities pushed near $1$ create huge weights that collapse the ESS.",
+        "Using importance weighting when the test distribution places mass where $p_{\\text{train}}(x) = 0$; reweighting existing training points cannot cover an unrepresented region."
+      ],
+      "answer_length_hint": "3–4 minutes: short derivation, domain-classifier formula, weights and ESS arithmetic, and two sentences on clipping and concept drift."
+    },
+    "links": [
+      {
+        "title": "Dive into Deep Learning: Environment and Distribution Shift",
+        "url": "https://d2l.ai/chapter_linear-classification/environment-and-distribution-shift.html",
+        "note": "Section 3.6.1 contrasts covariate, label and concept shift; Section 3.6.2 derives covariate shift correction and domain-classifier density-ratio estimation."
+      },
+      {
+        "title": "Chip Huyen: Data Distribution Shifts and Monitoring",
+        "url": "https://huyenchip.com/2022/02/07/data-distribution-shifts-and-monitoring.html",
+        "note": "Explains covariate shift versus concept drift in deployed systems and practical limits of distribution-shift correction."
+      }
+    ]
+  },
+  {
+    "id": "ks-test-prediction-score-drift",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Monitoring",
+    "question": "How do you use the two-sample KS (Kolmogorov–Smirnov) test to detect drift in a model's prediction scores? Suppose 6 reference scores are $[0.10, 0.20, 0.30, 0.40, 0.50, 0.75]$ and 6 live scores are $[0.55, 0.65, 0.70, 0.80, 0.85, 0.95]$: what are the empirical CDFs (cumulative distribution functions), the KS statistic $D$, and the comparison against the large-sample $\\alpha = 0.05$ critical value, and why do production teams alert on effect size rather than p-values?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can compute the two-sample KS (Kolmogorov–Smirnov) statistic by hand, apply its rejection rule, and avoid the large-sample p-value trap in production monitoring.",
+      "key_idea": "The two-sample KS statistic $D = \\sup_t |F_n(t) - G_m(t)|$ measures the largest vertical gap between the empirical CDFs (cumulative distribution functions) of a reference sample of size $n$ and a live sample of size $m$. Because the critical threshold shrinks as $\\sqrt{(n+m)/(nm)}$, millions of production predictions make tiny, harmless shifts statistically significant, so teams alert on effect size ($D$ or PSI, population stability index) rather than p-values.",
+      "steps": [
+        "Define the empirical CDFs: for reference scores $x_1, \\dots, x_n$ and live scores $y_1, \\dots, y_m$, $F_n(t) = \\frac{1}{n}\\sum_{i=1}^n \\mathbb{1}[x_i \\le t]$ and $G_m(t) = \\frac{1}{m}\\sum_{j=1}^m \\mathbb{1}[y_j \\le t]$, where $\\mathbb{1}[\\cdot]$ is the indicator function. With $n = m = 6$, each observation adds $1/6$ to its CDF.",
+        "Tabulate $F_6(t)$ and $G_6(t)$ across the sorted scores: up to $t = 0.50$, five reference scores lie at or below $t$ while zero live scores do ($F_6(0.50) = 5/6$, $G_6(0.50) = 0$). From $t = 0.55$ to $0.70$, $F_6(t) = 5/6$ while $G_6(t)$ steps from $1/6$ to $3/6$. At $t = 0.75$, $F_6(0.75) = 1$ and $G_6(0.75) = 3/6$; thereafter $G_6(t)$ catches up to $1$ at $0.95$.",
+        "Compute the KS statistic $D = \\max_t |F_6(t) - G_6(t)|$: the maximum vertical gap occurs on $t \\in [0.50, 0.55)$, where $D = |5/6 - 0| = 5/6 \\approx 0.833$.",
+        "Compare against the critical value at significance level $\\alpha = 0.05$: the large-sample asymptotic threshold is $c(\\alpha)\\sqrt{\\frac{n+m}{nm}}$ with $c(0.05) \\approx 1.36$. For $n = m = 6$, this gives $1.36\\sqrt{\\frac{12}{36}} = 1.36/\\sqrt{3} \\approx 0.785$. Since $0.833 > 0.785$, we reject the null hypothesis of equal distributions (small samples strictly require exact tables; here the exact two-sided permutation p-value is $24/924 \\approx 0.026 < 0.05$).",
+        "Explain why p-values misfire at scale: with $n = m = 1{,}000{,}000$ live scores, the $\\alpha = 0.05$ cutoff shrinks to $1.36\\sqrt{2/10^6} \\approx 0.0019$. Even a small gap such as $D = 0.01$ (one percentage point of CDF), from diurnal traffic mix or numerical rounding, is then far beyond the cutoff and gives a tiny p-value and constant false alerts.",
+        "Describe practical alerting rules: instead of alerting on $p < 0.05$, production teams alert on effect-size thresholds (such as $D > 0.05$ or $D > 0.10$, or PSI thresholds) or evaluate KS on fixed-size windows, paying extra attention to score shifts near the decision threshold."
+      ],
+      "pitfalls": [
+        "Treating the asymptotic formula $1.36\\sqrt{(n+m)/(nm)}$ as exact on tiny samples without noting that exact KS permutation tables should be used.",
+        "Alerting on $p < 0.05$ over millions of daily predictions, which floods on-call teams whenever minor, harmless shifts occur.",
+        "Relying only on KS when tail behaviour matters; because $D$ tracks the maximum CDF gap, it is most sensitive near the median and weak at detecting thin-tail shifts."
+      ],
+      "answer_length_hint": "3–4 minutes: empirical CDFs, D = 5/6 calculation, critical value check, and two sentences on effect-size alerting."
+    },
+    "links": [
+      {
+        "title": "SciPy Reference Guide: scipy.stats.ks_2samp",
+        "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.ks_2samp.html",
+        "note": "Documents the two-sample KS statistic, exact versus asymptotic p-value calculation, and parameter options."
+      },
+      {
+        "title": "NIST/SEMATECH e-Handbook: Kolmogorov-Smirnov Goodness-of-Fit Test",
+        "url": "https://www.itl.nist.gov/div898/handbook/eda/section3/eda35g.htm",
+        "note": "Section 1.3.5.16 gives the empirical CDF formulation, the D statistic, and standard limitations."
+      },
+      {
+        "title": "Rabanser, Günnemann and Lipton, Failing Loudly: An Empirical Study of Methods for Detecting Dataset Shift (NeurIPS, 2019)",
+        "url": "https://arxiv.org/abs/1810.11953",
+        "note": "Evaluates two-sample drift tests including KS across sample sizes and shift types."
+      }
+    ]
+  },
+  {
+    "id": "monitoring-without-ground-truth-labels",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Monitoring",
+    "question": "How do you monitor a deployed ML (machine learning) model when ground-truth labels arrive weeks late or never arrive at all?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know practical observability signals for live models without immediate labels, and understand that drift proxies are not direct accuracy measurements.",
+      "key_idea": "Without immediate labels, you monitor upstream inputs, model outputs, and fast business proxies to catch pipeline breaks and distribution shifts early, then close the loop whenever delayed or sampled labels arrive. Crucially, input drift does not guarantee accuracy has fallen, and concept drift can degrade accuracy even when inputs and score distributions look unchanged.",
+      "steps": [
+        "Monitor input data quality and feature drift: track null rates, schema violations, out-of-range values, and shifts in key feature distributions relative to training data, since broken upstream pipelines cause many silent failures.",
+        "Track prediction distribution drift and uncertainty: watch changes in predicted class rates, score quantiles via KS (Kolmogorov–Smirnov) or PSI (population stability index), and prediction entropy or low-confidence volume.",
+        "Use fast proxy metrics and close the label loop: track immediate behavioural proxies (such as click-through, bounce, or manual override rates), join delayed labels back by prediction ID as soon as they mature, and audit a small stratified sample labelled by humans.",
+        "Remember the drift-versus-accuracy caveat: drift is neither necessary nor sufficient for worse performance—benign covariate shifts in easy regions trigger drift alerts without hurting accuracy, while concept drift ($P(Y\\mid X)$ changing with $P(X)$ fixed) can cut accuracy with no visible input drift."
+      ],
+      "pitfalls": [
+        "Assuming zero input or prediction drift proves the model is accurate; concept drift can silently break predictions while $P(X)$ and $P(\\hat Y)$ remain stable.",
+        "Treating every feature-drift alert as a crisis; shifting an unimportant feature may have little effect on model error.",
+        "Omitting prediction IDs, timestamps, and model versions from logs, which prevents joining delayed ground-truth labels later."
+      ],
+      "answer_length_hint": "2–3 minutes: four layers of monitoring signals plus the drift-vs-accuracy caveat."
+    },
+    "links": [
+      {
+        "title": "Chip Huyen: Data Distribution Shifts and Monitoring",
+        "url": "https://huyenchip.com/2022/02/07/data-distribution-shifts-and-monitoring.html",
+        "note": "Discusses delayed natural labels, feature and prediction monitoring, and why drift alerts only proxy performance."
+      },
+      {
+        "title": "Shankar et al., Operationalizing Machine Learning: An Interview Study (2022)",
+        "url": "https://arxiv.org/abs/2209.09125",
+        "note": "Interview study of how ML teams pair data-quality checks, proxy metrics, and human-labelled audits when ground truth is delayed."
+      }
+    ]
+  },
+  {
+    "id": "laplace-mechanism-differential-privacy",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Privacy",
+    "question": "What is $\\varepsilon$-differential privacy, and why does the Laplace mechanism satisfy it? For a counting query (sensitivity $\\Delta f = 1$) released with the Laplace mechanism at $\\varepsilon = 0.5$, what are the noise scale $b$, variance, standard deviation, and tail probability $P(|\\text{noise}| > 5)$, and how do privacy and accuracy change across repeated queries?",
+    "level": "Advanced",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know the definition of $\\varepsilon$-DP (differential privacy), can derive the Laplace mechanism's density-ratio bound, can compute its noise moments and tail probability, and understand sequential composition.",
+      "key_idea": "A randomised mechanism $\\mathcal{M}$ is $\\varepsilon$-differentially private if changing one record changes the probability of any output set by at most $e^\\varepsilon$. Adding zero-mean Laplace noise $\\text{Lap}(b)$ with scale $b = \\Delta f / \\varepsilon$ bounds the output density ratio between neighbouring datasets by $\\exp(|f(D) - f(D')|/b) \\le e^\\varepsilon$.",
+      "steps": [
+        "Define $\\varepsilon$-differential privacy: a randomised algorithm $\\mathcal{M}$ satisfies $\\varepsilon$-DP if for every pair of neighbouring datasets $D, D'$ differing in at most one record and every measurable output set $S$, $$P(\\mathcal{M}(D) \\in S) \\le e^{\\varepsilon}\\, P(\\mathcal{M}(D') \\in S),$$ where smaller $\\varepsilon$ gives stronger privacy.",
+        "Show why the Laplace mechanism satisfies $\\varepsilon$-DP: for a scalar query $f$ with $\\ell_1$-sensitivity $\\Delta f = \\max_{D \\sim D'} |f(D) - f(D')|$ (the worst-case change from one record), output $\\mathcal{M}(D) = f(D) + \\eta$ with $\\eta \\sim \\text{Lap}(b)$, density $p(\\eta) = \\frac{1}{2b}e^{-|\\eta|/b}$, and $b = \\Delta f / \\varepsilon$. For any output $z$, the density ratio is $$\\frac{p_{\\mathcal{M}(D)}(z)}{p_{\\mathcal{M}(D')}(z)} = \\frac{e^{-|z - f(D)|/b}}{e^{-|z - f(D')|/b}} = \\exp\\!\\left(\\frac{|z - f(D')| - |z - f(D)|}{b}\\right) \\le \\exp\\!\\left(\\frac{|f(D) - f(D')|}{b}\\right) \\le \\exp\\!\\left(\\frac{\\Delta f}{b}\\right) = e^{\\varepsilon},$$ using the reverse triangle inequality.",
+        "Compute the noise statistics for $\\Delta f = 1$ and $\\varepsilon = 0.5$: the scale is $b = \\Delta f / \\varepsilon = 1 / 0.5 = 2$. A $\\text{Lap}(b)$ variable has variance $2b^2 = 2(2^2) = 8$ and standard deviation $\\sqrt{8} = 2\\sqrt{2} \\approx 2.83$.",
+        "Compute the tail probability $P(|\\eta| > 5)$: by symmetry, $P(|\\eta| > t) = 2\\int_t^\\infty \\frac{1}{2b}e^{-u/b}\\,du = e^{-t/b}$. At $t = 5$ and $b = 2$, $P(|\\eta| > 5) = e^{-5/2} = e^{-2.5} \\approx 0.082$ (about $8.2\\%$).",
+        "Explain the privacy–accuracy trade-off: tightening $\\varepsilon$ raises the scale $b = \\Delta f/\\varepsilon$ and variance $2(\\Delta f/\\varepsilon)^2$, adding more error. Because $\\Delta f = 1$ for a count regardless of dataset size, a noise error around $\\pm 2.8$ is minor for a count of $10{,}000$ but large for a count of $10$.",
+        "State sequential composition: running $k$ independent $\\varepsilon_i$-DP mechanisms on the same dataset gives $(\\sum_{i=1}^k \\varepsilon_i)$-DP overall. Answering 4 queries at $\\varepsilon = 0.5$ each uses a cumulative privacy budget of $4 \\times 0.5 = 2.0$."
+      ],
+      "pitfalls": [
+        "Computing sensitivity $\\Delta f$ from the specific dataset in hand rather than the worst case over all possible neighbouring datasets; data-dependent noise scales can leak information.",
+        "Confusing the Laplace variance $2b^2$ with $b^2$, or forgetting the factor of $2$ when integrating the two-sided tail $P(|\\eta| > t) = e^{-t/b}$.",
+        "Repeating the same query and averaging the answers without tracking sequential composition; each release spends additional $\\varepsilon$."
+      ],
+      "answer_length_hint": "4–5 minutes: definition, density-ratio proof, four numeric values, and two sentences on trade-offs and composition."
+    },
+    "links": [
+      {
+        "title": "Dwork and Roth, The Algorithmic Foundations of Differential Privacy (2014)",
+        "url": "https://www.cis.upenn.edu/~aaroth/Papers/privacybook.pdf",
+        "note": "Free PDF. Chapter 2 defines differential privacy; Section 3.3 defines the Laplace mechanism and proves its ε-DP guarantee; Section 3.5 covers composition."
+      }
+    ]
+  },
+  {
+    "id": "dp-sgd-clipping-and-noise",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Privacy",
+    "question": "How does DP-SGD (differentially private stochastic gradient descent) bound per-example influence and add noise during training? In a batch of size $B = 100$ with clipping threshold $C = 1$ and noise multiplier $\\sigma = 1.2$, two per-example gradients have $\\ell_2$ norms $5$ and $0.5$: what are their clipping scale factors, what is the per-coordinate noise standard deviation on the averaged gradient, and why do per-example clipping, subsampling, and larger batches matter?",
+    "level": "Advanced",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know the exact DP-SGD (differentially private stochastic gradient descent) update, why clipping must happen per example, and how privacy accounting and batch size govern utility.",
+      "key_idea": "DP-SGD bounds every training example's influence by clipping each per-example gradient $g_i$ to $\\ell_2$ norm at most $C$ before summing, adding isotropic Gaussian noise $\\mathcal{N}(0, \\sigma^2 C^2 I)$ (where $I$ is the identity matrix), and dividing by the batch size $B$. Because sensitivity is capped at $C$ per example regardless of parameter count, modern privacy accountants can track cumulative $(\\varepsilon, \\delta)$ privacy loss across thousands of updates.",
+      "steps": [
+        "Write one DP-SGD step on a mini-batch $B_t$ of expected size $B$: compute per-example gradients $g_i = \\nabla_\\theta \\ell(\\theta_t, x_i)$; clip each vector as $\\bar g_i = g_i \\cdot \\min\\!\\left(1, \\frac{C}{\\lVert g_i\\rVert_2}\\right)$; sum and noise as $\\tilde g = \\sum_{i \\in B_t} \\bar g_i + \\mathcal{N}(0, \\sigma^2 C^2 I)$; and divide by $B$ to update $\\theta_{t+1} = \\theta_t - \\eta \\tilde g / B$ with learning rate $\\eta$.",
+        "Apply the clipping numbers ($C = 1$): for $\\lVert g_1\\rVert_2 = 5 > C$, the scale factor is $\\min(1, 1/5) = 0.2$, shrinking its norm to $5 \\times 0.2 = 1$. For $\\lVert g_2\\rVert_2 = 0.5 \\le C$, the scale factor is $\\min(1, 1/0.5) = 1$, leaving the gradient unchanged at norm $0.5$.",
+        "Compute the per-coordinate noise standard deviation on the averaged gradient $\\tilde g / B$: each coordinate of the summed noise has standard deviation $\\sigma C$, so dividing by $B = 100$ at $\\sigma = 1.2$ and $C = 1$ yields zero-mean Gaussian noise with standard deviation $$\\frac{\\sigma C}{B} = \\frac{1.2 \\times 1}{100} = 0.012.$$",
+        "Explain why clipping must be per example: clipping only the batch-averaged gradient lets a single extreme example (say norm $10{,}000$) hijack the batch direction before clipping, so the sensitivity of the update with respect to one record would remain unbounded.",
+        "Explain subsampling amplification and privacy accounting: when each record from a dataset of size $N$ is included independently with probability $q = B/N$ (Poisson subsampling), any single person affects a step only with probability $q$, amplifying privacy. Across many steps, naive sequential composition is far too loose, so DP-SGD uses tighter tools—such as the moments accountant or Rényi DP (Rényi differential privacy) accountants—to accumulate $(\\varepsilon, \\delta)$ over training, where $\\delta$ is the small failure probability.",
+        "Note the accuracy cost and why bigger batches help: clipping biases gradients when $C$ is small, while Gaussian noise adds per-coordinate variance $(\\sigma C / B)^2$. Larger batches $B$ shrink the noise standard deviation on the averaged update as $1/B$ at fixed $\\sigma$, which typically improves the privacy–accuracy trade-off despite slightly higher sampling rate $q$."
+      ],
+      "pitfalls": [
+        "Clipping the mini-batch average instead of per-example gradients; batch-level clipping fails to bound an individual example's sensitivity.",
+        "Adding noise of standard deviation $\\sigma C$ after dividing by $B$ rather than before, which makes the update $B$ times noisier than intended.",
+        "Using batch normalisation inside a DP-SGD model; sharing batch statistics across examples couples records and violates the per-example sensitivity guarantee (use layer or group normalisation instead)."
+      ],
+      "answer_length_hint": "3–4 minutes: update equations, worked clipping and noise numbers, per-example rationale, and accounting plus batch-size trade-off."
+    },
+    "links": [
+      {
+        "title": "Abadi et al., Deep Learning with Differential Privacy (CCS, 2016)",
+        "url": "https://arxiv.org/abs/1607.00133",
+        "note": "Defines DP-SGD (Algorithm 1), per-example clipping, σC noise scaling, and the moments accountant for multi-step training."
+      },
+      {
+        "title": "Mironov, Rényi Differential Privacy (CSF, 2017)",
+        "url": "https://arxiv.org/abs/1702.07476",
+        "note": "Develops Rényi DP, the composition framework widely used in modern DP-SGD privacy accountants."
+      }
+    ]
+  },
+  {
+    "id": "interpretability-vs-explainability",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Interpretability",
+    "question": "What is the difference between interpretability and explainability in machine learning, and what risks arise when relying on post-hoc explanations?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can distinguish models that are understandable by design from after-the-fact explanations of complex 'black-box' models, and explain why those approximations can mislead.",
+      "key_idea": "In practice the two terms are often used interchangeably, so state your definition upfront: interpretability means a model is simple enough that a human can read its decision rules directly (intrinsic transparency), whereas explainability uses an extra after-the-fact (post-hoc) helper method to summarise why a complex black-box model made a prediction. Because a post-hoc explanation is only an approximation rather than the model itself, it can sound convincing while misrepresenting what the model actually does.",
+      "steps": [
+        "Define the terms upfront: note that practitioners often overlap both words, then separate intrinsic interpretability (understanding a model directly from its own structure) from post-hoc (after-the-fact) explainability (creating a separate summary for an opaque black-box model).",
+        "Give one clear example of each: a simple linear model (where you read each feature's weight directly) or a small decision tree is intrinsically interpretable, whereas a deep neural network is a black box that needs a post-hoc explainer to estimate which inputs drove a prediction (specific methods such as LIME and SHAP are covered later).",
+        "Explain the faithfulness risk: because a post-hoc explainer only approximates a complex model from the outside, two explainers can disagree on the same prediction and a plausible summary can hide true model behaviour, which is risky in high-stakes decisions such as healthcare or lending."
+      ],
+      "pitfalls": [
+        "Treating a neat post-hoc explanation as proof of safe model reasoning; the approximate summary may leave out important feature interactions or depend on how inputs are perturbed.",
+        "Assuming linear models or decision trees are automatically interpretable at any size; a linear model with thousands of features or a very deep tree is still hard for a human to follow.",
+        "Confusing a model explanation with real-world cause and effect; an explanation only shows how the model uses its inputs, not what causes the outcome in reality."
+      ],
+      "answer_length_hint": "4–5 sentences (under 2 minutes): upfront definitions, one example each, and the approximation risk."
+    },
+    "links": [
+      {
+        "title": "Christoph Molnar, Interpretable Machine Learning",
+        "url": "https://christophm.github.io/interpretable-ml-book/",
+        "note": "Free online book covering interpretability terminology, intrinsic models (linear models, trees, GAMs), and post-hoc tools (PDP, LIME, SHAP)."
+      },
+      {
+        "title": "Cynthia Rudin, Stop Explaining Black Box Machine Learning Models for High Stakes Decisions and Use Interpretable Models Instead (Nature Machine Intelligence, 2019)",
+        "url": "https://arxiv.org/abs/1811.10154",
+        "note": "Explains why post-hoc explanations can be unfaithful to black boxes and argues for intrinsically interpretable models in high-stakes decisions."
+      }
+    ]
+  },
+  {
+    "id": "federated-averaging-fedavg",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Privacy",
+    "question": "How does FedAvg (federated averaging) train a shared model without centralising raw data, and what privacy risks remain? In one round, three clients with $n_1 = 100$, $n_2 = 300$ and $n_3 = 600$ examples return scalar weights $0.8$, $0.5$ and $0.2$: what is the aggregated weight, and how do secure aggregation, differential privacy and non-IID (non-independent and identically distributed) data affect the protocol?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know the FedAvg (federated averaging) training loop, can compute the data-size-weighted server aggregation, understand why keeping raw data on device is not full privacy, and know how non-IID client data slows convergence.",
+      "key_idea": "In FedAvg, a central server broadcasts global weights to participating clients, each client performs local SGD (stochastic gradient descent) epochs on its own data, and the server averages the returned weights in proportion to client dataset size $n_k / n$. Raw training data stays on device, but shared model updates can still leak sensitive information unless paired with secure aggregation and differential privacy.",
+      "steps": [
+        "Describe one round $t$ of FedAvg: the server sends global weights $w_t$ to $K$ selected clients; each client $k$ runs $E$ local SGD epochs on its local dataset of size $n_k$ to obtain $w_{t+1}^{(k)}$; and the server aggregates $$w_{t+1} = \\sum_{k=1}^K \\frac{n_k}{n}\\,w_{t+1}^{(k)}, \\quad \\text{where } n = \\sum_{k=1}^K n_k.$$ Taking several local steps before syncing greatly reduces communication rounds compared with sending every mini-batch gradient.",
+        "Compute the worked example: total examples are $n = 100 + 300 + 600 = 1{,}000$, giving client fractions $100/1000 = 0.1$, $300/1000 = 0.3$ and $600/1000 = 0.6$. The weighted average is $$w_{t+1} = 0.1(0.8) + 0.3(0.5) + 0.6(0.2) = 0.08 + 0.15 + 0.12 = 0.35.$$ By contrast, an unweighted mean $(0.8 + 0.5 + 0.2)/3 = 0.50$ would over-weight the smallest client.",
+        "Separate what raw-data locality protects from what still leaks: keeping raw examples on device avoids a central honeypot of user records, yet an honest-but-curious server seeing individual updates $w_{t+1}^{(k)} - w_t$ can run gradient-inversion attacks (reconstructing inputs) or membership-inference attacks (detecting whether a record was in client $k$'s training data).",
+        "Add cryptographic and DP (differential privacy) layers: secure aggregation uses cryptographic masking so the server learns only the aggregate sum and never sees an individual client's update; user-level DP clips each client's update and adds Gaussian noise so the global model cannot memorise a single user.",
+        "Explain the effect of non-IID (non-independent and identically distributed) client data: when different clients hold skewed distributions (for example, hospitals serving distinct demographics), local SGD pulls each client towards its own local optimum ('client drift'), slowing global convergence and lowering accuracy if $E$ is too large."
+      ],
+      "pitfalls": [
+        "Claiming federated learning alone guarantees privacy; without secure aggregation and differential privacy, individual model updates can still leak training records.",
+        "Using a simple unweighted average across clients instead of weighting by $n_k / n$; unequal client dataset sizes bias an unweighted mean towards small clients.",
+        "Choosing too many local epochs $E$ on strongly non-IID clients, which worsens client drift and can stall or destabilise global training."
+      ],
+      "answer_length_hint": "3–4 minutes: FedAvg loop, worked weighted average (0.35), privacy gaps and defences, and non-IID client drift."
+    },
+    "links": [
+      {
+        "title": "McMahan et al., Communication-Efficient Learning of Deep Networks from Decentralized Data (AISTATS, 2017)",
+        "url": "https://arxiv.org/abs/1602.05629",
+        "note": "Introduces FedAvg (Algorithm 1), local SGD epochs, data-size weighting n_k/n, and experiments comparing IID and non-IID client partitions."
+      },
+      {
+        "title": "Kairouz et al., Advances and Open Problems in Federated Learning (2021)",
+        "url": "https://arxiv.org/abs/1912.04977",
+        "note": "Sections 3 and 4 cover non-IID client drift, secure aggregation, and user-level differential privacy in federated systems."
+      }
+    ]
+  },
+  {
+    "id": "unstructured-sparsity-csr-memory-breakeven",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Model compression",
+    "question": "A $1000\\times1000$ weight matrix is stored densely in fp16 (2 bytes per number). To store an unstructured-pruned copy in CSR (compressed sparse row) format you keep, for each non-zero, its fp16 value (2 bytes) and its column index (int32, 4 bytes), plus one int32 row pointer per row plus one. How many bytes does the sparse copy use at 80% and 95% sparsity, and at what sparsity does it break even with the dense copy?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can count the real memory cost of sparse storage, including index overhead, and see why moderate unstructured sparsity saves less than it seems.",
+      "key_idea": "Every non-zero in CSR costs a value plus an index, here $2+4=6$ bytes, three times the 2 bytes of one dense fp16 entry. So CSR beats dense only when the fraction of non-zeros is below $2/6=1/3$, that is, above about 67% sparsity.",
+      "steps": [
+        "Start with the concept question `unstructured-vs-structured-pruning`; this is its numerical side. Dense size: $1000\\times1000\\times2=2{,}000{,}000$ bytes.",
+        "At 80% sparsity the number of non-zeros is $0.2\\times10^6=200{,}000$. Values and column indices cost $200{,}000\\times6=1{,}200{,}000$ bytes. Row pointers cost $1001\\times4=4{,}004$ bytes. Total $1{,}204{,}004$ bytes, about 60% of the dense size.",
+        "At 95% sparsity there are $50{,}000$ non-zeros: $50{,}000\\times6=300{,}000$ bytes plus $4{,}004$ gives $304{,}004$ bytes, about 15% of the dense size.",
+        "Break-even: with density $\\delta$ (fraction of non-zeros), sparse size $\\approx6\\delta\\times10^6$ and dense size $2\\times10^6$. Setting them equal gives $\\delta=1/3$, so sparsity $=2/3\\approx67\\%$. At 50% sparsity CSR needs about $3{,}004{,}004$ bytes, more than the dense copy.",
+        "Speed is a separate matter. Saving memory does not make a GPU faster, since irregular index lookups prevent the dense matrix-multiply hardware from being used well. Hardware-friendly patterns such as 2:4 sparsity (keep 2 of every 4 values) store 2 values plus small 2-bit position codes, about $4.5$ bytes per 4 weights against 8 bytes dense, with a regular layout the hardware can use."
+      ],
+      "pitfalls": [
+        "Saying 80% sparsity means 80% less memory. The index data cost as much as twice the value data, so here the saving is about 40%.",
+        "Forgetting the index bytes altogether, or the small row-pointer array.",
+        "Assuming memory saved means time saved. Sparse kernels often run slower than dense ones at moderate sparsity."
+      ],
+      "answer_length_hint": "Half a page; about 3 minutes, with the three byte counts and the break-even."
+    },
+    "links": [
+      {
+        "title": "Learning both weights and connections for efficient neural networks (Han et al.)",
+        "url": "https://arxiv.org/abs/1506.02626",
+        "note": "Classic magnitude-pruning paper: prune small weights, retrain, and the resulting sparsity and storage."
+      },
+      {
+        "title": "Accelerating sparse deep neural networks (Mishra et al.)",
+        "url": "https://arxiv.org/abs/2104.08378",
+        "note": "Explains the 2:4 structured sparsity pattern and why hardware needs structure for real speedups."
+      }
+    ]
+  }
+]
