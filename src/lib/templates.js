@@ -256,12 +256,13 @@ ${promo(cfg)}
 </div>
 <div class="frow">
 <label>Search <input type="search" name="q" size="32" autocomplete="off"></label>
+<button type="button" class="w95-btn" id="reset" title="Clear the filters, the search and the sorting">Reset</button>
 <label>Go to # <input type="text" name="goto" id="goto" size="4" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Go to question number"></label>
 <button type="button" class="w95-btn" id="go" disabled>Go</button>
 </div>
 </form>
 <p>Showing <span id="shown">${total}</span> of ${total} questions. <span id="note" role="status"></span><span class="js noprint"> You have marked <span id="ndone">0</span> of ${total} done.
-<a href="#" id="expand">Expand all</a> | <a href="#" id="collapse">Collapse all</a> | <a href="#" id="reset">Reset</a></span></p>
+<a href="#" id="expand">Expand all</a> | <a href="#" id="collapse">Collapse all</a></span></p>
 <p class="small">${legendText(E)}</p>
 
 <p class="tablebar js"><label><input type="checkbox" name="hidedone" form="f"> Hide done</label></p>

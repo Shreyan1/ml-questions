@@ -237,7 +237,12 @@
     d.getElementById('shown').textContent = view.length;
     d.getElementById('ndone').textContent = rows.filter(function (r) { return done[r.id]; }).length;
   }
+  // Everything that is not at its default gets the class "set", which style.css colours yellow.
+  function markSet() {
+    FILTERS.concat('q', 'hidedone').forEach(function (k) { field(k).closest('label').classList.toggle('set', !!state[k]); });
+  }
   function apply() {
+    markSet();
     var found = state.q && index ? searchFind(index, state.q, rows.length) : null;
     if (state.q && !index) { note.textContent = 'Searching...'; getIndex(); } else note.textContent = '';
     var f = SORTS[state.sort], m = state.dir === 'desc' ? -1 : 1;
@@ -254,6 +259,7 @@
       var on = th.getAttribute('data-k') === state.sort;
       th.setAttribute('aria-sort', on ? (state.dir === 'asc' ? 'ascending' : 'descending') : 'none');
       var shown = on && !(state.sort === 'num' && state.dir === 'asc'); // no arrow for the default order
+      th.classList.toggle('set', shown);
       th.querySelector('span').textContent = shown ? (state.dir === 'asc' ? ' ▲' : ' ▼') : '';
     });
     count();
@@ -468,7 +474,7 @@
     expanded = false;
     view.forEach(function (r) { if (r.el) setOpen(r, false); });
   });
-  d.getElementById('reset').addEventListener('click', function (e) { e.preventDefault(); state = defaults(); toForm(); apply(); });
+  d.getElementById('reset').addEventListener('click', function () { state = defaults(); toForm(); apply(); });
 
   // The browser's own "Find in page" and printing see only rows that are in the page, so put them all in first
   // (every row whose text has arrived, which is all of them a few seconds after the page opens).

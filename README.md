@@ -279,6 +279,7 @@ Open https://ml-questions.shreyanbasuray.com/ and check:
 - [ ] **Header:** the title, description, "by Shreyan Basu Ray" (links to shreyanbasuray.com) and "Last updated" with today's date.
 - [ ] **Sort:** click **Level** and the rows go L1 → L5, with ▲ beside the header. Click again for L5 → L1 (▼). Do the same for **Length** (One-liner → Long), **Nature** (Th → Mat → Th+Mat) and **Topic** (the config order, not alphabetical).
 - [ ] **Filter:** open the Level dropdown (Windows 95 style: white list, navy highlight) and pick L5 Expert. "Showing N of 1709 questions" updates and the address bar shows `?level=expert`. Try the keyboard too: arrows, Enter, Escape.
+- [ ] **Yellow means changed:** any filter, the search box, Hide done or a sorted column header turns yellow when it is not at its default. **Reset** clears them all and the yellow goes.
 - [ ] **Search:** type `jensen`. Only questions mentioning Jensen's inequality in the question, key idea or steps remain.
 - [ ] **URL state:** copy the address with a filter, sort and search, open it in a private window, and the same view appears.
 - [ ] **Topics index:** the topics under Topics and in the Topic filter are in A to Z order (question numbers still follow the config order). Click "Deep learning" under Topics. The table filters to it.

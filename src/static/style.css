@@ -147,6 +147,11 @@ input[type=checkbox]:focus{outline:1px dotted #000;outline-offset:1px}
 
 /* filter rows: the second row (Search, Go to #) sits a little below the first */
 #f .frow+.frow{margin-top:10px}
+#reset{margin-right:16px}
+/* anything not at its default (a filter, the search, Hide done, the sorted column) turns the yellow of the site title */
+@media screen{
+  #f label.set .rs-val,#f label.set input[type=search],label.set input[type=checkbox],#qs th.set{background-color:#FFCC00;color:#000}
+}
 /* Windows 95 text fields show only the caret when focused, never a modern focus ring */
 #f input[type=search]:focus,#goto:focus{outline:none;box-shadow:none;border-color:var(--shadow) var(--light) var(--light) var(--shadow)}
 
