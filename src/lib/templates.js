@@ -2,6 +2,12 @@
 const { esc, renderMath: md, plain } = require('./math');
 const { rowHtml } = require('./shared');
 
+// Topics in A to Z order, for every list a reader scans. The order in site.config.json (the learning order) still
+// decides the question numbers, so sorting the lists never renumbers a question.
+function topicsAtoZ(topics) {
+  return topics.filter((t) => t.count > 0).sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
+}
+
 function clip(s, n) {
   s = String(s || '');
   return s.length <= n ? s : s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…';
@@ -104,7 +110,7 @@ function starburst(text) {
     const r = i % 2 ? 36 : 50, a = (Math.PI * 2 * i) / 24;
     pts.push(`${(50 + r * Math.cos(a)).toFixed(1)},${(50 + r * Math.sin(a)).toFixed(1)}`);
   }
-  return `<svg class="mu-burst" viewBox="0 0 100 100" width="70" height="70" aria-hidden="true"><polygon points="${pts.join(' ')}" fill="#fff" stroke="#000" stroke-width="3"/><text x="50" y="58" text-anchor="middle" font-family="Times New Roman,Times,serif" font-weight="bold" font-size="22" fill="#000">${esc(text)}</text></svg>`;
+  return `<svg class="mu-burst" viewBox="0 0 100 100" width="60" height="60" aria-hidden="true"><polygon points="${pts.join(' ')}" fill="#fff" stroke="#000" stroke-width="3"/><text x="50" y="58" text-anchor="middle" font-family="Times New Roman,Times,serif" font-weight="bold" font-size="22" fill="#000">${esc(text)}</text></svg>`;
 }
 
 // A 1990s-style promo box (settings in site.config.json "promo"). No class or setting names hint at advertising, so blockers leave it alone.
@@ -112,7 +118,7 @@ function promo(cfg) {
   const a = cfg.promo;
   if (!a || !a.enabled || !a.url) return '';
   return `<div class="mu noprint">
-<a class="mu-box" href="${esc(a.url)}">${a.badge ? starburst(a.badge) : ''}
+<a class="mu-box raised" href="${esc(a.url)}">${a.badge ? starburst(a.badge) : ''}
 ${a.kicker ? `<span class="mu-kick">${esc(a.kicker)}</span><br>` : ''}
 <span class="mu-title">${esc(a.title)}</span><br>
 ${a.byline ? `<span class="mu-by">${esc(a.byline)}</span><br>` : ''}
@@ -128,11 +134,11 @@ ${a.extra ? `<span class="mu-extra">${esc(a.extra)}</span><br>` : ''}
 // Copy puts the whole text on the clipboard (app.js reads it from #ai-text, so it works in one click).
 function studyStrip(text) {
   const icon = '<svg class="ai-icon" viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges" aria-hidden="true"><path fill="#000" d="M2 1h9v1h1v1h1v1h1v11H2z"/><path fill="#fff" d="M3 2h7v3h3v9H3z"/><path fill="#c0c0c0" d="M11 3h1v1h-1z"/><path fill="#000080" d="M4 4h5v1H4zM4 6h8v1H4zM4 8h8v1H4zM4 10h8v1H4zM4 12h5v1H4z"/></svg>';
-  return `<table class="ai-file" border="0" cellspacing="0" cellpadding="0" align="center"><tr>
-<td><a href="/study-with-ai.txt" title="Open the file">${icon}</a></td>
-<td><a href="/study-with-ai.txt"><b>study-with-ai.txt</b></a> <button type="button" class="w95-btn js" id="ai-copy">Copy</button><br>
-<span class="small" id="ai-note" aria-live="polite">Study this site with ChatGPT, Claude or any AI: copy the file, paste it in, and ask for a quiz, a mock interview or a plan.</span></td>
-</tr></table>
+  return `<div class="ai-file raised">
+<a href="/study-with-ai.txt" title="Open the file">${icon}</a>
+<div class="ai-text"><a href="/study-with-ai.txt"><b>study-with-ai.txt</b></a> <button type="button" class="w95-btn js" id="ai-copy">Copy</button><br>
+<span class="small" id="ai-note" aria-live="polite">Study this site with ChatGPT, Claude or any AI: copy the file, paste it in, and ask for a quiz, a mock interview or a plan.</span></div>
+</div>
 <script type="application/json" id="ai-text">${JSON.stringify(text).replace(/</g, '\\u003c')}</script>`;
 }
 
@@ -208,7 +214,7 @@ function indexPage(ctx, data) {
   const levels = E.LEVELS.map((x) => ({ slug: x.slug, label: label(x) }));
   const lengths = E.LENGTHS.map((x) => ({ slug: x.slug, label: label(x) }));
   const natures = E.NATURES.map((x) => ({ slug: x.slug, label: label(x) }));
-  const used = topics.filter((t) => t.count > 0);
+  const used = topicsAtoZ(topics);
 
   const th = (k, label) => `<th data-k="${k}"><a href="?sort=${k}">${label}</a><span></span></th>`;
   // Only the first questions are in the page; app.js adds the others (see "How it stays fast" in the README).
@@ -217,8 +223,6 @@ function indexPage(ctx, data) {
     id: q.id, num: q._num, html: questionHtml(q), topic: esc(q.topic), level: code(q._level), length: code(q._length), nature: code(q._nature),
   }, '')).join('\n');
 
-  const half = Math.ceil(used.length / 2);
-  const topicList = (list) => `<ul>\n${list.map((t) => `<li><a href="/topic/${t.slug}/" data-topic="${t.slug}">${esc(t.name)}</a> (${t.count})</li>`).join('\n')}\n</ul>`;
   const body = `<table class="banner" id="top" width="100%" border="0" cellspacing="0" cellpadding="8" bgcolor="#000080"><tr><td>
 <p class="center small noprint">${xShare(`${cfg.title}: ${cfg.description}`, cfg.baseUrl, 'Share this page on X')} | ${xFollow(cfg)}</p>
 <h1 class="title">${smallCaps(cfg.title)}</h1>
@@ -229,21 +233,16 @@ by <a href="${esc(cfg.authorUrl)}">${esc(cfg.author)}</a>${cfg.x ? ` (<a href="$
 <div class="rainbow-bar" role="presentation"></div>
 <div class="noprint">
 ${studyStrip(ctx.studyText)}
-<table class="top" width="100%" border="0" cellspacing="0" cellpadding="0">
-<tr><td valign="top">
-<h2>Topics</h2>
-<table class="topics" border="0" cellspacing="0">
-<tr><td valign="top" width="50%">
-${topicList(used.slice(0, half))}
-</td><td valign="top" width="50%">
-${topicList(used.slice(half))}
-</td></tr>
-</table>
-<p class="center"><a href="/random/" id="random">${dice()} A random question</a></p>
-</td>
-${cfg.promo && cfg.promo.enabled ? `<td valign="top" class="mu-cell">\n${promo(cfg)}\n</td>` : ''}
-</tr>
-</table>
+<div class="top">
+<nav class="topics" aria-labelledby="topics">
+<h2 id="topics">Topics</h2>
+<ol>
+${used.map((t) => `<li><a href="/topic/${t.slug}/" data-topic="${t.slug}">${esc(t.name)}</a> (${t.count})</li>`).join('\n')}
+</ol>
+<p><a href="/random/" id="random">${dice()} A random question</a></p>
+</nav>
+${promo(cfg)}
+</div>
 <hr>
 </div>
 
@@ -257,12 +256,13 @@ ${cfg.promo && cfg.promo.enabled ? `<td valign="top" class="mu-cell">\n${promo(c
 </div>
 <div class="frow">
 <label>Search <input type="search" name="q" size="32" autocomplete="off"></label>
+<button type="button" class="w95-btn" id="reset" title="Clear the filters, the search and the sorting">Reset</button>
 <label>Go to # <input type="text" name="goto" id="goto" size="4" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Go to question number"></label>
 <button type="button" class="w95-btn" id="go" disabled>Go</button>
 </div>
 </form>
 <p>Showing <span id="shown">${total}</span> of ${total} questions. <span id="note" role="status"></span><span class="js noprint"> You have marked <span id="ndone">0</span> of ${total} done.
-<a href="#" id="expand">Expand all</a> | <a href="#" id="collapse">Collapse all</a> | <a href="#" id="reset">Reset</a></span></p>
+<a href="#" id="expand">Expand all</a> | <a href="#" id="collapse">Collapse all</a></span></p>
 <p class="small">${legendText(E)}</p>
 
 <p class="tablebar js"><label><input type="checkbox" name="hidedone" form="f"> Hide done</label></p>
@@ -312,7 +312,7 @@ function topicPage(ctx, data, t) {
   const { cfg } = ctx;
   const base = cfg.baseUrl.replace(/\/$/, '');
   const list = data.qs.filter((q) => q._topic === t);
-  const used = data.topics.filter((x) => x.count > 0);
+  const used = topicsAtoZ(data.topics);
   const c = (x) => `<td class="c">${x.name === x.code ? esc(x.code) : `<abbr title="${esc(x.name)}">${esc(x.code)}</abbr>`}</td>`;
   const description = `${t.count} machine learning questions on ${t.name}, from L1 Beginner to L5 Expert, each with a worked answer guide.`;
   const body = `<table class="banner noprint" id="top" width="100%" border="0" cellspacing="0" cellpadding="6" bgcolor="#000080"><tr><td>
