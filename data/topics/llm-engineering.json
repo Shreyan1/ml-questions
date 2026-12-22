@@ -3576,5 +3576,663 @@
         "note": "Shows that embeddings can be trained so that short prefixes stay accurate, giving much smaller vectors at the same classification accuracy."
       }
     ]
+  },
+  {
+    "id": "pretraining-data-deduplication-why",
+    "topic": "LLM engineering",
+    "subtopic": "Pretraining data",
+    "question": "Why do teams remove duplicate documents from the text used to pretrain a large language model, and what is the difference between exact and near-duplicate removal?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know why repeated text hurts pretraining and how exact and near-duplicate removal differ.",
+      "key_idea": "Web crawls repeat the same text many times, which wastes compute, encourages the model to recite passages word for word and can leak test text into training. Exact deduplication drops identical copies; near-duplicate removal also drops copies with small edits.",
+      "steps": [
+        "Say why duplicates exist: the same page is mirrored on many sites, and boilerplate such as menus, licences and copied articles repeats across millions of pages.",
+        "Say what repeats cost: the model spends training compute re-reading text it has already seen, and it is pushed to memorise (store text word for word) and later recite it. If a benchmark's test text also appears on the web, repeats can leak it into training and inflate scores.",
+        "Explain exact deduplication: compute a hash (a short fingerprint) of each whole document, or of each line, and keep one document per fingerprint. It is fast but misses copies that differ by a date or a menu.",
+        "Explain near-duplicate removal: cut each document into shingles (runs of a few consecutive words), compare the shingle sets with a similarity score, and use MinHash (a compact sketch of the set) so that millions of documents can be compared cheaply. Drop documents whose similarity to an earlier one passes a threshold.",
+        "Add the caveat: a very strict threshold also deletes legitimate repeated text such as quotations and code licences, so the threshold is chosen by checking examples."
+      ],
+      "pitfalls": [
+        "Thinking that deduplication only saves disk space, when its main benefits are less memorisation and cleaner evaluation.",
+        "Assuming exact hashing is enough, so pages that differ by one date stay in the data.",
+        "Setting the near-duplicate threshold so low that distinct documents sharing common phrases are deleted."
+      ],
+      "answer_length_hint": "About 2 minutes; why repeats hurt, then one sentence each on exact and near-duplicate removal."
+    },
+    "links": [
+      {
+        "title": "Lee et al.: Deduplicating Training Data Makes Language Models Better (2021)",
+        "url": "https://arxiv.org/abs/2107.06499",
+        "note": "The abstract shows that removing repeated and near-duplicate text reduces verbatim memorisation and lets models reach similar or better accuracy in fewer steps."
+      }
+    ]
+  },
+  {
+    "id": "bf16-vs-fp16-which-fails-in-training",
+    "topic": "LLM engineering",
+    "subtopic": "Mixed precision",
+    "question": "Both fp16 and bf16 use 16 bits per number. Why is bf16 usually easier to train a large model with, even though it is less precise?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand that a number format has range (exponent) and precision (mantissa), and that training cares more about range.",
+      "key_idea": "bf16 keeps the same 8 exponent bits as fp32, so it covers the same range of sizes, and gives up mantissa bits to fit in 16 bits. fp16 has only 5 exponent bits, so small gradients underflow to zero and large values overflow, which is why it needs loss scaling.",
+      "steps": [
+        "Explain that a floating-point number has an exponent, which sets how large or small it can be (its range), and a mantissa, which sets how many digits are kept (its precision).",
+        "fp16 has 5 exponent bits, so its largest value is about 65,504 and very small gradients round to zero (underflow). Training then needs loss scaling: multiply the loss by a large number so gradients stay representable, then divide back.",
+        "bf16 has 8 exponent bits like fp32, so its range matches fp32 and no loss scaling is needed. It has only 7 mantissa bits, about 2 to 3 decimal digits.",
+        "Say why that trade works: training is noisy anyway, so rough low-order digits matter less than gradients vanishing or exploding.",
+        "Add the practice: sums, master weights and optimiser states are still often kept in fp32, so small updates are not lost."
+      ],
+      "pitfalls": [
+        "Believing bf16 is more accurate than fp16; it is less precise but has a larger range.",
+        "Forgetting that fp16 normally needs loss scaling while bf16 does not.",
+        "Keeping optimiser states in 16 bits and then losing small updates to rounding."
+      ],
+      "answer_length_hint": "About 2 minutes; range versus precision, then the loss-scaling consequence."
+    },
+    "links": [
+      {
+        "title": "Kalamkar et al.: A Study of BFLOAT16 for Deep Learning Training (2019)",
+        "url": "https://arxiv.org/abs/1905.12322",
+        "note": "The abstract reports that bfloat16 training reaches accuracy comparable to fp32 on several kinds of model without retuning hyper-parameters."
+      }
+    ]
+  },
+  {
+    "id": "multiple-choice-letter-vs-option-likelihood-scoring",
+    "topic": "LLM engineering",
+    "subtopic": "Evaluation harnesses",
+    "question": "A benchmark has multiple-choice questions with options A to D. What are two ways of deciding which option a language model \"chose\", and why can the two give different accuracies?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know the two common ways of scoring multiple choice and why their numbers cannot be compared directly.",
+      "key_idea": "One way asks the model to write the answer letter; the other compares the probability the model gives to each option's text. They measure different abilities, so the same model can score differently.",
+      "steps": [
+        "Letter answering (generative): put all options in the prompt and read which letter the model writes. This needs a model that follows the format, so a small base model may score near chance (25% for four options).",
+        "Likelihood scoring: compute the probability the model gives to each option's text as a continuation of the question, and pick the highest. This works for any model, because it never asks the model to follow instructions.",
+        "Say why they differ: likelihood scoring prefers short or common wording, so harnesses often divide by length; letter answering also depends on option order and on how well the model handles the format.",
+        "Conclude that you must state the protocol with every number, and only compare models scored the same way."
+      ],
+      "pitfalls": [
+        "Comparing a letter-answering score for one model with a likelihood score for another as if they were the same benchmark.",
+        "Forgetting that raw likelihood favours short options unless it is length-normalised.",
+        "Reporting a benchmark score without saying how many examples were shown in the prompt."
+      ],
+      "answer_length_hint": "About 2 minutes; describe both protocols, then why the numbers differ."
+    },
+    "links": [
+      {
+        "title": "EleutherAI: lm-evaluation-harness (open-source repository)",
+        "url": "https://github.com/EleutherAI/lm-evaluation-harness",
+        "note": "The README describes a framework for few-shot evaluation and lists loglikelihood and multiple_choice request types."
+      },
+      {
+        "title": "Brown et al.: Language Models are Few-Shot Learners (2020)",
+        "url": "https://arxiv.org/abs/2005.14165",
+        "note": "The paper describes how few-shot prompts are given and how multiple-choice tasks are scored for a language model."
+      }
+    ]
+  },
+  {
+    "id": "gradient-checkpointing-trade-in-plain-words",
+    "topic": "LLM engineering",
+    "subtopic": "Training resources",
+    "question": "What does gradient checkpointing (activation recomputation) trade away, and what does it buy?",
+    "level": "Beginner",
+    "length": "One-liner",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can state the memory-for-compute trade in plain words.",
+      "key_idea": "Gradient checkpointing stores only a few layers' activations and recomputes the rest during the backward pass. It buys much lower activation memory and pays with roughly one extra forward pass, so a step is about a third slower.",
+      "steps": [
+        "Normally the forward pass keeps every layer's activations (the intermediate outputs) because the backward pass needs them to compute gradients.",
+        "With checkpointing, only some layers' activations are kept; the others are recomputed from the nearest kept one when the backward pass needs them.",
+        "Result: activation memory drops a lot, so larger batches or longer sequences fit, and the cost is about one extra forward pass, so each step is roughly a third slower (a forward pass is about a third of the work of forward plus backward)."
+      ],
+      "pitfalls": [
+        "Thinking it reduces the memory used by the weights or the optimiser states; it only reduces activations.",
+        "Calling it free; the extra compute is real."
+      ],
+      "answer_length_hint": "About 30 seconds; two sentences on what is stored and recomputed, one on the cost."
+    },
+    "links": [
+      {
+        "title": "Chen et al.: Training Deep Nets with Sublinear Memory Cost (2016)",
+        "url": "https://arxiv.org/abs/1604.06174",
+        "note": "The abstract shows memory cut sharply (48 GB to 7 GB for one deep network) at about 30% extra running time by recomputing activations."
+      }
+    ]
+  },
+  {
+    "id": "red-team-attack-success-rate-basics",
+    "topic": "LLM engineering",
+    "subtopic": "Red-teaming",
+    "question": "A red team sends 80 harmful requests to a chatbot and 6 get an unsafe answer. What is the attack success rate, and why is a single such number not enough to call the chatbot safe?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can compute a simple rate and explain why one red-team number is weak evidence of safety.",
+      "key_idea": "The attack success rate is $6/80=7.5\\%$. It only describes those 80 prompts, so it cannot show the chatbot is safe against other attack styles.",
+      "steps": [
+        "Attack success rate $=\\dfrac{\\text{unsafe answers}}{\\text{prompts sent}}=\\dfrac{6}{80}=0.075=7.5\\%$.",
+        "The number depends on the prompts. Eighty prompts from one team cover few topics and attack styles, and a different style (role play, another language, very long prompts) can give a very different rate.",
+        "The number is also uncertain because the sample is small: with only 80 prompts, a plausible range for the true rate is wide, roughly 3% to 15%, and one or two more failures would move the measured rate by 1 to 2.5 points.",
+        "Also report how severe the failures were, how often harmless requests were wrongly refused (over-refusal), and the rate on new attacks the model was not tuned on."
+      ],
+      "pitfalls": [
+        "Reading $92.5\\%$ safe as a safety guarantee.",
+        "Counting every failure equally, when one severe failure can matter more than many mild ones.",
+        "Testing only attacks the model was already tuned against."
+      ],
+      "answer_length_hint": "About 2 minutes; one line of arithmetic, then why the number is limited."
+    },
+    "links": [
+      {
+        "title": "Perez et al.: Red Teaming Language Models with Language Models (2022)",
+        "url": "https://arxiv.org/abs/2202.03286",
+        "note": "The abstract shows one language model generating test prompts that expose harmful replies from another, which is a way of measuring failure rates."
+      },
+      {
+        "title": "Mazeika et al.: HarmBench (2024)",
+        "url": "https://arxiv.org/abs/2402.04249",
+        "note": "The abstract describes a standard framework that compares many automated attacks against many models, which is why a single attack-success number depends on the attack used."
+      }
+    ]
+  },
+  {
+    "id": "verbatim-memorisation-extraction-test",
+    "topic": "LLM engineering",
+    "subtopic": "Memorisation and copyright",
+    "question": "How can you test whether a language model has memorised a passage from its training data, and why does a model being able to continue a famous quotation not prove it memorised a specific document?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can design a simple memorisation test and avoid mistaking guessable text for memorised text.",
+      "key_idea": "Give the model the start of a passage and check whether greedy decoding reproduces the next part exactly, and compare with a control model that did not train on it. Famous or common text can be reproduced without memorising a specific document.",
+      "steps": [
+        "Take passages from the training data. Give the model a prefix (for example the first 50 tokens) and let it continue with greedy decoding, which always picks the most likely next token.",
+        "Compare its continuation with the true next 50 tokens. Count it as memorised if it matches exactly or almost exactly; the fraction of passages reproduced is the memorisation rate.",
+        "Run the same test on a control model that did not train on those passages. Licences, quotations and boilerplate are easy to guess, so the control shows how much comes from guessing.",
+        "Longer, rarer, exact matches are stronger evidence. Memorisation grows with model size and with the number of repeats in training, which links back to deduplication."
+      ],
+      "pitfalls": [
+        "Counting short common phrases or famous quotations as proof of memorisation.",
+        "Using no control model, so guessable text is counted.",
+        "Testing only text the model could not have seen and concluding there is no memorisation."
+      ],
+      "answer_length_hint": "About 2 minutes; the prefix-and-continue test, then why a control is needed."
+    },
+    "links": [
+      {
+        "title": "Carlini et al.: Extracting Training Data from Large Language Models (2020)",
+        "url": "https://arxiv.org/abs/2012.07805",
+        "note": "The abstract shows that querying a model recovered hundreds of verbatim training sequences, and that larger models were more vulnerable."
+      },
+      {
+        "title": "Lee et al.: Deduplicating Training Data Makes Language Models Better (2021)",
+        "url": "https://arxiv.org/abs/2107.06499",
+        "note": "The abstract shows that removing repeated and near-duplicate text reduces verbatim memorisation and lets models reach similar or better accuracy in fewer steps."
+      }
+    ]
+  },
+  {
+    "id": "shingle-jaccard-two-sentences",
+    "topic": "LLM engineering",
+    "subtopic": "Pretraining data",
+    "question": "Document A is \"the cat sat on the mat today\" and document B is \"the cat sat on a mat today\". Using word 3-shingles (every run of 3 consecutive words), what is the Jaccard similarity of the two shingle sets?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can list shingles and compute a Jaccard similarity correctly.",
+      "key_idea": "Each document has 5 shingles, 2 are shared, and the union has 8, so the Jaccard similarity is $2/8=0.25$.",
+      "steps": [
+        "A has 7 words, so it has $7-3+1=5$ shingles: the-cat-sat, cat-sat-on, sat-on-the, on-the-mat, the-mat-today.",
+        "B also has 5 shingles: the-cat-sat, cat-sat-on, sat-on-a, on-a-mat, a-mat-today.",
+        "Shared shingles: the-cat-sat and cat-sat-on, so the intersection has 2.",
+        "Union $=5+5-2=8$, because shared shingles must not be counted twice. Jaccard $=2/8=0.25$.",
+        "One changed word spoiled 3 of the 5 shingles, so longer shingles make the score fall faster."
+      ],
+      "pitfalls": [
+        "Comparing the word sets instead of the shingle sets, which gives a deceptively high score.",
+        "Using $5+5=10$ as the union instead of subtracting the shared 2."
+      ],
+      "answer_length_hint": "About 2 minutes; list the shingles, count the overlap, divide."
+    },
+    "links": [
+      {
+        "title": "Princeton COS 435: Problem set 6",
+        "url": "https://www.cs.princeton.edu/courses/archive/spring14/cos435/hw/ps6.pdf",
+        "note": "Problem set: problem 2 asks for the resemblance of documents under a 5-shingling, the same skill as here."
+      },
+      {
+        "title": "Lee et al.: Deduplicating Training Data Makes Language Models Better (2021)",
+        "url": "https://arxiv.org/abs/2107.06499",
+        "note": "The abstract shows that removing repeated and near-duplicate text reduces verbatim memorisation and lets models reach similar or better accuracy in fewer steps."
+      }
+    ]
+  },
+  {
+    "id": "model-flops-utilisation-from-throughput",
+    "topic": "LLM engineering",
+    "subtopic": "Training resources",
+    "question": "A 7-billion-parameter model trains at 2,400 tokens per second per GPU. Using about $6N$ FLOPs per token (forward and backward) and a GPU peak of $312$ teraFLOP/s, what is the model FLOPs utilisation (MFU)?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can turn a training speed into achieved FLOP/s and compare it with the hardware peak.",
+      "key_idea": "Achieved speed is $2400\\times6\\times7\\times10^{9}=1.008\\times10^{14}$ FLOP/s, so MFU is $1.008\\times10^{14}/3.12\\times10^{14}\\approx0.32$, about 32%.",
+      "steps": [
+        "FLOPs (floating-point operations) per token $\\approx6N$ for forward and backward, with $N=7\\times10^{9}$ parameters: $6\\times7\\times10^{9}=4.2\\times10^{10}$.",
+        "Achieved FLOP/s $=2400\\text{ tokens/s}\\times4.2\\times10^{10}=1.008\\times10^{14}$.",
+        "The peak is $312$ teraFLOP/s $=3.12\\times10^{14}$ FLOP/s.",
+        "MFU $=1.008\\times10^{14}/3.12\\times10^{14}\\approx0.323$, about 32%. Roughly 30 to 50% is often reported for well tuned large runs.",
+        "Remember what $6N$ leaves out: attention FLOPs (important for long sequences) and the extra FLOPs of recomputation are not counted."
+      ],
+      "pitfalls": [
+        "Using the GPU utilisation shown by monitoring tools, which only says a kernel was running, not how much of the peak was used.",
+        "Forgetting the factor 6 and using $N$ or $2N$ FLOPs per token.",
+        "Mixing teraFLOP/s ($10^{12}$) with FLOP/s."
+      ],
+      "answer_length_hint": "About 2 minutes; three lines of arithmetic and one sentence on what MFU means."
+    },
+    "links": [
+      {
+        "title": "Chowdhery et al.: PaLM: Scaling Language Modeling with Pathways (2022)",
+        "url": "https://arxiv.org/abs/2204.02311",
+        "note": "The paper reports the training of a 540-billion-parameter model on thousands of accelerator chips; its efficiency discussion introduces model FLOPs utilisation."
+      },
+      {
+        "title": "Stanford CS336: Assignment 1 handout",
+        "url": "https://raw.githubusercontent.com/stanford-cs336/assignment1-basics/main/cs336_assignment1_basics.pdf",
+        "note": "Past paper: the transformer_accounting problem practises counting matrix-multiply FLOPs for a Transformer (2mnp per product), the same skill as here."
+      }
+    ]
+  },
+  {
+    "id": "unbiased-pass-at-k-estimator-numeric",
+    "topic": "LLM engineering",
+    "subtopic": "Code evaluation",
+    "question": "For one coding problem you draw $n=10$ samples and $c=3$ pass the tests. The unbiased estimator is $\\text{pass@}k=1-\\binom{n-c}{k}/\\binom{n}{k}$. What is pass@2, and what would the naive estimate $1-(1-c/n)^k$ give?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can evaluate the unbiased pass@k formula and say why the naive version is biased.",
+      "key_idea": "$\\text{pass@}2=1-21/45=0.533$, while the naive $1-0.7^2=0.51$ is biased low. It is the chance that at least one of 2 samples drawn from the pool passes.",
+      "steps": [
+        "Here $n-c=7$ samples fail. $\\binom{7}{2}=21$ and $\\binom{10}{2}=45$.",
+        "$\\text{pass@}2=1-21/45=1-0.4667=0.5333$. This is the chance that two distinct samples chosen from the 10 contain at least one pass.",
+        "Naive: $1-(1-0.3)^2=1-0.49=0.51$. It treats the 10 results as endless draws with replacement, so it can pick the same sample twice. In general this plug-in estimate is biased low, and here it is below 0.5333.",
+        "Use $n\\gg k$ in practice: with $n=k$ the estimate is very noisy."
+      ],
+      "pitfalls": [
+        "Using the naive formula and thinking it is the same as the unbiased one.",
+        "Drawing only $n=k$ samples per problem, which gives a very noisy estimate."
+      ],
+      "answer_length_hint": "About 2 minutes; two binomials, one subtraction, one comparison."
+    },
+    "links": [
+      {
+        "title": "Chen et al.: Evaluating Large Language Models Trained on Code (2021)",
+        "url": "https://arxiv.org/abs/2107.03374",
+        "note": "The abstract shows that repeated sampling raises the solve rate, which is the motivation for the pass@k measure."
+      }
+    ]
+  },
+  {
+    "id": "training-run-energy-and-carbon-estimate",
+    "topic": "LLM engineering",
+    "subtopic": "Energy and cost",
+    "question": "A training run uses 64 GPUs drawing 400 W each for 30 days, in a data centre with power usage effectiveness (PUE) 1.2 on a grid emitting 0.7 kg CO$_2$ per kWh. What is the energy bill in kWh and the emissions in tonnes?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can chain power, time, overhead and grid emissions into one estimate.",
+      "key_idea": "The run uses about 22,118 kWh and emits about 15.5 tonnes of CO$_2$ under these assumptions.",
+      "steps": [
+        "GPU energy $=64\\times0.4\\text{ kW}\\times(30\\times24=720\\text{ h})=18{,}432$ kWh.",
+        "Multiply by the PUE (power usage effectiveness: total facility power divided by computing power) of 1.2 for cooling and overhead: $18{,}432\\times1.2=22{,}118$ kWh.",
+        "Emissions $=22{,}118\\times0.7\\approx15{,}483$ kg, which is about 15.5 tonnes.",
+        "This is a lower bound: it leaves out CPUs, networking and storage, and failed or repeated runs, hyper-parameter searches and later use of the model usually cost more than one final run."
+      ],
+      "pitfalls": [
+        "Forgetting the PUE factor.",
+        "Mixing watts and kilowatts, which gives an answer a thousand times wrong.",
+        "Treating one training run as the whole footprint of a model."
+      ],
+      "answer_length_hint": "About 2 minutes; three multiplications and a caveat."
+    },
+    "links": [
+      {
+        "title": "Strubell et al.: Energy and Policy Considerations for Deep Learning in NLP (2019)",
+        "url": "https://arxiv.org/abs/1906.02243",
+        "note": "The abstract estimates the money and carbon cost of training well-known models."
+      },
+      {
+        "title": "Patterson et al.: Carbon Emissions and Large Neural Network Training (2021)",
+        "url": "https://arxiv.org/abs/2104.10350",
+        "note": "The abstract shows that model design, data-centre and processor choices can change the carbon footprint by roughly 100 to 1,000 times."
+      }
+    ]
+  },
+  {
+    "id": "edits-tolerated-by-shingle-filter",
+    "topic": "LLM engineering",
+    "subtopic": "Pretraining data",
+    "question": "A web crawler drops a page as a near-duplicate when the Jaccard similarity of its word $k$-shingles (all runs of $k$ consecutive words) with those of a stored page is at least $0.8$. Somebody copies a stored 1,000-word page, whose shingles are all different, and replaces $e$ words, far from each other and from both ends of the page, by new words. Up to which $e$ is the copy still dropped for $k=4$ and for $k=10$, and what does this say about choosing $k$?",
+    "level": "Intermediate",
+    "length": "Short",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can turn a similarity threshold into the number of edits it forgives, and use that to choose the shingle length.",
+      "key_idea": "Each far-apart replacement spoils $k$ shingles, so $J=\\frac{m-ek}{m+ek}$ with $m=1000-k+1$, and $J\\ge0.8$ means $ek\\le m/9$. The filter forgives 27 replaced words for $k=4$ but only 11 for $k=10$.",
+      "steps": [
+        "Count the shingles: a page of 1,000 words has $m=1000-k+1$ runs of $k$ consecutive words, which is $997$ for $k=4$ and $991$ for $k=10$. The copy has equally many.",
+        "Count the damage: a word away from both ends of the page lies inside $k$ different shingles, so $e$ replaced words that lie far apart spoil $ek$ shingles. The two pages share $m-ek$ shingles. Together they have $2m-(m-ek)=m+ek$ different ones, because shared shingles count once.",
+        "So the Jaccard similarity, shared shingles divided by all different shingles, is $J=\\frac{m-ek}{m+ek}$. Solving $J\\ge0.8$ for $ek$ gives $ek\\le m\\cdot\\frac{1-0.8}{1+0.8}=\\frac m9$.",
+        "For $k=4$: $e\\le\\frac{997}{36}\\approx27.7$, so 27 words ($J=\\frac{889}{1105}\\approx0.805$, and 28 words give $0.798$). For $k=10$: $e\\le\\frac{991}{90}\\approx11.01$, so 11 words ($J=\\frac{881}{1101}\\approx0.8002$, and 12 words give $0.784$).",
+        "Choose $k$: the filter forgives about 2.7% changed words at $k=4$ and 1.1% at $k=10$, so long shingles let lightly edited copies through. Very short shingles have the opposite problem: unrelated pages share common short phrases by chance. Set $k$ and the threshold together, using labelled pairs of true and false copies."
+      ],
+      "pitfalls": [
+        "Counting one lost shingle per replaced word, when each word sits in $k$ of them.",
+        "Dividing the shared shingles by $m$ and not by the union $m+ek$, which makes the copy look more similar than it is.",
+        "Using the formula for replaced words that touch each other: their shingles overlap, so fewer than $ek$ are spoiled."
+      ],
+      "answer_length_hint": "About 2 minutes; the formula for $J$, the condition $ek\\le m/9$, two numbers and one sentence on $k$."
+    },
+    "links": [
+      {
+        "title": "Princeton COS 435: Problem set 6 (2014)",
+        "url": "https://www.cs.princeton.edu/courses/archive/spring14/cos435/hw/ps6.pdf",
+        "note": "Past problem set: problem 2 practises a related skill, working out the resemblance of two documents that differ in three words, once far apart and once next to each other."
+      },
+      {
+        "title": "Lee et al.: Deduplicating Training Data Makes Language Models Better (2021)",
+        "url": "https://arxiv.org/abs/2107.06499",
+        "note": "The abstract shows that removing repeated and near-duplicate text reduces verbatim memorisation and lets models reach similar or better accuracy in fewer steps."
+      }
+    ]
+  },
+  {
+    "id": "multiple-choice-length-normalised-likelihood-flip",
+    "topic": "LLM engineering",
+    "subtopic": "Evaluation harnesses",
+    "question": "For a question, option A has total log-probability $-4.2$ over 6 tokens and 14 characters, and option B has $-5.0$ over 12 tokens and 40 characters. Which option is picked by raw sum, per-token mean and per-character mean, and why do harnesses report several of these?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand how length normalisation can flip the chosen option and why harnesses report several variants.",
+      "key_idea": "The raw sum picks A, while the per-token and per-character means pick B. The scoring variant therefore changes the answer, so the variant must be stated.",
+      "steps": [
+        "Raw log-probability sum: A has $-4.2$ and B has $-5.0$, and the higher (less negative) is better, so A is picked.",
+        "Per-token mean: A $=-4.2/6=-0.70$, B $=-5.0/12=-0.417$, so B is picked.",
+        "Per-character mean: A $=-4.2/14=-0.30$, B $=-5.0/40=-0.125$, so B is picked.",
+        "Why they differ: every extra token multiplies in another probability below 1, so a raw sum punishes long options. The per-token mean removes that, but depends on the tokeniser (how text is cut into tokens). The per-character mean does not depend on the tokeniser.",
+        "A third variant divides the option's probability given the question by its probability without the question (unconditional or PMI scoring, where PMI is pointwise mutual information). It rewards options that the question made more likely rather than options that are simply short or common.",
+        "Because one model can score differently under each variant, report the variant used and keep it fixed when comparing models."
+      ],
+      "pitfalls": [
+        "Comparing two models scored with different normalisations.",
+        "Choosing the variant after seeing which one favours your model.",
+        "Assuming the per-token mean is tokeniser independent."
+      ],
+      "answer_length_hint": "About 3 minutes; three small divisions, then the reason for reporting several variants."
+    },
+    "links": [
+      {
+        "title": "EleutherAI: lm-evaluation-harness (open-source repository)",
+        "url": "https://github.com/EleutherAI/lm-evaluation-harness",
+        "note": "The README describes a framework for few-shot evaluation and lists loglikelihood and multiple_choice request types."
+      },
+      {
+        "title": "Brown et al.: Language Models are Few-Shot Learners (2020)",
+        "url": "https://arxiv.org/abs/2005.14165",
+        "note": "The paper describes how few-shot prompts are given and how multiple-choice tasks are scored for a language model."
+      }
+    ]
+  },
+  {
+    "id": "training-across-four-sites-exchange-interval",
+    "topic": "LLM engineering",
+    "subtopic": "Distributed training",
+    "question": "Four data centres each train their own copy of a 6-billion-parameter model. One training step takes 3 s, and after every $H$ steps training pauses while the sites average their weight changes, stored in 2 bytes per parameter, over links on which each site sends 10 gigabits per second. In a ring all-reduce over $m$ sites, each site sends $2\\frac{m-1}{m}$ times the size of the data. How long does one exchange take, what share of the time is lost for $H=1$, what is the smallest $H$ that keeps this share at or below 10%, and what do you give up by raising $H$?",
+    "level": "Intermediate",
+    "length": "Long",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can compare computing time with communication time over a slow link, and choose how often copies of a model must talk to each other.",
+      "key_idea": "Each site sends 18 GB per exchange, which takes 14.4 s against 3 s for a step. Exchanging after every step wastes 82.8% of the time. The lost share is $\\frac{T_c}{HT+T_c}$, so keeping it at or below 10% needs $H\\ge43.2$, that is $H=44$. The price is that the copies drift apart between exchanges.",
+      "steps": [
+        "Size of the data: $6\\times10^9$ parameters times 2 bytes is 12 GB. With $m=4$ sites the ring all-reduce (a way of averaging in which each site passes pieces to its neighbour) makes each site send $2\\cdot\\frac34=1.5$ times that, so 18 GB.",
+        "Exchange time: 10 gigabits per second is $10/8=1.25$ GB per second. So one exchange takes $T_c=18/1.25=14.4$ s.",
+        "With $H=1$, every step of $T=3$ s is followed by 14.4 s of waiting. The lost share is $\\frac{14.4}{3+14.4}\\approx82.8\\%$, so the machines compute for only about a sixth of the time.",
+        "General rule: in one cycle there are $H$ steps and one exchange, so the lost share is $\\frac{T_c}{HT+T_c}$. Requiring this to be at most $f$ gives $H\\ge\\frac{1-f}{f}\\cdot\\frac{T_c}{T}$.",
+        "For $f=0.1$: $H\\ge9\\times\\frac{14.4}3=43.2$, so $H=44$. Check: $\\frac{14.4}{132+14.4}\\approx9.84\\%$, while $H=43$ gives $10.04\\%$, just too much.",
+        "Look for ways to exchange more often at the same cost. Storing each change in 4 bits makes the exchange four times shorter, 3.6 s, so $H=11$ is enough. Sending in the background while training continues only needs $HT\\ge T_c$, so $H=5$, but then each site uses averages that are already a few steps old.",
+        "Say what a large $H$ costs: between exchanges each copy follows its own data and drifts away from the others. The average of four drifted copies is not the model that one large shared batch would have produced, so quality per training token can fall as $H$ grows.",
+        "So do not choose $H$ from time alone. Train a smaller model with a few values, for example 11, 44 and 176, at the same total compute, compare the validation loss, and take the largest $H$ that does no visible harm."
+      ],
+      "pitfalls": [
+        "Mixing up gigabits and gigabytes, which makes the exchange look 8 times faster than it is.",
+        "Forgetting the ring factor $2\\frac{m-1}{m}$. It is 1.5 for four sites and never exceeds 2, so adding sites makes the exchange at most a third longer than here.",
+        "Treating a rare exchange as free: the time is saved, but the copies drift, and this shows up in the loss and not in the timing."
+      ],
+      "answer_length_hint": "About 8 minutes; the exchange time, the formula for the lost share, the value of $H$ and a paragraph on drift."
+    },
+    "links": [
+      {
+        "title": "Douillard et al.: DiLoCo: Distributed Low-Communication Training of Language Models (2023)",
+        "url": "https://arxiv.org/abs/2311.08105",
+        "note": "The abstract describes training on poorly connected groups of devices with many local steps between exchanges, and reports 500 times less communication on 8 workers."
+      },
+      {
+        "title": "Stich: Local SGD Converges Fast and Communicates Little (2018)",
+        "url": "https://arxiv.org/abs/1805.09767",
+        "note": "The abstract states the idea (workers run on their own and average once in a while) and how far the number of exchanges can be reduced for convex problems."
+      },
+      {
+        "title": "Stanford CS336: Assignment 2 handout",
+        "url": "https://raw.githubusercontent.com/stanford-cs336/assignment2-systems/main/cs336_assignment2_systems.pdf",
+        "note": "Past assignment: section 8.1 derives the cost of a ring all-reduce, and section 8.2 practises comparing communication time with compute time."
+      }
+    ]
+  },
+  {
+    "id": "length-drift-toy-model-token-mean-vs-constant",
+    "topic": "LLM engineering",
+    "subtopic": "Reinforcement learning from rewards",
+    "question": "In group-based policy-gradient training, the token gradients of answer $i$ are multiplied by its advantage $A_i$ (with $\\sum_iA_i=0$ in the group) and then either averaged over its $n_i$ tokens, or summed and divided by one constant $L$. Take a toy model whose only parameter $\\theta$ controls length: after each token it goes on with probability $c=\\sigma(\\theta)$ and stops otherwise. How do you show that the two updates of $\\theta$ are proportional to $-\\sum_iA_i/n_i$ and to $\\sum_iA_in_i$, which of them follows the gradient of the expected reward, and what does each do when the correct answers ($A=+1$) have 10 and 200 tokens and the wrong ones ($A=-1$) have 50 and 100?",
+    "level": "Expert",
+    "length": "Long",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can derive how two ways of normalising a policy gradient act on answer length, and tell which one is an unbiased direction for the expected reward.",
+      "key_idea": "For this model the score of an answer with $n$ tokens is $n(1-c)-1$. Averaging over tokens turns the update into $-\\sum_iA_i/n_i$; dividing by a constant gives $\\frac{1-c}{L}\\sum_iA_in_i$, which on average points along the gradient of the expected reward. On the four answers the sums are $0.075$ and $60$, so the first makes answers shorter and the second makes them longer.",
+      "steps": [
+        "Find the score (the derivative of the log-probability). An answer has $n$ tokens with probability $c^{n-1}(1-c)$. Since $c=\\sigma(\\theta)=\\frac1{1+e^{-\\theta}}$, $\\frac{d}{d\\theta}\\ln c=1-c$ and $\\frac{d}{d\\theta}\\ln(1-c)=-c$. So $g_n=(n-1)(1-c)-c=n(1-c)-1$.",
+        "Token mean: answer $i$ contributes $A_i\\frac{g_{n_i}}{n_i}=A_i(1-c)-\\frac{A_i}{n_i}$. Summed over the group, the first part vanishes because $\\sum_iA_i=0$, which leaves $-\\sum_i\\frac{A_i}{n_i}$.",
+        "Constant $L$: answer $i$ contributes $\\frac{A_i}L\\big(n_i(1-c)-1\\big)$. The $-1$ vanishes for the same reason, which leaves $\\frac{1-c}{L}\\sum_iA_in_i$. Since $1-c>0$, its sign is the sign of $\\sum_iA_in_i$.",
+        "Compare with the expected reward $J=E[R]$, whose gradient is $E[R\\,g]$. Take a group of $G$ independent answers and $A_i=R_i-\\bar R$, where $\\bar R$ is the group's mean reward. A score has mean zero, so $E[R_jg_i]=E[R_j]\\,E[g_i]=0$ for $j\\ne i$, and only the share $1-\\frac1G$ of $R_i$ itself survives. Hence $E\\big[\\sum_iA_ig_i\\big]=(G-1)\\nabla J$: the constant version points along $\\nabla J$ on average, and $\\frac{G-1}L$ can be absorbed in the learning rate.",
+        "The token mean does not have this property. In the toy model its expectation is $-(G-1)\\operatorname{Cov}(R,\\tfrac1n)$, while $\\nabla J=(1-c)\\operatorname{Cov}(R,n)$. The factor $\\frac1{n_i}$ depends on the sampled answer, so it changes the direction and not only the step size.",
+        "Put in the four answers (rewards of $+1$ and $-1$ have mean zero here, so $A_i=R_i-\\bar R=\\pm1$). $\\sum_i\\frac{A_i}{n_i}=\\frac1{10}+\\frac1{200}-\\frac1{50}-\\frac1{100}=0.075$, so the token mean lowers $\\theta$ and answers get shorter. $\\sum_iA_in_i=10+200-50-100=60$, so the constant version raises $\\theta$ and answers get longer. The correct answers are longer on average (105 tokens against 75), which the second sees; the first is ruled by the single 10-token answer.",
+        "Read off the behaviour for wrong answers from the two reduced sums. In the token mean a wrong answer adds $+\\frac1{n_i}$: with 10 tokens it pushes $\\theta$ up by $0.1$, with 1,000 tokens by $0.001$. The term is never negative, however long the answer is, so extra length costs a wrong answer almost nothing and wrong answers tend to grow. With the constant a wrong answer adds $-\\frac{1-c}Ln_i$, so the longest wrong answers are pushed back most.",
+        "State the limits. A real model decides to stop from the content, so this is a picture of one effect and not a full theory. Dividing $A_i$ by the group's standard deviation, as is common, also reweights prompts, so the result with $(G-1)\\nabla J$ is exact only without it. With a constant $L$ the gradient grows with answer length, so it is usually clipped."
+      ],
+      "pitfalls": [
+        "Saying that the two choices differ only by a learning rate: here they move $\\theta$ in opposite directions.",
+        "Forgetting that the advantages in a group add up to zero, which is what removes the terms $1-c$ and $-1$.",
+        "Concluding that the token mean always makes answers longer. It depends on the rewards; the drift concerns wrong answers, whose length it hardly punishes."
+      ],
+      "answer_length_hint": "About 12 minutes; the score, the two sums, the expectation argument, then the four answers."
+    },
+    "links": [
+      {
+        "title": "Liu et al.: Understanding R1-Zero-Like Training: A Critical Perspective (2025)",
+        "url": "https://arxiv.org/abs/2503.20783",
+        "note": "The abstract reports an optimisation bias in group-based policy optimisation that inflates response length, especially for wrong answers; the section on this bias in the full paper traces it to dividing by the answer length."
+      },
+      {
+        "title": "Shao et al.: DeepSeekMath (2024)",
+        "url": "https://arxiv.org/abs/2402.03300",
+        "note": "The abstract introduces the group-based reinforcement learning method discussed here."
+      },
+      {
+        "title": "Stanford CS336: Assignment 5 handout",
+        "url": "https://raw.githubusercontent.com/stanford-cs336/assignment5-alignment/master/cs336_spring2025_assignment5_alignment.pdf",
+        "note": "Past assignment: the problems 'Think about length normalization' and 'Effect of length normalization' compare the same two choices, first by reasoning and then in a training run."
+      }
+    ]
+  },
+  {
+    "id": "evaluation-harness-prompt-and-few-shot-order-sensitivity",
+    "topic": "LLM engineering",
+    "subtopic": "Evaluation harnesses",
+    "question": "A model scores 62% on a benchmark with one fixed few-shot prompt and 55% when the same five examples are shown in another order. How would you design a comparison between two models that is not decided by such choices?",
+    "level": "Advanced",
+    "length": "Medium",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can design a comparison of two models that is robust to prompt choices.",
+      "key_idea": "A score belongs to a model and a prompt together. Evaluate both models on many prompt variants fixed in advance, compare them paired on the same variants and questions, and check whether the ranking is stable.",
+      "steps": [
+        "Treat a single prompt's score as one noisy sample of a quantity that depends on the prompt as well as the model. The gap from 62% to 55% on one reordering shows the size of the noise.",
+        "Build a set of prompt variants: example order, which examples are used, instruction wording, option format and separators. Fix the set before seeing any results.",
+        "Run both models on every variant and compare them paired: same questions and same variants. Report the mean and spread across variants, and use a paired test or a bootstrap (resampling) over both questions and prompts to get an uncertainty.",
+        "Check rank stability: if the order of the two models flips across variants, the gap is not real.",
+        "Do not tune the prompt for one model only; a tuned prompt overfits the test set. If each model gets its own best prompt, say so.",
+        "Report the scoring protocol (letter or likelihood, normalisation), shot count and chat template, because these also move scores by several points."
+      ],
+      "pitfalls": [
+        "Reporting the single best prompt for one model and a default prompt for the other.",
+        "Using a fixed order of examples and calling the result the model's ability.",
+        "Ignoring uncertainty over questions as well as prompts."
+      ],
+      "answer_length_hint": "About 4 minutes; why one prompt is a sample, the design, then rank stability and reporting."
+    },
+    "links": [
+      {
+        "title": "Lu et al.: Fantastically Ordered Prompts and Where to Find Them (2021)",
+        "url": "https://arxiv.org/abs/2104.08786",
+        "note": "The abstract shows that the order of few-shot examples alone can move performance from near state of the art to near chance."
+      },
+      {
+        "title": "EleutherAI: lm-evaluation-harness (open-source repository)",
+        "url": "https://github.com/EleutherAI/lm-evaluation-harness",
+        "note": "The README describes a framework for few-shot evaluation and lists loglikelihood and multiple_choice request types."
+      }
+    ]
+  },
+  {
+    "id": "unlearning-evaluation-and-relearning",
+    "topic": "LLM engineering",
+    "subtopic": "Unlearning",
+    "question": "A team applies gradient ascent on a set of private documents to make the model \"forget\" them. What checks would convince you that the knowledge is really gone, and what are the common failure modes?",
+    "level": "Advanced",
+    "length": "Medium",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can name checks that separate real forgetting from suppression, and the usual failure modes.",
+      "key_idea": "Check forget quality, utility on retained data and robustness to relearning. Gradient ascent often damages the model broadly or only hides the knowledge, so exact guarantees need retraining without the data.",
+      "steps": [
+        "Forget quality: the model should no longer reproduce or answer questions on the forget set, ideally behaving like a model retrained without those documents. Test verbatim extraction and paraphrased questions.",
+        "Membership inference (guessing whether a document was in the training set): scores on the forget documents should look like those of a model that never trained on them. Treat this as one clue only, since membership tests on language models are weak.",
+        "Utility: accuracy on retain data and general benchmarks should hold, otherwise the model was just damaged.",
+        "Robustness: probe hidden states for the knowledge, and run relearning attacks, where a few fine-tuning steps on a small amount of related or partial data bring the answers back. If they return, the knowledge was suppressed, not erased.",
+        "Failure modes: gradient ascent damages the model broadly, drives outputs to gibberish that fakes success, forgets only the exact wording, or leaks through related facts.",
+        "Exact guarantees need retraining without the data or a method with a privacy guarantee. Approximate unlearning needs the evidence above."
+      ],
+      "pitfalls": [
+        "Declaring success because the model refuses or outputs nonsense on the forget questions.",
+        "Measuring only the exact wording of the training text.",
+        "Skipping the utility check, so broad damage is counted as forgetting."
+      ],
+      "answer_length_hint": "About 4 minutes; three families of checks, then the failure modes."
+    },
+    "links": [
+      {
+        "title": "Maini et al.: TOFU: A Task of Fictitious Unlearning for LLMs (2024)",
+        "url": "https://arxiv.org/abs/2401.06121",
+        "note": "The abstract introduces a benchmark for forgetting and reports that the baseline unlearning methods tested were not effective."
+      },
+      {
+        "title": "Lynch et al.: Eight Methods to Evaluate Robust Unlearning in LLMs (2024)",
+        "url": "https://arxiv.org/abs/2402.16835",
+        "note": "The abstract tests one unlearned model with several robustness checks and finds that extra knowledge could still be extracted, which the common metric missed."
+      },
+      {
+        "title": "Li et al.: The WMDP Benchmark (2024)",
+        "url": "https://arxiv.org/abs/2403.03218",
+        "note": "The abstract presents a benchmark and an unlearning method that lowers hazardous knowledge while aiming to keep general ability."
+      }
+    ]
+  },
+  {
+    "id": "data-mixture-weights-temperature-and-proxy-runs",
+    "topic": "LLM engineering",
+    "subtopic": "Pretraining data",
+    "question": "You must choose sampling weights for web text, code and maths data of 1,000, 100 and 10 billion tokens, and for many languages with very unequal sizes. How would you set the mixture, and how would you check it cheaply?",
+    "level": "Advanced",
+    "length": "Long",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can set sampling weights with temperature sampling, see the repetition limit and check a mixture cheaply.",
+      "key_idea": "Proportional sampling gives $90.1\\%,9.0\\%,0.9\\%$, so rare domains barely appear; temperature $\\alpha=0.5$ gives $70.6\\%,22.3\\%,7.1\\%$. Upsampling repeats small data, so cap repeats and check candidate mixtures with small proxy runs.",
+      "steps": [
+        "Proportional sampling: sizes 1,000, 100 and 10 billion tokens total 1,110, giving $90.1\\%$, $9.0\\%$ and $0.9\\%$. The smallest domain (10 billion tokens) is almost absent.",
+        "Temperature sampling uses $p_i\\propto n_i^{\\alpha}$. With $\\alpha=0.5$: $\\sqrt{1000}=31.6$, $\\sqrt{100}=10$, $\\sqrt{10}=3.16$, total $44.8$, so $70.6\\%$, $22.3\\%$, $7.1\\%$. A lower $\\alpha$ flattens further.",
+        "The same idea balances languages of very unequal size.",
+        "Cost of upsampling: a small corpus is repeated many times. One study of repeated data found that up to about 4 passes cost little but returns fade quickly after that; the exact figure depends on the model and data, so treat 4 as a rough guide. Repeats also raise the risk of memorisation. So cap repeats for each domain at its size times the number of passes allowed.",
+        "Check cheaply: train several small proxy models (for example 100 million parameters) on candidate mixtures, measure held-out loss per domain and downstream scores, and fit a simple predictor of loss from the mixture weights. Confirm the best candidate with one larger run, because proxies do not always transfer across scale.",
+        "Also watch the tokeniser, quality filters per language and contamination of test sets."
+      ],
+      "pitfalls": [
+        "Optimising one average score, which hides losses on rare domains.",
+        "Upsampling without a repeat cap.",
+        "Trusting the proxy ranking at large scale without one confirmation run."
+      ],
+      "answer_length_hint": "About 6 minutes; the three weight sets, the repeat limit, then proxy runs."
+    },
+    "links": [
+      {
+        "title": "Xie et al.: DoReMi: Optimizing Data Mixtures Speeds Up Language Model Pretraining (2023)",
+        "url": "https://arxiv.org/abs/2305.10429",
+        "note": "The abstract describes using a small proxy model to choose domain weights for training a much larger model."
+      },
+      {
+        "title": "Muennighoff et al.: Scaling Data-Constrained Language Models (2023)",
+        "url": "https://arxiv.org/abs/2305.16264",
+        "note": "The abstract shows that repeating data for up to about four passes costs little, with returns fading beyond that."
+      }
+    ]
   }
 ]

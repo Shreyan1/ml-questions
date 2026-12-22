@@ -3024,5 +3024,717 @@
         "note": "Shows in simulations the regularisation bias of the plug-in approach, how orthogonalisation removes it, and how sample splitting removes the remaining overfitting bias."
       }
     ]
+  },
+  {
+    "id": "join-fan-out-inflates-rows",
+    "topic": "Applied machine learning",
+    "subtopic": "Data preparation",
+    "question": "A table of 100 customers is joined to a table of their payments, where each customer has between 1 and 3 payment rows, and the result has 240 rows. Why is the average \"amount per row\" now misleading, and what should you do before joining?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you see that a one-to-many join changes the meaning of a row and know to aggregate before joining.",
+      "key_idea": "Joining customers to payments repeats each customer once per payment, so the 240 rows are payments, not customers. Aggregate payments to one row per customer first, then join.",
+      "steps": [
+        "Each customer has 1 to 3 payments, so a join on customer repeats the customer row once per payment. The 100 customers become 240 rows.",
+        "An average \"amount per row\" now averages over payments, and customers with many payments count more often. Customer-level columns such as age are duplicated too.",
+        "Fix: first aggregate the payments to one row per customer (total, count, latest date), then join. The result has one row per customer again (100 rows).",
+        "Check row counts and key uniqueness before and after every join so surprises show up early."
+      ],
+      "pitfalls": [
+        "Dropping duplicates after the join, which throws away real payments.",
+        "Treating the number of rows after a join as the number of customers.",
+        "Joining first and aggregating later without checking which level (grain) each column describes."
+      ],
+      "answer_length_hint": "About 2 minutes; what the join did, why the average misleads, and the fix."
+    },
+    "links": [
+      {
+        "title": "pandas documentation: Merge, join, concatenate and compare",
+        "url": "https://pandas.pydata.org/docs/user_guide/merging.html",
+        "note": "The merge key uniqueness section shows the validate option, which raises an error when keys are duplicated unexpectedly."
+      }
+    ]
+  },
+  {
+    "id": "utc-timestamps-local-hour-feature",
+    "topic": "Applied machine learning",
+    "subtopic": "Feature engineering",
+    "question": "A shop in India logs sales times in UTC, and you build the feature \"hour of day\" straight from the stored timestamp. Why is this feature wrong for the shop's busy-hour pattern, and how do you fix it?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know that time features must be built in the local time of the event.",
+      "key_idea": "India is UTC+5:30, so a stored UTC hour is shifted by 5.5 hours from the shop's clock. Convert to local time first, then take the hour.",
+      "steps": [
+        "UTC is a world reference time. India's clock is 5 hours 30 minutes ahead, so a sale logged at 06:30 UTC happened at 12:00 local time.",
+        "Using the raw UTC hour shifts every sale by 5.5 hours, and the half hour also moves sales into the wrong hour bucket, so the busy-hour pattern is wrong.",
+        "Fix: convert each timestamp to the shop's time zone (use the zone name, not a fixed number, where daylight saving applies), and only then take the hour, weekday and holiday flag.",
+        "If customers are in several zones, convert each row with its own zone."
+      ],
+      "pitfalls": [
+        "Converting only the displayed time and leaving the model feature in UTC.",
+        "Using a fixed offset where daylight saving changes the offset during the year.",
+        "Building weekday or holiday flags from UTC dates, so late-evening sales land on the wrong day."
+      ],
+      "answer_length_hint": "About 2 minutes; the offset, a worked example, then the fix."
+    },
+    "links": [
+      {
+        "title": "pandas documentation: Time series and date functionality",
+        "url": "https://pandas.pydata.org/docs/user_guide/timeseries.html",
+        "note": "The time zone section shows localising naive timestamps to UTC and converting between zones."
+      }
+    ]
+  },
+  {
+    "id": "sentinel-values-in-numeric-column",
+    "topic": "Applied machine learning",
+    "subtopic": "Data preparation",
+    "question": "In an \"age\" column most values lie between 18 and 90, but some rows contain 0, -1 or 999. What are these values probably, why can they damage a model, and what do you do about them?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you recognise sentinel codes and handle them before modelling.",
+      "key_idea": "Values such as 0, -1 and 999 are usually codes for \"unknown\" or \"not asked\", not real ages. Convert them to missing, consider a \"was missing\" flag, then impute.",
+      "steps": [
+        "Ages should lie between about 18 and 90, so 0, -1 and 999 are almost certainly codes meaning unknown or not asked (sentinel values).",
+        "Treated as numbers they distort averages, scaling and linear fits. One 999 can pull the mean up a lot.",
+        "Check the data dictionary or ask the owner of the source system what each code means.",
+        "Convert the codes to missing, add a \"was missing\" flag if missingness might carry information, and then impute (fill in) a value or use a model that handles missing values."
+      ],
+      "pitfalls": [
+        "Deleting these rows blindly, which may remove a whole group of customers.",
+        "Imputing without keeping a missing flag when the missingness itself is informative.",
+        "Leaving the codes in, so a linear model treats 999 as a very old person."
+      ],
+      "answer_length_hint": "About 2 minutes; what they are, the damage, and the cleaning steps."
+    },
+    "links": [
+      {
+        "title": "scikit-learn documentation: Imputation of missing values",
+        "url": "https://scikit-learn.org/stable/modules/impute.html",
+        "note": "Section on marking imputed values shows a missing indicator and using a non-NaN placeholder as the missing value."
+      }
+    ]
+  },
+  {
+    "id": "additive-or-multiplicative-seasonality-from-plot",
+    "topic": "Applied machine learning",
+    "subtopic": "Forecasting",
+    "question": "A monthly sales plot shows December peaks of about +20 units above the yearly level when sales are around 100, and about +200 units when sales have grown to around 1,000. Is the seasonality additive or multiplicative, and how does that change what you do?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can tell additive from multiplicative seasonality by how the swing changes with the level.",
+      "key_idea": "The December swing is 20% of 100 and 20% of 1,000, so it grows with the level: the seasonality is multiplicative. Use a multiplicative model or take logarithms.",
+      "steps": [
+        "Additive seasonality means the same size swing whatever the level. Multiplicative means the swing is a fixed share of the level.",
+        "Here the swing is $+20$ at level 100 and $+200$ at level 1,000, both $20\\%$ of the level. So it is multiplicative, with a December index of about $1.2$.",
+        "Option 1: fit a multiplicative model, where a December forecast is level times 1.2.",
+        "Option 2: take logarithms. A product becomes a sum, so the seasonality becomes additive and an additive model works; transform back at the end.",
+        "An additive model here would underestimate peaks as sales grow."
+      ],
+      "pitfalls": [
+        "Deciding from a plot with one flat level, where both forms look the same.",
+        "Fitting an additive model and wondering why peaks are always under-forecast when the level rises."
+      ],
+      "answer_length_hint": "About 2 minutes; compare the swing with the level, name the type, give two fixes."
+    },
+    "links": [
+      {
+        "title": "Hyndman and Athanasopoulos: Forecasting, Principles and Practice, time series components",
+        "url": "https://otexts.com/fpp3/components.html",
+        "note": "Explains when an additive decomposition fits (constant seasonal swing) and when a multiplicative one fits (swing proportional to the level)."
+      },
+      {
+        "title": "Hyndman and Athanasopoulos: Forecasting, Principles and Practice, transformations and adjustments",
+        "url": "https://otexts.com/fpp3/transformations.html",
+        "note": "Shows calendar adjustments such as sales per trading day and log transformations that turn proportional effects into additive ones."
+      }
+    ]
+  },
+  {
+    "id": "small-image-data-first-approach",
+    "topic": "Applied machine learning",
+    "subtopic": "Text and image pipelines",
+    "question": "You have only 500 labelled photos of healthy and diseased leaves. Why is training a large image network from scratch a poor first choice, and what would you try first?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know to start from a pretrained model when labelled images are scarce.",
+      "key_idea": "With 500 photos a large network will memorise them. Start with a pretrained model: use its features with a simple classifier, or fine-tune only the last layers, with light augmentation.",
+      "steps": [
+        "A large network has millions of parameters. With only 500 photos it will memorise the training photos and do badly on new ones (overfit).",
+        "First try a model already trained on a huge image collection. Option 1: extract its features and train logistic regression on them. Option 2: fine-tune only the last layers.",
+        "Add light augmentation (flips, small rotations, brightness changes) so each photo looks a little different each time.",
+        "Split into training and validation sets first, and keep photos of the same plant on one side only."
+      ],
+      "pitfalls": [
+        "Augmenting before splitting, which puts near-copies of a photo on both sides and inflates the validation score.",
+        "Fine-tuning the whole network with a high learning rate on 500 photos.",
+        "Judging the model on photos of plants it also trained on."
+      ],
+      "answer_length_hint": "About 2 minutes; why from scratch fails, then the pretrained route and a clean split."
+    },
+    "links": [
+      {
+        "title": "Stanford CS231n: Transfer learning notes",
+        "url": "https://cs231n.github.io/transfer-learning/",
+        "note": "For a small data set similar to the original, it recommends using the pretrained network as a fixed feature extractor with a linear classifier on top."
+      }
+    ]
+  },
+  {
+    "id": "expected-customer-lifetime-geometric-churn",
+    "topic": "Applied machine learning",
+    "subtopic": "Survival and churn",
+    "question": "A subscription loses 4% of its remaining customers every month, independently of how long they have stayed. What is the expected lifetime of a customer in months, and the lifetime margin if each active month gives a margin of 20?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can use a constant monthly churn rate to get an expected lifetime and its value.",
+      "key_idea": "With a 4% chance of leaving each month, the lifetime is geometric with mean $1/p=25$ months, so the margin is $20\\times25=500$ (undiscounted).",
+      "steps": [
+        "Each month a customer who is still there leaves with probability $p=0.04$, independently of how long they have stayed. The number of months until leaving is geometric.",
+        "Expected lifetime: $E[T]=\\sum_{k\\ge1}k\\,p(1-p)^{k-1}=1/p$. So $1/0.04=25$ months.",
+        "Lifetime margin $=20\\times25=500$. This counts the month of leaving as an active month; if the margin were earned only for months fully completed, the expected number of such months would be $25-1=24$.",
+        "This works because the hazard (leave chance) is constant. If churn falls with tenure, which is common, the constant-rate answer is wrong, and a discount rate would lower the value."
+      ],
+      "pitfalls": [
+        "Using $1-p=0.96$ as the lifetime.",
+        "Using $12/p$ or mixing months with years.",
+        "Applying the formula when churn clearly changes with tenure."
+      ],
+      "answer_length_hint": "About 2 minutes; the formula $1/p$, two multiplications and the constant-rate caveat."
+    },
+    "links": [
+      {
+        "title": "Pishro-Nik: Introduction to Probability, Statistics and Random Processes, special discrete distributions",
+        "url": "https://www.probabilitycourse.com/chapter3/3_1_5_special_discrete_distr.php",
+        "note": "Defines the geometric distribution as the number of trials up to the first success, with probability $p(1-p)^{k-1}$."
+      },
+      {
+        "title": "Rodriguez: Generalised linear models notes, section on discrete time survival models",
+        "url": "https://grodri.github.io/glms/notes/c7s6",
+        "note": "Shows fitting a discrete-time hazard model by logistic regression on person-period data, one indicator per individual per time point."
+      }
+    ]
+  },
+  {
+    "id": "calendar-adjusted-sales-per-trading-day",
+    "topic": "Applied machine learning",
+    "subtopic": "Forecasting",
+    "question": "Monthly sales were 2,800 in February (28 days), 3,100 in March (31 days) and 3,060 in April (30 days). After adjusting for the number of days, what are the daily rates, and does sales growth look different?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you adjust for month length before reading growth.",
+      "key_idea": "Daily rates are $100$, $100$ and $102$. The raw rise of about 10.7% from February to March is only month length; the real change is $0\\%$ then $+2\\%$.",
+      "steps": [
+        "Daily rates: $2800/28=100$, $3100/31=100$, $3060/30=102$.",
+        "Raw numbers: $3100/2800=1.107$, so about $+10.7\\%$ from February to March. Per day it is $0\\%$.",
+        "From March to April the daily rate rises from 100 to 102, which is $+2\\%$, even though the raw total falls from 3,100 to 3,060.",
+        "Adjust for the number of days (calendar adjustment) before modelling. If sales depend on the weekday, count trading days, not calendar days."
+      ],
+      "pitfalls": [
+        "Reading a longer month as growth.",
+        "Adjusting by calendar days when only some weekdays sell.",
+        "Adjusting after fitting the model instead of before."
+      ],
+      "answer_length_hint": "About 2 minutes; three divisions and a comparison."
+    },
+    "links": [
+      {
+        "title": "Hyndman and Athanasopoulos: Forecasting, Principles and Practice, transformations and adjustments",
+        "url": "https://otexts.com/fpp3/transformations.html",
+        "note": "Shows calendar adjustments such as sales per trading day and log transformations that turn proportional effects into additive ones."
+      }
+    ]
+  },
+  {
+    "id": "degrees-to-kilometres-geospatial-distance",
+    "topic": "Applied machine learning",
+    "subtopic": "Geospatial features",
+    "question": "At latitude $60^\\circ$N, one degree of latitude is about 111 km and one degree of longitude is about $111\\cos 60^\\circ$ km. For two shops differing by $0.2^\\circ$ in latitude and $0.4^\\circ$ in longitude, what is the distance in km, and how wrong is the plain Euclidean distance in degrees times 111?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you convert degrees to kilometres with the right scale for latitude before measuring distance.",
+      "key_idea": "The distance is $\\sqrt{22.2^2+22.2^2}\\approx31.4$ km. The naive formula gives $49.6$ km, about 58% too large, because longitude degrees shrink away from the equator.",
+      "steps": [
+        "North-south difference: $0.2\\times111=22.2$ km.",
+        "East-west difference: one degree of longitude is $111\\cos60^\\circ=55.5$ km, so $0.4\\times55.5=22.2$ km.",
+        "Distance $=\\sqrt{22.2^2+22.2^2}=22.2\\sqrt2\\approx31.4$ km.",
+        "Naive: $\\sqrt{0.2^2+0.4^2}\\times111=0.4472\\times111\\approx49.6$ km. It is $49.6/31.4\\approx1.58$ times too large.",
+        "Use haversine (great-circle) distance, or project to a local metric system, before building distance features or nearest-neighbour models. The flat calculation above is a good approximation only for short distances."
+      ],
+      "pitfalls": [
+        "Treating a degree of longitude as 111 km everywhere.",
+        "Putting latitude and longitude into a distance-based model as plain columns."
+      ],
+      "answer_length_hint": "About 2 minutes; two conversions, one square root and the comparison."
+    },
+    "links": [
+      {
+        "title": "scikit-learn documentation: haversine_distances",
+        "url": "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.pairwise.haversine_distances.html",
+        "note": "Computes great-circle distance between latitude and longitude pairs given in radians."
+      }
+    ]
+  },
+  {
+    "id": "intermittent-demand-mean-vs-median-forecast",
+    "topic": "Applied machine learning",
+    "subtopic": "Forecasting",
+    "question": "A spare part sells 0, 0, 6, 0, 0, 0, 4, 0, 0, 5 units on ten days. Which constant daily forecast minimises mean absolute error and which minimises mean squared error, and why is neither enough to decide stock?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know which constant minimises each error and why neither suffices for stocking.",
+      "key_idea": "Absolute error is minimised by the median, 0; squared error by the mean, $15/10=1.5$. Neither tells you how much stock to hold, which needs the demand distribution over the lead time.",
+      "steps": [
+        "Sorted sales are 0 (seven times), 4, 5, 6. The median is 0, and it minimises mean absolute error.",
+        "The mean is $(6+4+5)/10=15/10=1.5$, and it minimises mean squared error.",
+        "A forecast of 0 looks perfect on seven of ten days but causes stock-outs on the other three. A forecast of 1.5 can never actually be sold.",
+        "Intermittent demand needs the distribution of demand per period (for example over the lead time, the time to restock), or Croston's method, which forecasts the demand size and the gap between sales separately.",
+        "Then choose an order-up-to level (the stock to hold) from a service target such as 95% of days without a stock-out."
+      ],
+      "pitfalls": [
+        "Judging forecasts by percentage errors, which are undefined on days with zero sales.",
+        "Stocking exactly the mean and calling the service level 100%.",
+        "Using the median forecast of 0 as a decision to hold no stock."
+      ],
+      "answer_length_hint": "About 3 minutes; median, mean, then why a single number cannot set stock."
+    },
+    "links": [
+      {
+        "title": "Hyndman and Athanasopoulos: Forecasting, Principles and Practice, forecasting count and intermittent data",
+        "url": "https://otexts.com/fpp3/counts.html",
+        "note": "Section 13.2 explains Croston's method, which smooths the non-zero demand sizes and the gaps between them separately."
+      }
+    ]
+  },
+  {
+    "id": "monthly-and-yearly-salary-same-feature-twice",
+    "topic": "Applied machine learning",
+    "subtopic": "Interpreting models",
+    "question": "A loan-default model (logistic regression, no penalty) uses monthly salary, with a coefficient of $-0.6$. A colleague adds yearly salary, which is exactly 12 times the monthly value for every customer, and trains the model again. Do the predictions get better, and can you still read the two salary coefficients?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you see that a feature which is a fixed multiple of another adds no information, and what this does to the coefficients.",
+      "key_idea": "The predictions stay the same, because yearly salary is monthly salary in other units. The two coefficients can no longer be read one by one: only the combination $w_m+12w_y=-0.6$ is fixed, and many pairs give it.",
+      "steps": [
+        "Write the salary part of the score, the number that logistic regression turns into a probability. With coefficients $w_m$ for monthly and $w_y$ for yearly salary, and $m$ the monthly salary, it is $w_m\\cdot m+w_y\\cdot12m=(w_m+12w_y)\\cdot m$.",
+        "So the model still has just one number to choose for salary, the sum $w_m+12w_y$. Its best value is the old one, $-0.6$. The predictions and the lowest training loss stay the same.",
+        "Look at the single coefficients: the pairs $(w_m,\\ w_y)=(-0.6,\\ 0)$, $(0,\\ -0.05)$ and $(11.4,\\ -1)$ all give $-0.6$, for example $11.4+12\\times(-1)=-0.6$. Which pair you get depends on the software, not on the customers.",
+        "So neither coefficient can be read alone. The last pair would even suggest that a higher monthly salary raises the risk, which is nonsense.",
+        "Fix it: keep one of the two columns, and look for copies and unit conversions before training."
+      ],
+      "pitfalls": [
+        "Expecting a better fit because the model has one more column.",
+        "Reading the size or the sign of one of the two coefficients as the importance of salary.",
+        "Thinking that a penalty such as ridge (which prefers small coefficients) solves the reading problem: it picks one pair, but the split depends on the units."
+      ],
+      "answer_length_hint": "About 2 minutes; one line of algebra, one example of two pairs, and the fix."
+    },
+    "links": [
+      {
+        "title": "scikit-learn documentation: Linear models",
+        "url": "https://scikit-learn.org/stable/modules/linear_model.html",
+        "note": "Section 1.1.1 explains why coefficients become unstable when columns depend on each other (multicollinearity), and section 1.1.2 how ridge regression reacts."
+      }
+    ]
+  },
+  {
+    "id": "penalty-tuning-log-lasso-or-ridge",
+    "topic": "Applied machine learning",
+    "subtopic": "Model choice",
+    "question": "A linear house-price model has 12 features. Two kinds of penalty are tried at strengths $\\lambda=1$, $4$, $16$ and $64$. Method P ends with 12, 9, 4 and 0 non-zero weights and validation errors 0.30, 0.21, 0.18 and 0.55. Method Q always keeps 12 non-zero weights and has validation errors 0.29, 0.24, 0.19 and 0.33. Which method is lasso and which is ridge, what does P predict at $\\lambda=64$, and which setting would you use?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can recognise lasso and ridge from a tuning log, and choose a setting from validation errors.",
+      "key_idea": "P is lasso, because its weights become exactly zero one after another; Q is ridge, because its weights shrink but stay non-zero. At $\\lambda=64$ P predicts one and the same price for every house. Use P at $\\lambda=16$: it has the lowest error, 0.18, and needs only 4 features.",
+      "steps": [
+        "Recall the two penalties. Lasso adds $\\lambda$ times the sum of the sizes $|w_j|$ of the weights and can push a weight to exactly zero. Ridge adds $\\lambda$ times the sum of the squares $w_j^2$ and makes weights small, but almost never exactly zero.",
+        "Match them: the count for P falls from 12 to 9, 4 and 0, so P is lasso. Q keeps all 12 weights at every strength, so Q is ridge.",
+        "Read P at $\\lambda=64$: every weight is zero, so only the intercept (the constant term) is left. The model gives every house the same price, about the average price in the training data. The error 0.55 is what you get when you ignore all features.",
+        "Read the errors from left to right: for both methods they fall and then rise. A weak penalty leaves some overfitting, and a strong one removes useful signal. Both are best at $\\lambda=16$.",
+        "Choose: P at 16 has error 0.18 and Q at 16 has 0.19. This gap may be chance, but P needs only 4 of the 12 features, so it is cheaper to run and easier to explain. Use P at 16.",
+        "Before shipping, try strengths near 16, such as 8 and 32, and then measure the chosen model once on test data that played no part in the choice."
+      ],
+      "pitfalls": [
+        "Taking the strongest penalty because it gives the simplest model: at $\\lambda=64$ P has thrown away everything.",
+        "Treating the same $\\lambda$ as equally strong in both methods: one multiplies sizes and the other squares, so each needs its own search.",
+        "Calling the 8 dropped features useless. If two features carry the same information, lasso may keep one and drop the other almost by chance."
+      ],
+      "answer_length_hint": "About 3 minutes; name the methods, explain the last entry of P, then compare the validation errors."
+    },
+    "links": [
+      {
+        "title": "scikit-learn documentation: Linear models",
+        "url": "https://scikit-learn.org/stable/modules/linear_model.html",
+        "note": "Section 1.1.2 shows how ridge weights shrink as the penalty grows, and section 1.1.3 says that the lasso gives solutions with fewer non-zero coefficients."
+      },
+      {
+        "title": "Google Machine Learning Crash Course: Overfitting, L2 regularisation",
+        "url": "https://developers.google.com/machine-learning/crash-course/overfitting/regularization",
+        "note": "Explains L2 regularisation (the ridge penalty) as a sum of squared weights, and says that it pushes weights towards zero but never all the way to zero."
+      }
+    ]
+  },
+  {
+    "id": "strength-of-seasonality-variance-ratio",
+    "topic": "Applied machine learning",
+    "subtopic": "Forecasting",
+    "question": "After decomposing a series, the variance of the remainder is 4 and the variance of seasonal plus remainder is 20. With strength of seasonality defined as $\\max\\big(0,\\,1-\\mathrm{Var}(R)/\\mathrm{Var}(S+R)\\big)$, what is it, and what would it be if the remainder variance were 16?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can compute the strength of seasonality and read what the number means.",
+      "key_idea": "$1-4/20=0.8$, so seasonality explains most of the variation left after removing the trend. With remainder variance 16 it is $1-16/20=0.2$, weak.",
+      "steps": [
+        "Here $R$ is the remainder (what is left after trend and season) and $S$ the seasonal part. Strength $=\\max(0,1-\\mathrm{Var}(R)/\\mathrm{Var}(S+R))$.",
+        "With $\\mathrm{Var}(R)=4$ and $\\mathrm{Var}(S+R)=20$: $1-4/20=1-0.2=0.8$. Seasonality explains 80% of the variation of the detrended series, so a seasonal model is worthwhile.",
+        "With $\\mathrm{Var}(R)=16$: $1-16/20=0.2$. Seasonality is weak, and a seasonal term may add more noise than signal.",
+        "The same idea with trend plus remainder gives the strength of trend."
+      ],
+      "pitfalls": [
+        "Using the raw variance of the series, which includes the trend, as the denominator.",
+        "Forgetting the max with 0, which keeps the value from going negative.",
+        "Reading 0.8 as \"80% of sales are seasonal\" instead of a share of variance."
+      ],
+      "answer_length_hint": "About 2 minutes; the formula, two substitutions and what each result means."
+    },
+    "links": [
+      {
+        "title": "Hyndman and Athanasopoulos: Forecasting, Principles and Practice, STL features",
+        "url": "https://otexts.com/fpp3/stlfeatures.html",
+        "note": "Defines the strength of seasonality as $\\max(0,1-\\mathrm{Var}(R)/\\mathrm{Var}(S+R))$."
+      }
+    ]
+  },
+  {
+    "id": "resampling-before-cross-validation-leak",
+    "topic": "Applied machine learning",
+    "subtopic": "Class imbalance",
+    "question": "You oversample the 100 positives by making three extra copies of each (400 rows) and only then run random 5-fold cross-validation. For a positive row in a validation fold, what is the probability that at least one of its copies is in the training folds, and what does this do to the score?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can compute how often copies leak across folds and say how to avoid it.",
+      "key_idea": "All three other copies sit in the same validation fold with probability $(1/5)^3=0.008$, so at least one copy is in training with probability $0.992$. Scores are inflated; split first and resample inside training folds.",
+      "steps": [
+        "Take a positive row in a validation fold. It has three other copies. Under random 5-fold splitting each of them lands in the same fold with probability about $1/5$ (exactly $79/399\\approx0.198$ for 400 rows in folds of 80), and we treat the three as independent.",
+        "All three are in validation with probability $(1/5)^3=0.008$.",
+        "So at least one copy is in the training folds with probability $1-0.008=0.992$, about 99%.",
+        "The model has therefore effectively seen almost every validation positive, so recall and AUC (area under the ROC curve) are inflated. The more flexible the model, the more it can memorise those copies, and the bigger the inflation.",
+        "Fix: split first and resample only inside each training fold, using a pipeline that does this, or use class weights instead of copies."
+      ],
+      "pitfalls": [
+        "Resampling the whole data set to balance it before any split.",
+        "Using the inflated cross-validation score to pick the model or threshold.",
+        "Resampling the validation fold as well."
+      ],
+      "answer_length_hint": "About 3 minutes; the probability, what it means for the score, and the fix."
+    },
+    "links": [
+      {
+        "title": "imbalanced-learn documentation: Common pitfalls and recommended practices",
+        "url": "https://imbalanced-learn.org/stable/common_pitfalls.html",
+        "note": "Shows that resampling must happen inside a pipeline within cross-validation to avoid leakage."
+      },
+      {
+        "title": "scikit-learn documentation: Common pitfalls and recommended practices",
+        "url": "https://scikit-learn.org/stable/common_pitfalls.html",
+        "note": "The data leakage section shows that doing a step such as feature selection on all data before splitting inflates scores on random targets."
+      }
+    ]
+  },
+  {
+    "id": "best-of-25-random-seeds-optimism",
+    "topic": "Applied machine learning",
+    "subtopic": "Model choice",
+    "question": "You train the same network with 25 different random seeds. Every copy has a true accuracy of 0.90, and each is scored on 900 validation examples; treat the scores as independent normals with standard deviation $\\sqrt{0.9\\times0.1/900}=0.01$. The largest of 25 independent standard normal values is about 1.97 on average. About what accuracy will the best seed show, what accuracy will it have in use, and what should you report?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand that the best of several noisy scores is too good to be true, even when all candidates are equally good.",
+      "key_idea": "The largest of 25 independent standard normal values is about 1.97 on average, so the best seed shows about $0.90+1.97\\times0.01\\approx0.920$. Its true accuracy is still 0.90. Report the mean and spread over all seeds, or one score of the chosen copy on untouched test data.",
+      "steps": [
+        "See where the differences come from: all copies are equally good, so the scores differ only because 900 examples give a noisy measurement, with standard deviation $0.01$.",
+        "Estimate the winner: the best of 25 scores lies on average $1.97$ standard deviations above the true value (given in the question). So the best score is about $0.90+1.97\\times0.01\\approx0.920$.",
+        "In use the winner has its true accuracy, about $0.90$. The extra 2 points were luck in the validation set, and new examples do not repeat that luck.",
+        "See what controls the size of this bonus. It grows slowly with the number of tries: about $1.54$ standard deviations for 10 seeds, $1.97$ for 25 and $2.51$ for 100. It shrinks with the square root of the number of examples: 3,600 examples would halve it.",
+        "Report honestly: give the mean and the standard deviation over all 25 seeds. If you must ship one copy, score it once on test data that played no part in the choice.",
+        "Name the simplification: all copies are scored on the same examples and make similar mistakes, so their scores move together and the real bonus is smaller than 2 points. Real seeds also differ a little in true accuracy, so picking the best is not useless; only its winning score is too good."
+      ],
+      "pitfalls": [
+        "Reporting the winner's validation score as the accuracy to expect in use.",
+        "Comparing your best of 25 seeds with a rival method's single run or average: both sides need the same number of tries.",
+        "Treating the random seed as a setting to tune. A lucky seed does not stay lucky on new data."
+      ],
+      "answer_length_hint": "About 3 minutes; one multiplication for the winner, one sentence on its true accuracy, then what to report."
+    },
+    "links": [
+      {
+        "title": "Bouthillier et al.: Accounting for Variance in Machine Learning Benchmarks (2021)",
+        "url": "https://arxiv.org/abs/2103.03098",
+        "note": "The abstract says that data sampling, starting weights and settings change results markedly, and recommends how to compare methods fairly."
+      },
+      {
+        "title": "Cawley and Talbot: On Over-fitting in Model Selection and Subsequent Selection Bias in Performance Evaluation (2010)",
+        "url": "https://jmlr.org/papers/v11/cawley10a.html",
+        "note": "The abstract says that over-fitting the selection criterion often has effects as large as the differences between learning algorithms, and that some common evaluation practices suffer from a selection bias because of it."
+      }
+    ]
+  },
+  {
+    "id": "person-period-table-discrete-time-churn",
+    "topic": "Applied machine learning",
+    "subtopic": "Survival and churn",
+    "question": "Customer A leaves in month 3, customer B is still active when observation stops after month 2, and customer C leaves in month 4. How do you turn these into a customer-month table for discrete-time churn modelling, how many rows and positive labels result, and what does a logistic regression on it estimate?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can build a customer-month table with correct labels and censoring, and say what a logistic model on it estimates.",
+      "key_idea": "The table has $3+2+4=9$ rows and 2 positive labels. Logistic regression on it estimates the discrete hazard, the chance of leaving in month $t$ given still active.",
+      "steps": [
+        "Give each customer one row per month at risk, labelled 1 only in the month they leave.",
+        "Customer A leaves in month 3: 3 rows (months 1 to 3), labels $0,0,1$. Customer B is still active when observation stops after month 2: 2 rows, labels $0,0$. B is censored (we do not know when B will leave) and is not a leaver. Customer C leaves in month 4: 4 rows, labels $0,0,0,1$.",
+        "Total rows $=3+2+4=9$, with $2$ positive labels (A in month 3 and C in month 4).",
+        "Fit logistic regression with month number (and any customer features) as inputs. It estimates the discrete hazard $P(\\text{leave in month }t\\mid\\text{still active at start of }t)$.",
+        "Censored customers still contribute their months at risk, which is how the method uses incomplete histories correctly."
+      ],
+      "pitfalls": [
+        "Dropping B, which throws away information and biases the hazard upwards.",
+        "Labelling B as a stayer for all time.",
+        "Splitting rows of the same customer randomly between training and validation."
+      ],
+      "answer_length_hint": "About 3 minutes; list the rows, count them, and say what the model estimates."
+    },
+    "links": [
+      {
+        "title": "Rodriguez: Generalised linear models notes, section on discrete time survival models",
+        "url": "https://grodri.github.io/glms/notes/c7s6",
+        "note": "Shows fitting a discrete-time hazard model by logistic regression on person-period data, one indicator per individual per time point."
+      }
+    ]
+  },
+  {
+    "id": "review-capacity-top-k-value",
+    "topic": "Applied machine learning",
+    "subtopic": "Decisions and business value",
+    "question": "A bank has 10,000 transactions a day with 100 frauds. A team can review a fixed number of alerts: the top 200 by score contain 60 frauds and the top 400 contain 75. A review costs 2 and a missed fraud costs 100. What are precision and recall at 200, and is it worth extending to 400?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can compute precision and recall at a cut-off and decide using marginal value against cost.",
+      "key_idea": "At 200: precision $0.30$, recall $0.60$. The next 200 alerts find 15 frauds, marginal precision $0.075$, worth $7.5$ per review against a cost of 2, so extend to 400.",
+      "steps": [
+        "At 200 alerts: precision $=60/200=0.30$ and recall $=60/100=0.60$.",
+        "Extending to 400 adds 200 reviews that find $75-60=15$ more frauds, so the marginal precision is $15/200=0.075$.",
+        "Value per extra review $=0.075\\times100=7.5$ against a review cost of $2$, assuming a fraud that is caught avoids the loss of 100. Since $7.5>2$, extending is worth it. Check with totals: at 200, cost $=200\\times2+40\\times100=4{,}400$ (40 frauds missed); at 400, cost $=400\\times2+25\\times100=3{,}300$. The saving is $1{,}100$.",
+        "The break-even marginal precision is $2/100=2\\%$. Keep extending while the marginal precision is above that.",
+        "Set the cut-off by marginal precision against cost or capacity, not by a fixed score such as 0.5.",
+        "Caveats: a fraud found late may still cost something, and labels from reviewed alerts bias future training data."
+      ],
+      "pitfalls": [
+        "Using overall precision at 400 ($75/400$) instead of the marginal precision of the extra alerts.",
+        "Fixing the threshold at a score of 0.5 whatever the capacity.",
+        "Forgetting that only reviewed alerts get labels."
+      ],
+      "answer_length_hint": "About 3 minutes; two ratios, one marginal comparison and the break-even rule."
+    },
+    "links": [
+      {
+        "title": "Google Machine Learning Crash Course: Accuracy, precision and recall",
+        "url": "https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall",
+        "note": "Defines precision as TP/(TP+FP) and recall as TP/(TP+FN)."
+      }
+    ]
+  },
+  {
+    "id": "recommender-time-split-offline-evaluation",
+    "topic": "Applied machine learning",
+    "subtopic": "Recommendation",
+    "question": "A recommender is evaluated by hiding a random 20% of each user's interactions and measuring hit rate at 10. Why can this overstate real performance, how would you evaluate instead, and which baseline must you include?",
+    "level": "Advanced",
+    "length": "Medium",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can name how random hold-out leaks and design a fairer offline evaluation.",
+      "key_idea": "A random hold-out lets the model learn from interactions that happened after the test ones and rewards popular items. Use a temporal split, report cold-start separately and always include popularity baselines.",
+      "steps": [
+        "Random hold-out trains on interactions that happened after some test interactions (future leakage), and near-duplicate items from one session appear on both sides.",
+        "Logs are dominated by popular items, so a model that recommends them scores a high hit rate at 10 (the share of users whose held-out item is in their top 10).",
+        "Evaluate with a temporal split: train up to a date and test on the next period. Leaving out each user's last interaction is only fair if no training interaction from any user happened after that test time, so follow one global timeline.",
+        "Only count items the user could have seen, and report cold-start users and items separately.",
+        "Always include a \"most popular\" and a \"recently popular\" baseline, and track coverage and diversity as well as hit rate.",
+        "Logged data come from the old recommender's exposure, so offline gains still need an online test."
+      ],
+      "pitfalls": [
+        "Comparing against no baseline, so a popularity effect looks like skill.",
+        "Reporting a single average that hides cold-start failures.",
+        "Treating offline hit rate as the same as online value."
+      ],
+      "answer_length_hint": "About 3 minutes; why random hold-out leaks, the better design, and the baselines."
+    },
+    "links": [
+      {
+        "title": "Ji et al.: A Critical Study on Data Leakage in Recommender System Offline Evaluation (2020)",
+        "url": "https://arxiv.org/abs/2010.11060",
+        "note": "The abstract shows that splits which ignore the timeline let models learn from future interactions and can change how models rank."
+      }
+    ]
+  },
+  {
+    "id": "split-by-entity-and-time-together",
+    "topic": "Applied machine learning",
+    "subtopic": "Validation",
+    "question": "A churn data set has one row per customer per month for two years, and many customers appear in many months. Why can neither a random row split nor a split by customer alone give an honest estimate, and how would you design the split?",
+    "level": "Advanced",
+    "length": "Medium",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can see two leaks, identity and time, and design a split that avoids both.",
+      "key_idea": "A random row split lets the model recognise the same customer and learn from later months; a customer-only split still lets it learn from the future. Cut by date and, if needed, also by customer.",
+      "steps": [
+        "Random row split: the same customer is in training and validation, so the model recognises the person and their history, and some validation months are earlier than training months.",
+        "Customer-only split: removes identity leakage, but a market-wide event in month 20 can appear in both training and validation, so the model learns from the future.",
+        "Design: choose a cut-off date, train only on rows and labels known before it, and validate on later months.",
+        "Optionally restrict validation to customers unseen in training, to measure behaviour on new customers.",
+        "Repeat over several rolling cut-offs and report the spread.",
+        "Labels that need time to mature (for example \"churned within 3 months\") must also be cut off, so training labels use only information from before the cut-off."
+      ],
+      "pitfalls": [
+        "Using a random row split because it gives the most training data.",
+        "Training with a label that was only known after the cut-off date.",
+        "Using one cut-off and treating it as the whole story."
+      ],
+      "answer_length_hint": "About 3 minutes; two leaks, then the split design."
+    },
+    "links": [
+      {
+        "title": "scikit-learn documentation: Cross-validation",
+        "url": "https://scikit-learn.org/stable/modules/cross_validation.html",
+        "note": "Describes TimeSeriesSplit, where each test fold comes after its training folds, and GroupKFold, which keeps a group out of both sides."
+      },
+      {
+        "title": "scikit-learn documentation: Common pitfalls and recommended practices",
+        "url": "https://scikit-learn.org/stable/common_pitfalls.html",
+        "note": "The data leakage section shows that doing a step such as feature selection on all data before splitting inflates scores on random targets."
+      }
+    ]
+  },
+  {
+    "id": "boosted-trees-overfit-parameter-diagnosis",
+    "topic": "Applied machine learning",
+    "subtopic": "Gradient-boosted trees in practice",
+    "question": "A boosted-tree model reaches near zero training loss while validation loss starts rising after 300 of 2,000 trees. Which settings do you change (learning rate, number of trees, depth, minimum leaf weight, row and column subsampling, penalties), in what order, and what would you watch?",
+    "level": "Advanced",
+    "length": "Medium",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can order the fixes for an overfitting boosted-tree model and watch the right signals.",
+      "key_idea": "Stop earlier first, with early stopping at about 300 rounds. Then add regularisation (lower learning rate, shallower trees, larger leaf minimums, subsampling, penalties), changing a few settings at a time.",
+      "steps": [
+        "Training loss near zero with validation loss rising after 300 of 2,000 trees means extra trees only fit noise. Use early stopping on a validation set and keep the best round.",
+        "Lower the learning rate and allow more rounds. Smaller steps overfit less, though they need more trees.",
+        "Limit tree complexity: reduce depth or leaves, raise the minimum child weight (or minimum samples per leaf), and add a minimum split gain.",
+        "Add randomness: subsample rows (for example 0.7) and columns (for example 0.7), which decorrelates the trees.",
+        "Add penalties: L2 or L1 on the leaf values.",
+        "Change a few settings at a time and watch the validation curve and its gap to training loss. Use a separate test set once, since heavy tuning overfits the validation set."
+      ],
+      "pitfalls": [
+        "Only lowering depth when the real issue is too many rounds.",
+        "Changing every setting at once, so you cannot tell which helped.",
+        "Reporting the tuned validation loss as the final performance."
+      ],
+      "answer_length_hint": "About 3 minutes; stop earlier, then the order of regularisation settings and what to watch."
+    },
+    "links": [
+      {
+        "title": "XGBoost documentation: Parameters",
+        "url": "https://xgboost.readthedocs.io/en/stable/parameter.html",
+        "note": "Lists the tree booster parameters: eta, gamma, max_depth, min_child_weight, subsample, colsample_bytree, lambda and alpha."
+      },
+      {
+        "title": "XGBoost documentation: Introduction to boosted trees",
+        "url": "https://xgboost.readthedocs.io/en/stable/tutorials/model.html",
+        "note": "Explains gradient boosted trees through the objective, additive training and the regularisation term."
+      }
+    ]
+  },
+  {
+    "id": "search-relevance-pooling-bias",
+    "topic": "Applied machine learning",
+    "subtopic": "Search relevance",
+    "question": "Relevance judgements for a search test collection were made only for documents returned in the top 10 by the old system, and unjudged documents are counted as not relevant. Why does this bias the comparison, and how would you fix the evaluation?",
+    "level": "Advanced",
+    "length": "Medium",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you see how judging only the old system's top results biases evaluation against new systems and can fix it.",
+      "key_idea": "Relevant documents that a new system finds but the old one missed are unjudged and counted as irrelevant, so the new system is penalised. Pool several diverse systems, judge fresh samples, and report the unjudged rate.",
+      "steps": [
+        "Judgements exist only for the old system's top 10. A new system that retrieves relevant documents the old one missed is scored as if they were irrelevant.",
+        "The collection therefore favours systems similar to the old one, and the bias is larger for recall-type measures.",
+        "Fix the pool: take top results from several diverse systems before judging, and judge a fresh sample of each new system's top results.",
+        "Use metrics that tolerate unjudged documents (condensed lists, or measures designed for incomplete judgements), and report the fraction of unjudged results beside every score.",
+        "Complement offline scores with interleaving or an online test."
+      ],
+      "pitfalls": [
+        "Treating unjudged documents as non-relevant without saying so.",
+        "Judging only results from one system and comparing many.",
+        "Reporting a score without the share of unjudged results."
+      ],
+      "answer_length_hint": "About 3 minutes; the bias, then three ways to fix it."
+    },
+    "links": [
+      {
+        "title": "Buckley and Voorhees: Retrieval Evaluation with Incomplete Information (2004)",
+        "url": "https://www.nist.gov/publications/retrieval-evaluation-incomplete-information",
+        "note": "The listing says standard measures become unreliable when relevance judgements are incomplete and introduces a measure that is more robust."
+      }
+    ]
   }
 ]

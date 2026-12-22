@@ -3350,5 +3350,646 @@
         "note": "Shows how to use predictions of future need so that good predictions reduce loads, while bad ones cannot make the worst case much worse."
       }
     ]
+  },
+  {
+    "id": "rational-action-with-an-unlucky-result",
+    "topic": "Agents and harness engineering",
+    "subtopic": "Agents and tools",
+    "question": "A garden controller opens the water valve whenever its soil sensor reads \"dry\". It has no memory and no weather forecast. One evening it waters the garden, and an hour later heavy rain makes that water useless. Was the controller's action irrational, and what would have to change before the same action would count as irrational?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know that \"rational\" means doing the best you can with what you can sense, not being lucky and not knowing everything.",
+      "key_idea": "A rational agent picks the action expected to do best for its goal, given what it can sense at that moment. The soil was dry and nothing told the controller about the rain, so watering was rational, only unlucky. With a forecast showing rain within the hour, the same action would be irrational.",
+      "steps": [
+        "Define rational in plain words: choosing the action that is expected to give the best result for the agent's goal, using what the agent can sense. We judge the choice when it is made, not by what happens later.",
+        "Apply it. The goal is healthy plants without waste. The only thing the controller can sense is dry soil, and for dry soil watering is the best action. So the action was rational, and the rain was bad luck.",
+        "Change what it can sense. Suppose the controller also gets a forecast that says \"heavy rain within the hour\", and the plants can wait that long. Then waiting is expected to do better, so watering would be irrational.",
+        "Change what it can remember. Suppose it knows that it has watered for three hours and the sensor still reads \"dry\". The sensor is probably broken, so going on watering would be irrational too."
+      ],
+      "pitfalls": [
+        "Confusing rational with successful. A good decision can still turn out badly.",
+        "Confusing rational with all-knowing. An agent that cannot see everything can still make the best use of what it sees.",
+        "Thinking that a simple agent without memory can never be rational. It is rational whenever its current reading is enough to pick the best action."
+      ],
+      "answer_length_hint": "About 2 minutes; one definition, one verdict and one change."
+    },
+    "links": [
+      {
+        "title": "UC Berkeley CS 188 textbook: 1.1 Agents",
+        "url": "https://inst.eecs.berkeley.edu/~cs188/textbook/search/agents.html",
+        "note": "Defines a rational agent as one that tries to yield the best expected outcome given its goals, and describes the reflex agent."
+      },
+      {
+        "title": "UC Berkeley CS 188, Summer 2016: Midterm 1 with solutions",
+        "url": "https://inst.eecs.berkeley.edu/~cs188/assets/exam/cs188-su16-mt1-sol.pdf",
+        "note": "Past paper with solutions: question 1(a) has two short true-or-false items that practise what \"rational\" does and does not mean."
+      }
+    ]
+  },
+  {
+    "id": "irreversible-actions-and-backtracking-by-an-agent",
+    "topic": "Agents and harness engineering",
+    "subtopic": "Planning and search",
+    "question": "An agent repairs a data table in four steps: it copies the table, edits the copy, emails the new numbers to a customer, and deletes the original table, which has no backup. The numbers turn out to be wrong, and the agent wants to go back and try another plan. Which steps can be undone, which cannot, and how should the harness (the program around the model that runs its actions) have arranged them?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can tell actions that can be undone from actions that cannot, and arrange an agent's steps so that a failed plan does no lasting harm.",
+      "key_idea": "Going back is possible only if the earlier state can be restored. The copy and its edits can be thrown away as long as the original exists, but a sent email and a deleted table without a backup cannot be brought back. So the harness should run the reversible steps first, check the result, and ask a person before the irreversible ones.",
+      "steps": [
+        "Can be undone: copying the table and editing the copy, but only while the original exists. Throw the copy away, make a new one, and the agent is back at the start.",
+        "Cannot be undone: the email has already reached the customer, and a correction is a new action, not an undo. Deleting the original cannot be undone either, because there is no backup. It also closes the way back for the edits: the edited copy is now the only table left.",
+        "Change the order. Do the reversible steps first, then check the numbers, for example by comparing totals with the original table. Only then do the steps that cannot be undone.",
+        "Guard the last steps. Actions such as send, pay and delete wait for a person's approval before they run.",
+        "Make steps reversible where you can. Move the table to a \"deleted\" folder for 30 days instead of deleting it, and save the email as a draft first."
+      ],
+      "pitfalls": [
+        "Thinking that rewinding the agent's conversation also rewinds the world. The email stays sent.",
+        "Asking for approval at every small step. People then click \"yes\" without reading, so ask only for the risky steps."
+      ],
+      "answer_length_hint": "About 2 minutes; two lists and a better order."
+    },
+    "links": [
+      {
+        "title": "LLM Functions: checkpoints",
+        "url": "https://llm-functions.shreyanbasuray.com/04-sessions/checkpoints/",
+        "note": "Flowchart, pseudocode and tested code for copying each file before an edit so that files can be rewound."
+      },
+      {
+        "title": "LLM Functions: approval-modes",
+        "url": "https://llm-functions.shreyanbasuray.com/06-safety/approval-modes/",
+        "note": "Flowchart, pseudocode and tested code for deciding whether a tool call runs, asks the user or is refused."
+      }
+    ]
+  },
+  {
+    "id": "done-marker-line-for-a-repeated-agent-run",
+    "topic": "Agents and harness engineering",
+    "subtopic": "LLM functions",
+    "question": "A harness runs the same prompt again and again and stops when the reply contains a line that says exactly `LOOP_DONE`. Why use an exact marker line instead of stopping when the reply \"sounds finished\"?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand that a stop test in a loop should be mechanical, cheap and unambiguous, and where its weak points are.",
+      "key_idea": "A reply that \"sounds finished\" is a guess, but an exact marker line is checked with plain code and can be requested precisely in the prompt. Pair it with hard limits in case the marker never appears.",
+      "steps": [
+        "Say what goes wrong with \"sounds finished\". Phrases such as \"that's all\" also appear in unfinished replies, and a model that judges the reply costs another call and can be wrong.",
+        "Use an exact marker line. The prompt tells the model to print it only when a stated condition holds, and the harness checks each line with ordinary code, with no extra model call.",
+        "Match whole lines only. If the marker can appear anywhere in the text, a reply that quotes the instructions would stop the loop by mistake.",
+        "Add hard limits as a safety net: a maximum number of runs, a maximum time and a maximum number of failures in a row, in case the marker is never printed.",
+        "The model can still print the marker too early, so state a condition that can be checked, such as \"the status is passed or failed\"."
+      ],
+      "pitfalls": [
+        "Searching for the marker anywhere in the reply instead of as a whole line.",
+        "Relying on the marker alone. Without limits, a model that never prints it runs the loop forever.",
+        "Writing a vague condition for the marker, so the model prints it early."
+      ],
+      "answer_length_hint": "About 1 minute; why an exact line, and the limits."
+    },
+    "links": [
+      {
+        "title": "LLM Functions: loop",
+        "url": "https://llm-functions.shreyanbasuray.com/08-autonomy/loop/",
+        "note": "Flowchart, pseudocode and tested code for repeating a prompt until a reply holds a done-marker line or a run, time or failure limit is reached."
+      }
+    ]
+  },
+  {
+    "id": "one-recorded-path-versus-checking-the-final-state",
+    "topic": "Agents and harness engineering",
+    "subtopic": "Agent evaluation",
+    "question": "A spreadsheet agent is tested by comparing its commands with one expert's recorded list of 12 commands. The agent fills in all the totals correctly with 5 different commands and gets a score of zero. What is wrong with this test, and what should the test check instead?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can explain why scoring an agent against one recorded solution is unfair, and how checking the result fixes it.",
+      "key_idea": "The test rewards copying the expert, not doing the task. Most tasks can be done in several correct ways, so the test should look at the finished spreadsheet: are the totals right, and is everything else unchanged?",
+      "steps": [
+        "Say what is wrong. The expert's 12 commands are one way to do the task, and the agent found a shorter one. The test marks a correct result as a failure because it checks the route, not the goal.",
+        "Check the final state instead. Open the finished file and ask: do the total cells hold the right values, and are all the other cells unchanged? Any route that gets there passes.",
+        "Start every run from a fresh copy of the file. Otherwise the changes of one run help or hurt the next one.",
+        "Make the check hard to fool. An agent could type the totals in as fixed numbers. So change one input cell after the run and see whether the totals change with it."
+      ],
+      "pitfalls": [
+        "Thinking that a check of the final state cannot be fooled. Test the result in more than one way.",
+        "Accepting every route. A forbidden shortcut, such as deleting a protected sheet, should still count as a failure, so record or limit the actions too.",
+        "Checking only the cells that should change, and missing damage elsewhere in the file."
+      ],
+      "answer_length_hint": "About 1 minute; the problem, the better check and one way to fool it."
+    },
+    "links": [
+      {
+        "title": "Yao et al.: tau-bench, a benchmark for tool-agent-user interaction (2024)",
+        "url": "https://arxiv.org/abs/2406.12045",
+        "note": "Abstract says the evaluation compares the database state at the end of a conversation with the annotated goal state."
+      },
+      {
+        "title": "Zhou et al.: WebArena, a realistic web environment for building autonomous agents (2023)",
+        "url": "https://arxiv.org/abs/2307.13854",
+        "note": "Abstract describes web tasks in a reproducible environment, evaluated for functional correctness of the result."
+      }
+    ]
+  },
+  {
+    "id": "when-an-agent-should-hand-over-to-a-person",
+    "topic": "Agents and harness engineering",
+    "subtopic": "Harness engineering",
+    "question": "In which three situations should a support agent that can issue refunds stop and hand the case to a human, and what should the hand-over message contain?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can say when an agent should stop and give a case to a human, and what makes a hand-over useful.",
+      "key_idea": "Hand over when a wrong action would cost a lot or the agent is unsure. Send a message that says what the problem is, what was tried and why the agent stopped, so the person does not start again.",
+      "steps": [
+        "Situation 1: the stakes are high. The refund is above a set limit or needs an exception to policy.",
+        "Situation 2: the customer is upset, threatens legal action or asks for a person.",
+        "Situation 3: the agent is stuck. Its tools fail or it repeats the same step without progress. A fourth reason is a request that touches safety or personal data.",
+        "The hand-over message should summarise the problem and what was already tried, show the relevant order data and actions taken so far, say why the agent stopped, and state the decision that is needed.",
+        "Set the thresholds with data. Too many hand-overs remove the benefit of the agent, too few let mistakes through."
+      ],
+      "pitfalls": [
+        "Handing over with no context, so the person must ask the customer everything again.",
+        "Handing over only after many failed turns, when the customer is already frustrated.",
+        "Setting a single limit once and never reviewing it against real cases."
+      ],
+      "answer_length_hint": "About 2 minutes; three situations and the message."
+    },
+    "links": [
+      {
+        "title": "LLM Functions: approval-modes",
+        "url": "https://llm-functions.shreyanbasuray.com/06-safety/approval-modes/",
+        "note": "Flowchart, pseudocode and tested code for deciding whether a tool call runs, asks the user or is refused."
+      },
+      {
+        "title": "LLM Functions: permission-rules",
+        "url": "https://llm-functions.shreyanbasuray.com/06-safety/permission-rules/",
+        "note": "Flowchart, pseudocode and tested code for checking a tool call against allow, ask and deny rules."
+      }
+    ]
+  },
+  {
+    "id": "cost-per-successful-task-for-an-agent",
+    "topic": "Agents and harness engineering",
+    "subtopic": "Agents and tools",
+    "question": "An agent run makes 6 model calls; each call has 4,000 input tokens at \\$3 per million and 500 output tokens at \\$15 per million. If only 60% of runs succeed and failed runs cost the same, what is the cost per run and per successful task?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can price an agent by cost per completed task, taking the failed runs into account.",
+      "key_idea": "One call costs \\$0.0195, a run of 6 calls costs \\$0.117, and with only 60% of runs succeeding each success costs $0.117/0.6 = \\$0.195$, about 67% more than a run.",
+      "steps": [
+        "Cost of one call, using the prices given in the question: input $4{,}000\\times 3/10^6 = \\$0.012$ and output $500\\times 15/10^6 = \\$0.0075$, so $0.012 + 0.0075 = \\$0.0195$.",
+        "Cost of one run: $6\\times 0.0195 = \\$0.117$.",
+        "Failed runs cost the same but give nothing, so spread their cost over the successes. For example, 100 runs cost \\$11.70 and give 60 successes, so one success costs $0.117/0.6 = \\$0.195$.",
+        "Compare: $0.195/0.117 \\approx 1.67$, so a success costs about 67% more than a single run. Judge an agent by cost per completed task, not per call."
+      ],
+      "pitfalls": [
+        "Reporting the cost of successful runs only, which hides the money spent on failures.",
+        "Forgetting that the input tokens are sent again on every call. This is why keeping a fixed prefix that can be cached matters.",
+        "Ignoring the cost of human clean-up after failed runs."
+      ],
+      "answer_length_hint": "About 2 minutes; three lines of arithmetic."
+    },
+    "links": [
+      {
+        "title": "Kapoor et al.: AI agents that matter (2024)",
+        "url": "https://arxiv.org/abs/2407.01502",
+        "note": "Abstract argues that agents should be judged on cost as well as accuracy."
+      },
+      {
+        "title": "LLM Functions: cache-friendly-prefix",
+        "url": "https://llm-functions.shreyanbasuray.com/02-context/cache-friendly-prefix/",
+        "note": "Flowchart, pseudocode and tested code for measuring how much of each model request repeats the previous one."
+      }
+    ]
+  },
+  {
+    "id": "overestimating-heuristic-breaks-optimal-planning",
+    "topic": "Agents and harness engineering",
+    "subtopic": "Planning and search",
+    "question": "An agent uses A* search to find the cheapest way to turn a scanned form into a database record. The moves and their costs in cents are Scan to Text 2, Text to Fields 3, Fields to Record 4, Text to Record 10, Scan to Draft 6 and Draft to Record 1. A language model supplies the estimate $h$ of the cost still to come, which is 0 everywhere except $h(\\text{Draft}) = 5$. Which path does A* return, which path would it return with $h = 0$ everywhere, and why do they differ?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can run A* by hand and show how an estimate that is too high can make it return a worse path.",
+      "key_idea": "A* always takes the state with the smallest $f = g + h$: the cost so far plus the estimate of the cost still to come. With $h = 0$ it returns Scan-Draft-Record, cost 7. With $h(\\text{Draft}) = 5$, although the true cost from Draft is only 1, it returns Scan-Text-Fields-Record, cost 9.",
+      "steps": [
+        "List the full paths. Scan-Draft-Record costs $6 + 1 = 7$, Scan-Text-Fields-Record costs $2 + 3 + 4 = 9$, and Scan-Text-Record costs $2 + 10 = 12$. The best is 7.",
+        "Run A* with $h = 0$. It then orders states by $g$ alone, which is called uniform-cost search. It takes Scan (0), Text (2), Fields (5), Draft (6) and then Record at cost 7. It returns Scan-Draft-Record.",
+        "Run A* with $h(\\text{Draft}) = 5$. Draft now has $f = 6 + 5 = 11$. A* takes Scan, Text ($f = 2$) and Fields ($f = 5$). Through Fields, Record has $f = 9$.",
+        "Since 9 is smaller than 11, Record is taken before Draft is ever tried. A* stops and returns Scan-Text-Fields-Record with cost 9, which is 2 cents too much.",
+        "Say why. The true cost from Draft to Record is 1, but the estimate says 5. A* is sure to find the cheapest path only if $h$ never overestimates (such an $h$ is called admissible). A too high estimate can hide the best path.",
+        "Losing the guarantee does not mean a wrong answer every time. With $h(\\text{Draft}) = 2$, also too high, Draft has $f = 8 < 9$, and A* still finds the path of cost 7."
+      ],
+      "pitfalls": [
+        "Trusting a language model's cost estimates in A*. Use a number that is surely not too high, such as the cheapest single move that is left.",
+        "Stopping as soon as Record enters the queue. A* stops only when Record is the state with the smallest $f$ and is taken out.",
+        "Believing that a larger $h$ is always better because the search looks at fewer states. That is safe only while $h$ stays at or below the true cost."
+      ],
+      "answer_length_hint": "About 4 minutes; two small runs of A* and the reason."
+    },
+    "links": [
+      {
+        "title": "UC Berkeley CS 188 textbook: 1.4 Informed search",
+        "url": "https://inst.eecs.berkeley.edu/~cs188/textbook/search/informed.html",
+        "note": "States that A* tree search is optimal when the heuristic is admissible, meaning it never overestimates the true cost."
+      },
+      {
+        "title": "UC Berkeley CS 188, Summer 2016: Midterm 1 with solutions",
+        "url": "https://inst.eecs.berkeley.edu/~cs188/assets/exam/cs188-su16-mt1-sol.pdf",
+        "note": "Past paper with solutions: question 1(c) practises checking whether a heuristic is admissible."
+      }
+    ]
+  },
+  {
+    "id": "which-limit-stops-a-repeated-agent-loop",
+    "topic": "Agents and harness engineering",
+    "subtopic": "LLM functions",
+    "question": "A loop reruns an agent task, where each run takes 40 s and the loop then sleeps for an interval. It stops when it reaches 100 runs or when, after a run, the elapsed time plus the next interval would reach 86,400 s (24 hours). Which limit stops it, and after how many runs, for an interval of 300 s and for an interval of 1,000 s?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can work out which of several independent limits stops a loop first.",
+      "key_idea": "After $n$ runs the time check is $40n + n\\times\\text{interval}$, compared with 86,400 s. For an interval of 300 s the run limit of 100 comes first; for 1,000 s the time limit stops it after run 84.",
+      "steps": [
+        "After $n$ runs the elapsed time is $40n + (n-1)\\times\\text{interval}$, because there are $n-1$ sleeps so far. The loop also adds the next sleep before deciding, so it stops once $40n + n\\times\\text{interval} \\ge 86{,}400$.",
+        "Interval 300 s: the check is $340n \\ge 86{,}400$, so $n \\ge 254.1$, that is run 255 at the earliest. The run limit of 100 comes first, so the loop stops after 100 runs.",
+        "Interval 1,000 s: the check is $1{,}040n \\ge 86{,}400$, so $n \\ge 83.08$, that is 84. After run 83 the sum is $83\\times 1{,}040 = 86{,}320 < 86{,}400$, so it continues. After run 84 it is $87{,}360$, so the time limit stops the loop after 84 runs.",
+        "The earliest limit wins. Log which one fired."
+      ],
+      "pitfalls": [
+        "Forgetting the interval that would be slept next.",
+        "Counting $n$ sleeps instead of $n-1$ when finding the elapsed time.",
+        "Assuming a run in progress is cut off at the limit. A run is never interrupted, so the real finish can pass the limit."
+      ],
+      "answer_length_hint": "About 3 minutes; one formula and two cases."
+    },
+    "links": [
+      {
+        "title": "LLM Functions: loop",
+        "url": "https://llm-functions.shreyanbasuray.com/08-autonomy/loop/",
+        "note": "Flowchart, pseudocode and tested code for a loop that stops at a done marker, a run limit, a time limit or too many failures in a row."
+      }
+    ]
+  },
+  {
+    "id": "model-calls-in-full-tree-search-versus-beam-search",
+    "topic": "Agents and harness engineering",
+    "subtopic": "Planning and search",
+    "question": "A language-model planner expands each state into 3 candidate next steps with one call and scores each candidate with one call. How many calls does searching every state to depth 4 need, and how many with a beam that keeps only the best 2 candidates per level?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can count model calls in a search over thoughts, with every state expanded and with a limited beam.",
+      "key_idea": "Full tree to depth 4: 40 expansion calls plus 120 scoring calls, 160 in all. A beam of 2: 7 plus 21, 28 in all, about 5.7 times fewer.",
+      "steps": [
+        "Full tree, expansion calls: states at depths 0 to 3 are expanded, $1 + 3 + 9 + 27 = 40$ calls.",
+        "Full tree, scoring calls: candidates at depths 1 to 4 are scored, $3 + 9 + 27 + 81 = 120$ calls. The total is $40 + 120 = 160$.",
+        "Beam of 2: after each level only the best 2 candidates stay. Expansions are $1 + 2 + 2 + 2 = 7$.",
+        "Beam scoring: depth 1 has 3 candidates, then each later level has $2\\times 3 = 6$, so $3 + 6 + 6 + 6 = 21$. The total is $7 + 21 = 28$, and $160/28 \\approx 5.7$ times fewer.",
+        "The full tree grows as $3^d$, while the beam grows linearly with depth, so the cost can be capped."
+      ],
+      "pitfalls": [
+        "Forgetting to count the scoring calls.",
+        "Assuming a beam keeps the best branch. A noisy scorer can discard the branch that would have won, so a wider beam or a stronger scorer may be worth the extra calls."
+      ],
+      "answer_length_hint": "About 3 minutes; two small counts."
+    },
+    "links": [
+      {
+        "title": "Yao et al.: Tree of thoughts, deliberate problem solving with large language models (2023)",
+        "url": "https://arxiv.org/abs/2305.10601",
+        "note": "Abstract describes exploring several reasoning paths with the model evaluating its own choices, the search that this question counts."
+      }
+    ]
+  },
+  {
+    "id": "self-revision-without-outside-feedback",
+    "topic": "Agents and harness engineering",
+    "subtopic": "Reflection and self-correction",
+    "question": "A model answers a task correctly with probability 0.7. When asked to review and revise its own answer with no outside signal, it turns a correct answer into a wrong one with probability 0.15 and a wrong answer into a correct one with probability 0.10. What is the accuracy after revision, how large must the ratio of the two rates be for revision to help, and what changes if a unit test can reveal that the first answer is wrong?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can compute the effect of a model revising its own answers, find when that helps, and see what an outside check changes.",
+      "key_idea": "Accuracy after revising is $0.7\\times 0.85 + 0.3\\times 0.10 = 0.625$, which is lower than 0.7. Revision helps only if the wrong-to-right rate is more than $7/3$ times the right-to-wrong rate. With a reliable test that triggers revision only on failures, accuracy rises to 0.73.",
+      "steps": [
+        "Split the answers by what the first try gave. A share $0.7$ are correct, and revising keeps each of them correct with probability $1 - 0.15 = 0.85$. A share $0.3$ are wrong, and revising fixes each with probability $0.10$.",
+        "Accuracy after revision: $0.7\\times 0.85 + 0.3\\times 0.10 = 0.595 + 0.03 = 0.625$. That is worse than the original $0.70$.",
+        "When does revising help? Let $a$ be the rate of turning right into wrong and $b$ the rate of turning wrong into right. The change in accuracy is $0.3b - 0.7a$, which is positive only if $b/a > 0.7/0.3 = 7/3 \\approx 2.33$. Here $b/a = 0.10/0.15 \\approx 0.67$, far below that. The better the first answers are, the higher this bar becomes.",
+        "Now add a unit test that shows when the first answer is wrong. Revise only when the test fails. Correct answers pass and stay correct ($0.7$), and wrong answers are revised and fixed with probability $0.10$ ($0.3\\times 0.10 = 0.03$), so accuracy is $0.70 + 0.03 = 0.73$.",
+        "The gain comes from the outside signal, not from the model's own judgement. A weak test that fails good answers brings the first problem back, because those good answers get revised too, so check the test's false-fail rate."
+      ],
+      "pitfalls": [
+        "Assuming a second look can only help. Here it breaks $0.7\\times 0.15 = 10.5\\%$ of all answers and repairs only $0.3\\times 0.10 = 3\\%$.",
+        "Using the wrong threshold. The condition compares the two rates weighted by how many answers are right and wrong.",
+        "Trusting a test without measuring how often it fails correct answers."
+      ],
+      "answer_length_hint": "About 4 minutes; two calculations and the threshold."
+    },
+    "links": [
+      {
+        "title": "Huang et al.: Large language models cannot self-correct reasoning yet (2023)",
+        "url": "https://arxiv.org/abs/2310.01798",
+        "note": "Abstract reports that models struggle to correct their reasoning without external feedback, and that performance sometimes gets worse."
+      },
+      {
+        "title": "Shinn et al.: Reflexion, language agents with verbal reinforcement learning (2023)",
+        "url": "https://arxiv.org/abs/2303.11366",
+        "note": "Abstract describes agents that reflect on feedback signals from the environment to improve later attempts."
+      }
+    ]
+  },
+  {
+    "id": "contract-net-bidding-by-marginal-cost",
+    "topic": "Agents and harness engineering",
+    "subtopic": "Multi-agent coordination",
+    "question": "Two delivery agents move along a line: agent A starts at position 0 and agent B at position 10. Tasks at positions 4 and 6 are announced one after the other, and each agent bids its extra travel distance to add the task to its route (a contract-net auction, lowest bid wins). Who wins each task, what are the total distance and the finishing time (longest single route), and how does this compare with giving A the task at 4 and B the task at 6?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can run an auction where agents bid their extra cost, and see that it lowers total effort without minimising the finishing time.",
+      "key_idea": "Agent A wins both tasks, so A travels 6 and B travels 0: total distance 6, finishing time 6. The split (A takes the task at 4, B the task at 6) has total distance 8 but finishing time 4. Bidding by marginal cost greedily cuts total effort and can pile work on one agent.",
+      "steps": [
+        "Task at position 4. A starts at 0 and bids $|4-0| = 4$. B starts at 10 and bids $|10-4| = 6$. The lowest bid wins, so A wins.",
+        "Task at position 6. A is now planning to be at 4, so its extra distance is $6 - 4 = 2$. B bids $|10 - 6| = 4$. A wins again.",
+        "Result: A travels $0\\to 4\\to 6$, which is $6$ in total. B travels $0$. The total distance is $6$ and the finishing time (the longest single route) is $6$.",
+        "Compare with the split. A takes the task at 4 (distance 4) and B takes the task at 6 (distance $|10-6| = 4$). The total distance is $8$, but the finishing time is $4$.",
+        "The auction gives the smaller total distance, $6$ against $8$. The split gives the shorter finishing time, $4$ against $6$. The auction does not minimise the finishing time.",
+        "To fix this, include each agent's current load in the bid, or let agents bid on bundles of tasks. Results also depend on the order in which tasks are announced."
+      ],
+      "pitfalls": [
+        "Assuming the auction is optimal for every objective. It is greedy for the cost you ask agents to bid.",
+        "Computing A's second bid from position 0 instead of from the task it has already won.",
+        "Forgetting that the announcement order matters. If the task at 6 is announced first, B wins it (4 against 6) and then also wins the task at 4 (2 against 4)."
+      ],
+      "answer_length_hint": "About 3 minutes; two bids, two totals and a comparison."
+    },
+    "links": [
+      {
+        "title": "Shoham and Leyton-Brown: Multiagent systems (free book), section 2.3.1",
+        "url": "http://www.masfoundations.org/mas.pdf",
+        "note": "Explains contract nets, bidding for tasks by marginal cost, and how the order of contracts affects the result."
+      }
+    ]
+  },
+  {
+    "id": "voting-among-answer-agents-plurality-versus-borda",
+    "topic": "Agents and harness engineering",
+    "subtopic": "Multi-agent coordination",
+    "question": "Seven judge agents rank three candidate answers: 3 judges rank A > B > C, 2 rank B > C > A and 2 rank C > B > A. Who wins under plurality, who wins under the Borda count (2 points for first, 1 for second, 0 for third), and is there a Condorcet winner?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can compute winners under plurality and Borda scoring and test for a Condorcet winner.",
+      "key_idea": "Plurality picks A with 3 of 7 first places. Borda gives A 6, B 9, C 6, so B wins. B also beats A (4 to 3) and C (5 to 2) in head-to-head votes, so B is the Condorcet winner. The rule changes the outcome.",
+      "steps": [
+        "Plurality counts first places only: A has 3, B has 2, C has 2. So A wins, with less than half of the 7 votes.",
+        "Borda gives 2 points for first, 1 for second, 0 for third. A: $3\\times 2 = 6$. B: $3\\times 1 + 2\\times 2 + 2\\times 1 = 9$. C: $3\\times 0 + 2\\times 1 + 2\\times 2 = 6$. The total is $21 = 7\\times 3$, as it should be, and B wins.",
+        "Head to head, A against B: the 3 judges with A > B > C prefer A, while the other 4 prefer B. So B wins $4$ to $3$.",
+        "B against C: the 3 judges ranking A > B > C and the 2 ranking B > C > A prefer B, which is $5$, against $2$. So B wins $5$ to $2$. B beats every rival head to head, so B is the Condorcet winner.",
+        "Plurality ignores everything below first place. Here 4 of the 7 judges rank A last, so A loses to B and to C by 3 to 4 head to head, and yet plurality picks A."
+      ],
+      "pitfalls": [
+        "Calling the plurality winner \"the majority choice\". A has 3 of 7 votes, which is not a majority.",
+        "Thinking one rule is always right. Borda can be changed by adding weak candidates, and plurality can pick a candidate that most judges rank last.",
+        "Counting judges that are the same model as independent. Correlated judges add less information than independent ones."
+      ],
+      "answer_length_hint": "About 3 minutes; three tallies and two head-to-head counts."
+    },
+    "links": [
+      {
+        "title": "Stanford Encyclopedia of Philosophy: Voting methods",
+        "url": "https://plato.stanford.edu/entries/voting-methods/",
+        "note": "Explains plurality, Borda count and Condorcet winners and how different rules can select different winners."
+      }
+    ]
+  },
+  {
+    "id": "path-check-that-misses-a-symbolic-link",
+    "topic": "Agents and harness engineering",
+    "subtopic": "Sandbox and permissions",
+    "question": "A file-edit tool allows a write only if the path, after removing `.` and resolving `..` as text, starts with the project root `/work/app`. Why can writing `/work/app/docs/notes.txt` still change a file outside the project, and how should the check be changed?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you see that a check on the text of a path does not see the file system, and know how to check the real location.",
+      "key_idea": "If `docs` is a symbolic link to `/etc`, the text stays inside the project but the operating system follows the link and writes outside it. Check each part of the path with a link-aware call, or compare real paths, and open the file without following links.",
+      "steps": [
+        "The check only changes the text of the path: it removes `.` and resolves `..` and then tests the start of the string. It never asks the file system what the parts of the path are.",
+        "A symbolic link is a file that points to another place. If `/work/app/docs` is a link to `/etc`, the text `/work/app/docs/notes.txt` looks inside the project, but the operating system follows the link and writes `/etc/notes.txt`. The agent, or a repository it cloned, can create such a link.",
+        "Fix 1: check every part of the path below the root with a link-aware call (`lstat`, which looks at the link itself) and refuse if any part, including the final file, is a symbolic link. This also refuses harmless links that stay inside the project.",
+        "Fix 2: resolve the real path (all links followed) and check that it is the real project root or lies below it. For a new file, resolve the longest part of the path that already exists, and refuse broken links. Then write to the resolved path, not to the original text.",
+        "Close the gap between check and write, in which a folder could be swapped for a link. Open the file without following links, folder by folder where the system allows it, because a no-follow flag often guards only the last part of the path.",
+        "Hard links to files outside the project need a separate rule. The strongest protection is to run the tool in a sandbox that cannot see the outside files."
+      ],
+      "pitfalls": [
+        "Normalising `..` and stopping there, which treats the path as plain text.",
+        "Checking first and writing later without opening safely. That leaves a gap in which the path can change (a race condition).",
+        "Checking the folders but not the final file, which can itself be a link.",
+        "Comparing the start of the text without a slash. `/work/app-old/x` also starts with `/work/app`, so compare with `/work/app/`."
+      ],
+      "answer_length_hint": "About 3 minutes; the attack and two fixes."
+    },
+    "links": [
+      {
+        "title": "LLM Functions: working-dirs",
+        "url": "https://llm-functions.shreyanbasuray.com/06-safety/working-dirs/",
+        "note": "Flowchart, pseudocode and tested code for checking a path against the allowed folders after resolving `..` and symbolic links."
+      },
+      {
+        "title": "MITRE CWE-59: Improper link resolution before file access (link following)",
+        "url": "https://cwe.mitre.org/data/definitions/59.html",
+        "note": "Describes the weakness where a program follows a link to a file outside the place it meant to use."
+      },
+      {
+        "title": "MITRE CWE-367: Time-of-check time-of-use (TOCTOU) race condition",
+        "url": "https://cwe.mitre.org/data/definitions/367.html",
+        "note": "Describes the gap between checking a resource and using it, which a link swap can exploit."
+      }
+    ]
+  },
+  {
+    "id": "benchmark-noise-and-flaws-for-a-coding-agent",
+    "topic": "Agents and harness engineering",
+    "subtopic": "Agent evaluation",
+    "question": "On a benchmark of 300 coding tasks scored by hidden tests, agent X passes 45% and agent Y passes 49%. Is Y clearly better, and which flaws of the benchmark and of its scoring could make the numbers misleading?",
+    "level": "Advanced",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can test a benchmark gap against sampling noise and name the weaknesses in tasks and scoring that can mislead.",
+      "key_idea": "The gap of 4 points has a standard error of about 4.1 points, so $z\\approx 0.98$: not significant. Y is not clearly better. Weak or flaky tests, agent access to the tests, contamination and one lucky run can also distort the scores.",
+      "steps": [
+        "Noise in one score. The standard error of 45% on 300 tasks is $\\sqrt{0.45\\times 0.55/300}\\approx 0.029$, about 2.9 points, so a 95% interval is about $\\pm 5.6$ points.",
+        "Noise in the gap. $\\text{SE}_{\\text{diff}} = \\sqrt{0.45\\times 0.55/300 + 0.49\\times 0.51/300}\\approx 0.041$, which is 4.1 points. The gap of 4 points gives $z = 0.04/0.041\\approx 0.98$, well below 1.96. So Y is not clearly better.",
+        "Do better statistics. The formula above treats the two scores as independent, but both agents ran the same 300 tasks. A paired comparison of the per-task results is usually sharper. Run several attempts per task and report a confidence interval. With independent scores, a gap of 4 points would need about 1,200 tasks to reach $z = 1.96$.",
+        "Flaws of scoring: weak tests accept wrong patches, flaky tests change between runs, and the agent may edit or read the tests or the repository history.",
+        "Flaws of tasks: tasks public in the training data (contamination), ambiguous task text, and results from one lucky run.",
+        "Report cost and time as well, for example cost per solved task."
+      ],
+      "pitfalls": [
+        "Ranking agents by a gap smaller than the noise.",
+        "Treating the benchmark score as the product's pass rate. The tasks may not look like your own.",
+        "Reporting accuracy alone and ignoring cost."
+      ],
+      "answer_length_hint": "About 4 minutes; the noise calculation and a list of flaws."
+    },
+    "links": [
+      {
+        "title": "Miller: Adding error bars to evals, a statistical approach to language model evaluations (2024)",
+        "url": "https://arxiv.org/abs/2411.00640",
+        "note": "Abstract explains how to analyse evaluation data, measure the difference between two models and plan an evaluation experiment."
+      },
+      {
+        "title": "Kapoor et al.: AI agents that matter (2024)",
+        "url": "https://arxiv.org/abs/2407.01502",
+        "note": "Abstract lists shortcomings of agent benchmarks, including a focus on accuracy without cost."
+      }
+    ]
+  },
+  {
+    "id": "simulated-users-for-testing-a-support-agent",
+    "topic": "Agents and harness engineering",
+    "subtopic": "Agent evaluation",
+    "question": "You test a support agent with a language model playing the customer. In simulation 80% of simulated customers are cooperative (agent success 95%) and 20% are impatient (success 60%), but real logs show 40% cooperative and 60% impatient. What success rate should you expect in production, and how would you check and improve the simulator?",
+    "level": "Advanced",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can reweight simulated results to the real mix of users and criticise the simulator itself.",
+      "key_idea": "The simulated success is $0.8\\times 0.95 + 0.2\\times 0.60 = 0.88$. Reweighting by the real mix gives $0.4\\times 0.95 + 0.6\\times 0.60 = 0.74$, so the simulation overstates production by 14 points. A simulated user is itself a model, usually too polite and too clear.",
+      "steps": [
+        "Simulated overall success: $0.8\\times 0.95 + 0.2\\times 0.60 = 0.76 + 0.12 = 0.88$.",
+        "Reweight by the real mix, assuming the success rate of each type carries over to real users: $0.4\\times 0.95 + 0.6\\times 0.60 = 0.38 + 0.36 = 0.74$. Expect about 74% in production, so the simulation overstates it by $0.88 - 0.74 = 0.14$, 14 points.",
+        "Check the simulator against real logs: conversation length, how often users interrupt or correct themselves, how often details are incomplete or wrong, and the kinds of failure.",
+        "Improve it with personas (impatient, vague, multilingual, adversarial), vary the random seed and temperature, and run several conversations per scenario.",
+        "Reweighting only fixes the mix of known types. A user type the simulator never plays remains untested, so add a limited live trial or a shadow run."
+      ],
+      "pitfalls": [
+        "Quoting the simulated 88% as the expected production result.",
+        "Trusting a simulator without comparing it to real conversations.",
+        "Running one conversation per scenario, which hides the variation between runs."
+      ],
+      "answer_length_hint": "About 3 minutes; two weighted averages and a short list of checks."
+    },
+    "links": [
+      {
+        "title": "Yao et al.: tau-bench, a benchmark for tool-agent-user interaction (2024)",
+        "url": "https://arxiv.org/abs/2406.12045",
+        "note": "Abstract describes a benchmark where a language model plays the user in dynamic conversations with an agent, and notes the agents' inconsistency over repeated trials."
+      }
+    ]
+  },
+  {
+    "id": "event-driven-agent-feedback-loops-and-capacity",
+    "topic": "Agents and harness engineering",
+    "subtopic": "Harness engineering",
+    "question": "Every event starts one run of an agent, and at peak 50 events arrive per minute from outside. A run makes 6 model calls of about 3 s and 5,000 tokens each, and each run causes on average 0.3 further events. With a limit of 1 million tokens per minute, what is the real event rate, how many runs are in flight, can the system keep up, and what design changes would you make?",
+    "level": "Advanced",
+    "length": "Long",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can compute the real load of an agent that triggers its own events, check it against a token limit, and design controls for the feedback loop.",
+      "key_idea": "Each run causes 0.3 further events, and each of those starts another run, so handling everything means $50/(1-0.3)\\approx 71.4$ runs a minute. Each run uses 30,000 tokens, so the limit allows only about 33 a minute. The system cannot keep up: even the original 50 a minute would not fit, and the queue keeps growing.",
+      "steps": [
+        "Real event rate. Every event starts one run, and every run causes 0.3 further events on average. So one external event leads to $0.3$ more, those lead to $0.3\\times 0.3$ more, and so on. The total is $50(1 + 0.3 + 0.3^2 + \\dots) = 50/(1-0.3)\\approx 71.4$ events a minute. If a run caused 1 or more further events on average, the chain would never die out.",
+        "Time per run: $6\\times 3 = 18$ s. By Little's law, the number of runs in flight is the arrival rate times the time per run: $(71.4/60)\\times 18\\approx 21$. This holds only if the system keeps up, and the next steps show it cannot.",
+        "Tokens per run: $6\\times 5{,}000 = 30{,}000$. The limit of $10^6$ tokens a minute allows $10^6/30{,}000\\approx 33.3$ runs a minute.",
+        "Compare: demand is $71.4\\times 30{,}000\\approx 2.14\\times 10^6$ tokens a minute, more than twice the limit, and even the external 50 a minute needs $1.5\\times 10^6$. Only 33.3 runs a minute happen, and they create $0.3\\times 33.3 = 10$ follow-ups, so the queue grows by $50 + 10 - 33.3\\approx 27$ events a minute. With the follow-ups those events will cause, that is $26.7/0.7\\approx 38$ runs of unmet work a minute, which equals $71.4 - 33.3$.",
+        "Break the loop: ignore events caused by the agent's own runs, or cap the length of a chain. With the loop, the limit supports only $33.3\\times 0.7\\approx 23$ external events a minute; without it, 33. Also coalesce (merge) events about the same item and drop stale ones.",
+        "Spend tokens where they matter: prioritise by value, use a cheaper model for triage, and set a budget per hour with hand-over to a person when it is used up.",
+        "Watch the system: alert on queue age and on the chain length, not only on the external event rate."
+      ],
+      "pitfalls": [
+        "Sizing from the external rate only and forgetting the events that the agent creates.",
+        "Assuming the 21 runs in flight will really run. The token limit allows about $(33.3/60)\\times 18 = 10$ at a time, and a queue builds up instead.",
+        "Letting old events wait in the queue and then handling them, which wastes tokens on answers nobody needs."
+      ],
+      "answer_length_hint": "About 8 minutes; the real rate, the token check and the controls."
+    },
+    "links": [
+      {
+        "title": "Google SRE Book: Addressing cascading failures",
+        "url": "https://sre.google/sre-book/addressing-cascading-failures/",
+        "note": "Discusses how overload spreads through a system and describes load shedding and graceful degradation."
+      },
+      {
+        "title": "Google SRE Book: Handling overload",
+        "url": "https://sre.google/sre-book/handling-overload/",
+        "note": "Explains why capacity should be planned from the cost of each request, not only from the request rate."
+      }
+    ]
+  },
+  {
+    "id": "truthful-bidding-in-a-second-price-task-auction",
+    "topic": "Agents and harness engineering",
+    "subtopic": "Multi-agent coordination",
+    "question": "Agents with private costs bid to perform a task; the lowest bid wins and is paid the second-lowest bid (a second-price procurement auction). How do you prove that bidding one's true cost is a weakly dominant strategy, and what practical conditions can break the result?",
+    "level": "Expert",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can prove that bidding your true cost is a weakly dominant strategy in a second-price auction, and say what breaks the result.",
+      "key_idea": "Let $m$ be the lowest bid among the others. If agent $i$ wins it is paid $m$, whatever it bid, so its profit is $m - c$. Bidding $c$ wins exactly when that profit is positive, so no other bid does better in any case.",
+      "steps": [
+        "Setup. Agent $i$ has true cost $c$ and bids $b$. Let $m$ be the lowest bid among the other agents; it does not depend on $b$. If $i$ bids the lowest, it wins and is paid the second-lowest bid, which is $m$, so its profit is $m - c$. If it loses, its profit is $0$.",
+        "Truthful bid $b = c$. It wins exactly when $c < m$, which is exactly when $m - c > 0$. Otherwise it gets $0$.",
+        "Case $c < m$. Truthful bidding wins with profit $m - c > 0$. Any bid $b < m$ also wins with the same profit. Any bid $b > m$ loses and earns $0$. A tie at $b = m$ gives $m - c$ or $0$, never more. So no deviation does better.",
+        "Case $c > m$. Truthful bidding loses and earns $0$. Any bid $b < m$ wins and earns $m - c < 0$. A tie at $b = m$ gives $0$ or a negative profit. So no deviation does better.",
+        "Case $c = m$. The profit is $m - c = 0$ whether the agent wins or loses, so every bid gives $0$.",
+        "In every case bidding $c$ is at least as good as any other bid, whatever the others bid. It is also strictly better for some values of $m$: a bid $b>c$ loses a profitable task when $c<m<b$, and a bid $b<c$ wins at a loss when $b<m<c$. So truthful bidding is weakly dominant.",
+        "What can break it: collusion between bidders, fake identities, agents that do not know their own cost (language-model agents estimate it), costs that depend on which other tasks an agent wins, and repeated rounds in which bidders learn about each other. A separate drawback is that the payer pays the second-lowest bid, which is more than the lowest one."
+      ],
+      "pitfalls": [
+        "Forgetting that the price paid does not depend on the winner's own bid. That is the whole reason that shading the bid does not help.",
+        "Calling the strategy strictly dominant. It is only weakly dominant, because in some cases (for example $c = m$) other bids do equally well.",
+        "Assuming the proof holds for repeated play or for agents that can cooperate."
+      ],
+      "answer_length_hint": "About 5 minutes; set-up, three cases and the limits."
+    },
+    "links": [
+      {
+        "title": "Roughgarden: CS364A lecture 2, mechanism design basics (2013)",
+        "url": "https://timroughgarden.org/f13/l/l2.pdf",
+        "note": "Section 4 proves that truthful bidding is a dominant strategy in a second-price auction. It treats selling to the highest bidder, the mirror image of this question."
+      },
+      {
+        "title": "Shoham and Leyton-Brown: Multiagent systems (book home page)",
+        "url": "http://www.masfoundations.org/",
+        "note": "Home page of a textbook on multiagent systems that lists auctions and mechanism design among its topics and links a free electronic copy."
+      }
+    ]
   }
 ]

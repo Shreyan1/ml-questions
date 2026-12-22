@@ -4029,5 +4029,1112 @@
         "note": "Demonstrates computing the input gradient $\\nabla_x L$ and applying the FGSM perturbation step in code."
       }
     ]
+  },
+  {
+    "id": "output-activation-match-the-target",
+    "topic": "Deep learning",
+    "subtopic": "Neurons and activations",
+    "question": "A network predicts tomorrow's change in temperature in °C, which can be negative. A classmate puts a ReLU, $\\max(0, z)$, on the output neuron. What goes wrong, and which output activation would you use for (a) this temperature change, (b) a yes/no answer and (c) one label out of five?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know how to match an output layer activation to the range and type of value the network is predicting.",
+      "key_idea": "The output activation must allow every value the target can take. ReLU (rectified linear unit) never outputs less than $0$, so it can never predict a drop in temperature, and when its input $z$ is below $0$ its slope is $0$, so the neuron learns nothing from that example.",
+      "steps": [
+        "Say what goes wrong: here $z$ is the number the neuron computes before its activation, and $\\max(0, z)$ is never negative. If the true change is $-3$ °C, the best possible prediction is $0$. Also, whenever $z < 0$ the ReLU curve is flat (slope $0$), so the neuron gets no signal telling it how to improve.",
+        "For (a), the temperature change, use no activation: output $z$ itself, which can be any positive or negative number. Train it with the squared error, the square of (prediction minus true value).",
+        "For (b), the yes/no answer, use one output neuron with the sigmoid activation $\\sigma(z) = 1 / (1 + e^{-z})$. It turns any number into one between $0$ and $1$, which can be read as the probability of \"yes\".",
+        "For (c), one label out of five, use five output neurons with the softmax activation. It turns the five numbers into five positive probabilities that add up to $1$."
+      ],
+      "pitfalls": [
+        "Copying the hidden-layer activation onto the output neuron: the output has to match the range of the target, the hidden layers do not.",
+        "Putting a ReLU right before a sigmoid output, which forces the sigmoid input to be at least $0$ and restricts every predicted probability to at least $\\sigma(0) = 0.5$.",
+        "Removing ReLU from hidden layers after seeing it fail on the output, when ReLU works well inside hidden layers."
+      ],
+      "answer_length_hint": "About 1–2 minutes; explain the two ReLU problems and match each of the three tasks to its output activation."
+    },
+    "links": [
+      {
+        "title": "Dive into Deep Learning: Multilayer Perceptrons",
+        "url": "https://d2l.ai/chapter_multilayer-perceptrons/mlp.html",
+        "note": "The part on activation functions defines ReLU and sigmoid and shows their curves and slopes, including the flat part of ReLU."
+      },
+      {
+        "title": "Dive into Deep Learning: Softmax Regression",
+        "url": "https://d2l.ai/chapter_linear-classification/softmax-regression.html",
+        "note": "The part called 'The Softmax' explains why raw outputs are not probabilities and how softmax makes them positive with sum 1."
+      }
+    ]
+  },
+  {
+    "id": "network-left-in-training-mode-at-test-time",
+    "topic": "Deep learning",
+    "subtopic": "Training and regularisation",
+    "question": "A trained image classifier gives a slightly different answer each time you run it on the same photo, although its weights do not change. Which layer was probably left in training mode, and which other common layer also behaves differently in training and in testing?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know which common neural network layers change behaviour between training and testing, and what happens when training mode is left on.",
+      "key_idea": "Dropout was probably left in training mode: it switches off random neurons on every run, so repeated predictions for the same photo vary. Batch normalisation also behaves differently: in training it uses the mean and spread of the current mini-batch, at test time it uses stored averages.",
+      "steps": [
+        "Name the random layer: dropout. In training mode it switches off a random set of neurons on each run, so that the network does not rely too much on any one of them. Left on, it makes the same photo give a slightly different answer each time.",
+        "Name the other layer: batch normalisation, which rescales each feature using a mean and a spread. In training these come from the current mini-batch (the small group of images processed together). At test time it uses averages stored during training, so a photo's answer does not depend on the other photos.",
+        "Give the fix: switch the network to evaluation mode before validation or testing, and back to training mode before the next epoch (the next pass over the training data).",
+        "Add one exception: some people leave dropout on at test time on purpose, because the spread of the answers gives a rough idea of how uncertain the network is."
+      ],
+      "pitfalls": [
+        "Forgetting to switch back to training mode after validation, so the rest of the training runs without dropout and with frozen batch-normalisation averages.",
+        "Blaming ReLU (rectified linear unit), max pooling or layer normalisation, which work the same way in training and in testing.",
+        "Overlooking batch normalisation because its answer can look stable: in training mode the answer for one photo changes only when the other photos in the batch change."
+      ],
+      "answer_length_hint": "About 1–2 minutes; name dropout and batch normalisation, contrast training vs test behaviour, and give the mode-switch fix."
+    },
+    "links": [
+      {
+        "title": "Dive into Deep Learning: Dropout",
+        "url": "https://d2l.ai/chapter_multilayer-perceptrons/dropout.html",
+        "note": "Explains how dropout switches off random units during training and is turned off at test time."
+      },
+      {
+        "title": "Dive into Deep Learning: Batch Normalization",
+        "url": "https://d2l.ai/chapter_convolutional-modern/batch-norm.html",
+        "note": "The part on training and prediction contrasts mini-batch statistics during training with stored running averages at prediction time."
+      },
+      {
+        "title": "University of Washington CSE 493G1: Exam 1 solutions (Winter 2026)",
+        "url": "https://courses.cs.washington.edu/courses/cse493g1/exam-archive/cse493g1-26wi-exam1-solutions.pdf",
+        "note": "Past paper with solutions: question 2.3 practises the same skill (which layers behave differently in training and at inference)."
+      }
+    ]
+  },
+  {
+    "id": "overfit-a-tiny-batch-first",
+    "topic": "Deep learning",
+    "subtopic": "Training and regularisation",
+    "question": "Before training on 50,000 images, a student first trains the network on only 10 of them and checks that the training loss goes almost to zero. What does this quick test tell the student, and what should be suspected if the loss stays high?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand why overfitting a tiny subset is a fast sanity check for bugs before running a full training job.",
+      "key_idea": "A network with thousands of weights should easily memorise 10 images, so this test checks the training code, not the data or the quality of the model. If the loss stays high, suspect a bug or a bad learning rate, not a lack of data.",
+      "steps": [
+        "Say what a pass means: the network has far more weights than it needs to memorise 10 images. If the training loss goes almost to zero, then the loss, the gradients and the weight updates are probably working together correctly.",
+        "Say how to run the test cleanly: switch off dropout (randomly switching off neurons) and data augmentation (random changes to the images), because both make memorising harder.",
+        "List what to suspect if the loss stays high: the wrong loss or output layer, a learning rate that is far too small or far too large, or weights that are never updated. Another common bug is shuffling the labels separately from the images, so that the same image gets a different label each time.",
+        "Say why it is worth doing: the test takes minutes, while finding the same bug after training on 50,000 images can cost hours."
+      ],
+      "pitfalls": [
+        "Treating the near-zero loss as a sign of a good model: it is pure memorising and says nothing about new images.",
+        "Thinking that a pass proves everything is correct: a network can also memorise 10 images whose labels are wrong, as long as the labels stay the same, so look at a few image and label pairs by eye too.",
+        "Skipping the test, training for hours on all 50,000 images and then blaming a lack of data for what is really a bug."
+      ],
+      "answer_length_hint": "About 1–2 minutes; say that the test checks the code, how to run it cleanly, and list three or four likely causes of a high loss."
+    },
+    "links": [
+      {
+        "title": "Stanford CS231n: Learning and evaluation (Neural networks part 3)",
+        "url": "https://cs231n.github.io/neural-networks-3/",
+        "note": "The list 'Before learning: sanity checks Tips/Tricks' describes overfitting a tiny subset with regularisation switched off, and warns that passing the test is not a proof of correct code."
+      }
+    ]
+  },
+  {
+    "id": "edge-detecting-filter-one-row-of-pixels",
+    "topic": "Deep learning",
+    "subtopic": "Convolutional networks",
+    "question": "A row of pixels has brightness $10, 10, 10, 80, 80, 80$. The small filter $(-1, +1)$ slides along it, so each output is the right pixel minus the left pixel. What are the five outputs, what does this filter detect, and what does it give in a flat part of an image?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can slide a small filter along a row of pixels and say in words what it responds to.",
+      "key_idea": "The five outputs are $0, 0, 70, 0, 0$. The filter detects a jump from dark to bright (an edge) and marks its location, while returning $0$ in any flat region regardless of how bright it is.",
+      "steps": [
+        "Slide the filter along the row and compute right minus left at each place: $10 - 10 = 0$, $10 - 10 = 0$, $80 - 10 = 70$, $80 - 80 = 0$ and $80 - 80 = 0$. The outputs are $0, 0, 70, 0, 0$; there are five because a filter of width $2$ fits in $6 - 2 + 1 = 5$ places.",
+        "Read the result: the only non-zero output, $70$, sits where the brightness jumps from dark ($10$) to bright ($80$). So the filter detects a dark-to-bright edge and shows where it is.",
+        "Flat part: neighbouring pixels are equal, so right minus left is $0$, however bright the area is.",
+        "Opposite edge: a jump from bright to dark would give $10 - 80 = -70$. A ReLU (rectified linear unit, which replaces negative numbers by $0$) would remove it, so the network needs a second filter $(+1, -1)$ for those edges.",
+        "Link to a CNN (convolutional neural network): nobody types these filter numbers in, training finds them. First-layer filters often look like edge detectors, and later layers combine edges into corners, textures and parts of objects."
+      ],
+      "pitfalls": [
+        "Expecting six outputs from six pixels, when a filter of width $2$ without padding fits in only five positions.",
+        "Computing left minus right instead of right minus left, which flips the edge response to $-70$.",
+        "Thinking a bright uniform region such as $80, 80, 80$ gives a large positive output, when equal adjacent pixels always cancel to $0$."
+      ],
+      "answer_length_hint": "About 1–2 minutes; compute the five outputs, state what the filter detects and why flat regions give zero."
+    },
+    "links": [
+      {
+        "title": "Dive into Deep Learning: Convolutions for Images",
+        "url": "https://d2l.ai/chapter_convolutional-neural-networks/conv-layer.html",
+        "note": "The part on edge detection slides a two-number difference filter over a black-and-white image and gets non-zero outputs only at the edges."
+      },
+      {
+        "title": "University of Toronto CSC421: Midterm solutions (Winter 2019)",
+        "url": "https://www.cs.toronto.edu/~rgrosse/courses/csc421_2019/exams/midterm_solutions.pdf",
+        "note": "Past paper with solutions: question 8 practises the same skill in two dimensions (designing small filters that find dark-to-light and light-to-dark boundaries)."
+      }
+    ]
+  },
+  {
+    "id": "table-columns-as-image-for-cnn",
+    "topic": "Deep learning",
+    "subtopic": "Convolutional networks",
+    "question": "A customer table has 64 columns (age, income, city code and so on). A classmate reshapes each row into an $8\\times8$ \"picture\" so that a convolutional network can be used. Why is this usually a bad idea, and why would a fully connected network not care about the order of the columns?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know what a CNN (convolutional neural network) assumes about its input, and why the columns of a table do not fit that assumption.",
+      "key_idea": "A CNN assumes that neighbours belong together and that the same small pattern can appear anywhere, but in a table neighbours are an accident of column order. A fully connected layer has a separate weight for every column, so reordering the columns in the same way in every row does not change what it can learn.",
+      "steps": [
+        "Say what a CNN assumes: its small filters look at groups of neighbouring cells and use the same weights at every position. This suits photos, where neighbouring pixels belong to the same object and an edge can appear anywhere.",
+        "Say why a table breaks this: age sitting beside city code means nothing. If you reorder the columns, the filters see different neighbours, so the CNN's result can change although the information is the same.",
+        "Explain the fully connected network: each neuron has its own weight for each of the $64$ columns. If the columns are reordered in the same way in every row, the weights can be reordered to match, and the network computes exactly the same function.",
+        "Suggest something better: a tree-based model or a fully connected network. The exception is a table whose column order has meaning, such as $64$ hourly readings, where a convolution along the time order does make sense."
+      ],
+      "pitfalls": [
+        "Thinking that a CNN is always the stronger model, whatever the data looks like.",
+        "Confusing one fixed reordering used for every row with a different shuffle in each row: the second destroys the meaning of the columns for any model.",
+        "Treating city codes as if they were brightness values: code 12 is not \"more\" than code 7, so such a column needs proper encoding in any model."
+      ],
+      "answer_length_hint": "About 1–2 minutes; explain the CNN's locality assumption, contrast it with per-column weights in a fully connected layer, and name better models."
+    },
+    "links": [
+      {
+        "title": "Dive into Deep Learning: From Fully Connected Layers to Convolutions",
+        "url": "https://d2l.ai/chapter_convolutional-neural-networks/why-conv.html",
+        "note": "The introduction contrasts tables with images, and the next parts explain the two assumptions of a convolution: local neighbourhoods and the same pattern anywhere."
+      },
+      {
+        "title": "University of Washington CSE 493G1: Exam 1 solutions (Winter 2026)",
+        "url": "https://courses.cs.washington.edu/courses/cse493g1/exam-archive/cse493g1-26wi-exam1-solutions.pdf",
+        "note": "Past paper with solutions: question 2.5 practises the same skill (which models suffer when all inputs are reordered in one fixed way)."
+      }
+    ]
+  },
+  {
+    "id": "gan-two-networks-forger-and-checker",
+    "topic": "Deep learning",
+    "subtopic": "Generative adversarial networks",
+    "question": "In a generative adversarial network (GAN), what are the two networks, what does each one try to do, and what would the checker's output (its probability that an image is real) be if the fakes became perfect?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can explain the two opposing roles in a GAN (generative adversarial network) and what happens when the fakes become perfect.",
+      "key_idea": "The generator is like a forger: it turns random numbers into fake images and tries to fool the discriminator, the checker, which gives the probability that an image is real. If the fakes are perfect and real and fake images are equally common, the checker can only guess, so it outputs $0.5$ for every image.",
+      "steps": [
+        "Describe the generator: it takes random numbers as input, turns them into a fake image and tries to make the checker believe that the image is real, like a forger.",
+        "Describe the discriminator (the checker): it sees real and fake images and gives the probability that each one is real. It tries to give high values to real images and low values to fakes.",
+        "Describe the training: the two networks train in turns, so each one has to improve as the other gets better. After training, usually only the generator is kept.",
+        "Answer the last part: if the fakes look exactly like real images and the checker sees equally many of each, nothing tells them apart. The best it can do is output $0.5$ for every image."
+      ],
+      "pitfalls": [
+        "Thinking the goal is an output of $1$ for fake images: that only shows that the checker is being fooled, perhaps because it is weak.",
+        "Thinking the generator is shown the real images: it learns only from the checker's feedback on its own fakes.",
+        "Forgetting that $0.5$ needs equally many real and fake images: if $80\\%$ of the images shown were real, a checker that can only guess would output $0.8$."
+      ],
+      "answer_length_hint": "About 1–2 minutes; define both networks, describe how they compete, and state the $0.5$ equilibrium probability."
+    },
+    "links": [
+      {
+        "title": "Dive into Deep Learning: Generative adversarial networks",
+        "url": "https://d2l.ai/chapter_generative-adversarial-networks/gan.html",
+        "note": "The opening part introduces the generator and the discriminator, how they are trained in turns, and why a perfect generator leaves the discriminator with random guessing."
+      }
+    ]
+  },
+  {
+    "id": "diffusion-model-noise-to-image-intuition",
+    "topic": "Deep learning",
+    "subtopic": "Diffusion models",
+    "question": "How does a diffusion model learn to turn pure random noise into a picture, and why does it work in many small steps instead of one big step?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand what a diffusion model is trained to do and why it makes a picture in many small steps.",
+      "key_idea": "In training, we add a known amount of random noise to a real picture and ask the network which noise was added. To make a picture, we start from pure noise and remove a little of the predicted noise again and again, because one big guess from pure noise would be a blurry average of many possible pictures.",
+      "steps": [
+        "Learning: take a real picture, add a known amount of random noise, and ask the network to say which noise was added. We added the noise ourselves, so the right answer is known and no human labels are needed.",
+        "Making a picture: start from pure random noise, let the network predict the noise in it, remove a little of that noise, and repeat. This is often done tens to hundreds of times, until a clean picture is left.",
+        "Why small steps: from pure noise, a huge number of pictures are possible, so one big guess would be a blurry average of them. Removing a little noise from an image that is already partly clear is a much easier question.",
+        "The cost: the network has to run once for every step, so it is slower than a network that makes a picture in one pass. Some newer versions need only a few steps."
+      ],
+      "pitfalls": [
+        "Thinking the model searches for a stored training picture: it builds a new picture step by step from random noise.",
+        "Thinking that adding the noise is also learned: adding noise is a fixed random recipe, and only removing it is learned.",
+        "Saying that the network predicts the finished picture in one go: at each step it only has to say what noise is in the current image."
+      ],
+      "answer_length_hint": "About 1–2 minutes; cover noise-prediction training, step-by-step generation, and why one step produces blurry results."
+    },
+    "links": [
+      {
+        "title": "Jay Alammar: The Illustrated Stable Diffusion",
+        "url": "https://jalammar.github.io/illustrated-stable-diffusion/",
+        "note": "The parts 'How diffusion works' and 'Painting images by removing noise' show with drawings how the training examples are made and how a picture appears step by step."
+      },
+      {
+        "title": "Lilian Weng: What are Diffusion Models? (2021)",
+        "url": "https://lilianweng.github.io/posts/2021-07-11-diffusion-models/",
+        "note": "More advanced follow-up: the first parts give the maths of adding noise (forward process) and removing it (reverse process), and a later part covers samplers with fewer steps."
+      }
+    ]
+  },
+  {
+    "id": "face-verification-by-embedding-distance",
+    "topic": "Deep learning",
+    "subtopic": "Similarity learning",
+    "question": "A door lock stores a list of 128 numbers (an embedding) for each staff member's face. A new photo is at distance $0.4$ from Asha's stored embedding and $1.3$ from Ravi's, and the lock accepts distances below $0.7$. Who does the lock recognise, and why is this better than training a classifier with one output per staff member?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can compare a distance with a threshold and explain why comparing embeddings suits a changing list of people better than a fixed classifier.",
+      "key_idea": "The lock recognises Asha, because $0.4 < 0.7$, while Ravi's distance $1.3$ is too large. A new staff member only needs one stored embedding, with no retraining, and a stranger is far from everybody and is refused, whereas a plain classifier must pick one of the names it knows.",
+      "steps": [
+        "Compare each distance with the limit of $0.7$: the distance to Asha is $0.4 < 0.7$, a match, and the distance to Ravi is $1.3 > 0.7$, no match. The lock recognises Asha.",
+        "Say what the network has learned: photos of the same person get embeddings that lie close together, and photos of different people get embeddings that lie far apart. So a small distance means \"probably the same person\".",
+        "Explain the advantage over a classifier with one output per person: a new staff member needs only one stored embedding and no retraining. A stranger is far from everybody and is refused, whereas a plain classifier has to pick one of the names it was trained on.",
+        "Mention the choice of limit: a higher limit lets in more strangers, and a lower one refuses more real staff."
+      ],
+      "pitfalls": [
+        "Choosing the nearest person without checking the limit: then every stranger would be let in as whoever looks most similar.",
+        "Comparing raw pixels instead of embeddings: pixels change a lot with light, pose and camera angle even for the same person.",
+        "Thinking that a classifier refuses strangers by itself: its probabilities always add up to $1$ over the known names."
+      ],
+      "answer_length_hint": "About 1–2 minutes; compare both distances to $0.7$, then give the new-staff and stranger-rejection advantages."
+    },
+    "links": [
+      {
+        "title": "Schroff, Kalenichenko and Philbin: FaceNet, a unified embedding for face recognition and clustering (2015)",
+        "url": "https://arxiv.org/abs/1503.03832",
+        "note": "The abstract explains the idea: map each face to a short list of numbers so that distance measures how similar two faces are."
+      }
+    ]
+  },
+  {
+    "id": "initial-loss-sanity-check-log-k",
+    "topic": "Deep learning",
+    "subtopic": "Loss functions",
+    "question": "A classifier has 20 equally common classes and uses softmax with the cross-entropy loss $-\\ln p_{\\text{true}}$ (natural log). What loss should you see before any training if all starting weights are very small, and what do (a) a first loss of $9$ and (b) a loss still at $3.0$ after many epochs suggest?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can work out the loss of a classifier that is only guessing, and use it to spot problems.",
+      "key_idea": "With very small starting weights softmax gives every class the probability $1/20$, so the first loss should be $\\ln 20 \\approx 2.996$. A first loss of $9$ means the network is confidently wrong before it has learned anything, and a loss still at $3.0$ after many epochs means it is no better than blind guessing.",
+      "steps": [
+        "Find the starting probabilities: very small weights give all $20$ classes a score close to $0$. Softmax turns equal scores into equal probabilities, so each class gets $1/20 = 0.05$.",
+        "Compute the expected first loss: $-\\ln(1/20) = \\ln 20 \\approx 2.996$.",
+        "Read (a), a first loss of $9$: solving $-\\ln p_{\\text{true}} = 9$ gives $p_{\\text{true}} = e^{-9} \\approx 0.00012$, far below $0.05$. The network is confidently wrong before learning, so the starting weights or the unscaled inputs are probably too large (or a large penalty on the weights is included in the printed loss).",
+        "Read (b), a loss still at about $3.0$: this is the value for blind guessing, so nothing has been learned. Suspect a learning rate that is far too small, gradients that are zero, or inputs that never reach the network properly.",
+        "Add the condition: this check needs equally common classes. With unequal classes, always predicting the class frequencies already gives a loss below $\\ln 20$."
+      ],
+      "pitfalls": [
+        "Using the base-10 logarithm, which gives $\\log_{10} 20 \\approx 1.30$ instead of $\\ln 20 \\approx 2.996$.",
+        "Expecting the loss to start at $1$ or $0$: equal guessing over $K$ classes gives $\\ln K$, which depends on the number of classes.",
+        "Forgetting that a penalty on the weights (regularisation) may be added to the printed loss, which raises the first value above $\\ln K$."
+      ],
+      "answer_length_hint": "About 2 minutes; one line for $\\ln 20$ and one or two sentences for each of (a) and (b)."
+    },
+    "links": [
+      {
+        "title": "Stanford CS231n: Learning and evaluation (Neural networks part 3)",
+        "url": "https://cs231n.github.io/neural-networks-3/",
+        "note": "The list 'Before learning: sanity checks Tips/Tricks' explains how to check that the first softmax loss equals the value for random guessing."
+      },
+      {
+        "title": "Stanford CS230: Exam solutions (Fall 2020)",
+        "url": "https://cs230.stanford.edu/files/cs230exam_fall20_soln.pdf",
+        "note": "Past paper with solutions: question 2(g) practises the same skill (the average loss of a softmax classifier that has not learned anything)."
+      }
+    ]
+  },
+  {
+    "id": "early-stopping-patience-trace",
+    "topic": "Deep learning",
+    "subtopic": "Regularisation",
+    "question": "The validation loss after epochs 1 to 8 is $0.90, 0.70, 0.60, 0.62, 0.55, 0.57, 0.58, 0.61$. Early stopping with patience $k$ stops once the loss has failed to beat its best value for $k$ epochs in a row, and then restores the best weights. After which epoch does training stop, and which weights are kept, for $k=1$ and for $k=3$?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can follow an early-stopping rule by hand and explain what the patience setting is for.",
+      "key_idea": "For $k = 1$, training stops after epoch $4$ and keeps the weights of epoch $3$ (loss $0.60$). For $k = 3$, epoch $5$ sets a new best of $0.55$ and restarts the count, so training stops after epoch $8$ and keeps the weights of epoch $5$.",
+      "steps": [
+        "Follow epochs $1$ to $3$ (an epoch is one pass over the training data): the loss falls from $0.90$ to $0.70$ to $0.60$. The best value so far is $0.60$, at epoch $3$, and the count of failures is $0$.",
+        "Take $k = 1$: at epoch $4$ the loss is $0.62$, which does not beat $0.60$. That is one failure, so training stops after epoch $4$ and the weights of epoch $3$ are restored.",
+        "Take $k = 3$: epoch $4$ is failure number $1$, but epoch $5$ gives $0.55 < 0.60$, a new best, so the count goes back to $0$.",
+        "Continue with $k = 3$: epochs $6$ ($0.57$), $7$ ($0.58$) and $8$ ($0.61$) all fail to beat $0.55$. That makes three failures in a row, so training stops after epoch $8$ and the weights of epoch $5$ are restored.",
+        "State the lesson: the validation loss is noisy, so a small patience can stop on a short blip. Here $k = 3$ costs $4$ more epochs and lowers the best loss from $0.60$ to $0.55$."
+      ],
+      "pitfalls": [
+        "Keeping the weights of the last epoch ($4$ or $8$) instead of the weights of the best epoch ($3$ or $5$).",
+        "Comparing each epoch only with the previous epoch instead of with the best validation loss seen so far.",
+        "Using the test set to decide when to stop: then the test score is no longer an honest measure of performance on new data."
+      ],
+      "answer_length_hint": "About 2 minutes; follow the best loss and the failure count for $k=1$ and $k=3$, then one sentence on the lesson."
+    },
+    "links": [
+      {
+        "title": "Goodfellow, Bengio and Courville: Deep Learning, chapter 7, section 7.8 Early stopping (2016)",
+        "url": "https://www.deeplearningbook.org/contents/regularization.html",
+        "note": "Section 7.8 gives the algorithm with a patience setting and shows that the best parameters, not the last ones, are returned."
+      },
+      {
+        "title": "Stanford CS230: Midterm solutions (Fall 2022)",
+        "url": "https://cs230.stanford.edu/syllabus/fall_2022/CS230_Midterm_Solutions_Fall_2022.pdf",
+        "note": "Past paper with solutions: multiple-choice question (e) practises the same skill (why a patience of several epochs is better than none)."
+      }
+    ]
+  },
+  {
+    "id": "lower-loss-but-lower-accuracy-two-models",
+    "topic": "Deep learning",
+    "subtopic": "Loss functions",
+    "question": "Two models give these probabilities to the true class of three yes/no test examples: model A gives $0.9, 0.45, 0.45$ and model B gives $0.6, 0.6, 0.02$. With the cross-entropy loss (the average of $-\\ln p$) and a threshold of $0.5$, which model has the lower loss, which has the higher accuracy, and how can the two disagree?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can compute the cross-entropy loss and the accuracy for a few examples and explain why they can rank two models differently.",
+      "key_idea": "Model A has the lower loss ($0.567$ against $1.645$) but model B has the higher accuracy ($2/3$ against $1/3$). Accuracy only asks which side of $0.5$ each prediction falls on, while the loss also asks how confident it was, so one confident mistake ($p = 0.02$) costs a lot.",
+      "steps": [
+        "Model A, loss: $-\\ln 0.9 \\approx 0.105$ and $-\\ln 0.45 \\approx 0.799$, so the average is $(0.105 + 0.799 + 0.799)/3 \\approx 0.567$. Accuracy: only $0.9$ is above $0.5$, so $1/3$ of the answers are right.",
+        "Model B, loss: $-\\ln 0.6 \\approx 0.511$ and $-\\ln 0.02 \\approx 3.912$, so the average is $(0.511 + 0.511 + 3.912)/3 \\approx 1.645$. Accuracy: both values of $0.6$ are above $0.5$, so $2/3$ of the answers are right.",
+        "Compare: A has the lower loss and B has the higher accuracy. Accuracy counts $0.45$ and $0.02$ as equally wrong, but the loss charges $0.799$ for the first and $3.912$ for the second, because the second is a confident mistake.",
+        "Connect it to training: this is how the validation loss can rise while the validation accuracy still improves, when the network becomes over-confident on the examples it gets wrong.",
+        "Say which one to trust: the loss if the probabilities themselves will be used later, the accuracy if only the yes/no decision matters."
+      ],
+      "pitfalls": [
+        "Saying that a lower loss always means a higher accuracy.",
+        "Forgetting that $-\\ln p$ grows without limit as $p$ gets close to $0$, so a single confident mistake can dominate the average.",
+        "Comparing the loss with $0.5$: the threshold applies to each probability, not to the loss."
+      ],
+      "answer_length_hint": "About 2 minutes; two averages, two accuracies and two sentences on why they disagree."
+    },
+    "links": [
+      {
+        "title": "University of Washington CSE 493G1: Midterm solutions (Spring 2023)",
+        "url": "https://courses.cs.washington.edu/courses/cse493g1/exam-archive/cse493g1-23sp-midterm-solutions.pdf",
+        "note": "Past paper with solutions: question 1.1 practises the same skill with a different loss (can the model with the lower test loss have the lower accuracy?)."
+      },
+      {
+        "title": "Dive into Deep Learning: Softmax Regression",
+        "url": "https://d2l.ai/chapter_linear-classification/softmax-regression.html",
+        "note": "The part on the loss function introduces cross-entropy as minus the log of the probability given to the true class."
+      }
+    ]
+  },
+  {
+    "id": "gradient-accumulation-average-not-sum",
+    "topic": "Deep learning",
+    "subtopic": "Training efficiency",
+    "question": "You want a batch of 32 images but the GPU has room for only 8, so you run four small batches, add up their gradients and then update the weights once. For one weight the four small-batch average gradients are $2, 4, 1$ and $5$, and the learning rate is $0.1$. What is the correct change to the weight, what do you get if you forget to divide by four, and which common layer makes this differ from a real batch of 32?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know how to combine the gradients of several small batches so that they act like one big batch, and where the match is not exact.",
+      "key_idea": "The gradient of the big batch is the average of the four small-batch gradients, $3$, so the weight changes by $-0.3$. Forgetting to divide by four gives $-1.2$, as if the learning rate were four times larger. Batch normalisation still sees only 8 images at a time, not 32.",
+      "steps": [
+        "Correct change: the four small batches have the same size, so the gradient of the full batch is their average, $(2 + 4 + 1 + 5)/4 = 12/4 = 3$. With plain gradient descent the weight changes by $-0.1 \\times 3 = -0.3$.",
+        "Without dividing: the added-up gradient is $12$, so the change is $-0.1 \\times 12 = -1.2$. This is the same as using a learning rate of $0.4$, four times too large, which can make training blow up.",
+        "In code: divide each small-batch loss by $4$, run backpropagation (which computes the gradients) four times, update the weights once, and only then clear the gradients.",
+        "The layer that differs is batch normalisation. It rescales each feature with the mean and spread of the images it sees together, which are $8$ images here and not $32$.",
+        "Gain and cost: the GPU (graphics processing unit) only has to hold the layer outputs of $8$ images at a time. There is no gain in speed, because all $32$ images are still processed."
+      ],
+      "pitfalls": [
+        "Clearing the gradients after every small batch, which throws away the first three batches.",
+        "Moving the learning-rate schedule forward four times instead of once per weight update.",
+        "Dividing by the number of small batches when their sizes differ: then each small-batch average must be weighted by its number of images."
+      ],
+      "answer_length_hint": "About 2 minutes; two short calculations and one sentence each on the code, the layer and the memory."
+    },
+    "links": [
+      {
+        "title": "Hugging Face Accelerate: Gradient accumulation",
+        "url": "https://huggingface.co/docs/accelerate/en/usage_guides/gradient_accumulation",
+        "note": "The first code example divides the loss by the number of small batches and updates only once per group; a later section covers batches of different sizes."
+      },
+      {
+        "title": "Dive into Deep Learning: Batch Normalization",
+        "url": "https://d2l.ai/chapter_convolutional-modern/batch-norm.html",
+        "note": "Explains that batch normalisation computes its mean and spread from the mini-batch that passes through the layer, so the size of that batch matters."
+      }
+    ]
+  },
+  {
+    "id": "loss-scaling-half-precision-underflow",
+    "topic": "Deep learning",
+    "subtopic": "Training efficiency",
+    "question": "In 16-bit floating point (half precision) the smallest positive number is about $6\\times10^{-8}$, and anything much smaller is stored as $0$. A weight's true gradient is $2\\times10^{-8}$. What happens to it, and how does multiplying the loss by $1024$ before backpropagation, then dividing the gradient by $1024$ in 32-bit, rescue the update?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand why very small gradients disappear in 16-bit numbers and how scaling the loss saves them.",
+      "key_idea": "The gradient $2\\times10^{-8}$ is less than half of the smallest positive 16-bit number, so it is stored as $0$ and the weight does not move. Multiplying the loss by $1024$ raises the gradient to about $2.05\\times10^{-5}$, which 16-bit can store, and dividing by $1024$ in 32-bit gives back about $2\\times10^{-8}$.",
+      "steps": [
+        "Without scaling: 16-bit can store $0$ or about $6\\times10^{-8}$, but nothing in between. The value $2\\times10^{-8}$ is below the halfway point $3\\times10^{-8}$, so it is rounded to $0$ and the weight never moves.",
+        "Scale the loss: by the chain rule, multiplying the loss by $1024$ multiplies every gradient by $1024$. The gradient becomes $2\\times10^{-8} \\times 1024 \\approx 2.05\\times10^{-5}$, which is hundreds of times larger than the smallest 16-bit number, so it is stored with only a tiny rounding error.",
+        "Undo the scaling in 32-bit: copy the gradient to a 32-bit number, which can hold far smaller values, and divide by $1024$. This gives $2.05\\times10^{-5} / 1024 \\approx 2\\times10^{-8}$, so the weight gets the update it should have had.",
+        "Know the limit: the largest 16-bit value is $65{,}504$. A gradient of $100$ would become $100 \\times 1024 = 102{,}400$, which overflows to infinity, so programs skip that update and continue with a smaller scale."
+      ],
+      "pitfalls": [
+        "Forgetting to divide by $1024$ before clipping the gradients or updating the weights, which makes a plain gradient step $1024$ times too large.",
+        "Dividing by $1024$ while the gradient is still in 16-bit: the result is too small again and turns back into $0$.",
+        "Thinking that a larger scale is always safer: too large a scale makes the big gradients overflow to infinity."
+      ],
+      "answer_length_hint": "About 2 minutes; the rounding to zero, the scaling, the division in 32-bit and the upper limit."
+    },
+    "links": [
+      {
+        "title": "PyTorch documentation: Automatic mixed precision package (torch.amp)",
+        "url": "https://docs.pytorch.org/docs/stable/amp.html",
+        "note": "The section 'Gradient Scaling' explains why small 16-bit gradients become zero and why gradients must be unscaled before the weight update."
+      },
+      {
+        "title": "Micikevicius et al.: Mixed precision training (2017)",
+        "url": "https://arxiv.org/abs/1710.03740",
+        "note": "Section 3.2, 'Loss scaling', introduces the method: scale the loss, backpropagate, unscale the gradients, and skip the update if an overflow is found."
+      }
+    ]
+  },
+  {
+    "id": "residual-shortcut-shape-mismatch-projection",
+    "topic": "Deep learning",
+    "subtopic": "Architectures",
+    "question": "A residual block adds its input to the output of its layers. The input has shape $56\\times56\\times64$ (height, width, channels), but the layers output $28\\times28\\times128$. Why can the two not be added directly, and which $1\\times1$ convolution on the shortcut fixes this (number of filters, stride and number of weights without biases)?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know why a residual addition needs equal shapes and can choose a shortcut layer that makes them equal.",
+      "key_idea": "Adding works number by number, so $56\\times56\\times64$ and $28\\times28\\times128$ cannot be added. A $1\\times1$ convolution on the shortcut with $128$ filters and stride $2$ gives the right shape and has $1\\times1\\times64\\times128 = 8{,}192$ weights.",
+      "steps": [
+        "Say why the addition fails: each number needs a partner at the same height, width and channel. The input has $56\\times56\\times64 = 200{,}704$ numbers and the output has $28\\times28\\times128 = 100{,}352$, so many numbers have no partner.",
+        "Fix the channels: the number of filters sets the number of output channels, so use $128$ filters.",
+        "Fix the height and width: use stride $2$, which means that the filter moves two pixels at a time. The new size is $\\lfloor(56 - 1)/2\\rfloor + 1 = 27 + 1 = 28$, where $\\lfloor\\ \\rfloor$ means rounding down.",
+        "Count the weights: each $1\\times1$ filter has one weight per input channel, so $64$, and there are $128$ filters: $1\\times1\\times64\\times128 = 8{,}192$. The stride changes where the filter is placed, not how many weights it has.",
+        "Mention the alternatives: a shortcut without weights can shrink the picture with stride $2$ or average pooling and fill the $64$ extra channels with zeros. When the shapes already match, use a plain copy, which costs nothing and lets the gradient pass unchanged."
+      ],
+      "pitfalls": [
+        "Joining the channels side by side instead of adding the numbers: that is a different design, used in DenseNet and U-Net, not in a residual block.",
+        "Multiplying the number of weights by the stride.",
+        "Adding a $1\\times1$ convolution to every shortcut, even where the shapes already match: a plain copy does the job without extra weights."
+      ],
+      "answer_length_hint": "About 2 minutes; why the shapes clash, the choice of filters and stride, and the weight count."
+    },
+    "links": [
+      {
+        "title": "Dive into Deep Learning: Residual networks (ResNet)",
+        "url": "https://d2l.ai/chapter_convolutional-modern/resnet.html",
+        "note": "The section on residual blocks builds a block whose shortcut uses a 1x1 convolution with stride 2 when the shape changes."
+      },
+      {
+        "title": "He et al.: Deep residual learning for image recognition (2015)",
+        "url": "https://arxiv.org/abs/1512.03385",
+        "note": "Section 3.3 gives the two options for a change of shape (zero padding or a 1x1 projection, both with stride 2), and section 4.1 compares them."
+      }
+    ]
+  },
+  {
+    "id": "batch-norm-with-one-or-two-examples",
+    "topic": "Deep learning",
+    "subtopic": "Normalisation",
+    "question": "In a fully connected layer, batch normalisation turns each value $x$ of a feature into $(x-\\mu)/\\sigma$, using the mean $\\mu$ and standard deviation $\\sigma$ of the mini-batch (divide by the batch size, and ignore the small safety constant). What comes out for a batch of two with values $3$ and $11$, for a batch of two with values $3$ and $3.02$, and why does a batch of one carry no information?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can apply the batch normalisation formula to tiny batches and see what information is lost.",
+      "key_idea": "Both $\\{3, 11\\}$ and $\\{3, 3.02\\}$ come out as $-1$ and $+1$, so the size of the difference is lost. With a batch of one, $x - \\mu = 0$ always, so the output is $0$ for every input and carries no information.",
+      "steps": [
+        "Batch $\\{3, 11\\}$: the mean is $\\mu = (3 + 11)/2 = 7$. The standard deviation is $\\sigma = \\sqrt{((-4)^2 + 4^2)/2} = \\sqrt{16} = 4$. The outputs are $(3 - 7)/4 = -1$ and $(11 - 7)/4 = +1$.",
+        "Batch $\\{3, 3.02\\}$: the mean is $\\mu = 3.01$ and $\\sigma = \\sqrt{((-0.01)^2 + 0.01^2)/2} = 0.01$. The outputs are again $-0.01/0.01 = -1$ and $0.01/0.01 = +1$.",
+        "See the pattern: two different numbers are always equally far from their mean, and that distance is exactly $\\sigma$. So the output is always $\\pm1$: it tells you which number is larger, but not by how much.",
+        "Batch of one: the mean is the number itself, so $x - \\mu = 0$. The small safety constant avoids $0/0$, and the output is $0$ whatever the input was.",
+        "Say what to do: tiny batches give very noisy means and spreads, and the averages stored for test time suffer too. Use a larger batch, or layer or group normalisation, which do not use the other examples."
+      ],
+      "pitfalls": [
+        "Thinking that the learnable scale and shift bring the lost size back: they apply the same scale and shift to every $\\pm1$ (or $0$), whatever the original numbers were.",
+        "Dividing by the batch size minus one: the question says to divide by the batch size.",
+        "Assuming convolutional layers suffer just as much: they also average over all the pixels of each image, so they have more numbers to work with."
+      ],
+      "answer_length_hint": "About 2 minutes; two short calculations, one line for the batch of one and one sentence on what to use instead."
+    },
+    "links": [
+      {
+        "title": "Stanford CS230: Midterm solutions (Winter 2020)",
+        "url": "https://cs230.stanford.edu/files/cs230exam_win20_soln.pdf",
+        "note": "Past paper with solutions: question 4(d) practises the same skill (the problem with batch normalisation when the batch size is 1)."
+      },
+      {
+        "title": "Wu and He: Group normalization (2018)",
+        "url": "https://arxiv.org/abs/1803.08494",
+        "note": "The abstract and introduction explain why the error of batch normalisation grows for small batches and how normalising groups of channels avoids this."
+      }
+    ]
+  },
+  {
+    "id": "triplet-loss-margin-three-negatives",
+    "topic": "Deep learning",
+    "subtopic": "Similarity learning",
+    "question": "For an anchor photo $a$, another photo $p$ of the same person and a photo $n$ of someone else, the triplet loss is $\\max(0,\\ d(a,p)-d(a,n)+m)$, where $d$ is a distance and $m=0.2$ is the margin. If $d(a,p)=0.5$, what is the loss for negatives at $d(a,n)=0.9$, $0.6$ and $0.3$, and which of the three teach the network something?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can evaluate the triplet loss for three cases and see which of them give the network something to learn.",
+      "key_idea": "The losses are $0$, $0.1$ and $0.4$. The negative at $0.9$ is already far enough away, so it gives zero gradient and teaches nothing, while the ones at $0.6$ and $0.3$ still have a positive loss and do teach the network.",
+      "steps": [
+        "Put in the fixed numbers: $\\max(0,\\ 0.5 - d(a,n) + 0.2) = \\max(0,\\ 0.7 - d(a,n))$. So a negative costs nothing once it is at least $0.7$ away.",
+        "Compute the three losses: $0.7 - 0.9 = -0.2$, so the loss is $0$; $0.7 - 0.6 = 0.1$; $0.7 - 0.3 = 0.4$.",
+        "Negative at $0.9$: the loss is $0$ and stays $0$ for small changes, so the gradient is $0$ and nothing is learned.",
+        "Negatives at $0.6$ and $0.3$: the first is farther away than the positive ($0.6 > 0.5$) but not by the full margin; the second is closer than the positive ($0.3 < 0.5$), a real mistake. Both losses are above $0$, so training pulls $p$ closer to the anchor and pushes $n$ away.",
+        "Practical note: after some training most random triplets have zero loss, so people search for harder negatives. Embeddings are usually scaled to length $1$, so that the network cannot win by stretching all distances."
+      ],
+      "pitfalls": [
+        "Swapping $p$ and $n$ in the formula, which would push photos of the same person apart.",
+        "Thinking that the margin $m$ is learned: it is a fixed number chosen before training.",
+        "Using only the very hardest negatives: these include many wrongly labelled photos, and training can also collapse so that all embeddings are equal, which gives a constant loss of $m = 0.2$."
+      ],
+      "answer_length_hint": "About 2 minutes; three small subtractions and one sentence on each negative."
+    },
+    "links": [
+      {
+        "title": "Schroff, Kalenichenko and Philbin: FaceNet, a unified embedding for face recognition and clustering (2015)",
+        "url": "https://arxiv.org/abs/1503.03832",
+        "note": "Section 3.1 defines the triplet loss with a margin on unit-length embeddings, and section 3.2 explains how to choose negatives and what goes wrong with the hardest ones."
+      },
+      {
+        "title": "PyTorch documentation: TripletMarginLoss",
+        "url": "https://docs.pytorch.org/docs/stable/generated/torch.nn.TripletMarginLoss.html",
+        "note": "Gives the same formula with the distance and the margin as settings."
+      }
+    ]
+  },
+  {
+    "id": "log-sum-exp-trick-softmax-overflow",
+    "topic": "Deep learning",
+    "subtopic": "Loss functions",
+    "question": "A classifier computes $\\log\\sum_j e^{z_j}$ in 32-bit floating point for the logits $z=(1000, 1001, 1002)$. What goes wrong, how do you derive the safe form $m+\\log\\sum_j e^{z_j-m}$ with $m=\\max_j z_j$, and what are its value and the cross-entropy loss if the first class is correct?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can explain the overflow, derive the shifted form of log-sum-exp and use it to compute a cross-entropy loss.",
+      "key_idea": "In 32-bit, $e^{z}$ becomes infinite once $z$ is above about $88.7$, so the direct formula fails. Taking out the factor $e^m$ with $m = \\max_j z_j = 1002$ makes every exponent at most $0$ without changing the value, which gives $1002.4076$ for the log-sum-exp and $2.4076$ for the loss.",
+      "steps": [
+        "See what goes wrong: the largest 32-bit number is about $3.4\\times10^{38}$, so $e^{z_j}$ overflows to $+\\infty$ once $z_j > \\ln(3.4\\times10^{38}) \\approx 88.7$. Here all three terms overflow, so the sum and its log are $+\\infty$. Softmax computed the same way gives $\\infty/\\infty$, which is NaN (not a number).",
+        "Derive the shifted identity: for any constant $m$, factor $e^m$ out of the sum, $$\\sum_j e^{z_j} = e^m \\sum_j e^{z_j - m},$$ and take the natural logarithm (written $\\log$ in the question) of both sides: $$\\log\\sum_j e^{z_j} = \\log(e^m) + \\log\\sum_j e^{z_j - m} = m + \\log\\sum_j e^{z_j - m}.$$",
+        "Explain the choice $m = \\max_j z_j$: the identity holds for any constant, but with the maximum every exponent $z_j - m$ is at most $0$, so nothing can overflow. One term is exactly $e^0 = 1$, so the sum is at least $1$ and its log is safe, and tiny terms that become $0$ do no harm. The same trick saves very negative logits, where the direct sum is $0$ and its log is $-\\infty$.",
+        "Evaluate it with $m = 1002$, writing LSE for the log-sum-exp: $$\\text{LSE}(z) = 1002 + \\ln(e^{-2} + e^{-1} + e^0) = 1002 + \\ln(0.1353 + 0.3679 + 1) = 1002 + \\ln 1.5032 \\approx 1002.4076.$$",
+        "Compute the loss: the cross-entropy loss is minus the log of the probability of the correct class, so $-\\ln p_1 = -\\ln\\frac{e^{z_1}}{\\sum_j e^{z_j}} = \\text{LSE}(z) - z_1 \\approx 1002.4076 - 1000 = 2.4076$, which means $p_1 = e^{-2.4076} \\approx 0.090$.",
+        "Check the size: for $K$ classes the sum of shifted terms lies between $1$ and $K$, so $m \\le \\text{LSE}(z) \\le m + \\ln K$. Here $1002 \\le 1002.4076 \\le 1002 + 1.0986 = 1003.0986$, as it should be.",
+        "Say how to use it: in code, give the raw logits to a loss function that combines log-softmax and cross-entropy, instead of computing softmax first and taking its log afterwards."
+      ],
+      "pitfalls": [
+        "Computing softmax first and then its log: a very small probability can underflow to $0$, and its log is then $-\\infty$.",
+        "Subtracting the mean instead of the maximum: the largest shifted logit can still be above $88.7$ and overflow.",
+        "Applying softmax twice, by passing probabilities to a loss function that expects raw logits."
+      ],
+      "answer_length_hint": "About 4 minutes; explain overflow, derive the shifted form, compute 1002.4076 and 2.4076, and check the bounds."
+    },
+    "links": [
+      {
+        "title": "Dive into Deep Learning: Concise implementation of softmax regression",
+        "url": "https://d2l.ai/chapter_linear-classification/softmax-regression-concise.html",
+        "note": "Explains overflow and underflow in softmax and derives the stable cross-entropy loss by subtracting the largest logit."
+      },
+      {
+        "title": "PyTorch documentation: torch.logsumexp",
+        "url": "https://docs.pytorch.org/docs/stable/generated/torch.logsumexp.html",
+        "note": "Short reference page: the function returns the log of summed exponentials and says that the computation is numerically stabilised."
+      }
+    ]
+  },
+  {
+    "id": "gradient-checkpointing-square-root-memory",
+    "topic": "Deep learning",
+    "subtopic": "Training efficiency",
+    "question": "A network is a chain of $n$ layers whose activations are equally large, and ordinary backpropagation stores all $n$ of them. Gradient checkpointing stores only every $s$-th activation and recomputes the others during the backward pass, one segment at a time. Why is the peak about $n/s+s$ stored activations, which $s$ minimises it, and what are the memory and the extra compute for $n=100$?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can derive the peak-memory formula of gradient checkpointing, minimise it, and count the extra compute.",
+      "key_idea": "Keeping $n/s$ checkpoints and recomputing one segment of $s$ layers at a time gives a peak of about $n/s + s$ stored activations. This is smallest at $s = \\sqrt n$, where it is $2\\sqrt n$. For $n = 100$ that is $20$ instead of $100$, at the price of about one extra forward pass.",
+      "steps": [
+        "Forward pass: keep only every $s$-th activation, which is $n/s$ checkpoints, and throw the others away. Backpropagation needs the thrown-away activations again, so they have to be recomputed later.",
+        "Backward pass: take the last segment, rerun its forward pass from its checkpoint, hold its $s$ activations, backpropagate through it, free them, and move to the previous segment. At any moment the memory holds the checkpoints plus one segment, so the peak is about $M(s) = n/s + s$.",
+        "Minimise the peak: $$\\frac{dM}{ds} = -\\frac{n}{s^2} + 1 = 0 \\;\\Rightarrow\\; s = \\sqrt n, \\qquad M(\\sqrt n) = 2\\sqrt n.$$ It is a minimum because $d^2M/ds^2 = 2n/s^3 > 0$. The AM-GM (arithmetic mean and geometric mean) inequality agrees: $n/s + s \\ge 2\\sqrt{(n/s)\\cdot s} = 2\\sqrt n$.",
+        "Put in $n = 100$: $s = 10$ and the peak is $100/10 + 10 = 20$ activations instead of $100$, five times less. For comparison, $s = 5$ gives $20 + 5 = 25$ and $s = 20$ gives $5 + 20 = 25$.",
+        "Count the extra compute: each layer runs forward once in the first pass and at most once more when its segment is recomputed, so the extra cost is about one forward pass. If a backward pass costs about two forward passes (a common rule of thumb), the total goes from $1 + 2 = 3$ units to $4$, about $33\\%$ more time.",
+        "Mention two extensions: if the layers have unequal activations, put the checkpoints where the activations are small. Using the same idea again inside each segment brings the memory down to $O(\\log n)$, for $O(n\\log n)$ forward compute."
+      ],
+      "pitfalls": [
+        "Thinking that it reduces the memory for weights, gradients or optimiser states: it only reduces stored activations.",
+        "Drawing a new dropout mask in the recomputation: the same random mask must be replayed, otherwise the gradients belong to a different forward pass.",
+        "Updating the running averages of batch normalisation twice, once in the first forward pass and once in the recomputation."
+      ],
+      "answer_length_hint": "About 4 minutes; explain the peak formula, minimise it, and work out memory and compute for $n = 100$."
+    },
+    "links": [
+      {
+        "title": "Chen et al.: Training deep nets with sublinear memory cost (2016)",
+        "url": "https://arxiv.org/abs/1604.06174",
+        "note": "The original paper: square-root memory for about one extra forward pass, and the recursive version with logarithmic memory."
+      },
+      {
+        "title": "PyTorch documentation: torch.utils.checkpoint",
+        "url": "https://docs.pytorch.org/docs/stable/utils/checkpoint.html",
+        "note": "The opening note explains that segments are rerun in the backward pass and that the random state is saved so that dropout is replayed identically."
+      }
+    ]
+  },
+  {
+    "id": "backprop-through-unit-length-normalisation",
+    "topic": "Deep learning",
+    "subtopic": "Backpropagation",
+    "question": "A layer scales its input vector to unit length, $y=x/\\lVert x\\rVert_2$. How do you derive its Jacobian and the backward rule that turns $g=\\partial L/\\partial y$ into $\\partial L/\\partial x$, what is the result for $x=(3,4)$ and $g=(1,0)$, and why is this gradient always perpendicular to $x$?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can derive the Jacobian (the matrix of all partial derivatives) of a normalising layer, turn it into a backward rule and explain its geometry.",
+      "key_idea": "With $r = \\lVert x\\rVert_2$, the Jacobian is $J = (I - yy^\\top)/r$, so the backward rule is $\\partial L/\\partial x = (g - y(y^\\top g))/r$: remove the part of $g$ along $y$, then divide by the length. For $x = (3,4)$ and $g = (1,0)$ this gives $(0.128, -0.096)$, and it is perpendicular to $x$ because rescaling $x$ does not change $y$.",
+      "steps": [
+        "Differentiate the length $r = (\\sum_k x_k^2)^{1/2}$ first, because $y_i = x_i/r$ depends on $x$ both directly and through $r$: $$\\frac{\\partial r}{\\partial x_j} = \\frac{2x_j}{2r} = \\frac{x_j}{r} = y_j.$$",
+        "Apply the quotient rule to $y_i = x_i/r$: $$J_{ij} = \\frac{\\partial y_i}{\\partial x_j} = \\frac{\\delta_{ij}\\,r - x_i y_j}{r^2} = \\frac{\\delta_{ij} - y_i y_j}{r},$$ where $\\delta_{ij}$ is $1$ if $i = j$ and $0$ otherwise. As a matrix, $J = \\frac{1}{r}(I - yy^\\top)$, which is symmetric.",
+        "Turn it into the backward rule with the chain rule, using $J^\\top = J$: $$\\frac{\\partial L}{\\partial x} = J^\\top g = \\frac{g - y(y^\\top g)}{r}.$$ Only one dot product is needed, so the matrix $J$ never has to be built.",
+        "Put in the numbers: $r = \\sqrt{3^2 + 4^2} = 5$, $y = (0.6, 0.8)$ and $y^\\top g = 0.6$. Then $g - 0.6\\,y = (1 - 0.36,\\ 0 - 0.48) = (0.64, -0.48)$, and dividing by $5$ gives $\\partial L/\\partial x = (0.128, -0.096)$. Check: $3(0.128) + 4(-0.096) = 0.384 - 0.384 = 0$.",
+        "Explain why it is perpendicular to $x$: stretching $x$ along its own direction does not change $y$, so the loss does not change either, and the slope of $L$ along $x$ is $0$. In symbols, $x = ry$ and $y^\\top y = 1$, so $$x^\\top\\frac{\\partial L}{\\partial x} = y^\\top(I - yy^\\top)g = (y^\\top - y^\\top)g = 0.$$",
+        "Mention two consequences. The gradient shrinks like $1/r$: for $x = (30, 40)$ and the same $g$ it is ten times smaller. A plain gradient step is perpendicular to $x$, so by Pythagoras it can only make $x$ longer. The layer is used in face embeddings and contrastive learning."
+      ],
+      "pitfalls": [
+        "Treating $r$ as a constant, which gives $g/r = (0.2, 0)$ and misses the term $-y(y^\\top g)/r$.",
+        "Forgetting a small constant in the denominator when $x$ is close to $0$, which causes a division by zero or a huge gradient.",
+        "Trusting a hand-written backward rule without a test: compare it with central differences, $(L(x_j + h) - L(x_j - h))/(2h)$, for each coordinate."
+      ],
+      "answer_length_hint": "About 4 minutes; derive the Jacobian and the backward rule, compute the example and give the perpendicular argument."
+    },
+    "links": [
+      {
+        "title": "Parr and Howard: The matrix calculus you need for deep learning (2018)",
+        "url": "https://arxiv.org/abs/1802.01528",
+        "note": "Section 4.1 explains Jacobians of vector functions and section 4.5 the vector chain rule, the two tools used in this derivation."
+      },
+      {
+        "title": "PyTorch documentation: torch.nn.functional.normalize",
+        "url": "https://docs.pytorch.org/docs/stable/generated/torch.nn.functional.normalize.html",
+        "note": "Defines the same layer in code, with the small constant that protects against vectors of length zero."
+      }
+    ]
+  },
+  {
+    "id": "gan-saturating-vs-non-saturating-generator-gradient",
+    "topic": "Deep learning",
+    "subtopic": "Generative adversarial networks",
+    "question": "A GAN discriminator gives a generated image the probability of being real $D=\\sigma(s)$, where $s$ is its logit. What are the derivatives with respect to $s$ of the original generator loss $\\log(1-D)$ and of the non-saturating loss $-\\log D$, what are they at $D=0.01$ and $D=0.5$, and what does this say about early training?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can differentiate the two generator losses through the sigmoid and explain why the original one gives almost no signal early in training.",
+      "key_idea": "In a GAN (generative adversarial network) with $D=\\sigma(s)$, the original loss $\\log(1-D)$ has derivative $-D$ with respect to the logit $s$, and the non-saturating loss $-\\log D$ has derivative $-(1-D)$. At $D=0.01$ these are $-0.01$ and $-0.99$, a factor of $99$; at $D=0.5$ both are $-0.5$.",
+      "steps": [
+        "Set up: $\\sigma$ is the sigmoid function, with derivative $\\sigma'(s)=\\sigma(s)(1-\\sigma(s))=D(1-D)$. Differentiate with respect to the logit $s$ (the raw score before the sigmoid), because the flat tails of the sigmoid are where the signal can get lost.",
+        "Original loss: $\\frac{d}{ds}\\log(1-\\sigma(s))=\\frac{-\\sigma(1-\\sigma)}{1-\\sigma}=-D$. The factor $1-D$ cancels, so the derivative is just $-D$.",
+        "Non-saturating loss: $\\frac{d}{ds}\\bigl(-\\log\\sigma(s)\\bigr)=-\\frac{\\sigma(1-\\sigma)}{\\sigma}=-(1-D)$. Here the factor $D$ cancels instead.",
+        "Evaluate. At $D=0.01$: original $=-0.01$, non-saturating $=-0.99$, so the second is $0.99/0.01=99$ times larger. At $D=0.5$: both equal $-0.5$, so they behave alike when the discriminator is unsure.",
+        "Interpret: early in training the generated images are poor, so the discriminator rejects them confidently and $D\\approx0$. The original loss then gives almost no gradient exactly when the generator most needs one, while the non-saturating loss gives a strong one.",
+        "Compare directions: both derivatives are negative, so lowering either loss pushes $s$ up, towards \"real\". Only the strength differs, and this factor multiplies everything passed back to the generator through $\\partial s/\\partial G$ (how the logit changes when the generated image $G$ changes)."
+      ],
+      "pitfalls": [
+        "Saying that the two losses define the same game: with the non-saturating loss the generator no longer minimises exactly what the discriminator maximises, so the game is not zero-sum.",
+        "Differentiating with respect to $D$ and stopping there, which forgets the sigmoid factor $D(1-D)$ and hides the vanishing signal.",
+        "Claiming that the change cures mode collapse (the generator producing only a few kinds of image): it only strengthens the weak early gradient.",
+        "Reading a low generator loss as good image quality, or forgetting that $\\partial s/\\partial G$ itself can be uninformative when the discriminator is trained to perfection."
+      ],
+      "answer_length_hint": "About 4 minutes; two short derivatives, two numbers and a sentence of interpretation."
+    },
+    "links": [
+      {
+        "title": "Goodfellow et al.: Generative adversarial networks (2014)",
+        "url": "https://arxiv.org/abs/1406.2661",
+        "note": "Section 3 explains that $\\log(1-D(G(z)))$ saturates early in learning and proposes maximising $\\log D(G(z))$ instead."
+      },
+      {
+        "title": "Stanford CS230: Midterm solutions (Fall 2022)",
+        "url": "https://cs230.stanford.edu/syllabus/fall_2022/CS230_Midterm_Solutions_Fall_2022.pdf",
+        "note": "Past paper with solutions: short-answer question (c) practises the same skill (choosing between the two generator cost curves)."
+      }
+    ]
+  },
+  {
+    "id": "giou-loss-for-boxes-that-do-not-overlap",
+    "topic": "Deep learning",
+    "subtopic": "Object detection",
+    "question": "Boxes are written $(x_1,y_1,x_2,y_2)$. The true box is $(0,0,2,2)$ and two predictions are $P_1=(3,0,5,2)$ and $P_2=(8,0,10,2)$. What are the losses $1-\\text{IoU}$ and $1-\\text{GIoU}$ for each, where $\\text{GIoU}=\\text{IoU}-\\frac{|C|-|U|}{|C|}$, $|U|$ is the area of the union and $C$ is the smallest box that contains both, and why can only the second loss guide training here?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can compute IoU (intersection over union) and GIoU (generalised IoU) by hand and explain why a flat loss cannot guide training.",
+      "key_idea": "Neither prediction overlaps the true box, so $\\text{IoU}=0$ and $1-\\text{IoU}=1$ for both. But $1-\\text{GIoU}$ is $1.2$ for $P_1$ and $1.6$ for $P_2$, so only the second loss can tell which box is closer, and only it has a non-zero slope.",
+      "steps": [
+        "Areas: the true box has area $2\\times2=4$ and so does each prediction. The boxes do not overlap, so the intersection is $0$, the IoU (intersection area divided by union area) is $0$, and the union is $|U|=4+4=8$. The loss $1-\\text{IoU}$ is therefore $1$ for both predictions.",
+        "$P_1=(3,0,5,2)$: the smallest box containing both is $C=(0,0,5,2)$ with area $5\\times 2=10$. Then $\\text{GIoU}=0-\\frac{10-8}{10}=-0.2$, so $1-\\text{GIoU}=1.2$.",
+        "$P_2=(8,0,10,2)$: now $C=(0,0,10,2)$ has area $20$, so $\\text{GIoU}=0-\\frac{20-8}{20}=-0.6$ and $1-\\text{GIoU}=1.6$. The farther box gets the larger loss.",
+        "Why the first loss cannot guide training: $1-\\text{IoU}$ stays at $1$ when a non-overlapping box moves slightly, so its gradient is $0$, and it cannot say that $P_1$ is closer than $P_2$.",
+        "Why the second one can: move $P_1$ left by a small $t$. Then $C=(0,0,5-t,2)$ and $$\\text{GIoU}=\\frac{8}{2(5-t)}-1=\\frac{4}{5-t}-1, \\qquad \\frac{d\\,\\text{GIoU}}{dt}=\\frac{4}{(5-t)^2}=\\frac{4}{25}=0.16 \\text{ at } t=0.$$ The slope is positive, so moving towards the target raises GIoU and lowers the loss.",
+        "Check the range: the union is never larger than $C$ and never empty, so the penalty $\\frac{|C|-|U|}{|C|}$ lies in $[0,1)$. Hence $-1<\\text{GIoU}\\le1$, with $1$ only for a perfect match, and the loss $1-\\text{GIoU}$ lies in $[0,2)$."
+      ],
+      "pitfalls": [
+        "Using the union in place of $C$: $C$ is the smallest box around both boxes and includes the empty gap between them.",
+        "Reporting a negative IoU: IoU is never below $0$, and the negative value comes only from the penalty term in GIoU.",
+        "Thinking that GIoU always gives a direction: when one box lies inside the other, $C$ equals the union, so GIoU equals IoU and moving the inner box around changes nothing. Distance-based variants add the gap between the centres, and detectors usually add an L1 term (the sum of absolute coordinate errors)."
+      ],
+      "answer_length_hint": "About 4 minutes; area arithmetic for two boxes and a short derivative for the slope."
+    },
+    "links": [
+      {
+        "title": "Rezatofighi et al.: Generalized intersection over union (2019)",
+        "url": "https://arxiv.org/abs/1902.09630",
+        "note": "The abstract names the plateau of IoU for non-overlapping boxes; section 3 defines GIoU, lists its properties and turns it into a loss."
+      }
+    ]
+  },
+  {
+    "id": "classifier-free-guidance-bayes-derivation",
+    "topic": "Deep learning",
+    "subtopic": "Diffusion models",
+    "question": "A text-to-image diffusion model predicts the noise twice, $\\varepsilon_u$ without the text $c$ and $\\varepsilon_c$ with it, and combines them as $\\hat\\varepsilon=\\varepsilon_u+w(\\varepsilon_c-\\varepsilon_u)$. Why does this follow the score (gradient of the log density) of $p(x)\\,p(c\\mid x)^w$, what is $\\hat\\varepsilon$ for $\\varepsilon_u=(0.2,-0.1)$, $\\varepsilon_c=(0.5,0.1)$ and $w=4$, and what is lost when $w$ is large?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can derive the guidance formula from Bayes' rule on scores, apply it to numbers and say what large guidance costs.",
+      "key_idea": "At each noise level, the noise prediction is minus $\\sigma_t$ times the score, so adding scores means adding noise predictions, and $\\varepsilon_u+w(\\varepsilon_c-\\varepsilon_u)$ is the noise form of the score of $p(x)\\,p(c\\mid x)^w$. For the numbers given, $\\hat\\varepsilon=(1.4,0.7)$.",
+      "steps": [
+        "Link noise to score: let $x$ be the noisy image at a noise level with standard deviation $\\sigma_t$, and $p$ the density of such noisy images. For an ideal noise predictor, the score is $\\nabla\\log p(x)=-\\varepsilon_u/\\sigma_t$ without the text and $\\nabla\\log p(x\\mid c)=-\\varepsilon_c/\\sigma_t$ with it.",
+        "Apply Bayes' rule: $\\log p(c\\mid x)=\\log p(x\\mid c)-\\log p(x)+\\log p(c)$. The last term does not depend on $x$, so its gradient is $0$ and $$\\nabla\\log p(c\\mid x)=-\\frac{\\varepsilon_c-\\varepsilon_u}{\\sigma_t}.$$ The difference of the two predictions plays the role of a classifier, so no separate classifier has to be trained, hence the name.",
+        "Combine the two: $$\\nabla\\log\\bigl[p(x)\\,p(c\\mid x)^w\\bigr]=\\nabla\\log p(x)+w\\,\\nabla\\log p(c\\mid x)=-\\frac{\\varepsilon_u+w(\\varepsilon_c-\\varepsilon_u)}{\\sigma_t}=-\\frac{\\hat\\varepsilon}{\\sigma_t}.$$ So $\\hat\\varepsilon$ is exactly the noise prediction that belongs to this product.",
+        "Numbers: $\\varepsilon_c-\\varepsilon_u=(0.5-0.2,\\;0.1-(-0.1))=(0.3,0.2)$. Times $w=4$ gives $(1.2,0.8)$, so $\\hat\\varepsilon=(0.2+1.2,\\;-0.1+0.8)=(1.4,0.7)$.",
+        "Read $w$: $w=0$ ignores the text, $w=1$ gives $\\varepsilon_c$, the ordinary conditional model, and $w>1$ goes beyond it, in the direction that makes the image fit the text more strongly.",
+        "Say what is lost when $w$ is large: variety, because samples crowd where $p(c\\mid x)$ is high, and natural colours, because images become over-saturated.",
+        "Add the practical cost: each step needs two network evaluations. One network learns both predictions if the text is dropped at random in training, for example $10\\%$ of the time."
+      ],
+      "pitfalls": [
+        "Calling the formula an average of the two predictions: for $w>1$ it goes beyond $\\varepsilon_c$, so it extrapolates.",
+        "Mixing conventions: some papers write $(1+w)\\varepsilon_c-w\\varepsilon_u$, where the quoted scale is smaller by $1$, so $w=4$ here is $w=3$ there.",
+        "Claiming that the final samples follow $p(x)\\,p(c\\mid x)^w$: the identity holds at each noise level separately, and these products do not fit together as one noising process, so even an ideal network gives this density only approximately."
+      ],
+      "answer_length_hint": "About 5 minutes; the Bayes step, one vector calculation and two sentences on the trade-off."
+    },
+    "links": [
+      {
+        "title": "Ho and Salimans: Classifier-free diffusion guidance (2022)",
+        "url": "https://arxiv.org/abs/2207.12598",
+        "note": "Section 3 derives the method, including the implicit classifier from Bayes' rule and training with randomly dropped conditions; it uses the $(1+w)$ convention."
+      },
+      {
+        "title": "Lilian Weng: What are diffusion models? (2021)",
+        "url": "https://lilianweng.github.io/posts/2021-07-11-diffusion-models/",
+        "note": "The section 'Classifier-Free Guidance' shows the same Bayes step in terms of noise predictions, also with the $(w+1)$ convention."
+      }
+    ]
+  },
+  {
+    "id": "relu-rescaling-symmetry-sharpness-not-invariant",
+    "topic": "Deep learning",
+    "subtopic": "Theory of neural networks",
+    "question": "For the model $f(x)=v\\,\\operatorname{ReLU}(wx)$ with $w>0$ and one training point $x=1$, $y=1$, the loss is $L(w,v)=\\tfrac12(vw-1)^2$. How do you show that $(w,v)=(1,1)$ and $(0.1,10)$ are the same function but have very different largest Hessian eigenvalues, and what does this mean for the claim that flat minima generalise better?",
+    "level": "Advanced",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can use the rescaling symmetry of ReLU (rectified linear unit) networks to show that raw sharpness does not measure generalisation.",
+      "key_idea": "$(1,1)$ and $(0.1,10)$ give the same function and the same zero loss, but their largest Hessian eigenvalues are $2$ and $100.01$. Sharpness can therefore be changed without changing any prediction, so on its own it cannot explain generalisation.",
+      "steps": [
+        "Same function: for $w>0$, $\\operatorname{ReLU}(wx)=w\\operatorname{ReLU}(x)$, so $f(x)=vw\\operatorname{ReLU}(x)$ depends only on the product $vw$. Here $1\\times1=1$ and $10\\times0.1=1$, so both points give the same prediction for every $x$ and zero loss.",
+        "Second derivatives: $L_w=(vw-1)v$ and $L_v=(vw-1)w$, so $L_{ww}=v^2$, $L_{vv}=w^2$ and $L_{wv}=vw+(vw-1)=2vw-1$, which is $1$ where $vw=1$.",
+        "Eigenvalues at a minimum: the Hessian $H=\\begin{pmatrix}v^2&1\\\\1&w^2\\end{pmatrix}$ has determinant $v^2w^2-1=0$, so one eigenvalue is $0$ (along the valley $(cw,v/c)$, where the loss stays $0$) and the other equals the trace $v^2+w^2$. This is $1+1=2$ at $(1,1)$ and $100+0.01=100.01$ at $(0.1,10)$.",
+        "Generalise: in any ReLU network, multiplying a unit's incoming weights and bias by $c>0$ and dividing its outgoing weights by $c$ gives the same function. So a minimum with non-zero curvature can be made as sharp as you like with the same test error, and raw sharpness alone cannot explain generalisation.",
+        "Ask for a fairer measure, one that respects the symmetry. For example $\\sum_i\\theta_i^2H_{ii}=w^2v^2+v^2w^2=2$ at both points; measuring sharpness relative to the size of the weights is the same idea.",
+        "Say what survives: sharpness matters for optimisation, because near a minimum gradient descent is stable only for a learning rate $\\eta<2/\\lambda_{\\max}$, which is $2/2=1$ against $2/100.01\\approx0.02$. Training methods that look for flat regions (sharpness-aware minimisation) also often help in practice."
+      ],
+      "pitfalls": [
+        "Concluding that flatness is useless: the argument only rules out raw sharpness as a full explanation, not measures that take the scale of the weights into account.",
+        "Forgetting that weight decay breaks the symmetry: $w^2+v^2$ is $2$ at $(1,1)$ but $100.01$ at $(0.1,10)$, so it prefers balanced weights.",
+        "Using a negative factor: $\\operatorname{ReLU}(cx)=c\\operatorname{ReLU}(x)$ holds only for $c>0$."
+      ],
+      "answer_length_hint": "About 5 minutes; one identity, a $2\\times2$ Hessian at two points and a conclusion."
+    },
+    "links": [
+      {
+        "title": "Dinh et al.: Sharp minima can generalize for deep nets (2017)",
+        "url": "https://arxiv.org/abs/1703.04933",
+        "note": "Uses the rescaling symmetry of rectifier networks to build equivalent models at arbitrarily sharp minima; theorem 4 is the general version of this question."
+      },
+      {
+        "title": "Kwon et al.: ASAM, adaptive sharpness-aware minimization for scale-invariant learning (2021)",
+        "url": "https://arxiv.org/abs/2102.11600",
+        "note": "The abstract explains why fixed-radius sharpness is sensitive to rescaling and proposes a scale-invariant version."
+      }
+    ]
+  },
+  {
+    "id": "lottery-ticket-experiment-controls",
+    "topic": "Deep learning",
+    "subtopic": "Pruning and sparsity",
+    "question": "The lottery ticket experiment trains a network, removes the smallest 20% of the remaining weights, resets the survivors to their starting values and repeats. After how many rounds are at most 10% of the weights left, which control experiments are needed before claiming that the survivors' starting values matter, and what had to change for larger networks?",
+    "level": "Advanced",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can count pruning rounds and design controls that separate the effect of starting values from the effect of structure.",
+      "key_idea": "After $n$ rounds $0.8^n$ of the weights remain, so $11$ rounds are needed ($0.8^{11}\\approx8.6\\%$). To claim that the starting values matter, compare with the same mask and new random values, and with a random mask of the same sparsity. For larger networks, the survivors had to be reset to their values from early in training, not from step $0$.",
+      "steps": [
+        "Count the rounds: each round keeps $80\\%$ of the remaining weights, so $n$ rounds leave $0.8^n$. $0.8^{10}\\approx10.7\\%$ is still above $10\\%$ and $0.8^{11}\\approx8.6\\%$ is below, so $11$ rounds.",
+        "State the claim to test: the sparse network, trained from its original starting values, reaches the accuracy of the full network in at most the same number of steps.",
+        "Choose the controls. (1) The same mask (the pattern of kept weights) with new random starting values tests the values. (2) A random mask with the same sparsity in every layer tests the choice of weights. (3) The full network is the reference.",
+        "Make it fair: give every arm the same training budget and its own tuned learning rate, run several random seeds, and report the spread and not only one number.",
+        "Read the result: if (1) is clearly worse than the original ticket, the starting values matter; if it is equal, only the structure does. In the original experiments on small networks, (1) was clearly worse.",
+        "Larger networks: resetting to step $0$ often failed at the usual learning rates, and a smaller learning rate or a warm-up was needed. Resetting to the weights from a little later in training (late rewinding) worked. Another study, on a small image data set, found that with a large learning rate new random values did just as well, so the claim depends on the training set-up.",
+        "Note the cost: $11$ pruning rounds need $11$ trainings plus a final one for the last ticket, so $12$ full trainings. This is a scientific result, not a way to save training time."
+      ],
+      "pitfalls": [
+        "Comparing with an untuned full network, which makes any pruned network look better than it is.",
+        "Picking the best round on the test set instead of on a validation set.",
+        "Expecting scattered zeros to run faster: ordinary hardware and libraries are built for dense matrices, so speed usually needs whole channels or blocks to be removed.",
+        "Leaving out control (1): without it, good accuracy may come from the pattern of kept weights alone."
+      ],
+      "answer_length_hint": "About 5 minutes; one count, three controls, how to read them and what changed for larger networks."
+    },
+    "links": [
+      {
+        "title": "Frankle and Carbin: The lottery ticket hypothesis (2018)",
+        "url": "https://arxiv.org/abs/1803.03635",
+        "note": "Defines winning tickets and the prune-and-reset loop, shows the control with new random values, and reports the trouble with deeper networks at high learning rates."
+      },
+      {
+        "title": "Frankle et al.: Stabilizing the lottery ticket hypothesis (2019)",
+        "url": "https://arxiv.org/abs/1903.01611",
+        "note": "The abstract reports that resetting to weights from early in training (0.1% to 7% of the way) works for deeper networks where resetting to step 0 fails."
+      },
+      {
+        "title": "Liu et al.: Rethinking the value of network pruning (2018)",
+        "url": "https://arxiv.org/abs/1810.05270",
+        "note": "The section on the lottery ticket hypothesis finds that, with a large learning rate, the original starting values bring no gain over new random ones."
+      }
+    ]
+  },
+  {
+    "id": "residual-network-variance-growth-without-normalisation",
+    "topic": "Deep learning",
+    "subtopic": "Normalisation",
+    "question": "At initialisation each residual block computes $x_{l+1}=x_l+f_l(x_l)$, where the two terms are uncorrelated and $x_0$ has variance $1$. What is the variance after $L=50$ blocks if (a) each branch keeps the variance of its input, (b) batch normalisation gives each branch output variance $1$, or (c) the branch in (a) is multiplied by $1/\\sqrt L$, and what does this teach about training deep residual networks without normalisation?",
+    "level": "Advanced",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can track how variance grows through stacked residual blocks and use it to explain why normalisation helps deep residual networks.",
+      "key_idea": "Uncorrelated terms add their variances. So the variance (a) doubles per block and reaches $2^{50}\\approx1.13\\times10^{15}$, (b) grows by $1$ per block and reaches $51$, and (c) grows by the factor $1+1/L$ per block and reaches $(1.02)^{50}\\approx2.69$. Training without normalisation has to recreate the small branches of (b) or (c).",
+      "steps": [
+        "Rule: for uncorrelated terms, $\\operatorname{Var}(x_{l+1})=\\operatorname{Var}(x_l)+\\operatorname{Var}(f_l(x_l))$. This is a fair assumption at initialisation, when the weights of each branch are fresh, random and have mean zero.",
+        "(a) The branch has the same variance as its input, so each block doubles the variance: after $50$ blocks it is $2^{50}\\approx1.13\\times10^{15}$.",
+        "(b) Batch normalisation gives the branch output variance $1$, so each block adds $1$: $1+50\\times1=51$.",
+        "(c) Multiplying the branch by $1/\\sqrt L$ divides its variance by $L$, so each block multiplies the variance by $1+1/L$: $(1+1/50)^{50}=(1.02)^{50}\\approx2.69$. For any $L$ this stays below $e\\approx2.718$.",
+        "Lesson from (b): after $l$ blocks the skip path has variance about $l$ but the next branch adds only $1$. The last block contributes $1/51\\approx2\\%$ of the total, so deep blocks start close to the identity (output nearly equal to input), which is one main reason why such networks train.",
+        "Without normalisation, recreate this: scale the branches by $1/\\sqrt L$, or start each branch at zero with a learnable multiplier or a zero last layer, so that the variance stays $1$ at the start.",
+        "Replace the other benefits too: clip gradients relative to the size of the weights (stability at large learning rates), standardise the weights (no drifting activation means) and add dropout or augmentation (lost regularising noise). The gain is no dependence on the batch size and the same behaviour in training and testing; the cost is more tuning."
+      ],
+      "pitfalls": [
+        "Blaming only the skip connection for the growth in (a): what matters is the size of the branch relative to the skip path, as (c) shows with the same skip connection.",
+        "Assuming that a good initialisation keeps the variances fixed during training: the calculation describes only the start.",
+        "Overlooking number formats: in (a) the standard deviation after $l$ blocks is $2^{l/2}$, which passes the largest 16-bit value of $65{,}504$ after $32$ blocks ($2^{16}=65{,}536$)."
+      ],
+      "answer_length_hint": "About 5 minutes; three short variance calculations and a paragraph of interpretation."
+    },
+    "links": [
+      {
+        "title": "De and Smith: Batch normalization biases residual blocks towards the identity function in deep networks (2020)",
+        "url": "https://arxiv.org/abs/2002.10444",
+        "note": "The abstract says that at initialisation batch normalisation shrinks the residual branch relative to the skip path by a factor of about the square root of the depth, and uses this to train without normalisation."
+      },
+      {
+        "title": "Brock, De and Smith: Characterizing signal propagation to close the performance gap in unnormalized ResNets (2021)",
+        "url": "https://arxiv.org/abs/2101.08692",
+        "note": "Analyses how variances and means move through residual networks and uses standardised weights to stop activation means from growing with depth."
+      },
+      {
+        "title": "Brock et al.: High-performance large-scale image recognition without normalization (2021)",
+        "url": "https://arxiv.org/abs/2102.06171",
+        "note": "Section 2 lists the benefits of batch normalisation and sections 3 and 4 show how to replace them, including clipping gradients relative to the size of the weights."
+      }
+    ]
+  },
+  {
+    "id": "loss-suddenly-becomes-nan-debugging-plan",
+    "topic": "Deep learning",
+    "subtopic": "Training and regularisation",
+    "question": "A network trains well for 3,000 steps, then the loss jumps and becomes NaN (not a number). What are the likely causes, which quantities would you log to tell them apart, and in what order would you investigate and fix it?",
+    "level": "Advanced",
+    "length": "Medium",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can tell apart the common causes of a NaN loss from their signatures and investigate in a sensible order.",
+      "key_idea": "The usual causes are a learning rate that is too high, a bad example, an unsafe operation and 16-bit overflow. Each leaves a different trace, so save the state, replay the failing step, find the first value that is not finite, and only then choose the fix.",
+      "steps": [
+        "Causes that come from training itself: (1) the learning rate is too high, perhaps because a schedule has just raised it. The loss and the gradient norm climb over many steps before the failure. (2) A bad example, such as an infinite value or a label out of range. The loss shows one sudden spike, which returns whenever the same batch is replayed.",
+        "Causes that come from the arithmetic: (3) an unsafe operation, such as the log of $0$, division by a zero standard deviation, or the infinite slope of a square root at $0$. (4) Overflow in 16-bit numbers above $65{,}504$, which disappears when the same step is run in 32-bit.",
+        "Log enough to tell them apart: the loss, the learning rate, the global gradient norm (the length of the vector of all gradients), the largest weight and activation in each layer, the loss scale if 16-bit is used, the ids of the examples in each batch, and the first layer with a non-finite value.",
+        "First reproduce it: keep the last good checkpoint and the failing batch, and rerun from there with the same random seed. A failure that can be repeated in one step is far quicker to study than one that needs 3,000 steps.",
+        "Then narrow it down, cheapest check first: inspect the batch; trace the first tensor that is not finite; repeat the step in 32-bit; finally rerun with half the learning rate and see whether the failure moves later or vanishes.",
+        "Match the fix to the cause: clean the data; use log-softmax forms and small constants inside logs, square roots and denominators; for 16-bit, lower the loss scale if gradients overflow, or run the layer in 32-bit if its activations overflow; for instability, lower the learning rate, use warm-up or clip the gradient norm."
+      ],
+      "pitfalls": [
+        "Lowering the learning rate blindly: the failure may only move later, and a data bug stays hidden.",
+        "Expecting clipping to repair a NaN: if one gradient is NaN, the norm is NaN, and dividing by it turns every gradient into NaN.",
+        "Replacing NaN by $0$ silently, which lets a broken run carry on and hides the fault.",
+        "Looking only at the step where the loss became NaN: the weights may have been damaged by an update a few steps earlier."
+      ],
+      "answer_length_hint": "About 5 minutes; four causes with their signatures, what to log, and an ordered plan."
+    },
+    "links": [
+      {
+        "title": "Google Research: Deep learning tuning playbook",
+        "url": "https://github.com/google-research/tuning_playbook",
+        "note": "The section 'How can optimization failures be debugged and mitigated?' covers logging the gradient norm, learning-rate warm-up and gradient clipping for unstable training."
+      },
+      {
+        "title": "PyTorch documentation: Automatic differentiation package (torch.autograd)",
+        "url": "https://docs.pytorch.org/docs/stable/autograd.html",
+        "note": "The part 'Debugging and anomaly detection' describes a mode that raises an error as soon as a backward computation produces NaN and points to the forward operation responsible."
+      }
+    ]
+  },
+  {
+    "id": "neural-tangent-kernel-gradient-flow-convergence",
+    "topic": "Deep learning",
+    "subtopic": "Theory of neural networks",
+    "question": "A network with outputs $u_i(t)=f(x_i;\\theta(t))$ on $n$ training points follows gradient flow $\\dot\\theta=-\\nabla_\\theta L$ on $L=\\tfrac12\\lVert u-y\\rVert^2$. How do you prove that $\\dot u=-K(t)(u-y)$ with $K_{ij}=\\nabla_\\theta f(x_i)^\\top\\nabla_\\theta f(x_j)$, and that $L(t)\\le e^{-2\\lambda t}L(0)$ while the smallest eigenvalue of $K$ stays at least $\\lambda>0$, and why does large width make that condition hold?",
+    "level": "Expert",
+    "length": "Long",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can turn gradient flow on the weights into an equation for the outputs, prove exponential convergence from an eigenvalue bound, and outline why width keeps that bound true.",
+      "key_idea": "Gradient flow gives $\\dot u=-K(u-y)$ with $K=JJ^\\top$, so $\\dot L\\le-2\\lambda L$ and $L(t)\\le e^{-2\\lambda t}L(0)$ as long as $\\lambda_{\\min}(K)\\ge\\lambda$. In a wide network each weight vector moves very little, so $K(t)$ stays close to $K(0)$, which is close to a positive definite limit. Steps 1 to 3 below are full proofs; the width argument is a sketch.",
+      "steps": [
+        "Dynamics (proof): let $r=u-y$ and let $J$ be the matrix whose rows are $\\nabla_\\theta f(x_i)^\\top$, assuming that $f$ is differentiable in $\\theta$. Then $\\nabla_\\theta L=J^\\top r$, so $\\dot\\theta=-J^\\top r$. The chain rule gives $$\\dot u=J\\dot\\theta=-JJ^\\top r=-K(u-y), \\qquad K_{ij}=(JJ^\\top)_{ij}=\\nabla_\\theta f(x_i)^\\top\\nabla_\\theta f(x_j).$$ $K$ is positive semidefinite, because $z^\\top JJ^\\top z=\\lVert J^\\top z\\rVert^2\\ge0$ for every vector $z$.",
+        "Decay of the loss (proof): since $y$ is constant, $\\dot r=\\dot u$ and $$\\dot L=r^\\top\\dot r=-r^\\top Kr\\le-\\lambda\\lVert r\\rVert^2=-2\\lambda L.$$ Hence $\\frac{d}{dt}\\bigl(e^{2\\lambda t}L\\bigr)=e^{2\\lambda t}(\\dot L+2\\lambda L)\\le0$, so $e^{2\\lambda t}L(t)\\le L(0)$, which is the claimed bound (this is Grönwall's inequality).",
+        "Distance moved (proof): $\\lVert\\dot\\theta\\rVert^2=r^\\top Kr\\ge\\lambda\\lVert r\\rVert^2$, so $\\lVert\\dot\\theta\\rVert\\ge\\sqrt\\lambda\\,\\lVert r\\rVert$. While $r\\ne0$, $$\\frac{d}{dt}\\lVert r\\rVert=-\\frac{r^\\top Kr}{\\lVert r\\rVert}=-\\frac{\\lVert\\dot\\theta\\rVert^2}{\\lVert r\\rVert}\\le-\\sqrt\\lambda\\,\\lVert\\dot\\theta\\rVert.$$ Integrating, the path length of $\\theta$ is at most $\\lVert r(0)\\rVert/\\sqrt\\lambda$, a bound that does not contain the width.",
+        "Kernel at the start (sketch): take $f(x)=\\frac1{\\sqrt m}\\sum_{k=1}^m a_k\\operatorname{ReLU}(w_k^\\top x)$ with fixed random signs $a_k=\\pm1$, random Gaussian $w_k(0)$, unit-length inputs, and only the $w_k$ trained; ReLU has no slope at $0$, so take it as $0$ there. Then $K_{ij}(0)=x_i^\\top x_j\\cdot\\frac1m\\sum_k\\mathbf 1[w_k^\\top x_i>0,\\ w_k^\\top x_j>0]$ is an average of $m$ independent terms, so for large $m$ it is close to its mean $K^\\infty$. It is a known theorem, quoted here, that the smallest eigenvalue $\\lambda_0$ of $K^\\infty$ is positive if no two inputs are parallel.",
+        "Each unit moves little: $\\lVert\\dot w_k\\rVert=\\bigl\\lVert\\frac{a_k}{\\sqrt m}\\sum_i r_i\\mathbf 1[w_k^\\top x_i>0]\\,x_i\\bigr\\rVert\\le\\sqrt{\\tfrac nm}\\,\\lVert r\\rVert$ by the Cauchy-Schwarz inequality. With $\\lVert r(t)\\rVert\\le e^{-\\lambda t}\\lVert r(0)\\rVert$ from step 2, integration gives $\\lVert w_k(t)-w_k(0)\\rVert\\le\\frac{\\sqrt n\\,\\lVert r(0)\\rVert}{\\lambda\\sqrt m}$, which tends to $0$ as $m$ grows.",
+        "Close the loop (sketch): a tiny move can change the sign of $w_k^\\top x_i$ only for the few units that start near $0$, so $K(t)\\approx K(0)$. Set $\\lambda=\\lambda_0/2$ and suppose that $\\lambda_{\\min}(K)$ first falls below $\\lambda_0/2$ at some time $t^*$. Up to $t^*$ the bounds above hold, so for large $m$ the kernel is still so close to $K^\\infty$ that its smallest eigenvalue is above $\\lambda_0/2$: a contradiction. So, with high probability over the random start, the condition holds for all $t$.",
+        "Example with a constant kernel: $K=\\begin{pmatrix}2&1\\\\1&2\\end{pmatrix}$ has eigenvalues $1$ and $3$. For $r(0)=(1,-1)$ (eigenvalue $1$), $r$ decays as $e^{-t}$ and the loss as $e^{-2t}$, so the bound with $\\lambda=1$ is reached exactly. For $r(0)=(1,1)$ (eigenvalue $3$), $r$ decays as $e^{-3t}$ and the loss as $e^{-6t}$."
+      ],
+      "pitfalls": [
+        "Assuming that $K$ is constant without an argument: at finite width it changes, and only a bound on its smallest eigenvalue is needed.",
+        "Carrying the result over to gradient descent with any step size: for discrete steps with a nearly constant kernel, the learning rate must satisfy $\\eta<2/\\lambda_{\\max}(K)$.",
+        "Mixing up the two rates: the residual $r$ decays at least as fast as $e^{-\\lambda t}$, and the loss, which is quadratic in $r$, as $e^{-2\\lambda t}$.",
+        "Reading this as an explanation of feature learning: in this lazy regime the network behaves like a model with a fixed kernel, and the result says nothing about how useful features are learned."
+      ],
+      "answer_length_hint": "About 12 minutes; prove the first three steps in full, then outline the width argument and check the bound on the example."
+    },
+    "links": [
+      {
+        "title": "Jacot, Gabriel and Hongler: Neural tangent kernel, convergence and generalization in neural networks (2018)",
+        "url": "https://arxiv.org/abs/1806.07572",
+        "note": "The abstract shows that in the infinite-width limit the kernel stays fixed during training and, for least squares, the network function follows a linear differential equation."
+      },
+      {
+        "title": "Du et al.: Gradient descent provably optimizes over-parameterized neural networks (2018)",
+        "url": "https://arxiv.org/abs/1810.02054",
+        "note": "Section 3 gives the full proof behind the sketch: the positive definite limit (theorem 3.1), the small movement of each unit (lemma 3.3) and convergence of gradient flow (theorem 3.2)."
+      },
+      {
+        "title": "Lilian Weng: Some math behind neural tangent kernel (2022)",
+        "url": "https://lilianweng.github.io/posts/2022-09-08-ntk/",
+        "note": "The section 'Neural Tangent Kernel' derives the equation for the outputs, and later sections discuss the constant kernel at infinite width and the solution for squared error."
+      }
+    ]
+  },
+  {
+    "id": "relu-network-multiplies-two-numbers-log-depth",
+    "topic": "Deep learning",
+    "subtopic": "Theory of neural networks",
+    "question": "Let $g(x)=2\\min(x,1-x)$ on $[0,1]$ and let $g_s$ be $g$ composed with itself $s$ times. How do you prove that a ReLU network of depth $O(\\log(1/\\varepsilon))$ and constant width can multiply any $a,b\\in[0,1]$ with error at most $\\varepsilon$, by first approximating $x^2$ with $f_m(x)=x-\\sum_{s=1}^m g_s(x)/4^s$, and how many compositions $m$ are needed for $\\varepsilon=10^{-3}$?",
+    "level": "Expert",
+    "length": "Long",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can prove the error of a deep ReLU (rectified linear unit) construction for squaring, turn it into multiplication, and count the depth it needs.",
+      "key_idea": "$f_m$ is exactly the piecewise-linear interpolant of $x^2$ at the points $k/2^m$, so $0\\le f_m(x)-x^2\\le4^{-(m+1)}$. Writing $ab=2\\bigl(\\tfrac{a+b}2\\bigr)^2-\\tfrac12a^2-\\tfrac12b^2$ then gives a product error of at most $2^{-2m-1}$, so $\\varepsilon=10^{-3}$ needs $m=5$.",
+      "steps": [
+        "The sawtooth: on $[0,1]$, $g(x)=2\\operatorname{ReLU}(x)-4\\operatorname{ReLU}(x-\\tfrac12)$, which is $2x$ up to $\\tfrac12$ and $2-2x$ after it, and $g$ maps $[0,1]$ to $[0,1]$. By induction $g_s$ is linear between the points $k/2^s$, with value $0$ at even $k$ and $1$ at odd $k$: on each cell of the previous level $g_{s-1}$ runs linearly between $0$ and $1$, so $g$ of it rises to $1$ at the midpoint and returns to $0$. So $g_s$ has $2^{s-1}$ teeth.",
+        "A fact about chords: on a cell $[l,r]$, the straight line through $(l,l^2)$ and $(r,r^2)$ is $(l+r)x-lr$, and $$(l+r)x-lr-x^2=(x-l)(r-x)\\ge0.$$ At the midpoint of a cell of width $h$ this gap is largest and equals $h^2/4$.",
+        "Claim: $f_m$ is the piecewise-linear interpolant of $x^2$ at $k/2^m$. True for $m=0$, since $f_0=x$ joins $(0,0)$ and $(1,1)$. For the step from $m-1$ to $m$, halve cells of width $h=2^{-(m-1)}$: the interpolant must drop by $h^2/4=4^{-m}$ at each midpoint and by $0$ at the old points. By step 1, $g_m/4^m$ has exactly these values and is linear in between, so $f_{m-1}-g_m/4^m=f_m$ is the new interpolant.",
+        "Error of squaring: the cells of $f_m$ have width $2^{-m}$, so step 2 gives $0\\le f_m(x)-x^2\\le\\tfrac14(2^{-m})^2=4^{-(m+1)}$.",
+        "Multiplication: $ab=2\\bigl(\\tfrac{a+b}2\\bigr)^2-\\tfrac12a^2-\\tfrac12b^2$, and $a$, $b$ and $\\tfrac{a+b}2$ all lie in $[0,1]$. Replace each square by $f_m$. Each error lies in $[0,4^{-(m+1)}]$ and the weights are $2,-\\tfrac12,-\\tfrac12$, so the total error lies in $[-4^{-(m+1)},\\,2\\cdot4^{-(m+1)}]$ and its size is at most $2\\cdot4^{-(m+1)}=2^{-2m-1}$.",
+        "Count: $2^{-2m-1}\\le\\varepsilon$ means $m\\ge\\tfrac12\\log_2\\frac1{2\\varepsilon}$. For $\\varepsilon=10^{-3}$, $m=4$ gives $2^{-9}\\approx1.95\\times10^{-3}$, too big, and $m=5$ gives $2^{-11}\\approx4.9\\times10^{-4}$, so $m=5$. The bound is reached when $a$ and $b$ are neighbouring points $k/2^m$, so $m=4$ really is not enough.",
+        "Architecture: for each of the three squares, carry $y_s=g_s(x)$ and the partial result $f_s(x)$ from layer to layer. Both are at least $0$, so $\\operatorname{ReLU}(f_s)=f_s$ passes unchanged, and $y_{s+1}=2\\operatorname{ReLU}(y_s)-4\\operatorname{ReLU}(y_s-\\tfrac12)$, $f_{s+1}=\\operatorname{ReLU}(f_s)-y_{s+1}/4^{s+1}$. That is $3$ units per square, so width $9$ and $m=O(\\log(1/\\varepsilon))$ hidden layers.",
+        "Contrast with one hidden layer of $N$ units: along the line $a=b=x$ its output has at most $N+1$ linear pieces, so one piece has width $h\\ge\\frac1{N+1}$. Even the best straight line has a largest error of $h^2/8$ from $x^2$ on that piece, so error at most $\\varepsilon$ needs $N\\ge\\frac1{\\sqrt{8\\varepsilon}}-1$. For $\\varepsilon=10^{-9}$ that is over $11{,}000$ units, while the deep network needs $m=15$, so $135$ units."
+      ],
+      "pitfalls": [
+        "Using $ab=\\tfrac12\\bigl((a+b)^2-a^2-b^2\\bigr)$ directly: $a+b$ can be as large as $2$, outside the interval where $f_m$ is accurate.",
+        "Forgetting the weights $2,-\\tfrac12,-\\tfrac12$ or their signs when combining the three errors.",
+        "Reading this as a statement about training: it shows that good weights exist, not that gradient descent finds them."
+      ],
+      "answer_length_hint": "About 14 minutes; the sawtooth, the induction, the two error bounds, the count and the architecture."
+    },
+    "links": [
+      {
+        "title": "Yarotsky: Error bounds for approximations with deep ReLU networks (2016)",
+        "url": "https://arxiv.org/abs/1610.01145",
+        "note": "Section 3.1 has the original construction: proposition 2 for squaring with sawtooth functions and proposition 3 for multiplication."
+      },
+      {
+        "title": "University of Oxford C6.5 Theories of Deep Learning: Problem sheet 1 (2020)",
+        "url": "https://courses.maths.ox.ac.uk/mod/resource/view.php?id=47672",
+        "note": "Past problem sheet (without solutions): question 2(a) practises the same skill (proving the interpolation error for the square), and question 2(b) the sawtooth."
+      }
+    ]
   }
 ]

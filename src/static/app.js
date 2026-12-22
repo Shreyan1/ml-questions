@@ -20,11 +20,13 @@
   // Search starts with the question and subtopic (in the page); the key idea and steps join the search
   // text as the answers arrive in the background.
   function text(el) { return el ? el.textContent : ''; }
-  var rows = [].map.call(tbody.rows, function (tr) {
+  var names = {};   // the filter names, in index order: data-t="3" on a row is the fourth of data-topics on the table
+  FILTERS.forEach(function (k) { names[k] = (table.getAttribute('data-' + k + 's') || '').split(' '); });
+  var rows = [].map.call(tbody.rows, function (tr, i) {
     var ds = tr.dataset, q = text(tr.querySelector('summary'));
     return {
-      el: tr, id: ds.id, topic: ds.topic, level: ds.level, length: ds.length, nature: ds.nature,
-      o: +ds.o, t: +ds.t, lv: +ds.lv, ln: +ds.ln, na: +ds.na,
+      el: tr, id: tr.id.slice(2), topic: names.topic[+ds.t], level: names.level[+ds.lv], length: names.length[+ds.ln], nature: names.nature[+ds.na],
+      o: i + 1, t: +ds.t, lv: +ds.lv, ln: +ds.ln, na: +ds.na,
       q: q.toLowerCase(),
       s: (q + ' ' + ds.sub).toLowerCase().replace(/\s+/g, ' '),
       box: tr.querySelector('input[type=checkbox]')
@@ -259,7 +261,7 @@
   tbody.addEventListener('change', function (e) {
     var t = e.target;
     if (t.type !== 'checkbox') return;
-    var id = t.closest('tr').dataset.id;
+    var id = t.closest('tr').id.slice(2);
     if (t.checked) done[id] = 1; else delete done[id];
     saveDone();
     apply();
@@ -290,7 +292,7 @@
     var box = dt.querySelector('.ans'), tr = dt.closest('tr');
     if (!box || box.getAttribute('data-loaded')) { if (then) then(); return; }
     box.setAttribute('data-loaded', '1');
-    fetch(B + '/a/' + tr.dataset.id + '.html').then(function (r) { return r.ok ? r.text() : null; }).then(function (html) {
+    fetch(B + '/a/' + tr.id.slice(2) + '.html').then(function (r) { return r.ok ? r.text() : null; }).then(function (html) {
       if (html) box.innerHTML = html; else box.removeAttribute('data-loaded');
       if (then) then();
     }).catch(function () { box.removeAttribute('data-loaded'); });
@@ -328,7 +330,7 @@
   // view has had its turn. The deck is shared with /random/ through sessionStorage.
   var rnd = d.getElementById('random'), lastRandom = null;
   if (rnd) rnd.addEventListener('click', function (e) {
-    var answered = function (r) { return r.el.dataset.st === 'done' || r.el.dataset.st === 'sample'; };
+    var answered = function (r) { return r.el.dataset.st !== 'draft'; };
     var pool = rows.filter(function (r) { return !r.el.hidden && answered(r); });
     if (!pool.length) pool = rows.filter(answered);
     if (!pool.length) return;

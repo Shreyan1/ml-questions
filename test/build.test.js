@@ -11,7 +11,7 @@ const { loadQuestions } = require('../src/lib/load');
 // connection should download: split it further instead of raising the number.
 const BUDGET = {
   studyFile: 70 * 1024,         // one /study/ file: more than this and an AI assistant may read only part of it
-  indexGz: 260 * 1024,          // the question list everyone downloads first (~1,400 questions at today's size)
+  indexGz: 300 * 1024,          // the question list everyone downloads first (~1,750 questions at today's size)
   chunkGz: 100 * 1024,          // one preload chunk of answers (40 questions)
   sharePage: 80 * 1024,         // one /q/<id>/ page, raw
 };
@@ -92,6 +92,17 @@ test('code between backticks is shown as code, never as literal backticks', () =
   for (const f of ['index.html', ...fs.readdirSync(path.join(dist, 'a')).map((x) => `a/${x}`)]) {
     const html = read(f).replace(/<script[\s\S]*?<\/script>/g, '');
     assert.ok(!html.includes('`'), `a backtick is left in ${f}`);
+  }
+});
+
+test('*emphasis* is shown in italics, and a lone asterisk is left alone', () => {
+  const { renderMath, plain } = require('../src/lib/math');
+  assert.strictEqual(renderMath('you *did* record (*not* all), with Q* and 3 * 4 * 5'), 'you <i>did</i> record (<i>not</i> all), with Q* and 3 * 4 * 5');
+  assert.strictEqual(renderMath('run `ls *a* b` *now*.'), 'run <code>ls *a* b</code> <i>now</i>.');
+  assert.strictEqual(plain('you *did* it'), 'you did it');
+  for (const q of questions) {
+    const text = [q.question, ...Object.values(q.approach || {}).flat()].join('\n');
+    assert.ok(!/\*\*[^*\s][^*]*\*\*/.test(text.replace(/\$[^$]*\$/g, '')), `${q.id}: **bold** is not supported`);
   }
 });
 

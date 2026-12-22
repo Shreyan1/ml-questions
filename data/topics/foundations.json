@@ -1891,5 +1891,727 @@
         "note": "Opening section explains why a separate validation set or cross-validation is needed when tuning hyperparameters so the test set remains uncontaminated."
       }
     ]
+  },
+  {
+    "id": "more-training-data-effect-on-errors",
+    "topic": "Foundations",
+    "subtopic": "Bias and variance",
+    "question": "A flexible model has a very low training error but a much higher validation error. If you collect ten times more training data of the same kind and refit the same model, what usually happens to its training error, its validation error and the gap between them?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand how adding more training examples changes training error, validation error, bias and variance for an overfitting model.",
+      "key_idea": "With ten times more data, a flexible model can no longer memorise every training point and its noise. Training error usually creeps up slightly, validation error drops, and the gap between them shrinks because variance falls while bias stays roughly unchanged.",
+      "steps": [
+        "Explain what happens to training error: on a small dataset, a flexible model can memorise random noise in individual examples, giving a near-zero training error. With ten times more data, the model cannot fit every noisy point perfectly, so training error usually rises slightly.",
+        "Explain what happens to validation error and the gap: because the larger sample averages out random noise, the fitted model captures the true underlying pattern better, so validation error falls and the gap between training and validation error shrinks.",
+        "Connect this to variance and bias: variance (how much the fitted model changes across different random training samples) goes down as the dataset grows, whereas bias (error from the model family being too simple) stays about the same because the model family did not change.",
+        "Note the main condition: the new data must come from the same distribution and have similar label quality, because adding shifted or much noisier data will not improve validation error."
+      ],
+      "pitfalls": [
+        "Assuming both training error and validation error always fall when you add more training data.",
+        "Expecting ten times more data to rescue a model that is too simple (high bias), where both training and validation errors stay high and close together.",
+        "Collecting extra data from a different population or with noisier labels and expecting validation error to drop."
+      ],
+      "answer_length_hint": "About 1–2 minutes; state the direction of both errors, the gap, and bias versus variance."
+    },
+    "links": [
+      {
+        "title": "CMU 10-601: Fall 2012 Midterm Exam Solutions",
+        "url": "https://www.cs.cmu.edu/~tom/10601_fall2012/exams/midterm_solutions.pdf",
+        "note": "Past paper with solutions: question 5 (overfitting and PAC learning) practises how the gap between training and true error depends on the number of training examples."
+      },
+      {
+        "title": "Google Machine Learning Crash Course: Overfitting",
+        "url": "https://developers.google.com/machine-learning/crash-course/overfitting",
+        "note": "Introduces overfitting, generalisation and why models memorise small noisy datasets."
+      }
+    ]
+  },
+  {
+    "id": "stronger-regularisation-direction",
+    "topic": "Foundations",
+    "subtopic": "Regularisation",
+    "question": "You increase the penalty strength $\\lambda$ of a ridge regression model from a small value to a large one. Does the model's bias go up or down, does its variance go up or down, and what happens to its training error?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know how increasing the ridge regularisation penalty changes model flexibility, bias, variance and training error.",
+      "key_idea": "A larger penalty strength $\\lambda$ shrinks the model weights towards zero, making the fitted line or surface simpler and less flexible. As a result, bias goes up, variance goes down and training error goes up.",
+      "steps": [
+        "State what $\\lambda$ (the regularisation penalty strength) does: ridge regression adds a penalty proportional to the sum of squared weights, so increasing $\\lambda$ pulls weights closer to zero and limits how sharply the model can bend to fit points.",
+        "State the effect on bias and variance: because the model is less flexible, bias (error from a model being too constrained to capture the true pattern) goes up, while variance (sensitivity to random quirks in the training sample) goes down.",
+        "State the effect on training error: training error goes up because the penalty forces the model to trade away a tight fit on the training points in exchange for smaller weights.",
+        "Connect to validation error and tuning: as $\\lambda$ grows from zero, validation error usually falls first as overfitting is reduced and then rises again if $\\lambda$ becomes so large that the model predicts nearly a constant (underfitting), so $\\lambda$ is chosen on validation data."
+      ],
+      "pitfalls": [
+        "Thinking regularisation can lower training error on the same dataset, when adding a penalty never reduces training fit error.",
+        "Mixing up the directions: a stronger penalty gives a simpler model, so bias goes up and variance goes down, not the other way round.",
+        "Picking $\\lambda$ using training error instead of validation error, which always picks $\\lambda = 0$."
+      ],
+      "answer_length_hint": "About 1–2 minutes; give the three directions clearly and note why validation data picks $\\lambda$."
+    },
+    "links": [
+      {
+        "title": "UW CSE 446: Winter 2023 Midterm Exam Solutions",
+        "url": "https://courses.cs.washington.edu/courses/cse446/23au/exams/pastexams/23wi-midterm-solutions.pdf",
+        "note": "Past paper with solutions: questions 6 and 15 practise how less or more regularisation changes bias and variance, including ridge regression."
+      },
+      {
+        "title": "Google Machine Learning Crash Course: Regularization",
+        "url": "https://developers.google.com/machine-learning/crash-course/overfitting/regularization",
+        "note": "Explains L2 regularisation and how the regularisation rate balances training loss against weight size."
+      }
+    ]
+  },
+  {
+    "id": "meaning-of-eighty-percent-probability",
+    "topic": "Foundations",
+    "subtopic": "Probabilistic outputs",
+    "question": "A spam filter says \"0.8\" for each of 50 emails. If its probabilities are well calibrated, roughly how many of those 50 emails should be spam, and what does it mean if only 25 turn out to be spam?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know how to interpret calibrated probability predictions as expected frequencies and spot over-confidence.",
+      "key_idea": "A well-calibrated probability of $0.8$ means that about $80\\%$ of cases receiving that score are truly positive, so roughly $0.8 \\times 50 = 40$ of the 50 emails should be spam. If only $25$ ($50\\%$) are spam, the model is over-confident and its predicted probabilities need recalibration.",
+      "steps": [
+        "Explain calibration: a classifier's probabilities are well calibrated when, across many items given score $p$, a fraction close to $p$ actually belong to the positive class.",
+        "Compute the expected count: among $50$ emails all scored $0.8$, you expect roughly $0.8 \\times 50 = 40$ emails to be spam.",
+        "Interpret observing only 25 spam emails: $25 / 50 = 0.50$ ($50\\%$), which is well below $80\\%$, so the filter is over-confident because it assigns scores that are too high.",
+        "Note two practical points: the model may still rank spam above normal mail well and only need post-hoc probability calibration, and with a small sample of $50$ emails a modest gap of a few emails either way is normal random variation."
+      ],
+      "pitfalls": [
+        "Reading a score of $0.8$ as meaning that $80\\%$ of the words inside a single email are spam, rather than a probability across similar emails.",
+        "Confusing a probability score of $0.8$ with the model's overall accuracy being $80\\%$.",
+        "Assuming an over-confident model must have poor ranking ability, when recalibrating its scores can fix the probabilities without retraining."
+      ],
+      "answer_length_hint": "About 1–2 minutes; show $0.8 \\times 50 = 40$ and explain over-confidence at $25/50 = 50\\%$."
+    },
+    "links": [
+      {
+        "title": "scikit-learn user guide: Probability calibration",
+        "url": "https://scikit-learn.org/stable/modules/calibration.html",
+        "note": "Defines well-calibrated probabilities, reliability curves and methods for fixing over-confident or under-confident scores."
+      }
+    ]
+  },
+  {
+    "id": "random-seed-and-reproducibility",
+    "topic": "Foundations",
+    "subtopic": "Reproducibility",
+    "question": "Why should you record the random seed, the data version and the library versions of an experiment, and why is one run with one seed not enough to say that model A beats model B by 0.3 accuracy points?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand why exact experiment metadata is needed for repeatability and why multi-seed evaluation is needed to separate real gains from random noise.",
+      "key_idea": "Random seeds, data versions and library versions control all sources of variation so another run can reproduce the exact number. However, a single seed gives only one noisy sample, and a $0.3$ accuracy-point difference can easily come from run-to-run randomness rather than a real improvement.",
+      "steps": [
+        "Explain why you log the random seed, data version and library versions: random data splits, weight initialisation and batch shuffling depend on the seed, while data edits or library updates can silently change preprocessing and numerics. Recording all three lets you or a teammate repeat the exact run later.",
+        "Explain why one seed is not enough for a $0.3$-point claim: changing only the random seed can shift accuracy by a few tenths of a point on many tasks, especially with small test sets, so a $0.3$-point gap on one run could easily flip the other way on a different seed.",
+        "State what to do instead: train and evaluate both models across several random seeds, report the average score and its spread (such as standard deviation or a confidence interval), and claim a win only when the gap is clearly larger than the run-to-run spread."
+      ],
+      "pitfalls": [
+        "Tuning or cherry-picking the random seed that gives the highest validation or test score, which is a form of overfitting to randomness.",
+        "Believing that fixing a random seed proves a model comparison is statistically real, when it only makes a single noisy outcome repeatable.",
+        "Logging code and seeds while forgetting the dataset snapshot or library versions, which still breaks reproducibility later."
+      ],
+      "answer_length_hint": "About 1–2 minutes; cover exact repeatability first, then multi-seed spread versus $0.3$ points."
+    },
+    "links": [
+      {
+        "title": "scikit-learn documentation: Common pitfalls and recommended practices",
+        "url": "https://scikit-learn.org/stable/common_pitfalls.html",
+        "note": "Section 'Controlling randomness' explains how random states affect splits and estimators and how to keep experiments repeatable."
+      }
+    ]
+  },
+  {
+    "id": "construct-area-feature",
+    "topic": "Foundations",
+    "subtopic": "Feature engineering",
+    "question": "A linear model predicts the price of a rectangular plot from its length and its width, but the price is really proportional to the area. What simple feature would you add, and why does it help a linear model?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand the additive limit of linear models and how adding a domain-informed product feature solves it.",
+      "key_idea": "Add the product feature $\\text{area} = \\text{length} \\times \\text{width}$. A linear model can only form a weighted sum of its input columns, so it cannot multiply length and width by itself, whereas adding the area feature turns the true relationship into a straight line.",
+      "steps": [
+        "Name the new feature: compute $\\text{area} = \\text{length} \\times \\text{width}$ as an extra input column.",
+        "Explain why a linear model needs it: a linear model predicts $\\hat{y} = w_0 + w_1 \\cdot \\text{length} + w_2 \\cdot \\text{width}$, which can only add scaled inputs and cannot express a product between two features.",
+        "Explain why it helps: once $\\text{area}$ is included, the model $\\hat{y} = w_0 + w_1 \\cdot \\text{length} + w_2 \\cdot \\text{width} + w_3 \\cdot \\text{area}$ can match a price proportional to area directly by setting $w_3$ to the price per unit area.",
+        "Add a practical note: keep the original length and width columns alongside area in case plot shape or frontage also affects price, and prefer meaningful features over throwing in random feature products."
+      ],
+      "pitfalls": [
+        "Dropping length and width automatically when adding area, which throws away useful shape information if narrow strips sell for less per square metre.",
+        "Blindly creating all pairwise products across many unrelated columns, which inflates dimensionality and risks overfitting.",
+        "Assuming a plain linear model will automatically learn multiplicative interactions without engineered features or a nonlinear model."
+      ],
+      "answer_length_hint": "About 1 minute; name $\\text{length} \\times \\text{width}$ and explain why a weighted sum cannot multiply inputs."
+    },
+    "links": [
+      {
+        "title": "Google Machine Learning Crash Course: feature crosses",
+        "url": "https://developers.google.com/machine-learning/crash-course/categorical-data/feature-crosses",
+        "note": "Explains that feature crosses (products of features) let a linear model handle nonlinear relationships by encoding interactions between features."
+      }
+    ]
+  },
+  {
+    "id": "more-features-than-examples-perfect-fit",
+    "topic": "Foundations",
+    "subtopic": "Overfitting and underfitting",
+    "question": "A study has 20 patients and 1000 measured genes per patient, and a flexible model reaches 100% training accuracy. Why is this not good news, and how would you check whether the model learned anything real?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you recognise that having far more features than examples makes 100% training accuracy meaningless, and know how to test for real signal.",
+      "key_idea": "With $1{,}000$ features and only $20$ patients, a flexible model has enough freedom to separate the $20$ points cleanly even if the labels were completely random. You must evaluate on unseen patients via held-out data or cross-validation, compare against a majority-class baseline, and check performance when labels are randomly shuffled.",
+      "steps": [
+        "Explain why $100\\%$ training accuracy is misleading: because there are $50$ times as many features ($1{,}000$ genes) as examples ($20$ patients), a flexible model can always find a combination of genes that memorises all $20$ labels by chance.",
+        "Test on unseen data: evaluate the full training pipeline using cross-validation (splitting patients into folds, fitting on some folds and testing on the left-out fold) or an independent held-out test set.",
+        "Compare against simple baselines: check whether the unseen-data accuracy beats a majority-class baseline (always predicting the most common label), and run a label-permutation check by shuffling the patient labels and refitting to confirm that fake labels drop back to chance accuracy."
+      ],
+      "pitfalls": [
+        "Selecting the top genes across all $20$ patients before running cross-validation, which leaks test labels into feature selection and makes validation scores look falsely high.",
+        "Trusting a single held-out split of only a few patients without remembering that test accuracy on $20$ examples has wide random uncertainty.",
+        "Reporting training accuracy as evidence that a gene signature predicts disease."
+      ],
+      "answer_length_hint": "About 1–2 minutes; explain memorisation when features outnumber samples, then list unseen-data validation and baselines."
+    },
+    "links": [
+      {
+        "title": "Dive into Deep Learning: Generalization",
+        "url": "https://d2l.ai/chapter_linear-regression/generalization.html",
+        "note": "Explains training error versus generalisation error, overfitting when model capacity exceeds data size, and K-fold cross-validation."
+      },
+      {
+        "title": "scikit-learn documentation: Common pitfalls and recommended practices",
+        "url": "https://scikit-learn.org/stable/common_pitfalls.html",
+        "note": "Section on data leakage warns against selecting features on the full dataset before cross-validation."
+      }
+    ]
+  },
+  {
+    "id": "early-stopping-epoch-from-table",
+    "topic": "Foundations",
+    "subtopic": "Overfitting and underfitting",
+    "question": "A network's validation loss over epochs 1 to 8 is 0.90, 0.62, 0.48, 0.41, 0.40, 0.43, 0.49, 0.58, while its training loss keeps falling. Which epoch's weights should you keep, and what is happening after that epoch?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can read training and validation loss curves to pick the best checkpoint and diagnose overfitting.",
+      "key_idea": "Keep the weights from epoch 5, where validation loss reaches its minimum of $0.40$. After epoch 5, validation loss climbs ($0.43, 0.49, 0.58$) while training loss continues falling, showing that the network is overfitting to noise in the training set.",
+      "steps": [
+        "Find the best epoch: scan the validation losses $0.90, 0.62, 0.48, 0.41, 0.40, 0.43, 0.49, 0.58$ and pick epoch 5 because it gives the lowest validation loss ($0.40$).",
+        "Explain what happens after epoch 5: training loss keeps falling while validation loss rises steadily from $0.40$ to $0.58$, which means the network is fitting random quirks of the training data rather than general patterns (overfitting).",
+        "Explain how early stopping works in practice: save the best weights whenever validation loss improves, and stop training after a small patience window (for example, 2 or 3 epochs with no improvement) so a brief noisy wiggle does not stop training too early."
+      ],
+      "pitfalls": [
+        "Keeping the weights from the final epoch (epoch 8) just because training loss is lowest there.",
+        "Stopping immediately on the very first tiny uptick in validation loss without using a patience window, when validation loss can fluctuate slightly between epochs.",
+        "Using the test set rather than a validation set to choose the stopping epoch, which leaks test information into model selection."
+      ],
+      "answer_length_hint": "About 1 minute; name epoch 5 ($0.40$), diagnose overfitting afterwards, and mention checkpointing with patience."
+    },
+    "links": [
+      {
+        "title": "Google Machine Learning Crash Course: Interpreting loss curves",
+        "url": "https://developers.google.com/machine-learning/crash-course/overfitting/interpreting-loss-curves",
+        "note": "Shows how diverging training and validation loss curves signal overfitting and motivate stopping early."
+      }
+    ]
+  },
+  {
+    "id": "random-row-split-vs-time-split",
+    "topic": "Foundations",
+    "subtopic": "Data splitting",
+    "question": "You have 12 months of monthly customer records and want to predict next-month churn. Why is a random 80/20 split of rows over-optimistic, and which split would you use if the last 2 months are held out as the test set?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand temporal and entity leakage in random row splits and can lay out a forward-in-time train, validation and test split.",
+      "key_idea": "A random 80/20 row split puts different months from the same customers and future time periods into training, leaking future patterns and customer identity so test accuracy looks better than real deployment. Hold out months 11 and 12 as the test set ($2/12 \\approx 16.7\\%$) and train and validate strictly forward in time within months 1 to 10.",
+      "steps": [
+        "Explain why a random 80/20 split is over-optimistic: each customer appears in multiple consecutive months, so random splitting puts near-identical rows from the same customer into both training and test sets, and lets future months help predict earlier months.",
+        "Define the chronological test split: hold out months 11 and 12 as the unseen test set, which is $2/12 = 1/6 \\approx 16.7\\%$ (about $17\\%$) of the 12 months, matching real-world prediction of future churn from past records.",
+        "Explain how to train and tune inside months 1 to 10: use an earlier time slice or a rolling/expanding time-series validation window (for example, training on months 1 to 8 and validating on months 9 to 10) before refitting on months 1 to 10 to evaluate once on months 11 and 12.",
+        "Note when the gap matters most: if customer behaviour is stationary and rows are independent across months, a random split differs little, but seasonality and repeated customer histories usually make a random split strongly over-optimistic."
+      ],
+      "pitfalls": [
+        "Shuffling monthly panel rows before splitting, which leaks future months and repeated customer identities into training.",
+        "Tuning hyperparameters directly on months 11 and 12 instead of keeping them as a strictly untouched test set.",
+        "Forgetting to check whether features computed across the full 12-month table (such as lifetime totals) leak future information into earlier months."
+      ],
+      "answer_length_hint": "About 2 minutes; explain customer and future leakage, give the months 1–10 vs 11–12 split ($16.7\\%$), and mention time-ordered validation."
+    },
+    "links": [
+      {
+        "title": "scikit-learn user guide: Time series split in cross-validation",
+        "url": "https://scikit-learn.org/stable/modules/cross_validation.html",
+        "note": "Section on 'Cross validation of time series data' explains TimeSeriesSplit for rolling forward-in-time evaluation without future leakage."
+      },
+      {
+        "title": "Forecasting: Principles and Practice (3rd ed.): Evaluating point forecast accuracy and time series CV",
+        "url": "https://otexts.com/fpp3/toolbox.html",
+        "note": "Sections 5.8 and 5.10 cover chronological train/test splits and rolling-origin cross-validation for time-ordered data."
+      }
+    ]
+  },
+  {
+    "id": "mean-baseline-rmse-and-r-squared",
+    "topic": "Foundations",
+    "subtopic": "Baselines",
+    "question": "A regression model is trained on targets $2,4,6,8$ and tested on targets $3,7,11$. Predicting the training mean for every test point gives what RMSE, and if your model has test RMSE $1.5$, how much of the baseline's squared error does it remove?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can compute a training-mean baseline RMSE (root mean squared error) and express a model's error reduction relative to that baseline as test $R^2$ (coefficient of determination).",
+      "key_idea": "The training mean is $5$, which gives a baseline test MSE (mean squared error) of $44/3 \\approx 14.67$ and RMSE $\\approx 3.83$. A model with test RMSE $1.5$ has MSE $2.25$, removing $1 - 2.25 / (44/3) \\approx 0.847$ ($84.7\\%$) of the baseline's squared error.",
+      "steps": [
+        "Find the training-mean baseline prediction: the mean of the training targets $2, 4, 6, 8$ is $\\bar{y}_{\\text{train}} = (2 + 4 + 6 + 8)/4 = 20/4 = 5$.",
+        "Compute the baseline test MSE and RMSE: predicting $5$ on test targets $3, 7, 11$ gives errors $3 - 5 = -2$, $7 - 5 = 2$, and $11 - 5 = 6$. Squaring and averaging gives $\\text{MSE}_{\\text{base}} = \\frac{(-2)^2 + 2^2 + 6^2}{3} = \\frac{4 + 4 + 36}{3} = \\frac{44}{3} \\approx 14.67$, so $\\text{RMSE}_{\\text{base}} = \\sqrt{44/3} \\approx 3.83$.",
+        "Compare the model against the baseline: a test RMSE of $1.5$ corresponds to $\\text{MSE}_{\\text{model}} = 1.5^2 = 2.25$. The fraction of baseline squared error removed is $1 - \\frac{2.25}{44/3} = 1 - \\frac{6.75}{44} = \\frac{37.25}{44} \\approx 0.847$ (about $85\\%$), which is the test $R^2$ against the training-mean baseline."
+      ],
+      "pitfalls": [
+        "Computing the baseline mean from the test targets ($7$) instead of the training targets ($5$), which leaks test information.",
+        "Dividing model RMSE by baseline RMSE ($1 - 1.5/3.83 \\approx 0.61$) instead of squaring both to compare squared errors.",
+        "Assuming test $R^2$ against the training mean cannot be negative, when a model worse than predicting $5$ gives $R^2 < 0$."
+      ],
+      "answer_length_hint": "About 2 minutes; four lines of arithmetic giving $\\text{RMSE} \\approx 3.83$ and $84.7\\%$ squared-error reduction."
+    },
+    "links": [
+      {
+        "title": "scikit-learn user guide: Regression evaluation metrics",
+        "url": "https://scikit-learn.org/stable/modules/model_evaluation.html",
+        "note": "Section 'Regression metrics' defines MSE, RMSE and the R-squared coefficient of determination against a constant mean baseline."
+      }
+    ]
+  },
+  {
+    "id": "grid-search-number-of-fits",
+    "topic": "Foundations",
+    "subtopic": "Model selection",
+    "question": "You tune 3 values of a penalty $\\lambda$ and 2 values of a polynomial degree using 5-fold cross-validation, then refit the winner once on all training data. How many models are trained in total, and how does the count change with 10 folds?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can count the total model fits in cross-validated grid search, including the final refit on all training data.",
+      "key_idea": "Grid search evaluates every combination of hyperparameters on every fold, plus one final refit of the winning setting. With $3 \\times 2 = 6$ settings, 5-fold cross-validation trains $6 \\times 5 + 1 = 31$ models, and 10-fold cross-validation trains $6 \\times 10 + 1 = 61$ models.",
+      "steps": [
+        "Count the hyperparameter combinations: $3$ values of $\\lambda$ paired with $2$ polynomial degrees give $3 \\times 2 = 6$ settings in the grid.",
+        "Count fits for 5-fold CV (cross-validation): each of the $6$ settings is trained once per fold, giving $6 \\times 5 = 30$ CV fits, plus $1$ final refit of the winning setting on all training data for a total of $30 + 1 = 31$ models.",
+        "Count fits for 10-fold CV: doubling the folds doubles the CV fits to $6 \\times 10 = 60$, plus $1$ final refit for a total of $60 + 1 = 61$ models.",
+        "Note why this matters: total runtime scales multiplicatively with each added hyperparameter and fold, so larger grids often use random search or fewer folds when training is slow."
+      ],
+      "pitfalls": [
+        "Counting only the $6$ hyperparameter settings and forgetting that each setting is refit $k$ times across the $k$ folds.",
+        "Forgetting the $+1$ final refit on all training data after cross-validation selects the best hyperparameters.",
+        "Doubling $31$ directly to $62$ when going from $5$ folds to $10$ folds, which wrongly doubles the single final refit too."
+      ],
+      "answer_length_hint": "About 1–2 minutes; show $3 \\times 2 \\times 5 + 1 = 31$ and $3 \\times 2 \\times 10 + 1 = 61$."
+    },
+    "links": [
+      {
+        "title": "scikit-learn user guide: Tuning the hyper-parameters of an estimator",
+        "url": "https://scikit-learn.org/stable/modules/grid_search.html",
+        "note": "Explains exhaustive grid search over parameter combinations, cross-validation splits and refitting the best estimator."
+      }
+    ]
+  },
+  {
+    "id": "rare-class-test-set-noise",
+    "topic": "Foundations",
+    "subtopic": "Sample size planning",
+    "question": "Only 2% of cases are positive and your test set has 500 cases. If the true recall is $0.8$, what is the standard error of the measured recall (use $\\sqrt{p(1-p)/m}$ with $m$ the number of positives), and how big must the test set be for a standard error of $0.05$?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can quantify sampling noise in recall when positives are rare and size a test set for a target precision.",
+      "key_idea": "Out of $500$ test cases at $2\\%$ prevalence, only $m = 10$ are expected to be positive, giving a large standard error of $\\sqrt{0.8 \\times 0.2 / 10} \\approx 0.126$. Reaching a standard error of $0.05$ requires $m = 64$ positives, which means $64 / 0.02 = 3{,}200$ total test cases.",
+      "steps": [
+        "Find the expected number of positive cases $m$: with $500$ test cases and a $2\\%$ ($0.02$) positive rate, $m = 500 \\times 0.02 = 10$ positive cases.",
+        "Compute the standard error of measured recall: using $p = 0.8$ and $m = 10$, $\\text{SE} = \\sqrt{\\frac{p(1 - p)}{m}} = \\sqrt{\\frac{0.8 \\times 0.2}{10}} = \\sqrt{\\frac{0.16}{10}} = \\sqrt{0.016} \\approx 0.126$.",
+        "Interpret how noisy that estimate is: an approximate $95\\%$ range is $0.8 \\pm 1.96 \\times 0.126 \\approx 0.8 \\pm 0.25$, so measured recall on $10$ positives can easily land anywhere from about $0.55$ to $1.00$.",
+        "Solve for the positives needed for $\\text{SE} = 0.05$: setting $\\sqrt{\\frac{0.8 \\times 0.2}{m}} = 0.05$ gives $\\frac{0.16}{m} = 0.05^2 = 0.0025$, so $m = \\frac{0.16}{0.0025} = 64$ positive cases.",
+        "Convert $m = 64$ positives back to total test set size: because only $2\\%$ of cases are positive, the test set needs $N = \\frac{64}{0.02} = 3{,}200$ total cases. Note that the normal-approximation formula $\\sqrt{p(1-p)/m}$ is only rough when $m$ is as small as $10$."
+      ],
+      "pitfalls": [
+        "Plugging total test size $500$ into $m$ instead of the $10$ positive cases, because recall is conditioned only on actual positives.",
+        "Trusting overall accuracy on $500$ cases when $98\\%$ are negative, since predicting negative for every case already gets $98\\%$ accuracy.",
+        "Stopping at $m = 64$ and forgetting to divide by the $0.02$ positive rate to get $3{,}200$ total cases."
+      ],
+      "answer_length_hint": "About 3 minutes; show $m = 10$, $\\text{SE} \\approx 0.126$, and $N = 3{,}200$ total cases."
+    },
+    "links": [
+      {
+        "title": "Online Statistics Education: Sampling Distribution of p",
+        "url": "https://onlinestatbook.com/2/sampling_distributions/samp_dist_p.html",
+        "note": "Explains the standard error of a sample proportion as the binomial standard deviation divided by N, and the rule of thumb for when the normal approximation is good."
+      },
+      {
+        "title": "Google Machine Learning Crash Course: Accuracy, recall, precision, and related metrics",
+        "url": "https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall",
+        "note": "Defines recall and explains why imbalanced datasets make overall accuracy misleading."
+      }
+    ]
+  },
+  {
+    "id": "irrelevant-features-drown-distance",
+    "topic": "Foundations",
+    "subtopic": "Density and distance in high dimensions",
+    "question": "Points have 2 informative features and 98 pure-noise features, all noise coordinates independent $\\mathcal N(0,1)$. Two points of different classes differ by $2$ in one informative feature. What is the expected squared distance contributed by the noise features, and what does this say about nearest-neighbour methods?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can calculate how random noise features accumulate in Euclidean distance and see why irrelevant dimensions overwhelm nearest-neighbour classifiers.",
+      "key_idea": "Each noise coordinate adds $2$ on average to the squared Euclidean distance, so 98 independent noise features contribute an expected squared distance of $196$ with standard deviation $28$. A class separation of $2$ adds only $2^2 = 4$, which is buried inside the $\\pm 28$ random fluctuation, so nearest neighbours are chosen by noise rather than signal.",
+      "steps": [
+        "Find the distribution of one noise difference: if two points have independent standard normal noise coordinates $x_j, z_j \\sim \\mathcal N(0,1)$, their difference $d_j = x_j - z_j$ has mean $0$ and variance $1 + 1 = 2$, so $d_j \\sim \\mathcal N(0,2)$.",
+        "Compute the mean and variance of one squared noise difference: using the standard result that for a zero-mean normal variable $Z \\sim \\mathcal N(0,\\sigma^2)$, $\\mathbb E[Z^2] = \\sigma^2$ and $\\mathrm{Var}(Z^2) = 2\\sigma^4$, substituting $\\sigma^2 = 2$ gives $\\mathbb E[d_j^2] = 2$ and $\\mathrm{Var}(d_j^2) = 2 \\times 2^2 = 8$.",
+        "Sum over all 98 independent noise features to measure total noise spread: expected noise squared distance is $98 \\times 2 = 196$, total variance is $98 \\times 8 = 784$, and the standard deviation is $\\sqrt{784} = 28$.",
+        "Compare the signal against the noise spread: differing by $2$ in one informative feature adds $2^2 = 4$ to the squared distance, which is tiny next to the average noise squared distance of $196$ and far smaller than its typical random swing of $\\pm 28$.",
+        "State what this means for nearest-neighbour methods and how to fix it: in $k$-NN ($k$-nearest neighbours), raw Euclidean distance treats every coordinate equally, so noise decides which training point looks closest; remedies include removing irrelevant features via feature selection, weighting features by relevance, or reducing dimension with PCA (principal component analysis)."
+      ],
+      "pitfalls": [
+        "Assuming that adding more features always helps distance-based methods, when pure-noise dimensions steadily drown out true differences.",
+        "Forgetting to double the variance when subtracting two independent $\\mathcal N(0,1)$ coordinates, which wrongly gives a mean squared difference of $1$ per feature instead of $2$.",
+        "Treating the average noise distance of $196$ as harmless because it is the same for every pair, and ignoring the $\\pm 28$ random spread, which is what decides which point looks nearest.",
+        "Assuming real irrelevant features are independent, whereas in practice correlated noise features can inflate distance fluctuations even further."
+      ],
+      "answer_length_hint": "About 3 minutes; four short calculation steps and one conclusion on k-NN and remedies."
+    },
+    "links": [
+      {
+        "title": "Cornell CS4780: Lecture 2, k-nearest neighbors",
+        "url": "https://www.cs.cornell.edu/courses/cs4780/2018fa/lectures/lecturenote02_kNN.html",
+        "note": "The 'Curse of Dimensionality' section shows how distances behave as the number of dimensions grows and why nearest-neighbour methods suffer."
+      }
+    ]
+  },
+  {
+    "id": "counting-concepts-multi-valued-attributes",
+    "topic": "Foundations",
+    "subtopic": "Hypothesis spaces",
+    "question": "Four attributes take $3,2,2$ and $3$ values. How many distinct instances exist, how many semantically distinct conjunctive hypotheses (each attribute is a specific value or \"any\"; also count the single hypothesis that accepts nothing), and how many possible concepts exist in total?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can count instance spaces, conjunctive hypothesis spaces and full concept spaces, and see how small a conjunctive hypothesis space is.",
+      "key_idea": "Multiplying the attribute sizes gives $36$ distinct instances, allowing each attribute to take its specific values or \"any\" plus the empty hypothesis gives $145$ semantically distinct conjunctions, and labelling each of the $36$ instances yes or no gives $2^{36} = 68{,}719{,}476{,}736$ possible concepts. Restricting a learner to $145$ hypotheses out of billions is its inductive bias.",
+      "steps": [
+        "Count the distinct instances by multiplying the number of choices for each attribute, because each instance picks one value per attribute: $3 \\times 2 \\times 2 \\times 3 = 36$ instances.",
+        "Count the non-empty conjunctive hypotheses: for an attribute with $k$ values, a conjunction can require one of those $k$ specific values or accept \"any\" value, giving $k + 1$ choices per attribute, so there are $(3+1) \\times (2+1) \\times (2+1) \\times (3+1) = 4 \\times 3 \\times 3 \\times 4 = 144$ distinct non-empty conjunctions.",
+        "Add the empty hypothesis that accepts nothing: any written conjunction that rejects all values on one or more attributes accepts the exact same empty set of instances, so semantically it adds only $1$ hypothesis, giving $144 + 1 = 145$ semantically distinct conjunctive hypotheses.",
+        "Count all possible binary concepts on the $36$ instances: a concept can independently label each of the $36$ instances as positive or negative, giving $2^{36} = 68{,}719{,}476{,}736$ possible concepts.",
+        "Explain the implication for learning: conjunctions form a tiny fraction ($145$ out of roughly $6.87 \\times 10^{10}$) of all concepts; this restriction is the learner's inductive bias, which lets it generalise from small data as long as the true rule is a conjunction."
+      ],
+      "pitfalls": [
+        "Stopping at $144$ conjunctions and forgetting to add the $1$ hypothesis that accepts nothing.",
+        "Counting different written forms that include an impossible constraint (such as rejecting all values on two different attributes) as separate hypotheses, even though they all mean the exact same empty set.",
+        "Confusing the number of instances ($36$) with the number of possible concepts ($2^{36}$), or thinking a conjunctive learner can represent any boolean rule."
+      ],
+      "answer_length_hint": "About 2 to 3 minutes; three short counting lines and two sentences on inductive bias."
+    },
+    "links": [
+      {
+        "title": "Shalev-Shwartz and Ben-David: Understanding Machine Learning",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
+        "note": "Chapter 2 (Section 2.3, Empirical Risk Minimization with Inductive Bias) discusses finite hypothesis classes and how restricting the hypothesis space enables generalisation."
+      }
+    ]
+  },
+  {
+    "id": "complete-case-bias-when-income-missing-not-at-random",
+    "topic": "Foundations",
+    "subtopic": "Missing data",
+    "question": "Half of a population earns 30 (thousand) and half earns 90. Low earners answer a survey with probability $0.9$ and high earners with probability $0.3$. What is the true mean, what mean do you compute from the respondents only, and why is this bias not fixed by collecting more data?",
+    "level": "Intermediate",
+    "length": "Short",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can calculate complete-case selection bias under MNAR (missing not at random) data and explain why larger samples cannot cure it.",
+      "key_idea": "The true population mean is $60$ (thousand), whereas respondents alone yield $45$ (thousand), a bias of $-15$ (thousand). Because missingness depends on the unobserved income itself (MNAR), surveying more people under the same mechanism only estimates the biased value $45$ more precisely.",
+      "steps": [
+        "Compute the true population mean from the 50/50 split: $0.5 \\times 30 + 0.5 \\times 90 = 15 + 45 = 60$ (thousand).",
+        "Find the population shares that respond so we can weight respondents properly: low earners contribute $0.5 \\times 0.9 = 0.45$ of the population and high earners contribute $0.5 \\times 0.3 = 0.15$, giving a total response rate of $0.45 + 0.15 = 0.60$.",
+        "Compute the respondent-only (complete-case) mean by conditioning on answering: $\\frac{0.45 \\times 30 + 0.15 \\times 90}{0.60} = \\frac{13.5 + 13.5}{0.60} = \\frac{27}{0.60} = 45$ (thousand), which has a bias of $45 - 60 = -15$ (thousand).",
+        "Explain why more data fails and what is needed instead: response probability depends directly on the unobserved income (MNAR), so a larger survey only narrows the variance around $45$ without shifting its expectation; fixing the bias requires external information such as known subgroup response rates, follow-up sampling of non-responders, or an explicit model of missingness. (By contrast, under MAR, missing at random, where response depends only on observed covariates, weighting by $1/P(\\text{respond} \\mid \\text{observed covariates})$ removes the bias.)"
+      ],
+      "pitfalls": [
+        "Believing that collecting a bigger survey sample automatically removes selection bias, when sample size only shrinks variance.",
+        "Averaging the response probabilities or applying $0.9$ and $0.3$ without dividing by the total response rate $0.60$.",
+        "Confusing MNAR with MAR (missing at random), where inverse-probability weighting using observed features can correct complete-case estimates."
+      ],
+      "answer_length_hint": "About 2 minutes; three lines of arithmetic and two sentences on MNAR bias."
+    },
+    "links": [
+      {
+        "title": "van Buuren: Flexible Imputation of Missing Data, section 1.2 Concepts of MCAR, MAR and MNAR",
+        "url": "https://stefvanbuuren.name/fimd/sec-MCAR.html",
+        "note": "Defines the three missingness mechanisms by how the chance of being missing depends on the data."
+      },
+      {
+        "title": "van Buuren: Flexible Imputation of Missing Data, section 1.3 Simple solutions",
+        "url": "https://stefvanbuuren.name/fimd/sec-simplesolutions.html",
+        "note": "Subsection 1.3.1 on listwise deletion explains that it can severely bias estimates when the data are not MCAR."
+      }
+    ]
+  },
+  {
+    "id": "symmetric-label-noise-keeps-decision-rule",
+    "topic": "Foundations",
+    "subtopic": "Label errors",
+    "question": "Each binary label is flipped independently with probability $\\eta<0.5$, so the noisy label has $P(\\tilde y=1\\mid x)=(1-2\\eta)p(x)+\\eta$ where $p(x)=P(y=1\\mid x)$. Why does the best classifier for noisy labels equal the best for clean labels, and what accuracy does the Bayes rule show on noisy test data when $p(x)=0.6$ and $\\eta=0.2$?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can show that symmetric label noise below $0.5$ leaves the Bayes-optimal decision boundary unchanged while shrinking measured test accuracy towards $0.5$.",
+      "key_idea": "The noisy posterior $\\tilde p(x) = P(\\tilde y = 1 \\mid x)$ is a strictly increasing linear function of $p(x)$ that equals $0.5$ exactly at $p(x) = 0.5$, so thresholding at $0.5$ produces the exact same prediction as on clean labels. For $p(x) = 0.6$ and $\\eta = 0.2$, the noisy posterior is $0.56$, so the Bayes rule predicts class $1$ and scores $0.56$ measured accuracy on noisy test data instead of $0.60$.",
+      "steps": [
+        "Express the noisy posterior relative to the decision threshold $0.5$: writing $\\tilde p(x) = (1 - 2\\eta)p(x) + \\eta$ and subtracting $0.5$ gives $\\tilde p(x) - 0.5 = (1 - 2\\eta)p(x) + \\eta - 0.5 = (1 - 2\\eta)(p(x) - 0.5)$.",
+        "Show that the optimal 0–1 loss classifier (the Bayes-optimal rule, which predicts class $1$ when posterior probability exceeds $0.5$) is unchanged: because $\\eta < 0.5$, the factor $1 - 2\\eta > 0$ is strictly positive, so $\\tilde p(x) > 0.5$ if and only if $p(x) > 0.5$, and the sign of $p(x) - 0.5$ is preserved.",
+        "Evaluate the noisy posterior and Bayes prediction for $p(x) = 0.6$ and $\\eta = 0.2$: $\\tilde p(x) = (1 - 2 \\times 0.2) \\times 0.6 + 0.2 = 0.6 \\times 0.6 + 0.2 = 0.56$ (equivalently $0.8 \\times 0.6 + 0.2 \\times 0.4 = 0.56$).",
+        "State the measured accuracy at $x$: since $p(x) = 0.6 > 0.5$ (and $\\tilde p(x) = 0.56 > 0.5$), the Bayes-optimal rule predicts class $1$, achieving $0.60$ accuracy against clean labels but only $0.56$ measured accuracy against noisy test labels.",
+        "Note the practical effect on learning and the key limitation: symmetric noise pulls every class probability towards $0.5$, reducing the margin and requiring more training data to learn the boundary; this invariance holds only for symmetric noise independent of $x$ with $\\eta < 0.5$, because class-dependent or feature-dependent noise shifts the effective threshold."
+      ],
+      "pitfalls": [
+        "Assuming that label noise always changes the optimal decision boundary, when symmetric noise with $\\eta < 0.5$ preserves it.",
+        "Forgetting the $\\eta < 0.5$ condition: if $\\eta > 0.5$, $1 - 2\\eta < 0$, which flips the optimal predictions, and if $\\eta = 0.5$, noisy labels carry zero signal.",
+        "Applying the clean-rule invariance to asymmetric (class-dependent) noise, where unequal flip rates shift the decision threshold away from $p(x) = 0.5$."
+      ],
+      "answer_length_hint": "About 3 minutes; two lines showing threshold invariance, one arithmetic check giving 0.56, and two sentences on sample size and limitations."
+    },
+    "links": [
+      {
+        "title": "Natarajan et al.: Learning with Noisy Labels (2013)",
+        "url": "https://proceedings.neurips.cc/paper_files/paper/2013/file/3871bd64012152bfb53fdf04b401193f-Paper.pdf",
+        "note": "Natarajan et al.: sets up learning with random label flips and shows how to learn from noisy labels with modified losses."
+      },
+      {
+        "title": "Van Rooyen, Menon and Williamson: Learning with symmetric label noise, the importance of being unhinged (2015)",
+        "url": "https://arxiv.org/abs/1505.07634",
+        "note": "Studies learning when every label is flipped with the same probability (symmetric label noise) and which losses stay robust to it."
+      }
+    ]
+  },
+  {
+    "id": "shell-of-a-ball-in-high-dimensions",
+    "topic": "Foundations",
+    "subtopic": "Curse of dimensionality",
+    "question": "For a ball of radius 1 in $d$ dimensions, volume scales as $r^d$. What fraction of the volume lies in the outer shell between radius $0.95$ and $1$ for $d=2,10$ and $100$, and what does this say about where uniformly spread data lies?",
+    "level": "Intermediate",
+    "length": "Short",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can compute how high-dimensional volume concentrates in a thin surface shell and interpret what that means for uniform data and local methods.",
+      "key_idea": "The outer shell fraction is $1 - 0.95^d$, which rises from $0.0975$ in $d=2$ to $0.401$ in $d=10$ and $0.994$ in $d=100$. In high dimensions, uniformly spread points sit almost entirely near the boundary with almost nothing near the centre, starving local averaging methods of nearby neighbours.",
+      "steps": [
+        "Write the outer shell fraction using volume scaling $V_d(r) = c_d r^d$: the inner ball of radius $0.95$ holds a fraction $0.95^d / 1^d = 0.95^d$ of the unit ball's volume, so the outer shell between $0.95$ and $1$ holds $1 - 0.95^d$.",
+        "Evaluate $1 - 0.95^d$ for each dimension: for $d = 2$, $1 - 0.95^2 = 1 - 0.9025 = 0.0975$ ($9.75\\%$); for $d = 10$, $1 - 0.95^{10} \\approx 1 - 0.5987 = 0.4013 \\approx 0.401$ ($40.1\\%$); for $d = 100$, $1 - 0.95^{100} \\approx 1 - 0.00592 = 0.9941 \\approx 0.994$ ($99.4\\%$).",
+        "Interpret what this means for uniform data: in 100 dimensions, $99.4\\%$ of uniformly distributed points lie within $5\\%$ of the outer surface and almost none lie near the centre, so local neighbourhoods around interior points are empty unless sample size grows exponentially with $d$.",
+        "Note the real-data caveat: this geometric breakdown assumes data fills the $d$-dimensional ball uniformly, whereas real images, text and sensor data often lie near a much lower-dimensional manifold (surface), which is why learning still works."
+      ],
+      "pitfalls": [
+        "Relying on 2D or 3D intuition where most of a ball's volume feels safely inside rather than at the skin.",
+        "Forgetting to subtract $0.95^d$ from $1$, which gives the inner core fraction instead of the outer shell fraction.",
+        "Concluding that learning in 100 dimensions is impossible in practice, forgetting that real data rarely fills all dimensions uniformly."
+      ],
+      "answer_length_hint": "About 2 minutes; one formula, three evaluated numbers and two sentences on locality and manifolds."
+    },
+    "links": [
+      {
+        "title": "Blum, Hopcroft and Kannan: Foundations of Data Science",
+        "url": "https://www.cs.cornell.edu/jeh/book.pdf",
+        "note": "Chapter 2 (High-Dimensional Space) derives why almost all volume of a d-dimensional unit ball concentrates in a thin outer shell near the surface."
+      },
+      {
+        "title": "Hastie, Tibshirani and Friedman: The Elements of Statistical Learning",
+        "url": "https://hastie.su.domains/ElemStatLearn/",
+        "note": "Section 2.5 (Local Methods in High Dimensions) explains how high-dimensional boundary concentration breaks local neighbourhoods."
+      }
+    ]
+  },
+  {
+    "id": "shrinkage-estimator-mse-optimal-factor",
+    "topic": "Foundations",
+    "subtopic": "Bias and variance",
+    "question": "Samples $x_1,\\dots,x_n$ have mean $\\mu$ and variance $\\sigma^2$. For the shrunken estimator $c\\bar x$ with $0\\le c\\le1$, how do you derive its mean squared error, find the best $c$, and show for $\\mu=1,\\sigma=2,n=16$ that the biased estimator beats $\\bar x$?",
+    "level": "Advanced",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can derive the bias-variance decomposition for a linear shrinkage estimator, optimise the shrinkage factor, and verify numerically that controlled bias lowers MSE (mean squared error).",
+      "key_idea": "Shrinking $\\bar x$ by $c$ gives $\\mathrm{MSE}(c) = (c-1)^2\\mu^2 + c^2\\sigma^2/n$, which is minimised at $c^* = \\mu^2 / (\\mu^2 + \\sigma^2/n)$. For $\\mu=1,\\sigma=2,n=16$, the unbiased sample mean ($c=1$) has $\\mathrm{MSE}(1) = 0.25$, while $c^* = 0.8$ achieves $\\mathrm{MSE}^* = 0.20$.",
+      "steps": [
+        "Compute the bias and variance of $\\hat\\mu_c = c\\bar x$ (assuming uncorrelated samples so $\\mathrm{Var}(\\bar x) = \\sigma^2/n$): since $\\mathbb E[c\\bar x] = c\\mu$, the bias is $\\mathrm{Bias}(c\\bar x) = (c - 1)\\mu$, and the variance is $\\mathrm{Var}(c\\bar x) = c^2\\sigma^2/n$.",
+        "Form the MSE via $\\mathrm{MSE} = \\mathrm{Bias}^2 + \\mathrm{Variance}$: $$\\mathrm{MSE}(c) = (c - 1)^2\\mu^2 + c^2\\frac{\\sigma^2}{n}.$$",
+        "Minimise $\\mathrm{MSE}(c)$ by differentiating with respect to $c$ and setting the derivative to zero (valid since the second derivative $2(\\mu^2 + \\sigma^2/n) > 0$ when $\\mu$ or $\\sigma$ is non-zero): $$2(c - 1)\\mu^2 + 2c\\frac{\\sigma^2}{n} = 0 \\implies c^* = \\frac{\\mu^2}{\\mu^2 + \\sigma^2/n}.$$ Because $0 \\le c^* \\le 1$, it lies inside the allowed range, and substituting $c^*$ gives $\\mathrm{MSE}^* = \\frac{\\mu^2(\\sigma^2/n)}{\\mu^2 + \\sigma^2/n}$.",
+        "Plug in $\\mu = 1, \\sigma = 2, n = 16$: here $\\sigma^2/n = 4/16 = 0.25$, so the unbiased estimator $\\bar x$ ($c = 1$) has $\\mathrm{MSE}(1) = 0 + 0.25 = 0.25$, while $c^* = \\frac{1^2}{1^2 + 0.25} = 0.8$ achieves $\\mathrm{MSE}(0.8) = (0.8 - 1)^2(1)^2 + 0.8^2(0.25) = 0.04 + 0.16 = 0.20 < 0.25$.",
+        "State the takeaway and practical caveat: accepting a small bias ($0.04$ squared bias) cuts variance enough ($0.25 \\to 0.16$) to reduce total error, which is the core principle behind ridge regression and James-Stein shrinkage; however, $c^*$ depends on the unknown $\\mu$ (and $\\sigma^2$), so in practice shrinkage strength must be estimated from data or tuned via validation."
+      ],
+      "pitfalls": [
+        "Insisting on unbiased estimators in all settings, overlooking that unbiasedness alone does not minimise total squared error.",
+        "Forgetting to square $c$ in the variance term $\\mathrm{Var}(c\\bar x) = c^2\\mathrm{Var}(\\bar x)$, which breaks the derivative and optimum.",
+        "Treating $c^*$ as directly usable without knowing $\\mu$, instead of noting that real shrinkage estimators must estimate or cross-validate the shrinkage parameter."
+      ],
+      "answer_length_hint": "About 3 to 4 minutes; derive MSE(c), differentiate for c*, compute 0.8 and 0.20, and state the caveat."
+    },
+    "links": [
+      {
+        "title": "Cornell CS4780: lecture note on the bias-variance tradeoff",
+        "url": "https://www.cs.cornell.edu/courses/cs4780/2018fa/lectures/lecturenote12.html",
+        "note": "Derives expected error as variance plus noise plus bias squared, the decomposition used in step 2."
+      },
+      {
+        "title": "Wikipedia: James-Stein estimator",
+        "url": "https://en.wikipedia.org/wiki/James%E2%80%93Stein_estimator",
+        "note": "Shows how shrinking an unbiased estimator towards a point can lower total squared error."
+      }
+    ]
+  },
+  {
+    "id": "case-study-model-drops-at-new-hospital",
+    "topic": "Foundations",
+    "subtopic": "Distribution shift",
+    "question": "A diagnostic model scores 94% accuracy on 2000 held-out cases from hospital A but 71% on 200 cases from hospital B. How do you decide whether the drop is chance, and what are the likely causes and your next steps?",
+    "level": "Advanced",
+    "length": "Long",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can rule out finite-sample noise quantitatively, diagnose the main causes of cross-site failure, and lay out a disciplined investigation and adaptation plan.",
+      "key_idea": "At hospital B, the SE (standard error) of $71\\%$ over $200$ cases is $\\sqrt{0.71 \\times 0.29 / 200} \\approx 0.032$ ($3.2$ percentage points), so a $23$-point drop ($0.94 - 0.71 = 0.23$) is roughly $7$ standard errors away and definitely not chance. Likely causes are covariate shift, prior shift, annotation differences, leakage at A or shortcut features; next steps are to audit leakage and shifts before recalibrating or fine-tuning on hospital B.",
+      "steps": [
+        "Test whether the drop could be random sampling noise: compute the standard error at hospital B as $\\mathrm{SE}_B = \\sqrt{\\frac{0.71 \\times 0.29}{200}} \\approx 0.0321$ (and at A, $\\mathrm{SE}_A = \\sqrt{\\frac{0.94 \\times 0.06}{2{,}000}} \\approx 0.0053$, giving combined $\\mathrm{SE} = \\sqrt{0.0321^2 + 0.0053^2} \\approx 0.0325$). The $0.23$ drop is $0.23 / 0.0325 \\approx 7.1$ standard errors (about $7$ standard errors against $\\mathrm{SE}_B$ alone), ruling out chance.",
+        "List the structural shift candidates: covariate shift (different scanners, protocols or patient preparation changing input distribution $P(X)$), prior or label shift (different disease prevalence $P(Y)$ or case mix at B), and concept shift (different diagnostic criteria or labelling rules changing $P(Y \\mid X)$).",
+        "Check for evaluation flaws and shortcut learning at hospital A: A's $94\\%$ score may be inflated by data leakage (the same patient appearing in both train and test splits, or site/device metadata predicting the label) or by shortcut features (such as a specific scanner watermark or ward marker present in A that is absent or reversed at B).",
+        "Run targeted diagnostics first: verify that A's splits were grouped strictly by patient with all site/device identifiers stripped, compare input feature distributions and label base rates between A and B, and break down B's errors by confusion matrix, calibration curve and clinical subgroup.",
+        "Fix the pipeline before adapting: retrain with hospital-wise (leave-one-site-out) cross-validation, standardise pre-processing across scanner types, and apply domain-appropriate augmentations so the model stops relying on site-specific artefacts.",
+        "Adapt safely to hospital B and monitor: if prior shift or miscalibration dominates, adjust decision thresholds or recalibrate probabilities on a small labelled validation sample from B; if representation shift remains, fine-tune on labelled B cases while keeping a strictly separate B test set, noting that the accuracy drop alone proves non-transfer rather than which cause dominates."
+      ],
+      "pitfalls": [
+        "Blaming the smaller test size ($200$ cases) at hospital B without computing the standard error, when $200$ cases already pinpoint accuracy within roughly $\\pm 6.3$ percentage points at $95\\%$ confidence.",
+        "Jumping straight to fine-tuning on hospital B before checking for patient-level leakage or shortcut artefacts in hospital A's training set.",
+        "Assuming the accuracy drop uniquely identifies covariate shift, when label shift, annotation mismatch or leakage can look identical in headline accuracy."
+      ],
+      "answer_length_hint": "About 6 to 8 minutes; compute the standard error first, then structure causes, diagnostics and adaptation."
+    },
+    "links": [
+      {
+        "title": "Dive into Deep Learning: Environment and Distribution Shift",
+        "url": "https://d2l.ai/chapter_linear-classification/environment-and-distribution-shift.html",
+        "note": "The section on environment and distribution shift defines covariate shift, label shift and concept shift, with medical examples."
+      },
+      {
+        "title": "Geirhos et al.: Shortcut Learning in Deep Neural Networks (2020)",
+        "url": "https://arxiv.org/abs/2004.07780",
+        "note": "Geirhos et al.: explains shortcut learning, where models use cues that work on the test set from the same source but fail under real-world change."
+      }
+    ]
+  },
+  {
+    "id": "simpsons-paradox-in-model-comparison",
+    "topic": "Foundations",
+    "subtopic": "Comparing models fairly",
+    "question": "Model A is tested on 100 easy and 900 hard cases, and model B on 900 easy and 100 hard. A gets 95/100 easy and 540/900 hard; B gets 810/900 easy and 50/100 hard. Which is better on each type, which looks better overall, and what should you do?",
+    "level": "Advanced",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can spot Simpson's paradox in unbalanced model evaluations and propose fair comparison methods.",
+      "key_idea": "Model A beats Model B on both easy cases ($95\\%$ vs $90\\%$) and hard cases ($60\\%$ vs $50\\%$), yet Model B looks far better overall ($86.0\\%$ vs $63.5\\%$) because B was tested mostly on easy cases while A was tested mostly on hard cases. Always evaluate both models on the same test set, or compare per stratum and re-weight to a shared case mix.",
+      "steps": [
+        "Compare the two models within each difficulty stratum: on easy cases, Model A scores $95/100 = 95\\%$ versus Model B's $810/900 = 90\\%$; on hard cases, Model A scores $540/900 = 60\\%$ versus Model B's $50/100 = 50\\%$, so A wins on both subsets.",
+        "Compute the pooled overall accuracies to see the reversal: Model A gets $(95 + 540) / (100 + 900) = 635 / 1{,}000 = 63.5\\%$, whereas Model B gets $(810 + 50) / (900 + 100) = 860 / 1{,}000 = 86.0\\%$.",
+        "Diagnose why the ranking flips (Simpson's paradox): A's test set is $90\\%$ hard cases while B's is $90\\%$ easy cases, so pooled accuracy confounds model quality with test-set difficulty.",
+        "State what to do for a fair comparison: ideally evaluate both models on the exact same shared test set (paired comparison); if only stratified counts are available, compare inside each stratum or re-weight both models' stratum accuracies to a common production case mix (for instance, on a $50\\%/50\\%$ mix, A scores $0.5 \\times 95\\% + 0.5 \\times 60\\% = 77.5\\%$ versus B's $0.5 \\times 90\\% + 0.5 \\times 50\\% = 70.0\\%$).",
+        "Note the sample-size and confounding caveats: stratified comparison and re-weighting still require enough cases in each subgroup to keep variance low (here the smaller strata have $100$ cases, giving standard errors of roughly $2\\%$ to $5\\%$) and assume no hidden differences within the \"easy\" or \"hard\" labels."
+      ],
+      "pitfalls": [
+        "Comparing headline accuracy numbers across models evaluated on different test sets with different subgroup mixes.",
+        "Choosing Model B based on its $86\\%$ aggregate score when it actually loses in every subgroup.",
+        "Applying re-weighting blindly when some strata have tiny sample counts or when difficulty labels themselves are inconsistent across datasets."
+      ],
+      "answer_length_hint": "About 3 minutes; compute stratum and overall rates, identify Simpson's paradox, and give the shared-test-set and re-weighting fixes."
+    },
+    "links": [
+      {
+        "title": "Stanford Encyclopedia of Philosophy: Simpson's paradox",
+        "url": "https://plato.stanford.edu/entries/paradox-simpson/",
+        "note": "Section 1 and section 2 define the paradox and give worked examples in which a pooled comparison reverses within every subgroup."
+      }
+    ]
+  },
+  {
+    "id": "cross-entropy-bias-variance-decomposition",
+    "topic": "Foundations",
+    "subtopic": "Bias and variance",
+    "question": "For a fixed input with true class distribution $y$ and a model $f_D$ (a probability vector) trained on random data $D$, how do you prove that $\\mathbb E_D\\,\\mathrm{KL}(y\\|f_D)=\\mathrm{KL}(y\\|\\bar f)+\\mathbb E_D\\,\\mathrm{KL}(\\bar f\\|f_D)$, where $\\bar f\\propto\\exp(\\mathbb E_D\\log f_D)$?",
+    "level": "Expert",
+    "length": "Long",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can derive the exact KL (Kullback-Leibler) divergence bias-variance decomposition by choosing the normalised geometric-mean predictor as the central model.",
+      "key_idea": "Writing $\\log \\bar f_k = \\mathbb E_D[\\log f_{D,k}] - \\log Z$ where $Z = \\sum_k \\exp(\\mathbb E_D[\\log f_{D,k}])$ causes the normalisation constant $\\log Z$ to appear with opposite signs in $\\mathrm{KL}(y\\|\\bar f)$ and $\\mathbb E_D\\,\\mathrm{KL}(\\bar f\\|f_D)$, cancelling cleanly to leave $\\mathbb E_D\\,\\mathrm{KL}(y\\|f_D)$. This is the log-loss analogue of the squared-error bias-variance identity, with $\\log Z \\le 0$ as a direct consequence.",
+      "steps": [
+        "State the positivity assumption and define the normalised geometric-mean predictor $\\bar f$: assuming $f_{D,k} > 0$ for every class $k$ and dataset $D$ so logarithms are finite, define $\\bar f_k = \\frac{\\exp(\\mathbb E_D[\\log f_{D,k}])}{Z}$ with $Z = \\sum_k \\exp(\\mathbb E_D[\\log f_{D,k}])$, so taking logarithms gives $\\log \\bar f_k = \\mathbb E_D[\\log f_{D,k}] - \\log Z$.",
+        "Expand the expected KL divergence $\\mathbb E_D\\,\\mathrm{KL}(y\\|f_D)$ using linearity of expectation and the fact that $y$ is fixed across $D$: $$\\mathbb E_D\\,\\mathrm{KL}(y\\|f_D) = \\mathbb E_D\\left[\\sum_k y_k \\log\\frac{y_k}{f_{D,k}}\\right] = \\sum_k y_k \\log y_k - \\sum_k y_k\\,\\mathbb E_D[\\log f_{D,k}].$$",
+        "Expand the bias term $\\mathrm{KL}(y\\|\\bar f)$ by substituting $\\log \\bar f_k = \\mathbb E_D[\\log f_{D,k}] - \\log Z$ and using $\\sum_k y_k = 1$: $$\\mathrm{KL}(y\\|\\bar f) = \\sum_k y_k \\log y_k - \\sum_k y_k\\left(\\mathbb E_D[\\log f_{D,k}] - \\log Z\\right) = \\sum_k y_k \\log y_k - \\sum_k y_k\\,\\mathbb E_D[\\log f_{D,k}] + \\log Z.$$",
+        "Expand the variance term $\\mathbb E_D\\,\\mathrm{KL}(\\bar f\\|f_D)$ using $\\sum_k \\bar f_k = 1$ and the same substitution: $$\\mathbb E_D\\,\\mathrm{KL}(\\bar f\\|f_D) = \\sum_k \\bar f_k\\left(\\log \\bar f_k - \\mathbb E_D[\\log f_{D,k}]\\right) = \\sum_k \\bar f_k(-\\log Z) = -\\log Z.$$",
+        "Add the bias and variance terms to recover the expected KL divergence: the $+\\log Z$ and $-\\log Z$ terms cancel, giving $$\\mathrm{KL}(y\\|\\bar f) + \\mathbb E_D\\,\\mathrm{KL}(\\bar f\\|f_D) = \\sum_k y_k \\log y_k - \\sum_k y_k\\,\\mathbb E_D[\\log f_{D,k}] = \\mathbb E_D\\,\\mathrm{KL}(y\\|f_D).$$",
+        "Interpret both terms and link to cross-entropy and Jensen's inequality: $\\mathrm{KL}(y\\|\\bar f) \\ge 0$ is the bias (divergence of the geometric-mean model $\\bar f$ from $y$), $\\mathbb E_D\\,\\mathrm{KL}(\\bar f\\|f_D) = -\\log Z \\ge 0$ is the variance (which also proves $\\log Z \\le 0$, or $Z \\le 1$), and adding the constant entropy $H(y) = -\\sum_k y_k\\log y_k$ decomposes expected cross-entropy into Bayes noise $H(y)$, bias and variance."
+      ],
+      "pitfalls": [
+        "Using the arithmetic mean $\\mathbb E_D[f_D]$ instead of the normalised geometric mean $\\bar f$: the arithmetic mean fails to make the cross-term vanish and yields only Jensen's inequality $\\mathbb E_D\\,\\mathrm{KL}(y\\|f_D) \\ge \\mathrm{KL}(y\\|\\mathbb E_D[f_D])$ rather than an exact variance decomposition.",
+        "Reversing the order of arguments in $\\mathrm{KL}(\\bar f\\|f_D)$, because KL divergence is asymmetric and only $\\mathrm{KL}(\\bar f\\|f_D)$ produces the cancelling $-\\log Z$ term.",
+        "Omitting the strict positivity assumption $f_{D,k} > 0$, since a zero probability on any class makes $\\log f_{D,k}$ and $\\mathbb E_D[\\log f_{D,k}]$ undefined or $-\\infty$."
+      ],
+      "answer_length_hint": "About 8 minutes; one page showing the log-normalisation identity, all three expansions and the cancellation."
+    },
+    "links": [
+      {
+        "title": "Pfau: A Generalized Bias-Variance Decomposition for Bregman Divergences (2025)",
+        "url": "https://arxiv.org/abs/2511.08789",
+        "note": "Pfau: a general bias-variance decomposition for Bregman divergences (KL divergence is one such divergence); read it for the general form."
+      },
+      {
+        "title": "Wood et al.: A unified theory of diversity in ensemble learning (2023)",
+        "url": "https://arxiv.org/abs/2301.03962",
+        "note": "The abstract states exact bias-variance-diversity decompositions for squared, cross-entropy and Poisson losses."
+      }
+    ]
   }
 ]

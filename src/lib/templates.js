@@ -211,10 +211,12 @@ function indexPage(ctx, data) {
 
   const th = (k, label) => `<th data-k="${k}"><a href="?sort=${k}">${label}</a><span></span></th>`;
   const rows = qs.map((q) => {
-    const c = (h, x) => `<td class="c"><abbr title="${esc(x.name)}">${esc(x.code)}</abbr></td>`;
-    return `<tr id="q-${q.id}" data-id="${q.id}" data-st="${q.status}" data-topic="${q._topic.slug}" data-level="${q._level.slug}" data-length="${q._length.slug}" data-nature="${q._nature.slug}" data-o="${q._num}" data-t="${q._topic.index}" data-lv="${q._level.index}" data-ln="${q._length.index}" data-na="${q._nature.index}" data-sub="${esc(q.subtopic)}">
+    const c = (h, x) => `<td class="c">${x.name === x.code ? esc(x.code) : `<abbr title="${esc(x.name)}">${esc(x.code)}</abbr>`}</td>`;
+    // Kept as short as possible, because it is repeated for every question: app.js takes the id from the row's id, the
+    // number from its position and the filter names from the lists on the <table>.
+    return `<tr id="q-${q.id}" ${q.status === 'draft' ? 'data-st="draft" ' : ''}data-t="${q._topic.index}" data-lv="${q._level.index}" data-ln="${q._length.index}" data-na="${q._nature.index}" data-sub="${esc(q.subtopic)}">
 <td class="x js"><input type="checkbox" aria-label="Mark as done"></td>
-<td class="n"><a href="#q-${q.id}" title="Link to this question">${q._num}</a></td>
+<td class="n"><a href="#q-${q.id}">${q._num}</a></td>
 <td class="q"><details><summary>${md(q.question)}${marker(q)}</summary>
 <blockquote class="ans"><p><a href="/q/${q.id}/">Read the answer</a></p></blockquote></details></td>
 <td class="t">${esc(q.topic)}</td>
@@ -273,7 +275,7 @@ ${cfg.promo && cfg.promo.enabled ? `<td valign="top" class="mu-cell">\n${promo(c
 <p class="small">${legendText(E)}</p>
 
 <p class="tablebar js"><label><input type="checkbox" name="hidedone" form="f"> Hide done</label></p>
-<table id="qs" border="1" cellpadding="4" cellspacing="2">
+<table id="qs" data-topics="${topics.map((t) => t.slug).join(' ')}" data-levels="${levels.map((x) => x.slug).join(' ')}" data-lengths="${lengths.map((x) => x.slug).join(' ')}" data-natures="${natures.map((x) => x.slug).join(' ')}" border="1" cellpadding="4" cellspacing="2">
 <colgroup><col class="w-x"><col class="w-n"><col><col class="w-t"><col class="w-c"><col class="w-len"><col class="w-c"></colgroup>
 <thead><tr><th class="x js">Done</th>${th('num', '#')}${th('question', 'Question')}${th('topic', 'Topic')}${th('level', 'Level')}${th('length', 'Length')}${th('nature', 'Nature')}</tr></thead>
 <tbody>

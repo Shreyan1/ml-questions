@@ -2989,5 +2989,1075 @@
         "note": "The LSTM section states the exact gate, candidate, cell-state and hidden-state equations with weight matrices."
       }
     ]
+  },
+  {
+    "id": "multi-head-attention-why-several-heads",
+    "topic": "Sequence models and transformers",
+    "subtopic": "Attention",
+    "question": "In the sentence \"The dog that chased the cats was tired\", the word \"was\" has to be linked to who was tired and also to the word that describes the state. Why does a transformer use several attention heads for this instead of one?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand that one attention head gives one blended average, and that several heads let a model look for different things at the same time.",
+      "key_idea": "One head makes one set of weights that add up to 1, so it can only give one blend of the words it looks at. Several heads each learn their own way of looking, so one can follow the subject and another the describing word, at about the same total cost.",
+      "steps": [
+        "Say what a head does: it gives every word in the sentence a weight, and the weights add up to 1. The head then returns a weighted average of those words' information.",
+        "Show the problem with one head: for \"was\", half the weight on \"dog\" and half on \"tired\" gives one average that mixes two different messages (who, and what state) into a single vector.",
+        "Say what several heads change: each head has its own learned queries (what am I looking for), keys (what do I offer) and values (what do I pass on). So one head can look for the subject, \"dog\" and not the nearer word \"cats\", while another looks for the describing word \"tired\".",
+        "Say how the heads are joined: their outputs are placed side by side and mixed by one last matrix. The cost is about the same as one big head: if each word is described by 512 numbers (the width), each of 8 heads works with only $512/8=64$ numbers.",
+        "Add that nobody assigns the roles by hand. Training decides them, and many heads turn out to be similar."
+      ],
+      "pitfalls": [
+        "Saying that each head is told to do a particular job, such as \"subject finder\". The jobs are learned, not set by people.",
+        "Believing that more heads always give a better model. Many heads are alike, and some can be removed with little loss.",
+        "Thinking that 8 heads cost 8 times as much. Each head works on a smaller slice of the width, so the total is about the same."
+      ],
+      "answer_length_hint": "About 1 minute; one sentence on the single blend, one on what several heads change."
+    },
+    "links": [
+      {
+        "title": "Jay Alammar: The Illustrated Transformer",
+        "url": "https://jalammar.github.io/illustrated-transformer/",
+        "note": "The part 'The Beast With Many Heads' shows with pictures why several heads are used and how their outputs are joined by one last matrix."
+      },
+      {
+        "title": "Dive into Deep Learning: Multi-head attention",
+        "url": "https://d2l.ai/chapter_attention-mechanisms-and-transformers/multihead-attention.html",
+        "note": "Shows why one head cannot return two separate messages, then defines several heads joined by a final projection, at about the same total cost."
+      },
+      {
+        "title": "Michel, Levy and Neubig: Are sixteen heads really better than one? (2019)",
+        "url": "https://arxiv.org/abs/1905.10650",
+        "note": "The abstract reports that a large share of the heads can be removed after training without a big loss."
+      }
+    ]
+  },
+  {
+    "id": "padding-mask-short-sentences-in-a-batch",
+    "topic": "Sequence models and transformers",
+    "subtopic": "Attention",
+    "question": "Three sentences of 5, 3 and 4 words are put into one batch, so the shorter ones are filled up with a [PAD] token to the same length. How many [PAD] tokens are added, and why must attention be told to ignore them?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know why batches are padded and why attention must be told which positions are only filler.",
+      "key_idea": "Padding to length 5 adds $0+2+1=3$ [PAD] tokens. A mask sets their attention scores to minus infinity before the softmax, so their weight is exactly 0 and a sentence gives the same result alone or in a batch.",
+      "steps": [
+        "Count the pads: the longest sentence has 5 words, so the sentences of 5, 3 and 4 words need $0$, $2$ and $1$ pads. That is $0+2+1=3$ [PAD] tokens. A batch must be a full rectangle of numbers, which is why we pad.",
+        "Say what goes wrong without a mask: real words would give part of their attention to meaningless [PAD] tokens. A sentence's result would then change with the length of its neighbours in the batch.",
+        "Say what the mask does: it sets the score of every [PAD] position to minus infinity before the softmax (the step that turns scores into weights that add up to 1). Then $e^{-\\infty}=0$, so those positions get weight exactly 0 and the other weights still add up to 1. The loss (the training error) is also told to skip the pads.",
+        "Give an easy check: run one sentence alone and then inside the batch. The outputs must agree, up to tiny rounding differences."
+      ],
+      "pitfalls": [
+        "Setting the pad score to 0 instead of minus infinity. Since $e^0=1$, a pad would still get a share of the attention.",
+        "Mixing this up with the causal mask. The padding mask hides filler, while the causal mask hides future words.",
+        "Forgetting to leave pads out of the loss, so the model is trained to predict filler."
+      ],
+      "answer_length_hint": "About 1 minute; the count 3, then the idea of the mask."
+    },
+    "links": [
+      {
+        "title": "Hugging Face Transformers docs: Glossary, attention mask",
+        "url": "https://huggingface.co/docs/transformers/glossary",
+        "note": "The 'attention mask' entry pads a short sentence to the length of a longer one and shows the 0/1 mask that tells the model to ignore the pads."
+      },
+      {
+        "title": "Dive into Deep Learning: Attention scoring functions",
+        "url": "https://d2l.ai/chapter_attention-mechanisms-and-transformers/attention-scoring-functions.html",
+        "note": "The section on masking explains the masked softmax, which removes padding positions, and the separate causal mask, which hides later words."
+      }
+    ]
+  },
+  {
+    "id": "subword-tokens-counting-letters-and-digits",
+    "topic": "Sequence models and transformers",
+    "subtopic": "Tokenisation",
+    "question": "A language model reads the word \"mirror\" as two tokens, \"mir\" and \"ror\". Why can this make it hard for the model to say how many times the letter r appears, and why can adding long numbers be hard for a similar reason?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you see that a language model reads token ids, not letters, and what that means for spelling and arithmetic.",
+      "key_idea": "The model only sees ids for the chunks \"mir\" and \"ror\", so to reach the answer 3 it must already know the spelling inside each chunk (1 r and 2 r). Numbers are cut into chunks that do not line up with units, tens and hundreds, which makes adding hard in a similar way.",
+      "steps": [
+        "Say what the model receives: each token is just an id number that is turned into a vector. The letters inside the token are not shown to it.",
+        "Apply it to \"mirror\": the answer 3 needs the number of r letters inside \"mir\" (1) and inside \"ror\" (2). The model can only have picked this up from its training text, for example from text that spells words out.",
+        "Apply it to numbers: \"12345\" may be cut as \"123\" and \"45\". The chunks do not line up with units, tens and hundreds, and the same digit sits in different chunks in different numbers, so column-by-column adding is hard.",
+        "Name what helps: ask the model to spell the word letter by letter first, use a tokeniser with single-digit tokens, or let the model run code."
+      ],
+      "pitfalls": [
+        "Concluding that the model cannot count at all. The way the input is cut is a large part of the problem.",
+        "Assuming one token is one word or one letter. A token is any chunk the tokeniser chose.",
+        "Expecting more training data alone to fix it. Changing how the text is cut, or using a tool, deals with the cause directly."
+      ],
+      "answer_length_hint": "About 1 minute; what the model sees, then the two examples."
+    },
+    "links": [
+      {
+        "title": "Hugging Face Transformers docs: Tokenization algorithms",
+        "url": "https://huggingface.co/docs/transformers/tokenizer_summary",
+        "note": "Shows how common words stay whole and rarer ones are split into chunks, with a worked example of byte pair encoding (BPE)."
+      },
+      {
+        "title": "Edman, Schmid and Fraser: CUTE, measuring LLMs' understanding of their tokens (2024)",
+        "url": "https://arxiv.org/abs/2409.15452",
+        "note": "Tests how well models know the letters inside their tokens: many can spell a token but struggle to use that spelling to change text."
+      },
+      {
+        "title": "Singh and Strouse: Tokenization counts, the impact of tokenization on arithmetic in frontier LLMs (2024)",
+        "url": "https://arxiv.org/abs/2402.14903",
+        "note": "Shows that the way a number is cut into chunks changes how well a model adds."
+      }
+    ]
+  },
+  {
+    "id": "what-the-word-bank-can-see-encoder-decoder",
+    "topic": "Sequence models and transformers",
+    "subtopic": "Transformers",
+    "question": "Take the sentence \"The bank was covered in reeds\". When a decoder-only transformer builds its vector for \"bank\" it can use only \"The bank\", while an encoder-only transformer can use the whole sentence. Which of the two can tell at this point that it is a river bank, why is the other one still the natural choice for writing text, and when would you join both kinds in one model?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know which words each kind of transformer may look at, and what job follows from that.",
+      "key_idea": "The clue \"reeds\" comes after \"bank\", so only the encoder-only model, which looks both ways, can use it for the vector of \"bank\". The decoder-only model looks only at earlier words, which is exactly the situation when you write text word by word. Join both when a finished input has to become a new text.",
+      "steps": [
+        "A transformer keeps a vector for each word: a list of numbers that stands for the word in this sentence. To choose the right meaning of \"bank\" it needs the clue \"reeds\", which comes after \"bank\".",
+        "The encoder-only model looks left and right, so its vector for \"bank\" can use the clue. The decoder-only model has seen only \"The bank\" at this point and cannot tell.",
+        "So encoder-only models suit jobs where the whole text is already there: giving a label, finding names, comparing texts.",
+        "When you write a text, the later words do not exist yet. A decoder-only model is trained in exactly this situation: it guesses the next word from the earlier ones, adds it and goes on.",
+        "Join both when a finished input must become a new text, for example a translation. The encoder reads the whole input in both directions. The decoder writes word by word and looks at the encoder's result through a link called cross-attention."
+      ],
+      "pitfalls": [
+        "Saying that a decoder-only model never finds out which bank is meant. The vectors of \"reeds\" and of later words can look back at \"bank\", so the meaning is there a few words later.",
+        "Thinking that an encoder-only model can easily write text. It was not trained to produce the next word.",
+        "Thinking that seeing more words is always better: while writing, a model that relies on later words has nothing to rely on.",
+        "Treating these jobs as strict rules. Large decoder-only models can also give labels or translate when the task is written into their input; a small encoder-only model is still a cheap choice for labels."
+      ],
+      "answer_length_hint": "About 1.5 minutes; the clue, the two jobs and one example of joining them."
+    },
+    "links": [
+      {
+        "title": "Hugging Face Transformers docs: Glossary, encoder and decoder models",
+        "url": "https://huggingface.co/docs/transformers/glossary",
+        "note": "The entries 'encoder models', 'decoder models' and 'sequence-to-sequence' say in a few lines what each kind takes in and what it produces."
+      },
+      {
+        "title": "Jay Alammar: The Illustrated Transformer",
+        "url": "https://jalammar.github.io/illustrated-transformer/",
+        "note": "Pictures of the full encoder-decoder layout for translation, including the attention layer that looks back at the encoder."
+      },
+      {
+        "title": "CMU 10-423 Generative AI: practice exam questions with solutions",
+        "url": "https://www.cs.cmu.edu/~mgormley/courses/10423-f25/homework/practice_exam_solutions.pdf",
+        "note": "Practice paper with answers: question 2.5 practises a related skill, matching the three kinds of model to tasks such as completing a prompt, summarising and labelling text."
+      }
+    ]
+  },
+  {
+    "id": "static-vs-contextual-word-vectors",
+    "topic": "Sequence models and transformers",
+    "subtopic": "Word embeddings",
+    "question": "The word \"bat\" appears in \"a cricket bat\" and in \"a bat flew out of the cave\". Why does word2vec give it the same vector in both sentences, and what does a transformer do differently?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can explain why a fixed word table cannot separate two meanings of a word, and how attention fixes it.",
+      "key_idea": "word2vec is a table with one row per word, so \"bat\" has one vector everywhere. A transformer starts from the same kind of row and then mixes in the neighbouring words through attention, so the two uses of \"bat\" end up with different vectors.",
+      "steps": [
+        "Say what word2vec does: it learns one vector per word from the words that appear near it, and stores them in a fixed table with one row per word. All meanings of \"bat\" are squeezed into one vector that is the same in every sentence. We call this static.",
+        "Say what a transformer does: it also starts from a table row, but each layer lets a word take in information from the other words. \"cricket\" pulls one copy of \"bat\" towards sport, and \"flew\" and \"cave\" pull the other towards animals.",
+        "State the result: after some layers the two vectors differ. We call this contextual.",
+        "Say when to use which: contextual vectors when meaning depends on the sentence. Static vectors are small and fast and still fine for simple similarity or a first baseline."
+      ],
+      "pitfalls": [
+        "Forgetting that the very first lookup in a transformer is still static. The context is added by the layers after it.",
+        "Thinking \"contextual\" means the table changes while the model is being used. The table stays fixed, only the computed vectors change.",
+        "Saying static vectors are useless today. They are cheap and good enough for many small tasks."
+      ],
+      "answer_length_hint": "About 1.5 minutes; static, then contextual, then when to use which."
+    },
+    "links": [
+      {
+        "title": "Dive into Deep Learning: Bidirectional encoder representations (BERT)",
+        "url": "https://d2l.ai/chapter_natural-language-processing-pretraining/bert.html",
+        "note": "The section 'From context-independent to context-sensitive' explains the same problem with the word 'crane'."
+      },
+      {
+        "title": "Jay Alammar: The Illustrated Transformer",
+        "url": "https://jalammar.github.io/illustrated-transformer/",
+        "note": "The self-attention part shows with pictures how the word 'it' takes in information from 'the animal' in the same sentence."
+      }
+    ]
+  },
+  {
+    "id": "zipf-law-rare-words-and-subwords",
+    "topic": "Sequence models and transformers",
+    "subtopic": "Language modelling",
+    "question": "Zipf's law says that the word of rank $r$ in a large text appears about $1/r$ times as often as the most common word. If the most common word appears 60,000 times, about how often do the words of rank 3 and rank 1,000 appear, and why is this a problem for a model that learns a separate vector for each word?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can use Zipf's law for a quick estimate and see why it pushes models towards subwords.",
+      "key_idea": "Rank 3 appears about $60{,}000/3=20{,}000$ times and rank 1,000 about $60{,}000/1{,}000=60$ times. Most words are rare, so a separate vector per word is learned badly, which is why rare words are split into common pieces.",
+      "steps": [
+        "Compute: rank 3 gives $60{,}000/3=20{,}000$ and rank 1,000 gives $60{,}000/1{,}000=60$. Rank 10,000 would appear only $60{,}000/10{,}000=6$ times.",
+        "Read the pattern: a few words are everywhere and most words are rare. This is called the long tail.",
+        "Explain the problem: a vector for a word seen 6 times is learned badly, and a new word has no vector at all.",
+        "Give the fix: split words into common pieces called subwords. A rare word like \"unrepairable\" shares \"un\", \"repair\" and \"able\" with many other words, and character pieces are the last resort.",
+        "Add that the law is a rough pattern, not exact."
+      ],
+      "pitfalls": [
+        "Thinking that more text solves it. More text also brings new rare words.",
+        "Treating the formula as exact. Real counts only roughly follow $1/r$.",
+        "Mixing up rank and count. Rank 1,000 is the 1,000th most common word, not a word seen 1,000 times."
+      ],
+      "answer_length_hint": "About 1.5 minutes; two divisions, then the long tail and subwords."
+    },
+    "links": [
+      {
+        "title": "Jurafsky and Martin: Speech and Language Processing, chapter 2, Words and tokens",
+        "url": "https://web.stanford.edu/~jurafsky/slp3/2.pdf",
+        "note": "The first section shows that new words keep appearing however much text you collect, and the section on byte-pair encoding shows how subwords deal with this."
+      },
+      {
+        "title": "Hugging Face Transformers docs: Tokenization algorithms",
+        "url": "https://huggingface.co/docs/transformers/tokenizer_summary",
+        "note": "Short description of how rare or unknown words are split into subwords while common words stay whole."
+      },
+      {
+        "title": "University of Oslo IN4080: exam 2025 with solutions",
+        "url": "https://www.uio.no/studier/emner/matnat/ifi/IN4080/h26/eksamen/exam-2025-solution.pdf",
+        "note": "Past paper with solutions: question 1 practises the same skill (Zipf and what it means for language models), and question 2 practises merging subwords by hand."
+      }
+    ]
+  },
+  {
+    "id": "transformer-parallel-training-vs-rnn-word-by-word",
+    "topic": "Sequence models and transformers",
+    "subtopic": "Transformers",
+    "question": "Why can a transformer learn from all the words of a sentence at the same time, while a recurrent network has to go through them one by one? Does the transformer keep this advantage when it writes new text?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know why transformers train faster on a GPU (graphics processing unit) than recurrent networks, and why that advantage disappears when writing text.",
+      "key_idea": "In a recurrent network the memory after word 7 needs the memory after word 6, so 100 words take 100 steps in order. A transformer compares words directly, so all positions are done together in training. When it writes new text, each new word depends on the one before it, so this advantage is lost.",
+      "steps": [
+        "Describe the recurrent network: the memory after word 7 needs the memory after word 6. So 100 words mean 100 steps, one after another, and a GPU (graphics processing unit) cannot do them side by side.",
+        "Describe the transformer: each word looks at the others directly through attention, with no chain. A GPU can handle all 100 positions together. A mask hides later words, so each position still practises guessing the next word.",
+        "Answer the second question: when writing, word 7 does not exist until word 6 is chosen, so writing goes one token at a time, like the recurrent network. Stored keys and values avoid repeating old work.",
+        "Add the caution: the gain does not come from doing less work. Comparing every word with every other word costs more and more as the text grows, but all of it can be done side by side."
+      ],
+      "pitfalls": [
+        "Saying the transformer is faster because it always does less work. For long texts, comparing all pairs is a lot of work; the gain comes from doing it side by side.",
+        "Claiming that generation is also parallel. It is one token at a time.",
+        "Forgetting the mask in training. Without it, a position could see the word it is supposed to predict."
+      ],
+      "answer_length_hint": "About 1.5 minutes; recurrent chain, transformer parallel, then generation."
+    },
+    "links": [
+      {
+        "title": "Jay Alammar: The Illustrated Transformer",
+        "url": "https://jalammar.github.io/illustrated-transformer/",
+        "note": "Pictures of how each word looks at the others through attention; the decoder part explains why later words are masked and how text is written one word at a time."
+      },
+      {
+        "title": "Vaswani et al.: Attention is all you need (2017)",
+        "url": "https://arxiv.org/abs/1706.03762",
+        "note": "Table 1 and section 4 compare attention and recurrent layers: work per layer, and how many steps must be done one after another."
+      }
+    ]
+  },
+  {
+    "id": "rnn-last-state-vs-average-email-tone",
+    "topic": "Sequence models and transformers",
+    "subtopic": "Recurrent networks",
+    "question": "A tiny recurrent network keeps one number $h_t=0.5\\,h_{t-1}+x_t$ with $h_0=0$, where $x_t$ is the tone of sentence $t$ in an email. For tones $-2,-2,0,+1$, what are $h_1,\\dots,h_4$, what is their average, and which would you use to decide whether the email is a complaint?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can run a small recurrent update by hand and see that the last state forgets early text.",
+      "key_idea": "The states are $-2,-3,-1.5,0.25$ and their average is $-1.5625$. The last state is slightly positive although the email complains, so use the average of all states for this decision.",
+      "steps": [
+        "Start from $h_0=0$ and apply $h_t=0.5\\,h_{t-1}+x_t$. Here $h_t$ is the memory after sentence $t$ and $x_t$ is its tone. Then $h_1=0.5\\times0+(-2)=-2$ and $h_2=0.5\\times(-2)+(-2)=-3$.",
+        "Continue: $h_3=0.5\\times(-3)+0=-1.5$ and $h_4=0.5\\times(-1.5)+1=0.25$.",
+        "Average: $(-2-3-1.5+0.25)/4=-6.25/4=-1.5625\\approx-1.56$.",
+        "Choose the average: it is clearly negative, which matches a complaint. The last state $0.25$ is slightly positive, so a classifier that reads only $h_4$ says \"happy\", although the email complains and only ends with a polite thank-you.",
+        "Say why the last state misleads: the first sentence counts only $0.5^3=0.125$ in $h_4$, so recent words dominate. Attention over all states, reading in both directions, or an LSTM (a recurrent network with gates that help it keep information longer) also helps."
+      ],
+      "pitfalls": [
+        "Averaging the inputs instead of the states. That gives $-3/4=-0.75$, which is also negative but is a different quantity.",
+        "Swapping in the maximum of the states without checking. Here the maximum is again $0.25$, so it gives the same wrong answer as the last state.",
+        "Thinking the last state always holds everything equally. Old inputs fade by a factor of 0.5 per step here.",
+        "Assuming this fading is fixed for every network. Training can learn a slower fade, although long texts still suffer."
+      ],
+      "answer_length_hint": "About 2 minutes; four updates, one average, one sentence of reasoning."
+    },
+    "links": [
+      {
+        "title": "Dive into Deep Learning: Recurrent neural networks",
+        "url": "https://d2l.ai/chapter_recurrent-neural-networks/rnn.html",
+        "note": "Defines the hidden state, which is updated at each step from the current input and the previous state."
+      },
+      {
+        "title": "IIT Delhi ELL881/AIL821: mid-semester question paper (2024-25)",
+        "url": "https://lcs2-iitd.github.io/ELL881-AIL821-2401/assignments/MidSem_Question.pdf",
+        "note": "Past paper: question 3(b) asks for a better choice than the last hidden state when judging the tone of a text."
+      }
+    ]
+  },
+  {
+    "id": "query-scale-needed-to-copy-one-token",
+    "topic": "Sequence models and transformers",
+    "subtopic": "Attention",
+    "question": "An attention head has $n$ keys that are unit vectors at right angles to each other, and the query is $q=c\\,k_2$. The weights are the softmax of $q\\cdot k_i$ (no other scaling). What weight does token 2 get for $n=3$ with $c=1$ and with $c=5$, and how large must $c$ be for a weight of $0.99$ when $n=1{,}000$?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can compute softmax attention weights for orthogonal keys and find how large a query must be to copy one token.",
+      "key_idea": "The weight of token 2 is $e^c/(e^c+n-1)$. It is $0.576$ for $n=3,c=1$, $0.987$ for $n=3,c=5$, and $c=\\ln 98{,}901\\approx11.50$ is needed for $0.99$ when $n=1{,}000$.",
+      "steps": [
+        "Find the scores: $q\\cdot k_i=c\\,k_2\\cdot k_i$. Since the keys are unit vectors at right angles, this is $c$ for $i=2$ and $0$ for every other token.",
+        "The softmax turns each score $s$ into $e^{s}$ divided by the sum of all $e^{s}$. The other $n-1$ tokens each contribute $e^0=1$, so the weight of token 2 is $\\dfrac{e^c}{e^c+(n-1)\\cdot1}=\\dfrac{e^c}{e^c+n-1}$.",
+        "For $n=3$: $c=1$ gives $2.718/4.718=0.576$, and $c=5$ gives $148.41/150.41=0.987$.",
+        "For $n=1{,}000$ and weight $0.99$, solve $\\dfrac{e^c}{e^c+999}=0.99$. This gives $0.01\\,e^c=0.99\\times999$, so $e^c=99\\times999=98{,}901$ and $c=\\ln 98{,}901\\approx11.50$.",
+        "Interpret: copying one token needs a long query (or long keys), and the length needed grows only like $\\ln n$, so doubling the text adds just $\\ln 2\\approx0.69$. The output is then almost exactly the value vector $v_2$, which is why we call it copying.",
+        "Note the caveat: with very large scores the weights hardly change when the scores change, so the gradients (the signals used for learning) become tiny."
+      ],
+      "pitfalls": [
+        "Thinking a matching direction alone is enough. With $n=3$ and $c=1$ the weight is only about $58\\%$.",
+        "Expecting a weight of exactly 1. A softmax never reaches it.",
+        "Forgetting the other $n-1$ tokens, which each contribute $e^0=1$ to the denominator."
+      ],
+      "answer_length_hint": "About 3 minutes; the weight formula, three numbers, one log."
+    },
+    "links": [
+      {
+        "title": "Stanford CS224N: assignment 3, question 1, attention exploration",
+        "url": "https://web.stanford.edu/class/cs224n/assignments_w26/a3.pdf",
+        "note": "Assignment: question 1(a) practises the same skill, saying when attention puts nearly all its weight on one value and so copies it."
+      },
+      {
+        "title": "Dive into Deep Learning: Attention scoring functions",
+        "url": "https://d2l.ai/chapter_attention-mechanisms-and-transformers/attention-scoring-functions.html",
+        "note": "The part on score variance explains why very large dot products push the softmax into a region with almost no gradient, and why scores are usually divided by the square root of the width."
+      }
+    ]
+  },
+  {
+    "id": "transformer-tensor-shapes-batch-to-logits",
+    "topic": "Sequence models and transformers",
+    "subtopic": "Transformers",
+    "question": "A decoder-only transformer receives a batch of 4 sequences with 10 tokens each. It has model width 64, 8 attention heads and a vocabulary of 1,000 tokens. What are the shapes of the embedded input, the queries after splitting into heads, the attention weights, the output of a layer and the final scores (logits)?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can follow the shape of the data through a decoder-only transformer, one stage at a time.",
+      "key_idea": "Ids $(4,10)$, embedded $(4,10,64)$, queries $(4,8,10,8)$, attention weights $(4,8,10,10)$, layer output $(4,10,64)$ and logits $(4,10,1000)$.",
+      "steps": [
+        "Input: a batch of 4 sequences of 10 tokens gives ids of shape $(4,10)$. The embedding table turns each id into a vector of width 64, so the embedded input is $(4,10,64)$.",
+        "Queries: with 8 heads each head gets width $64/8=8$. After splitting into heads the queries have shape $(4,8,10,8)$, that is batch, heads, tokens, head width.",
+        "Attention weights: each head compares every query token with every key token, so the shape is $(4,8,10,10)$. Each row (last axis) sums to 1, with weight 0 on later tokens, which a decoder may not see. There are $4\\times8\\times10\\times10=3{,}200$ numbers.",
+        "Layer output: the heads are joined again to width $8\\times8=64$, so the output is $(4,10,64)$. It has the same shape as the layer input, which is what lets the residual sum (input plus output) work.",
+        "Logits (raw scores before the softmax): a last matrix of size $64\\times1000$, that is $64{,}000$ weights, turns each vector into 1,000 scores. The result is $(4,10,1000)$, one guess of the next token at every position. This matrix has the same shape as the embedding table turned round, so the two can be shared (tied)."
+      ],
+      "pitfalls": [
+        "Drawing the attention map as $64\\times64$. It compares tokens with tokens, so it is $10\\times10$ per head.",
+        "Taking the softmax over the wrong axis. It runs over the last axis, the keys, so each row sums to 1.",
+        "Keeping logits for the last position only during training. That is done for writing text, not for training, where every position is a lesson."
+      ],
+      "answer_length_hint": "About 2 minutes; six shapes with one reason each."
+    },
+    "links": [
+      {
+        "title": "Dive into Deep Learning: Multi-head attention",
+        "url": "https://d2l.ai/chapter_attention-mechanisms-and-transformers/multihead-attention.html",
+        "note": "The implementation part shows the same reshaping into (batch, heads, length, head width) and the joining of the heads afterwards."
+      },
+      {
+        "title": "Jay Alammar: The Illustrated Transformer",
+        "url": "https://jalammar.github.io/illustrated-transformer/",
+        "note": "The part 'The Final Linear and Softmax Layer' shows how a vector becomes one score per word in the vocabulary."
+      }
+    ]
+  },
+  {
+    "id": "utf8-byte-tokens-english-vs-hindi",
+    "topic": "Sequence models and transformers",
+    "subtopic": "Tokenisation",
+    "question": "In UTF-8 an English letter takes 1 byte and a Devanagari character takes 3 bytes. A byte tokeniser with no merges uses one token per byte. How many tokens are \"hello\" and \"नमस्ते\" (stored as 6 characters), how many copies of each fit into 8,000 tokens, and what does this mean for users who write in Hindi?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can count tokens for a byte-level tokeniser and see what that means for fairness between languages.",
+      "key_idea": "\"hello\" is 5 tokens and the Hindi word is $6\\times3=18$ tokens, which is 3.6 times as many. So $8{,}000/5=1{,}600$ copies fit against $8{,}000/18\\approx444$.",
+      "steps": [
+        "Count: a byte is the basic unit in which a computer stores text. \"hello\" has 5 letters of 1 byte each, so 5 tokens. The Hindi word has 6 stored characters of 3 bytes each, so $6\\times3=18$ tokens. That is $18/5=3.6$ times as many for one greeting.",
+        "Fit into 8,000 tokens: $8{,}000/5=1{,}600$ copies of \"hello\" against $8{,}000/18\\approx444$ copies of the Hindi word.",
+        "Explain the 6: the stored characters are न, म, स, a joining sign, त and a vowel sign. A reader does not count the two signs as separate letters.",
+        "Say what it means for users: a higher cost per message, slower answers, less text in the context window (the most tokens the model can read at once) and often lower quality. Merges (frequent byte groups glued into one token) learned mostly from English make it worse, because \"hello\" becomes one token while Hindi stays close to bytes.",
+        "Name fixes: learn the merges from text that is balanced between languages, or use a larger vocabulary. The good side of bytes is that no word is ever unknown."
+      ],
+      "pitfalls": [
+        "Thinking that one character is always one token or one byte. Here one Devanagari character is 3 bytes, so 3 tokens.",
+        "Judging only the cost per token. The cost per message is what the user pays, and it is higher for Hindi.",
+        "Believing that byte tokens remove the problem. They only make sure every text can be read, not that it is short."
+      ],
+      "answer_length_hint": "About 1.5 minutes; two counts, two divisions and the effect on users."
+    },
+    "links": [
+      {
+        "title": "Jurafsky and Martin: Speech and Language Processing, chapter 2, Words and tokens",
+        "url": "https://web.stanford.edu/~jurafsky/slp3/2.pdf",
+        "note": "The sections on Unicode and UTF-8 show the bytes of 'hello', an example in Devanagari, and the table of which characters need 1, 2, 3 or 4 bytes."
+      },
+      {
+        "title": "Petrov et al.: Language model tokenizers introduce unfairness between languages (2023)",
+        "url": "https://arxiv.org/abs/2305.15425",
+        "note": "Compares how many tokens the same text needs in different languages, also for byte-level models, and what this means for cost, speed and context."
+      }
+    ]
+  },
+  {
+    "id": "stupid-backoff-trigram-score",
+    "topic": "Sequence models and transformers",
+    "subtopic": "Language modelling",
+    "question": "\"Stupid back-off\" scores a word $w$ after two words $a\\,b$ as $c(a\\,b\\,w)/c(a\\,b)$ if that three-word count is above zero, and otherwise as $0.4\\times c(b\\,w)/c(b)$. With $c(\\text{drink hot})=20$, $c(\\text{drink hot tea})=5$, $c(\\text{drink hot milk})=0$, $c(\\text{hot})=50$ and $c(\\text{hot milk})=4$, what are the scores of \"tea\" and \"milk\" after \"drink hot\", and why are they not true probabilities?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can apply a back-off rule by hand and explain why its scores are not probabilities.",
+      "key_idea": "\"tea\" scores $5/20=0.25$ and \"milk\" backs off to $0.4\\times4/50=0.032$. The scores are not probabilities because the seen words already use up a total of 1 and the backed-off words are added on top.",
+      "steps": [
+        "\"tea\": the three-word count $c(\\text{drink hot tea})=5$ is above zero, so use it: $5/c(\\text{drink hot})=5/20=0.25$. Stop here, and do not apply 0.4.",
+        "\"milk\": the three-word count is $0$, so back off to the shorter context: $0.4\\times c(\\text{hot milk})/c(\\text{hot})=0.4\\times4/50=0.032$.",
+        "Why back off at all: without it \"milk\" would get $0$, and any sentence containing \"drink hot milk\" would be impossible.",
+        "Why these are not true probabilities: the words seen after \"drink hot\" already have scores that add up to 1, and the backed-off words are added on top, so the total is above 1. Proper methods (Katz and Kneser-Ney are two classic ones) first take a little from the seen words (a discount) and share out exactly that amount.",
+        "Say why people use it anyway: it ranks words well and is very cheap on huge text collections."
+      ],
+      "pitfalls": [
+        "Applying the factor 0.4 to a three-word group that was seen. The factor is only for backed-off scores.",
+        "Using such scores to compute perplexity (a standard quality measure for language models), which needs true probabilities.",
+        "Dividing by the wrong count. The back-off score divides by $c(\\text{hot})$, the context of the shorter n-gram."
+      ],
+      "answer_length_hint": "About 2 minutes; two scores and the reason for the missing normalisation."
+    },
+    "links": [
+      {
+        "title": "Jurafsky and Martin: Speech and Language Processing, chapter 3, N-gram language models",
+        "url": "https://web.stanford.edu/~jurafsky/slp3/3.pdf",
+        "note": "Section 3.6.4 defines stupid backoff and says why it is not a true probability distribution."
+      },
+      {
+        "title": "Brants et al.: Large language models in machine translation (2007)",
+        "url": "https://aclanthology.org/D07-1090/",
+        "note": "The paper that introduced the method, for n-gram models built from a very large amount of text."
+      }
+    ]
+  },
+  {
+    "id": "word-error-rate-by-edit-distance",
+    "topic": "Sequence models and transformers",
+    "subtopic": "Evaluation",
+    "question": "A speaker says \"please call me at nine tonight\" and a speech recogniser writes \"please call at nine to night\". What is the smallest number of word changes (replace, delete, insert) that turns one into the other, what is the word error rate (changes divided by the number of words the speaker said), and can this rate be above 100%?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can count word-level edits and turn them into a word error rate.",
+      "key_idea": "The smallest number of changes is 3: delete \"me\", replace \"tonight\" by \"to\" and insert \"night\". The rate is $3/6=50\\%$, and a rate above 100% is possible.",
+      "steps": [
+        "Line the sentences up: said \"please call me at nine tonight\" (6 words), written \"please call at nine to night\". \"me\" is deleted, \"tonight\" is replaced by \"to\", and \"night\" is inserted, so $1+1+1=3$ changes. Fewer is impossible: \"me\" must go (1 change), and turning the one word \"tonight\" into two words needs 2 more.",
+        "Compute the rate: changes divided by the words the speaker said, $3/6=50\\%$.",
+        "Show that it can exceed 100%: if the speaker said \"yes\" and it is written \"yeah it is\", that is 1 replacement and 2 insertions, so $3/1=300\\%$. Insertions are not limited by the length of the speaker's sentence.",
+        "State the limits: every mistake counts the same, though a missing \"not\" is far worse than \"to night\". Tidy spelling and capital letters first. For languages without clear spaces use the character error rate."
+      ],
+      "pitfalls": [
+        "Comparing word by word at the same position. That gives 4 errors, because one missing word shifts everything after it.",
+        "Dividing by the number of words written instead of the words said. The speaker's sentence is the reference.",
+        "Thinking the rate cannot pass 100%. It is not the share of wrong words, because extra words count too."
+      ],
+      "answer_length_hint": "About 2 minutes; the three edits, one division and the over-100% example."
+    },
+    "links": [
+      {
+        "title": "Jurafsky and Martin: Speech and Language Processing, chapter 16, Automatic speech recognition",
+        "url": "https://web.stanford.edu/~jurafsky/slp3/16.pdf",
+        "note": "The section on word error rate gives the formula, a worked alignment and the remark that the rate can be above 100%."
+      },
+      {
+        "title": "Jurafsky and Martin: Speech and Language Processing, chapter 2, Words and tokens",
+        "url": "https://web.stanford.edu/~jurafsky/slp3/2.pdf",
+        "note": "Section 2.9 shows how to fill in the edit-distance table step by step."
+      }
+    ]
+  },
+  {
+    "id": "repetition-penalty-logits-side-effects",
+    "topic": "Sequence models and transformers",
+    "subtopic": "Decoding",
+    "question": "To stop a model repeating itself, a repetition penalty $\\theta=1.5$ changes the logit of every token that was already used: a positive logit is divided by $\\theta$ and a negative one is multiplied by $\\theta$. Two tokens remain possible: \"the\" (already used, logit 3.0) and \"a\" (not used, logit 2.5). What are their probabilities before and after the penalty, why are negative logits multiplied, and when does the penalty do harm?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can apply a repetition penalty to logits, see its effect on the probabilities and say when it does harm.",
+      "key_idea": "Before the penalty the probabilities are $0.622$ for \"the\" and $0.378$ for \"a\". After dividing the positive logit 3.0 by 1.5 it becomes 2.0, and the order flips to $0.378$ and $0.622$.",
+      "steps": [
+        "Before: a logit is a raw score, and the softmax turns scores into probabilities. For $(3.0,2.5)$ it gives $e^{3.0}/(e^{3.0}+e^{2.5})=20.09/(20.09+12.18)=0.622$ for \"the\" and $0.378$ for \"a\".",
+        "After: \"the\" was already used and its logit is positive, so it becomes $3.0/1.5=2.0$. \"a\" is unchanged at $2.5$. The softmax of $(2.0,2.5)$ gives $0.378$ for \"the\" and $0.622$ for \"a\", so the order flips.",
+        "Why negative logits are multiplied: $-1.0$ divided by 1.5 would be $-0.67$, which is higher, so the token would be rewarded. Multiplied by 1.5 it is $-1.5$, a real penalty.",
+        "When it does harm: text that must repeat, such as names, numbers, brackets in code, table rows and common words like \"the\" in a long answer. The model may switch to odd synonyms.",
+        "A subtle point: adding the same constant to all logits leaves the softmax unchanged but changes this penalty. With $+1$ the logits are $4.0$ and $3.5$, the penalty gives $4.0/1.5=2.67$, and the result is $0.303$ and $0.697$ instead of $0.378$ and $0.622$. Penalties that subtract a fixed amount for a used token do not have this problem."
+      ],
+      "pitfalls": [
+        "Applying the penalty to probabilities instead of logits. The rule for positive and negative numbers only makes sense for logits.",
+        "Dividing negative logits, which rewards tokens instead of penalising them.",
+        "Using a large penalty on tasks that must copy text, such as pulling names from a document or writing code."
+      ],
+      "answer_length_hint": "About 3 minutes; two softmax calculations and a short discussion."
+    },
+    "links": [
+      {
+        "title": "Keskar et al.: CTRL, a conditional transformer language model for controllable generation (2019)",
+        "url": "https://arxiv.org/abs/1909.05858",
+        "note": "Section 4.1 introduces the penalised sampling idea of dividing the scores of tokens that were already generated."
+      },
+      {
+        "title": "Hugging Face Transformers docs: Text generation",
+        "url": "https://huggingface.co/docs/transformers/llm_tutorial",
+        "note": "The table of common options lists the repetition penalty next to the other generation settings."
+      },
+      {
+        "title": "Holtzman et al.: The curious case of neural text degeneration (2019)",
+        "url": "https://arxiv.org/abs/1904.09751",
+        "note": "Shows why models fall into repetition when they always pick likely words, and offers sampling as another remedy."
+      }
+    ]
+  },
+  {
+    "id": "emergent-ability-exact-match-metric",
+    "topic": "Sequence models and transformers",
+    "subtopic": "Scaling laws",
+    "question": "A model gets each token of a 10-token answer right with probability $p$, independently, and an answer scores only if all 10 tokens are right. What is the expected score for $p=0.6$, $0.8$, $0.9$ and $0.95$, and what does this say about claims that an ability \"suddenly appears\" in larger models?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can compute an all-or-nothing score from per-token accuracy and see how a metric can make smooth progress look like a sudden jump.",
+      "key_idea": "The expected score is $p^{10}$, which is $0.006$, $0.107$, $0.349$ and $0.599$ for $p=0.6,0.8,0.9,0.95$. The skill per token improves steadily but the strict score stays near 0 and then rises fast.",
+      "steps": [
+        "All 10 tokens must be right and they are independent, so the chances multiply: the expected score is $p\\times p\\times\\dots\\times p=p^{10}$.",
+        "Compute: $0.6^{10}=0.006$, $0.8^{10}=0.107$, $0.9^{10}=0.349$ and $0.95^{10}=0.599$.",
+        "Read it: the skill per token improves gradually, yet the score goes from near 0 to about 0.6. So the \"jump\" can come from the way we measure.",
+        "Check a claim of sudden appearance: also plot a smoother score (share of right tokens, log-probability of the right answer, edit distance), and use enough test questions to see small non-zero scores.",
+        "Give caveats: tokens are not truly independent, this explains many reported jumps and not necessarily all, and for a user who needs the whole answer right the jump is real."
+      ],
+      "pitfalls": [
+        "Computing $10p$ instead of $p^{10}$. The first is the expected number of right tokens, not the chance that all of them are right.",
+        "Concluding that sudden jumps never happen. The calculation shows one possible cause, not that every jump is false.",
+        "Using too few test questions, so that scores like 0.006 look like exactly zero."
+      ],
+      "answer_length_hint": "About 2 minutes; four powers and the point about the metric."
+    },
+    "links": [
+      {
+        "title": "Schaeffer, Miranda and Koyejo: Are emergent abilities of large language models a mirage? (2023)",
+        "url": "https://arxiv.org/abs/2304.15004",
+        "note": "Argues that many sudden jumps come from strict or nonlinear metrics, and that smoother metrics show steady progress."
+      },
+      {
+        "title": "IIT Delhi ELL881/AIL821: mid-semester question paper (2024-25)",
+        "url": "https://lcs2-iitd.github.io/ELL881-AIL821-2401/assignments/MidSem_Question.pdf",
+        "note": "Past paper: question 6(b) practises the same skill, judging whether a sudden jump depends on the metric."
+      }
+    ]
+  },
+  {
+    "id": "left-padding-batched-generation-mask-positions",
+    "topic": "Sequence models and transformers",
+    "subtopic": "Attention",
+    "question": "Two prompts of 3 and 5 tokens are continued together in one batch by a decoder-only transformer. Why should the short prompt be padded on the left and not on the right, what are its attention mask and position numbers, and why can the rows of its [PAD] tokens produce NaN (not a number)?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand padding side, attention masks and position numbers in batched generation, and why all-masked rows can give NaN.",
+      "key_idea": "Pad on the left so that the last column of every prompt is a real token. The mask is $0,0,1,1,1$ and the positions are $x,x,0,1,2$ (any value under the pads). The two pad rows may look at nothing, so their softmax is $0/0$, which is NaN.",
+      "steps": [
+        "Where the next token is read: from the last column. Write P for [PAD]. Right padding $[7,8,9,P,P]$ reads it from a pad and leaves a gap between the prompt and the new text. Left padding $[P,P,7,8,9]$ keeps every prompt's last real token in the last column.",
+        "Mask and positions: the mask is $0,0,1,1,1$, so the two pads are ignored. Positions must restart at the first real token: $x,x,0,1,2$. A plain count $0,1,2,3,4$ would give the real tokens $2,3,4$, which is wrong for learned or sinusoidal positions. Rotary position encoding uses only the difference between two positions, so a constant shift does no harm there.",
+        "Combine with the causal mask (a token sees only itself and earlier tokens): the allowed keys per row are $0,0,1,2,3$, that is 6 real pairs out of 25.",
+        "Why NaN: rows 1 and 2 are pads with no allowed key, so every score is minus infinity and the softmax is $0/0=\\text{NaN}$. In the next layer the value vector of a pad is NaN, and even with weight 0 a real token receives $0\\times\\text{NaN}=\\text{NaN}$, so the error spreads.",
+        "Fix it: let a pad see itself, or set all-masked rows to 0.",
+        "Test it: each prompt alone and in the batch must agree up to rounding.",
+        "Training usually pads on the right. That is fine: the causal mask stops real tokens from seeing the pads after them, and the loss skips the pads."
+      ],
+      "pitfalls": [
+        "Using positions $0,1,2,3,4$ for the left-padded prompt, so its first real token is treated as the third.",
+        "Padding on the right for generation, so the model continues from a filler token.",
+        "Forgetting that the causal mask and the padding mask are combined. Either one alone would not leave the pad rows empty."
+      ],
+      "answer_length_hint": "About 4 minutes; padding side, mask and positions, then the NaN explanation."
+    },
+    "links": [
+      {
+        "title": "Hugging Face Transformers docs: Text generation",
+        "url": "https://huggingface.co/docs/transformers/llm_tutorial",
+        "note": "The 'Padding side' part of the pitfalls section shows a batch that continues badly with right padding and well with left padding."
+      },
+      {
+        "title": "Dive into Deep Learning: Attention scoring functions",
+        "url": "https://d2l.ai/chapter_attention-mechanisms-and-transformers/attention-scoring-functions.html",
+        "note": "The section on masking combines the padding and causal masks and explains why a row with every key masked gives NaN and how to avoid it."
+      },
+      {
+        "title": "Hugging Face Transformers docs: Glossary, attention mask",
+        "url": "https://huggingface.co/docs/transformers/glossary",
+        "note": "The 'attention mask' entry shows the 0/1 mask for a padded batch."
+      }
+    ]
+  },
+  {
+    "id": "pcfg-cky-prepositional-phrase-ambiguity",
+    "topic": "Sequence models and transformers",
+    "subtopic": "Parsing",
+    "question": "A probabilistic grammar has the rules S → NP VP (1.0), VP → V NP (0.7), VP → VP PP (0.3), PP → P NP (1.0), NP → NP PP (0.2), NP → \"Ravi\" (0.3), NP → \"birds\" (0.3), NP → \"binoculars\" (0.2), V → \"watches\" (1.0) and P → \"with\" (1.0). Which two parses does the CKY algorithm find for \"Ravi watches birds with binoculars\", which is more probable, and why would this grammar make the same choice if the last word were \"feathers\"?",
+    "level": "Intermediate",
+    "length": "Long",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can score two parses of an ambiguous sentence with a probabilistic grammar and say what the grammar cannot see.",
+      "key_idea": "Attaching \"with binoculars\" to the verb gives $0.00378$ and attaching it to \"birds\" gives $0.00252$, so the first wins with $60\\%$ of the total. The two parses differ in one rule only, so their ratio is $0.3/0.2=1.5$ whatever the last word is.",
+      "steps": [
+        "Read the symbols: S is a sentence, NP a noun phrase, VP a verb phrase, PP a prepositional phrase, V a verb and P a preposition. The probability of a parse tree is the product of the probabilities of all rules used in it.",
+        "Say what CKY (Cocke-Kasami-Younger) does: it fills a table of word spans from short to long. For each span and symbol it combines two shorter spans and keeps the best probability (or the sum), with a pointer to how it was built. The time is $O(n^3|G|)$ for $n$ words and a grammar of size $|G|$.",
+        "Fill the shared cells: VP \"watches birds\" $=0.7\\times1.0\\times0.3=0.21$ and PP \"with binoculars\" $=1.0\\times1.0\\times0.2=0.2$.",
+        "Parse A, watching with binoculars (VP $\\to$ VP PP): the VP is $0.3\\times0.21\\times0.2=0.0126$. With S $\\to$ NP VP and \"Ravi\", the tree is $1.0\\times0.3\\times0.0126=0.00378$.",
+        "Parse B, birds with binoculars (NP $\\to$ NP PP): the NP is $0.2\\times0.3\\times0.2=0.012$, the VP is $0.7\\times1.0\\times0.012=0.0084$, and the tree is $1.0\\times0.3\\times0.0084=0.00252$.",
+        "Compare: both VPs cover the same span, so CKY keeps the larger one, $0.0126$, and parse A wins. Its share is $0.00378/(0.00378+0.00252)=0.00378/0.0063=60\\%$.",
+        "Explain \"feathers\": both trees use the same words and the same rules, except that A uses VP $\\to$ VP PP ($0.3$) where B uses NP $\\to$ NP PP ($0.2$). Everything else cancels, so the ratio is $0.3/0.2=1.5$. A rule NP $\\to$ \"feathers\" would change both trees by the same factor, so the grammar would still attach \"with feathers\" to \"watches\", which is wrong.",
+        "Name the culprit and the fixes: the rules are independent of the words around them. Attach head words to the symbols, split symbols by their parent, or score spans with a neural network and keep CKY for the search."
+      ],
+      "pitfalls": [
+        "Leaving out the probability of a rule that has no words in it, such as VP $\\to$ V NP ($0.7$). Every rule in the tree counts.",
+        "Adding instead of multiplying inside a tree. We add only across different trees of the same sentence.",
+        "Forgetting to check that the rules for one symbol sum to 1. Here NP gives $0.2+0.3+0.3+0.2=1$ and VP gives $0.7+0.3=1$."
+      ],
+      "answer_length_hint": "About 6 minutes; two tree products, the 60% and the explanation of the fixed ratio."
+    },
+    "links": [
+      {
+        "title": "Jurafsky and Martin: Speech and Language Processing, appendix E, Statistical constituency parsing",
+        "url": "https://web.stanford.edu/~jurafsky/slp3/E.pdf",
+        "note": "Section E.2 gives the probabilistic CKY algorithm, and section E.4 explains why plain grammars get prepositional phrase attachment wrong."
+      },
+      {
+        "title": "UT Austin CS388: midterm Fall 2022 with solutions",
+        "url": "https://cs.utexas.edu/~gdurrett/courses/online-course/fa22-cs388-midterm-solns.pdf",
+        "note": "Past paper with solutions: question 4, parts (a) and (b), practises the same skill, drawing a parse and computing its probability."
+      }
+    ]
+  },
+  {
+    "id": "linear-chain-crf-two-word-partition-function",
+    "topic": "Sequence models and transformers",
+    "subtopic": "Sequence labelling",
+    "question": "A linear-chain CRF (conditional random field) tags \"dogs bark\" with N (noun) or V (verb). The score of a tag pair is the sum of its word scores and one transition score, and its probability is $e^{\\text{score}}$ divided by the sum $Z$ over all pairs. The word scores are N 2, V 0 for \"dogs\" and N 1, V 0 for \"bark\"; the transitions N→V and V→N score $+1$, and N→N and V→V score $-1$. What is the best tag pair and its probability, and why is it not what you get by tagging each word on its own?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can compute a CRF's partition function and best tagging by hand, and say why joint scoring beats tagging each word alone.",
+      "key_idea": "The scores are NN $2$, NV $3$, VN $2$ and VV $-1$, so $Z=35.23$ and the best pair NV has probability $0.570$. Tagging each word alone gives NN, with only $0.210$.",
+      "steps": [
+        "Score each pair (word scores plus the transition): NN $=2+1-1=2$, NV $=2+0+1=3$, VN $=0+1+1=2$, VV $=0+0-1=-1$.",
+        "Partition function: $Z=e^2+e^3+e^2+e^{-1}=7.389+20.086+7.389+0.368=35.23$.",
+        "Best pair: NV has the highest score, and its probability is $20.086/35.23=0.570$.",
+        "Why not word by word: \"dogs\" alone prefers N ($2>0$) and \"bark\" alone prefers N ($1>0$). That gives NN, with probability only $7.389/35.23=0.210$. The transition score for N$\\to$V ($+1$) lets the neighbour's tag correct the choice. The total (marginal) probability that the first tag is N is $(7.389+20.086)/35.23=0.780$.",
+        "Why it scales: for $n$ words and $k$ tags there are $k^n$ sequences, but they are never listed. The forward recursion adds up all paths that end in each tag (here $14.78$ for N and $20.45$ for V, total $35.23$), and Viterbi does the same with a maximum to find the best path. Both take $O(nk^2)$ steps: about $20\\times10^2=2{,}000$ for 20 words and 10 tags, against $10^{20}$ sequences.",
+        "Training and use: training raises the score of the true path minus $\\ln Z$. Today the word scores often come from a transformer, with a CRF layer on top. This helps with BIO tags (begin, inside, outside), where I straight after O is illegal, and matters less when the network below is strong."
+      ],
+      "pitfalls": [
+        "Normalising each step separately. That is a different model with the label-bias problem.",
+        "Mixing up scores and probabilities. The probability is $e^{\\text{score}}/Z$.",
+        "Forgetting the transition score in one of the four sums. Without it the model is just two separate word taggers."
+      ],
+      "answer_length_hint": "About 4 minutes; four scores, $Z$, the best pair and the comparison."
+    },
+    "links": [
+      {
+        "title": "Jurafsky and Martin: Speech and Language Processing, chapter 18, Sequence labeling",
+        "url": "https://web.stanford.edu/~jurafsky/slp3/18.pdf",
+        "note": "Section 18.5 introduces conditional random fields for tagging, their features and Viterbi decoding."
+      },
+      {
+        "title": "Sutton and McCallum: An introduction to conditional random fields (2010)",
+        "url": "https://arxiv.org/abs/1011.4088",
+        "note": "Tutorial: the chapters on modelling and inference define the linear-chain model and compute the normaliser with the forward-backward recursion."
+      },
+      {
+        "title": "JHU 601.465/665 NLP: practice exam problems, structured prediction",
+        "url": "https://www.cs.jhu.edu/~jason/665/recit/8-struct.pdf",
+        "note": "Practice exam problems: question 1 works with a CRF tagger, and question 2(c) practises the recurrence for the best tag sequence."
+      }
+    ]
+  },
+  {
+    "id": "attention-head-fraction-vs-count-start-token",
+    "topic": "Sequence models and transformers",
+    "subtopic": "Attention",
+    "question": "An attention head whose queries are all zero gives every token the same weight. The input is a start token followed by $n$ letters, and the value vector is $(1,0)$ for the letter \"a\", $(0,1)$ for the start token and $(0,0)$ for any other letter. What does the head output for \"abaac\" and for the single letter \"a\", why can the first number alone not tell you how many a's there are, and how does the second number repair this?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can compute what a uniform-attention head outputs and see why a head returns fractions, not counts.",
+      "key_idea": "With zero scores every weight is $1/(n+1)$. The head outputs $(0.5,0.167)$ for \"abaac\" and $(0.5,0.5)$ for \"a\", so the first number is the same for counts 3 and 1, but the ratio of the two numbers equals the count.",
+      "steps": [
+        "Zero queries give zero scores, so the softmax gives every one of the $n+1$ positions (start token plus $n$ letters) the weight $1/(n+1)$.",
+        "\"abaac\": $n=5$, so each weight is $1/6$. Three letters are \"a\" and the start token is one position, so the output is $(3/6,\\,1/6)=(0.5,\\,0.167)$. The letters b and c give $(0,0)$.",
+        "\"a\": $n=1$, so each weight is $1/2$ and the output is $(1/2,\\,1/2)$.",
+        "The first number is $0.5$ both times, though the counts are 3 and 1. Attention weights add up to 1, so a head returns an average (a fraction of the tokens), never a sum.",
+        "Repair: the start token occurs exactly once, so the second number is always $1/(n+1)$. Dividing the first by the second cancels $n+1$ and leaves the count: $(3/6)/(1/6)=3$ and $(1/2)/(1/2)=1$. A ratio is not a linear function, so a later feed-forward layer must approximate the division.",
+        "Precision limit: for a text of $n=999$ letters, changing one letter to \"a\" moves the first number by only $1/1000=0.001$. This is one reason why long lists are hard to count.",
+        "In general the output lies in the convex hull of the values (the set of their weighted averages), so it is never longer than the longest value vector. A sharp query can copy one value or come close to a maximum, but it cannot add. With a causal mask, each position would give the running fraction so far."
+      ],
+      "pitfalls": [
+        "Thinking that more heads turn averages into sums. Each head still returns an average of its own values.",
+        "Reading the first number alone as the count. It is the share of the letter \"a\" among all positions, start token included.",
+        "Forgetting the start token when computing the weights, which gives $1/n$ instead of $1/(n+1)$."
+      ],
+      "answer_length_hint": "About 4 minutes; two small calculations and the explanation of the ratio."
+    },
+    "links": [
+      {
+        "title": "Weiss, Goldberg and Yahav: Thinking like transformers (2021)",
+        "url": "https://arxiv.org/abs/2106.06981",
+        "note": "Shows how attention gives the fraction of the letter 'a' in a text, and how a start token helps to turn such fractions into counts (selector width, appendix B)."
+      },
+      {
+        "title": "Princeton COS 484: assignment 3 (spring 2026)",
+        "url": "https://princeton-nlp.github.io/cos484/assignments/a3_s26.pdf",
+        "note": "Assignment: theory problem 2(b) practises the same skill, describing what a causal head computes when its query weights are all zero."
+      }
+    ]
+  },
+  {
+    "id": "state-space-layer-recurrence-and-convolution",
+    "topic": "Sequence models and transformers",
+    "subtopic": "State space models",
+    "question": "A one-number linear state space layer computes $h_t=a\\,h_{t-1}+b\\,x_t$ and $y_t=c\\,h_t$ with $h_0=0$. How do you show that $y_t=\\sum_{j=0}^{t-1}c\\,a^{j}b\\,x_{t-j}$, what are $y_1,\\dots,y_4$ for $a=0.5$, $b=1$, $c=2$ and $x=(1,0,0,3)$, and what do these two views offer for long sequences compared with attention?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can unroll a linear recurrence into a convolution and compare it with attention for long sequences.",
+      "key_idea": "Unrolling gives $y_t=\\sum_j c\\,a^jb\\,x_{t-j}$, a convolution with kernel $2,1,0.5,0.25$. The outputs are $y=2,1,0.5,6.25$, and the recurrence gives the same numbers.",
+      "steps": [
+        "Unroll: $h_t=b\\,x_t+a\\,b\\,x_{t-1}+a^2b\\,x_{t-2}+\\dots+a^{t-1}b\\,x_1$. Proof by induction: $h_1=b\\,x_1$ since $h_0=0$. If the formula holds for $t-1$, then $h_t=a\\,h_{t-1}+b\\,x_t$ gives every older term one more power of $a$ and adds the new term $b\\,x_t$. Multiplying by $c$ gives $y_t=\\sum_{j=0}^{t-1}c\\,a^jb\\,x_{t-j}$.",
+        "Read this as a convolution: every output uses the same weights (the kernel) on the inputs $j$ steps back. Here $c\\,a^jb=2\\times0.5^j\\times1=2,\\,1,\\,0.5,\\,0.25$ for $j=0,1,2,3$.",
+        "Outputs for $x=(1,0,0,3)$: $y_1=2\\times1=2$, $y_2=2\\times0+1\\times1=1$, $y_3=0.5\\times1=0.5$ and $y_4=2\\times3+0.25\\times1=6.25$. The recurrence agrees: $h=1,\\,0.5,\\,0.25,\\,3.125$ and $y=2h=2,\\,1,\\,0.5,\\,6.25$.",
+        "Convolution view, good for training: all inputs are known, so all outputs are computed in parallel, with $O(n\\log n)$ work using the FFT (fast Fourier transform). A parallel scan, which combines partial results in pairs, is another way.",
+        "Recurrence view, good for writing text: each new token needs a fixed amount of work and a fixed-size memory, whatever the length so far. Attention must keep the keys and values of every past token and look at all of them, and its training cost grows like $O(n^2)$.",
+        "The price: everything old must fit in the fixed state, and it fades like $a^j$. We need $|a|<1$ so that old inputs do not blow up, and even $a=0.99$ halves an input every $\\ln0.5/\\ln0.99\\approx69$ steps. So exact copying or looking up a far detail is harder than with attention.",
+        "Real layers use a state vector and a matrix $A$, with kernel $c^\\top A^jb$. Selective versions let the parameters depend on the current input. The kernel is then no longer fixed, so the convolution view is lost, but the recurrence and the scan remain."
+      ],
+      "pitfalls": [
+        "Putting a nonlinearity inside the recurrence. Then the state is no longer a weighted sum of the inputs, and the convolution identity breaks.",
+        "Indexing the kernel from 1 instead of 0, which shifts every output by one step.",
+        "Saying state space layers are always better for long text. They trade exact recall for speed and memory."
+      ],
+      "answer_length_hint": "About 5 minutes; proof by unrolling, four outputs and the comparison with attention."
+    },
+    "links": [
+      {
+        "title": "Gu, Goel and Ré: Efficiently modeling long sequences with structured state spaces (2021)",
+        "url": "https://arxiv.org/abs/2111.00396",
+        "note": "Section 2 and figure 1 show that a state space layer can be computed as a recurrence or as a convolution with a kernel."
+      },
+      {
+        "title": "Gu and Dao: Mamba, linear-time sequence modeling with selective state spaces (2023)",
+        "url": "https://arxiv.org/abs/2312.00752",
+        "note": "Makes the parameters depend on the input, and explains why this rules out the convolution and needs a parallel scan."
+      }
+    ]
+  },
+  {
+    "id": "residual-stream-direct-contribution-to-logits",
+    "topic": "Sequence models and transformers",
+    "subtopic": "Interpretability",
+    "question": "In a transformer the final vector is the sum of what the embedding, every attention head and every feed-forward block have added. The score of \"Paris\" minus the score of \"Rome\" is the dot product of this sum with $u=(1,-1)$. The embedding added $(0.5,0.5)$, head A $(2,0)$, head B $(-0.5,1)$ and the feed-forward block $(1,0.5)$. How much does each part push towards \"Paris\", what happens to the answer if head A's output is removed, and what does this simple accounting leave out?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can split a logit difference into contributions from the parts of a transformer and name what such accounting leaves out.",
+      "key_idea": "Because residual connections only add and a dot product is linear, the difference splits exactly: embedding $0$, head A $+2$, head B $-1.5$, feed-forward $+0.5$, total $+1$. Without head A the total is $-1$ and the answer flips to \"Rome\".",
+      "steps": [
+        "Residual connections only add, so the final vector is the sum of the parts. A dot product is linear, so $u\\cdot(\\text{sum})$ is exactly the sum of the values $u\\cdot(\\text{part})$, with $u=(1,-1)$.",
+        "Compute: embedding $(0.5,0.5)\\cdot u=0$, head A $(2,0)\\cdot u=+2$, head B $(-0.5,1)\\cdot u=-0.5-1=-1.5$, feed-forward $(1,0.5)\\cdot u=+0.5$. The total is $+1$. Check: the sum vector is $(3,2)$ and $3-2=1$.",
+        "Turn it into a probability: between these two words, $P(\\text{Paris})=\\sigma(1)=1/(1+e^{-1})=0.731$, where $\\sigma$ is the sigmoid function.",
+        "Remove head A's output from the sum: the total becomes $1-2=-1$, so $P(\\text{Paris})=\\sigma(-1)=0.269$ and the answer flips to \"Rome\". Head B argues against the final answer. Such heads have been found in trained models too.",
+        "Left out 1, the last layer norm: a real transformer divides the final vector by a size that depends on the whole vector, so the split is exact only if that size is held fixed.",
+        "Left out 2, indirect effects: later layers read what head A wrote, so really removing it also changes them. Other heads may even take over its job (self-repair).",
+        "Left out 3, what \"removed\" means: setting an output to zero gives the later layers an input they never met in training. Replacing it with its average over other inputs is usually fairer. So use this accounting to find candidates, then test them by intervening in the real forward pass."
+      ],
+      "pitfalls": [
+        "Judging a head by the size of its attention weights or the length of its output. The embedding's $(0.5,0.5)$ is not zero, yet it pushes neither way.",
+        "Adding up vector lengths instead of dot products with $u$. Only the part of a vector along $u$ moves this score difference.",
+        "Treating the direct effect as the whole effect of a head. A head can matter a lot only through the layers that read it."
+      ],
+      "answer_length_hint": "About 4 minutes; four dot products, the flip and three limits."
+    },
+    "links": [
+      {
+        "title": "Elhage et al.: A mathematical framework for transformer circuits (2021)",
+        "url": "https://transformer-circuits.pub/2021/framework/index.html",
+        "note": "The part on the residual stream explains that it is the sum of the embedding and all layer outputs, and that attention heads add to it independently."
+      },
+      {
+        "title": "Wang et al.: Interpretability in the wild, a circuit for indirect object identification in GPT-2 small (2022)",
+        "url": "https://arxiv.org/abs/2211.00593",
+        "note": "Measures the direct effect of heads on a difference of two word scores, finds heads that push the wrong way and backup heads that take over, and uses averages for removal."
+      }
+    ]
+  },
+  {
+    "id": "label-bias-locally-normalised-tagger",
+    "topic": "Sequence models and transformers",
+    "subtopic": "Sequence labelling",
+    "question": "A tagger predicts each tag from the previous tag and the current word, with probabilities that add up to 1 at every step. After word 1 it gives tag A probability 0.55 and tag B 0.45. After A the only allowed next tag is C; after B, given word 2, tag D has 0.9 and tag C has 0.1. Which path wins, why can word 2 never change the probability of the first tag, and how does a globally normalised model (CRF) avoid this \"label bias\"?",
+    "level": "Advanced",
+    "length": "Long",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can show by calculation and by proof that a locally normalised tagger ignores later words, and explain how a CRF repairs it.",
+      "key_idea": "Path A$\\to$C has probability $0.55$ whatever word 2 is, because a state with one exit must pass on all its probability. The per-step sums of 1 also mean that word 2 can never change the first tag. A CRF (conditional random field) normalises once over whole paths, so it can.",
+      "steps": [
+        "Compute the paths: A$\\to$C is $0.55\\times1=0.55$, B$\\to$D is $0.45\\times0.9=0.405$ and B$\\to$C is $0.45\\times0.1=0.045$. A$\\to$C wins.",
+        "It wins whatever word 2 is: after A the only allowed tag is C, so that step always has probability 1 and the word is ignored. The two paths through B share only $0.45$ in total, so neither can ever beat $0.55$.",
+        "General proof: the model defines $P(t_1,t_2\\mid w_1,w_2)=P(t_1\\mid w_1)\\,P(t_2\\mid t_1,w_2)$. Sum over the second tag: $P(t_1\\mid w_1,w_2)=P(t_1\\mid w_1)\\sum_{t_2}P(t_2\\mid t_1,w_2)=P(t_1\\mid w_1)$, since the inner sum is 1. So later evidence cannot revise earlier tags, and states with few or very predictable exits are favoured.",
+        "CRF fix: give each step a non-negative score that need not sum to 1, and divide once by the total $Z$ over all paths. Suppose word 2 fits A$\\to$C badly, with factor $0.1$, and the other factors stay as before. The path scores are $0.55\\times0.1=0.055$, $0.45\\times0.9=0.405$ and $0.45\\times0.1=0.045$, so $Z=0.505$.",
+        "Then $P(\\text{A}\\to\\text{C})=0.055/0.505=0.109$ and $P(\\text{B}\\to\\text{D})=0.405/0.505=0.802$. The first tag is now B with probability $0.891$ instead of $0.45$: word 2 has changed it.",
+        "Cost: training needs $Z$. The forward algorithm computes it, and Viterbi finds the best path, efficiently only when each score links neighbouring tags.",
+        "Today: a model that writes left to right is also locally normalised, so a prefix keeps its probability whatever evidence would come later. If every step sees the full input (an encoder with attention), the problem is much smaller, because word 2 is already visible when tag 1 is chosen.",
+        "Beam search does not cure label bias. It can keep B alive for a while, but the model itself still gives the best score to A$\\to$C, so even a perfect search returns it."
+      ],
+      "pitfalls": [
+        "Confusing label bias with exposure bias (training on true prefixes) or with class imbalance.",
+        "Thinking that a wider beam fixes the problem. The error is in the model, not in the search.",
+        "Normalising each step in a CRF, which turns it back into the biased model."
+      ],
+      "answer_length_hint": "About 8 minutes; the numbers, the short proof and the CRF numbers."
+    },
+    "links": [
+      {
+        "title": "Andor et al.: Globally normalized transition-based neural networks (2016)",
+        "url": "https://arxiv.org/abs/1603.06042",
+        "note": "Section 3 explains the label bias problem with a small example and proves that globally normalised models can express more than locally normalised ones with limited lookahead."
+      },
+      {
+        "title": "Sutton and McCallum: An introduction to conditional random fields (2010)",
+        "url": "https://arxiv.org/abs/1011.4088",
+        "note": "Section 5.1.3 discusses label bias in locally normalised taggers and why a CRF avoids it."
+      }
+    ]
+  },
+  {
+    "id": "beam-search-empty-translation-model-error",
+    "topic": "Sequence models and transformers",
+    "subtopic": "Decoding",
+    "question": "A translation model gives the end token probability $0.01$ as the very first token, and gives each of the 21 tokens (20 words and the end token) of a good translation probability $0.8$. Which output does the model consider more probable, the empty one or the good one, why can a wider beam make the translations worse, and is this a search error or a model error?",
+    "level": "Advanced",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can separate a search error from a model error, using a length argument for the empty output.",
+      "key_idea": "The good translation has probability $0.8^{21}=0.00922$ and the empty output has $0.01$, so the model prefers the empty output. That is a model error. A narrow beam hides it by dropping the empty output early (a search error), and a wide beam brings it to light.",
+      "steps": [
+        "Compare: the good translation has probability $0.8^{21}=0.00922$ (natural log $-4.686$) and the empty one has $0.01$ (log $-4.605$). The model considers the empty output more probable.",
+        "Why: every extra token multiplies the probability by a number below 1. At $0.8$ per token the break-even length is $\\ln0.01/\\ln0.8=20.6$ tokens, so any longer translation loses to the empty one.",
+        "Why a wider beam can hurt: at step 1 the end token is far from the top, so greedy search and small beams drop it. If it is ranked, say, 12th, a beam of width 12 or more keeps this finished output, and at the end it beats the good translation.",
+        "Classify: a search error means that the search missed an output with higher model probability. A model error means that the model gives a bad output the higher probability. Here the narrow beam made a search error that hid a model error: the most probable string is not the best translation.",
+        "Test it: compare the model scores of the reference translation and of the output. If the bad output scores higher, it is a model error, and more search cannot lead to the reference. This happens in practice: exact search on a transformer for English to German found the empty string most probable for 51.8% of the test sentences (Stahlberg and Byrne, 2019).",
+        "Fixes: length normalisation compares the log score per token, $-4.686/21=-0.223$ for the good output against $-4.605/1=-4.605$ for the empty one. Other options are a reward per word, a coverage term, choosing the candidate most similar to the other samples (minimum Bayes risk), or re-ranking with a quality model. A minimum length only blocks the shortest outputs, the preference for short ones remains."
+      ],
+      "pitfalls": [
+        "Believing a larger beam is always better because it searches more. It finds more probable strings, which need not be better translations.",
+        "Calling every bad output a search error. Check the model scores first.",
+        "Forgetting that normalising by length changes the objective, so its strength must be checked on a validation set."
+      ],
+      "answer_length_hint": "About 4 minutes; two probabilities, the break-even length and the error type."
+    },
+    "links": [
+      {
+        "title": "Stahlberg and Byrne: On NMT search errors and model errors, cat got your tongue? (2019)",
+        "url": "https://arxiv.org/abs/1908.10090",
+        "note": "Section 3 and table 1 compare greedy, beam and exact search and report how often the empty translation has the best model score."
+      },
+      {
+        "title": "Murray and Chiang: Correcting length bias in neural machine translation (2018)",
+        "url": "https://arxiv.org/abs/1808.10006",
+        "note": "Links the preference for short outputs to label bias and to the harm from wide beams, and compares length normalisation with a reward per word."
+      }
+    ]
+  },
+  {
+    "id": "probing-classifier-control-task-selectivity",
+    "topic": "Sequence models and transformers",
+    "subtopic": "Interpretability",
+    "question": "A linear classifier (probe) trained on the layer-6 vectors of a transformer predicts part-of-speech tags with 95% accuracy. On a control task, where every distinct word is given a random fixed tag, the same probe reaches 85%, and on the plain input embeddings the real task reaches 91%. What may you conclude about what the model knows and what it uses, and which further experiments would you run?",
+    "level": "Advanced",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can read a probing result critically, separating what is decodable from what the model uses.",
+      "key_idea": "The probe's 95% means little alone. Its selectivity is $95-85=10$ points, the plain embeddings already give 91%, and decodable is not the same as used, so causal tests are needed.",
+      "steps": [
+        "Read the control: the labels are random, so the vectors cannot \"know\" them. The probe still reaches 85%, so it can memorise a tag for most words. Selectivity is the gap between the real task and the control: $95-85=10$ points.",
+        "Read the baseline: the plain input embeddings already give 91%, so layer 6 adds only $95-91=4$ points (it removes 4 of the remaining 9 errors per 100 words). Most words have one usual tag, so also report the most-frequent-tag baseline and the accuracy on ambiguous and unseen words.",
+        "Allowed conclusion: tag information can be read off linearly at layer 6, a little better than from the word alone.",
+        "Not allowed: that the model uses this information for its own predictions. A property can be decodable (readable by a probe) without having any effect on the output.",
+        "Next, better probing: try smaller or regularised probes, plot accuracy against probe size and data size, and run the control task on the input embeddings too. Split by word, so that test words are unseen, and train the same probe on a randomly initialised network.",
+        "Then causal tests: remove the direction that the probe uses, or swap it between two sentences, and see whether the model's next-word predictions change in the expected way. Compare with removing a random direction of equal size.",
+        "State the trade-off: a weak probe may miss information that is stored nonlinearly, while a strong probe may learn the task itself."
+      ],
+      "pitfalls": [
+        "Comparing layers by accuracy without controls. A layer can score higher only because word identity is easier to read there.",
+        "Claiming that the model \"knows grammar\" because a probe is accurate. The probe was trained on the tags, the model was not.",
+        "Using a probe that is much more powerful than needed, which raises accuracy on the control task too."
+      ],
+      "answer_length_hint": "About 4 minutes; the two subtractions, the limits of the claim and the next tests."
+    },
+    "links": [
+      {
+        "title": "Hewitt and Liang: Designing and interpreting probes with control tasks (2019)",
+        "url": "https://arxiv.org/abs/1909.03368",
+        "note": "Defines control tasks, where each word gets a random fixed label, and selectivity, and compares linear and larger probes for part-of-speech tags."
+      },
+      {
+        "title": "Voita and Titov: Information-theoretic probing with minimum description length (2020)",
+        "url": "https://arxiv.org/abs/2003.12298",
+        "note": "Replaces plain accuracy by a measure of how much effort (data and probe size) is needed to read the labels."
+      },
+      {
+        "title": "Elazar et al.: Amnesic probing, behavioral explanation with amnesic counterfactuals (2020)",
+        "url": "https://arxiv.org/abs/2006.00995",
+        "note": "Removes a property such as part of speech from the vectors and measures the effect on word prediction: probing accuracy does not tell how much the property is used."
+      }
+    ]
+  },
+  {
+    "id": "attention-without-residuals-tokens-become-equal",
+    "topic": "Sequence models and transformers",
+    "subtopic": "Attention",
+    "question": "Suppose every layer only replaces the $n$ token vectors by attention averages, $y_i=\\sum_j a_{ij}x_j$, where the weights are a softmax of scores in $[-B,B]$ and there are no residual connections or feed-forward blocks. How do you prove that the largest distance between two token vectors shrinks in every layer to at most $1-e^{-2B}$ times its old value, and what does this say about the role of residual connections?",
+    "level": "Expert",
+    "length": "Long",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can prove that attention-only layers contract the distances between tokens, and explain what residual connections change.",
+      "key_idea": "Every attention weight is at least $e^{-2B}/n$, so any two rows of weights overlap in total mass at least $e^{-2B}$. The overlapping part cancels in $y_i-y_j$, so the new largest distance is at most $1-e^{-2B}$ times the old one. Repeated over layers, all tokens collapse to one vector.",
+      "steps": [
+        "Lower bound on the weights: $a_{ij}=\\dfrac{e^{s_{ij}}}{\\sum_le^{s_{il}}}\\ge\\dfrac{e^{-B}}{n\\,e^{B}}=\\dfrac{e^{-2B}}{n}$, since the numerator is at least $e^{-B}$ and each of the $n$ terms of the denominator is at most $e^{B}$.",
+        "Overlap of two rows: let $p$ and $q$ be rows $i$ and $j$ of the weight matrix, and let $m_k=\\min(p_k,q_k)$. Each $m_k\\ge e^{-2B}/n$, so $\\sum_km_k\\ge e^{-2B}$ and $\\tau=1-\\sum_km_k\\le1-e^{-2B}$.",
+        "Remove the overlap: $p-m$ and $q-m$ have non-negative entries, and both sum to $\\tau$. If $\\tau=0$ then $p=q$ and the two outputs are equal. If $\\tau>0$, write $p-m=\\tau\\alpha$ and $q-m=\\tau\\beta$ with probability vectors $\\alpha$ and $\\beta$.",
+        "Bound the distance: $y_i-y_j=\\sum_k(p_k-q_k)x_k=\\tau\\Big(\\sum_k\\alpha_kx_k-\\sum_l\\beta_lx_l\\Big)=\\tau\\sum_{k,l}\\alpha_k\\beta_l(x_k-x_l)$, where the last step uses $\\sum_k\\alpha_k=\\sum_l\\beta_l=1$. By the triangle inequality $\\lVert y_i-y_j\\rVert\\le\\tau\\max_{k,l}\\lVert x_k-x_l\\rVert$. This holds for every pair, so the new largest distance is at most $1-e^{-2B}$ times the old one.",
+        "Go deeper: the outputs are weighted averages of the inputs, so vector lengths do not grow. If all layers share the same query and key matrices, one $B$ therefore works for every layer, and the distance decays geometrically. For $B=1$ the factor is $1-e^{-2}=0.865$, and after 12 layers at most $(1-e^{-2})^{12}\\approx0.175$ of the start remains. In the limit all rows are equal (a rank-one matrix), so tokens and positions cannot be told apart.",
+        "Judge the bound: it is proved, but it is not tight. The worst case over all scores in $[-B,B]$ is $\\tau=\\tanh(B)$ (reached for an even number of tokens, with half of the scores at $B$ and half at $-B$ in one row, and the reverse in the other), which is $0.762$ for $B=1$. Real collapse is faster still: when tokens become similar, their rows of weights become similar too, so $\\tau$ itself shrinks. Dong, Cordonnier and Loukas (2021) prove a doubly exponential rate for attention-only networks under their assumptions.",
+        "Check two variants: a value matrix multiplies the bound by its spectral norm (its largest stretch factor), so it can keep the distances large, but tokens may still become alike relative to their size. With a causal mask, row $i$ has only $i$ entries, but every row gives token 1 weight at least $e^{-2B}/n$, so the weaker factor $1-e^{-2B}/n$ holds.",
+        "Role of residual connections: with $y_i=x_i+\\sum_ja_{ij}x_j$ the difference contains $x_i-x_j$ itself. For the farthest pair, at distance $D$, the averages differ by at most $\\tau D$, so $\\lVert y_i-y_j\\rVert\\ge D-\\tau D\\ge e^{-2B}D>0$. A single layer can no longer merge all tokens, and the shrinking argument above does not apply. Feed-forward blocks can also increase distances."
+      ],
+      "pitfalls": [
+        "Claiming each weight is at least $e^{-B}/n$. The denominator can be as large as $n\\,e^{B}$, which gives $e^{-2B}/n$.",
+        "Treating the bound as the true rate. It is only an upper limit, and for large $B$ (very sharp attention) it is close to 1 and says almost nothing.",
+        "Saying residual connections only help gradients. They also protect the differences between tokens in the forward pass."
+      ],
+      "answer_length_hint": "About 12 minutes; four proof steps, the 12-layer number, why the bound is not tight and the role of residuals."
+    },
+    "links": [
+      {
+        "title": "Dong, Cordonnier and Loukas: Attention is not all you need, pure attention loses rank doubly exponentially with depth (2021)",
+        "url": "https://arxiv.org/abs/2103.03404",
+        "note": "Section 2 proves the collapse to equal rows for attention without skip connections or feed-forward layers, and then studies how these two parts work against it."
+      }
+    ]
+  },
+  {
+    "id": "language-model-tightness-end-token",
+    "topic": "Sequence models and transformers",
+    "subtopic": "Language modelling",
+    "question": "A language model that writes token by token ends its text at step $t$ with probability $e_t<1$, given that it has not ended before. How do you prove that the probabilities of all finite texts add up to 1 exactly when $\\sum_t e_t=\\infty$, and what is the total for $e_t=\\frac{1}{t+1}$ and for $e_t=\\frac{1}{(t+1)^2}$?",
+    "level": "Expert",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can prove when the finite texts of a token-by-token model carry total probability 1, and evaluate two examples.",
+      "key_idea": "The mass of finite texts is $1-\\lim S_T$ with $S_T=\\prod_{t\\le T}(1-e_t)$, which is $1$ exactly when $\\sum e_t=\\infty$. The total is $1$ for $e_t=1/(t+1)$ and $1/2$ for $e_t=1/(t+1)^2$.",
+      "steps": [
+        "Set up: $e_t$ is the probability of ending at step $t$, averaged over all prefixes that have not ended before. The probability of not ending within $T$ steps is $S_T=\\prod_{t\\le T}(1-e_t)$. It decreases and stays at or above 0, so it has a limit, and the finite texts have total probability $1-\\lim_{T\\to\\infty}S_T$. We must show that this limit is 0 exactly when $\\sum_te_t=\\infty$.",
+        "If $\\sum_te_t=\\infty$: the inequality $1-x\\le e^{-x}$ gives $S_T\\le\\exp\\big(-\\sum_{t\\le T}e_t\\big)\\to0$, so the total is 1.",
+        "If $\\sum_te_t<\\infty$: then $e_t\\to0$, so there is an $M$ with $e_t\\le1/2$ for all $t>M$. On $[0,1/2]$ we have $1-x\\ge4^{-x}$, because $4^{-x}$ is convex and meets the line $1-x$ at $x=0$ and $x=1/2$, so it lies below the line in between. Hence $\\lim S_T\\ge S_M\\,4^{-\\sum_{t>M}e_t}>0$, where $S_M>0$ because every $e_t<1$. The missing probability sits on endless texts.",
+        "Example 1, $e_t=\\frac1{t+1}$: $S_T=\\prod_{t=1}^{T}\\frac{t}{t+1}=\\frac1{T+1}\\to0$, so the total is 1. The expected length is still infinite, since it equals $\\sum_{T\\ge0}S_T=\\sum_{T\\ge0}\\frac1{T+1}=\\infty$.",
+        "Example 2, $e_t=\\frac1{(t+1)^2}$: $1-e_t=\\frac{t(t+2)}{(t+1)^2}=\\frac{t}{t+1}\\cdot\\frac{t+2}{t+1}$. The two products telescope to $\\frac1{T+1}$ and $\\frac{T+2}{2}$, so $S_T=\\frac{T+2}{2(T+1)}\\to\\frac12$. Only half of the probability is on finite texts.",
+        "Consequences: a softmax at each step sums to 1, but that alone does not give a distribution over finite texts. If all logits lie in $[-B,B]$ and the vocabulary has $V$ tokens, then $e_t\\ge e^{-2B}/V$ at every step, so the sum diverges and the total is 1. Decoding can break this: top-k or nucleus sampling may cut the end token at every step, so $e_t=0$ and the text never ends. Greedy decoding may also run forever although plain sampling stops."
+      ],
+      "pitfalls": [
+        "Using $\\sum_te_t<\\infty$ to conclude that the product is 0. It is the opposite: a convergent sum keeps the product positive.",
+        "Confusing infinite expected length with probability mass lost. Example 1 has the first but not the second.",
+        "Forgetting the condition $e_t<1$. If some $e_t=1$, every text ends by that step and the total is 1 even though the sum may be finite.",
+        "Thinking that a model without an end token gives a distribution over texts of all lengths. It gives total probability 1 to each length separately, so the sum over all lengths is infinite."
+      ],
+      "answer_length_hint": "About 5 minutes; the product setup, both directions of the proof and two examples."
+    },
+    "links": [
+      {
+        "title": "Du et al.: A measure-theoretic characterization of tight language models (2022)",
+        "url": "https://arxiv.org/abs/2212.10502",
+        "note": "Section 4 proves the same equivalence (corollary 4.6 and theorem 4.7) with probability theory, and section 5 shows which common models are tight."
+      },
+      {
+        "title": "Welleck et al.: Consistency of a recurrent language model with respect to incomplete decoding (2020)",
+        "url": "https://arxiv.org/abs/2002.02492",
+        "note": "Shows that a model with bounded scores ends with probability 1, while greedy, top-k and nucleus decoding from it can still produce endless text."
+      }
+    ]
   }
 ]

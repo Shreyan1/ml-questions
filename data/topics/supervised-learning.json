@@ -5171,5 +5171,1202 @@
         "note": "The multicollinearity section walks through computing VIF for predictors in a multiple regression model."
       }
     ]
+  },
+  {
+    "id": "one-nearest-neighbour-perfect-training-score",
+    "topic": "Supervised learning",
+    "subtopic": "k-nearest neighbours",
+    "question": "A 1-nearest-neighbour classifier gets every one of its 500 training points right. Why is this score almost guaranteed and not a sign of a good model, and what fact about the training data could stop it from being perfect?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand why 1-nearest-neighbour (1-NN) memorises its training data, and why its score on that data says little about new data.",
+      "key_idea": "For any training point, its closest stored neighbour is itself at distance 0, so a 1-NN classifier just reads back the stored label rather than learning a pattern. Only two training points with identical features and conflicting labels can stop it from scoring 500 out of 500.",
+      "steps": [
+        "Explain why the score is almost guaranteed: to predict a label, 1-NN (1-nearest-neighbour) finds the closest stored training point and copies its label. When asked about a training point, that point itself is in the stored set at distance $0$, so the model returns its own stored label.",
+        "Explain why this does not prove the model is good: scoring $500$ out of $500$ is like checking answers with the answer key open, because even noisy or mislabelled training points are copied back accurately. Judge the model on held-out validation or test points it has never seen.",
+        "State the one exception: if two training points have exactly the same feature values but different labels, the model can give that location only one label, so at least one of the two points must come out wrong."
+      ],
+      "pitfalls": [
+        "Taking 100% training accuracy as proof that the classifier will achieve low error on new, unseen data.",
+        "Comparing $k = 1$ against $k = 15$ by training accuracy, which almost always favours $k = 1$, because a larger $k$ lets other neighbours outvote the point's own label.",
+        "Forgetting that duplicate inputs with conflicting labels make 100% training accuracy impossible even for $k = 1$."
+      ],
+      "answer_length_hint": "About 1–2 minutes; explain the distance-0 self-match, why memorisation fails to test generalisation, and the duplicate-conflict exception."
+    },
+    "links": [
+      {
+        "title": "scikit-learn user guide: Nearest Neighbors",
+        "url": "https://scikit-learn.org/stable/modules/neighbors.html",
+        "note": "Section 1.6.2 says that nearest-neighbour classification stores the training points instead of building a general model, and explains the choice of k."
+      },
+      {
+        "title": "University of Washington STAT 535: Lecture II, Prediction, basic concepts (2022)",
+        "url": "https://sites.stat.washington.edu/mmp/courses/535/fall22/handouts/l8-oct25.pdf",
+        "note": "The K-nearest-neighbour example in the bias-variance part says that 1-NN fits any data set perfectly because every point is its own nearest neighbour (the rest of the slides are more advanced)."
+      }
+    ]
+  },
+  {
+    "id": "svm-delete-a-point-away-from-the-margin",
+    "topic": "Supervised learning",
+    "subtopic": "Support vector machines",
+    "question": "A support vector machine (SVM) is trained on 200 points that a straight line separates perfectly, and only 4 of them are support vectors (the points that touch the margin, the empty strip around the line). What happens to the line if you delete one of the other 196 points and train again, and what could happen if you delete one of the 4?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand that a hard-margin support vector machine (SVM) depends only on the support vectors touching the margin, not on points further away.",
+      "key_idea": "A hard-margin SVM (one that allows no mistakes) chooses the widest empty strip between the two classes, so only the points on the edge of the strip hold it in place. Deleting one of the other 196 points leaves the line unchanged. Deleting a support vector removes one limit, so the strip stays the same or becomes wider, and the line may move or turn.",
+      "steps": [
+        "Picture what the SVM (support vector machine) optimises: on perfectly separable data (the hard-margin case), it fits the widest empty strip between the two classes, like a road between two rows of houses, and puts the dividing line down the middle. Only the 4 houses right on the kerb (the support vectors) limit how wide the road can be.",
+        "Delete one of the other 196 points: it lies away from the strip, so it was not limiting the road. The 4 support vectors on their own already stop any strip from being wider, so retraining gives exactly the same strip and the same line.",
+        "Delete one of the 4 support vectors: one limit is gone, but the old strip is still empty, so it is still allowed. The new strip therefore has the same width (if other points still block it) or is wider, and the line may move or turn; the strip can never become narrower."
+      ],
+      "pitfalls": [
+        "Assuming every one of the 200 training points pulls on the SVM dividing line, as happens in models like logistic regression.",
+        "Claiming that the line must always move when a support vector is deleted, when the remaining points may still hold the same line in place.",
+        "Saying the margin could shrink after deleting a point, which is impossible in the hard-margin case because removing a point never introduces a new obstacle."
+      ],
+      "answer_length_hint": "About 1–2 minutes; cover the widest-strip intuition and both deletion cases."
+    },
+    "links": [
+      {
+        "title": "Cornell CS4780: Lecture 9, SVM",
+        "url": "https://www.cs.cornell.edu/courses/cs4780/2018fa/lectures/lecturenote09.html",
+        "note": "Explains the maximum-margin line and says that moving a support vector changes it, while moving another point does not, unless that point is moved far enough to become a support vector."
+      },
+      {
+        "title": "scikit-learn user guide: Support Vector Machines",
+        "url": "https://scikit-learn.org/stable/modules/svm.html",
+        "note": "The list of advantages in section 1.4 says that the decision function uses only a subset of the training points, called support vectors."
+      }
+    ]
+  },
+  {
+    "id": "match-boundary-shape-to-classifier",
+    "topic": "Supervised learning",
+    "subtopic": "Classification",
+    "question": "Three classifiers were trained on the same data with two features, and their decision boundaries (the lines where the predicted class changes) were drawn: (1) one slanted straight line, (2) a staircase made only of horizontal and vertical pieces, (3) a jagged line of many short slanted pieces that bends around single points. Which boundary came from logistic regression, which from a decision tree and which from 1-nearest neighbour, and what gives each one away?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can connect the way logistic regression, a decision tree and 1-nearest neighbour make a prediction with the shape of the boundary each one draws.",
+      "key_idea": "Boundary (1) is logistic regression because a weighted sum of two raw features equals a threshold along one straight line; boundary (2) is a decision tree because single-feature rules make axis-aligned horizontal and vertical cuts; boundary (3) is 1-nearest neighbour because it divides space halfway between nearby points of opposite classes.",
+      "steps": [
+        "Match boundary (1) to logistic regression: with only the two raw features $x_1$ and $x_2$, its predicted class changes where a weighted sum $w_1 x_1 + w_2 x_2 + b$ crosses $0$ (the numbers $w_1$, $w_2$ and $b$ are learned from the data). That is the equation of one straight line, which can slant at any angle.",
+        "Match boundary (2) to the decision tree: each internal question checks one feature at a time against a cut-off, such as $x_1 < 3$ or $x_2 \\ge 5$. Each split therefore draws either a vertical or a horizontal line segment, combining into a staircase.",
+        "Match boundary (3) to 1-NN (1-nearest neighbour): the predicted class changes half-way between neighbouring training points of different classes. These half-way lines are many short pieces, slanted in any direction, and they can close around an odd point like a small island."
+      ],
+      "pitfalls": [
+        "Thinking a single decision tree split can draw a slanted line, when a standard tree can only approximate a diagonal boundary with many tiny horizontal and vertical steps.",
+        "Forgetting that logistic regression can produce curved boundaries if nonlinear features like $x_1^2$ are added, whereas here only the two raw features are used.",
+        "Confusing the jagged local pieces of 1-NN with the axis-aligned steps of a decision tree."
+      ],
+      "answer_length_hint": "About 1–2 minutes; match all three boundaries and state the geometric reason for each."
+    },
+    "links": [
+      {
+        "title": "scikit-learn examples: Classifier comparison",
+        "url": "https://scikit-learn.org/stable/auto_examples/classification/plot_classifier_comparison.html",
+        "note": "Draws the decision regions of ten classifiers on the same data, including 3-nearest neighbours, a decision tree and a linear SVM (a straight line, just as in logistic regression)."
+      },
+      {
+        "title": "Stanford CS231n: Image Classification notes",
+        "url": "https://cs231n.github.io/classification/",
+        "note": "The section on the k-nearest neighbour classifier explains how the regions change when k grows: the boundary becomes smoother and outliers matter less."
+      }
+    ]
+  },
+  {
+    "id": "regression-tree-cannot-predict-beyond-training-range",
+    "topic": "Supervised learning",
+    "subtopic": "Regression trees",
+    "question": "A regression tree is trained on flats of 40 to 200 square metres. Its leaf for the largest flats (over 150 square metres) holds three flats with prices of 90, 100 and 110 lakh rupees. What price does it predict for a flat of 500 square metres, and why would a straight-line model behave differently?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know what a leaf of a regression tree predicts, and why trees cannot continue a trend beyond the training data.",
+      "key_idea": "A flat of 500 square metres falls into the leaf for flats over 150 square metres and gets the average of that leaf, 100 lakh rupees. A straight-line model keeps rising with its slope and predicts a higher price, but that is also a guess, because no flat above 200 square metres was seen.",
+      "steps": [
+        "Route the 500-square-metre flat to its leaf: because $500 > 150$, the flat lands in the leaf for the largest flats (over 150 square metres).",
+        "Compute the leaf prediction: a standard regression tree predicts the average of the training target values inside that leaf, which is $$\\frac{90 + 100 + 110}{3} = 100\\text{ lakh rupees}.$$",
+        "Notice the limit: flats of $160$, $200$ and $500$ square metres all land in the same leaf, so all three get $100$ lakh rupees. Beyond the training range the prediction is flat, and a random forest (an average of many trees) has the same limit.",
+        "Compare with a straight-line model (linear regression): if prices rise with area in the training data, the line keeps rising with the same slope, so it predicts more for $500$ than for $200$ square metres."
+      ],
+      "pitfalls": [
+        "Assuming the regression tree continues an upward price trend past the largest training flat rather than outputting a constant leaf value.",
+        "Assuming the straight-line prediction at 500 square metres must be accurate, when no flats above 200 square metres were in the training data so linear extrapolation is also a guess.",
+        "Forgetting that random forests share this limit, which matters for data that keeps growing over time."
+      ],
+      "answer_length_hint": "About 1–2 minutes; compute 100 lakh rupees and contrast flat leaf predictions with linear extrapolation."
+    },
+    "links": [
+      {
+        "title": "scikit-learn user guide: Decision Trees",
+        "url": "https://scikit-learn.org/stable/modules/tree.html",
+        "note": "The list of disadvantages in section 1.10 says that tree predictions are piecewise constant and not good at extrapolation; section 1.10.2 covers regression."
+      },
+      {
+        "title": "scikit-learn examples: Decision Tree Regression",
+        "url": "https://scikit-learn.org/stable/auto_examples/tree/plot_tree_regression.html",
+        "note": "Plots the step-shaped predictions of regression trees with different maximum depths."
+      }
+    ]
+  },
+  {
+    "id": "knn-lazy-learner-prediction-cost",
+    "topic": "Supervised learning",
+    "subtopic": "k-nearest neighbours",
+    "question": "Plain k-nearest neighbours (k-NN) is called a \"lazy\" learner because it does almost no work during training and nearly all of it when asked for a prediction. With 1,000,000 stored points and 20 features, how many feature differences must it compute for one prediction, how many multiplications does linear regression need, and what does this mean for an app that must answer instantly?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can count the work and memory that k-nearest neighbours and linear regression need for one prediction, and use this to choose a model for an app that must reply at once.",
+      "key_idea": "Plain k-NN must compute $20{,}000{,}000$ feature differences per prediction and keep all $1{,}000{,}000$ points in memory. Linear regression has squeezed the data into 20 weights, so it needs only 20 multiplications, about a million times less work. For an instant app, prefer a model with cheap predictions, or speed up the search in k-NN.",
+      "steps": [
+        "Count the work for one k-NN prediction: the new point is compared with every stored point on every feature, so it needs $$1{,}000{,}000 \\times 20 = 20{,}000{,}000\\text{ feature differences}$$ plus squaring, adding and finding the $k$ smallest distances. All $1{,}000{,}000$ training points must also stay in memory.",
+        "Count the work for linear regression: training has already turned the data into $20$ feature weights and one constant, so one prediction needs only $20$ multiplications and some additions.",
+        "Compare: $20{,}000{,}000 / 20 = 1{,}000{,}000$, so one linear regression prediction needs about a million times less work. Linear regression is slower to train but quick to use, and k-NN is the opposite.",
+        "Say what this means for the app: prefer a model with cheap predictions, or speed up k-NN with a search index (a data structure that finds close points without checking all of them) or with fewer stored points. Then compare the accuracy of both models on held-out data, because cheaper does not mean more accurate."
+      ],
+      "pitfalls": [
+        "Saying that k-NN is fast because its training is fast, when the slow part is each prediction.",
+        "Forgetting the memory needed to keep all 1,000,000 training points for plain k-NN.",
+        "Assuming that the model with cheaper predictions is also more accurate, or less accurate, without testing both on held-out data."
+      ],
+      "answer_length_hint": "About 2 minutes; show both counts, the million-fold difference and what it means for the app."
+    },
+    "links": [
+      {
+        "title": "University of Toronto CSC411: Fall 2018 midterm with solutions",
+        "url": "https://www.cs.toronto.edu/~cmaddis/courses/sta314_f21/example_tests/CSC411f18_midterm_soln.pdf",
+        "note": "Past paper with solutions: version B, questions 3 and 4 practise the same skill (the running time of 1-nearest-neighbour predictions, and k-NN compared with linear regression)."
+      },
+      {
+        "title": "Stanford CS231n: Image Classification notes",
+        "url": "https://cs231n.github.io/classification/",
+        "note": "The part on pros and cons of the nearest neighbour classifier explains that it costs nothing to train but is expensive at prediction time."
+      }
+    ]
+  },
+  {
+    "id": "tree-depth-training-and-validation-error-table",
+    "topic": "Supervised learning",
+    "subtopic": "Decision trees",
+    "question": "A decision tree is trained three times with a different maximum depth. Depth 1: training error 24%, validation error 26%. Depth 5: training error 9%, validation error 13%. Depth 20: training error 0%, validation error 22%. (Validation error is measured on data kept aside.) Which tree underfits, which overfits, and which one would you use?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can recognise underfitting and overfitting, and choose a model, from training and validation errors.",
+      "key_idea": "Choose by the lowest validation error: depth 5, with 13%. Depth 1 underfits, because both errors are high (24% and 26%). Depth 20 overfits, because its training error is 0% but its validation error is 22%.",
+      "steps": [
+        "Spot underfitting at depth 1: both training error ($24\\%$) and validation error ($26\\%$) are high and close together (a gap of only $2$ percentage points). A depth-1 tree asks only one question, which is too simple to capture the real pattern.",
+        "Spot overfitting at depth 20: training error is $0\\%$ but validation error is $22\\%$ (a $22$-point gap). With so many levels of questions, the tree has memorised noise in the training data, and that noise does not repeat in new data.",
+        "Pick depth 5: it has the lowest validation error, $13\\%$, with a gap of $4$ points above its $9\\%$ training error. This is the usual pattern: as depth grows, training error keeps falling, while validation error first falls and then rises.",
+        "State the next step: try depths near $5$ (such as $3, 4, 6, 8$), then measure the final tree once on a separate test set, because the validation set was already used for choosing."
+      ],
+      "pitfalls": [
+        "Choosing depth 20 because its training error is 0%, ignoring that it performs badly on unseen data.",
+        "Choosing depth 1 because its gap (2 points) is the smallest, even though both of its errors are high.",
+        "Reporting the 13% validation error as the final score, when it is slightly too hopeful because it was used to pick the depth."
+      ],
+      "answer_length_hint": "About 1–2 minutes; classify depth 1 and depth 20, select depth 5, and note testing on a separate test set."
+    },
+    "links": [
+      {
+        "title": "Google Machine Learning Crash Course: Overfitting",
+        "url": "https://developers.google.com/machine-learning/crash-course/overfitting/overfitting",
+        "note": "Defines underfitting and overfitting and shows validation loss rising while training loss keeps falling (there as training goes on, here as depth grows)."
+      },
+      {
+        "title": "scikit-learn examples: Underfitting vs. Overfitting",
+        "url": "https://scikit-learn.org/stable/auto_examples/model_selection/plot_underfitting_overfitting.html",
+        "note": "Fits curves of three complexities to the same data: the simplest underfits, the most complex overfits, and the error on held-out data picks the middle one."
+      }
+    ]
+  },
+  {
+    "id": "naive-bayes-why-called-naive",
+    "topic": "Supervised learning",
+    "subtopic": "Naive Bayes",
+    "question": "Why is the naive Bayes classifier called \"naive\", and why do the words \"cricket\" and \"wicket\" in a sports article break its assumption?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand the independence assumption behind naive Bayes, how two related words break it, and why the classifier often picks the right class anyway.",
+      "key_idea": "Naive Bayes is called naive because it assumes that, once the class is known, knowing one feature tells you nothing more about the others. Even among sports articles, \"cricket\" and \"wicket\" often appear together, so the model counts the same evidence twice and its probabilities become too extreme, although the class with the largest score is often still right.",
+      "steps": [
+        "Explain the \"naive\" assumption: once you know the class (such as \"sports\" or \"politics\"), each word is treated as independent of every other word. This is over-simple, but it lets the model multiply one probability per word instead of learning a probability for every combination of words.",
+        "Show why \"cricket\" and \"wicket\" break it: even among sports articles only, an article with \"cricket\" is much more likely to contain \"wicket\" too. So knowing one word does tell you something about the other, even when the class is known.",
+        "Explain the effect: naive Bayes treats the two words as two separate clues, so it counts the same evidence twice and pushes its probability too close to $0$ or $1$. It often still works, because choosing a class needs only the largest score, not its exact value."
+      ],
+      "pitfalls": [
+        "Saying that words are assumed independent overall, when the assumption is independence within each class.",
+        "Trusting a naive Bayes probability such as 99.9% as a true probability, when related words make it too extreme."
+      ],
+      "answer_length_hint": "About 1–2 minutes; state the assumption, explain the double counting for \"cricket\" and \"wicket\", and say why the chosen class is often still right."
+    },
+    "links": [
+      {
+        "title": "Dive into Deep Learning: Naive Bayes",
+        "url": "https://d2l.ai/chapter_mdl-probability-statistics/mdl-naive-bayes.html",
+        "note": "States the assumption that, once the class is known, the features tell us nothing about one another, and builds a small spam filter from words."
+      },
+      {
+        "title": "scikit-learn user guide: Naive Bayes",
+        "url": "https://scikit-learn.org/stable/modules/naive_bayes.html",
+        "note": "The introduction states the naive independence assumption and says that naive Bayes is a decent classifier but a bad estimator of probabilities."
+      }
+    ]
+  },
+  {
+    "id": "new-feature-makes-classes-separable",
+    "topic": "Supervised learning",
+    "subtopic": "Kernel methods",
+    "question": "On a number line, class A sits at $x=-3$ and $x=3$, and class B sits at $x=-1$, $0$ and $1$. Why can no single cut-off on $x$ separate the two classes, and what new feature computed from $x$ would make one cut-off enough?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you see why one cut-off fails when one class lies on both sides of the other, and how a new feature can fix this.",
+      "key_idea": "A single cut-off on $x$ puts everything on its left in one class and everything on its right in the other, which fails because class A sits on both sides of class B. Computing $x^2$ maps class A to $9$ and class B to $0$ and $1$, so one cut-off like $x^2 > 5$ separates them cleanly.",
+      "steps": [
+        "Explain why no single cut-off on $x$ works: a rule such as \"say A if $x > c$\" (or the other way round) gives everything on one side of $c$ to A and everything on the other side to B. Class A lies on both the far left ($-3$) and the far right ($3$) of class B, so at least one point always ends up on the wrong side.",
+        "Create a new feature $z = x^2$: squaring $x$ turns class A ($-3$ and $3$) into $9$ and $9$, while class B ($-1, 0, 1$) becomes $1, 0$ and $1$. (The distance from zero, $|x|$, works the same way, mapping A to $3$ and B to $1, 0, 1$.)",
+        "Separate with one cut-off: any value between $1$ and $9$ works, for example \"say A if $x^2 > 5$\". On the original line this means $x < -\\sqrt{5} \\approx -2.24$ or $x > \\sqrt{5} \\approx 2.24$: two cut-offs from one simple rule, because the feature is the right one."
+      ],
+      "pitfalls": [
+        "Using a new feature such as $2x$ or $x + 5$, which stretches or shifts the line but keeps the points in the same order, so class A is still on both sides of class B.",
+        "Thinking that a simple model can never handle this pattern, when adding the right feature lets it draw a more complicated boundary."
+      ],
+      "answer_length_hint": "About 1–2 minutes; explain why one cut-off on x fails, compute x squared for all five points, and pick a threshold between 1 and 9."
+    },
+    "links": [
+      {
+        "title": "Google Machine Learning Crash Course: Polynomial transforms",
+        "url": "https://developers.google.com/machine-learning/crash-course/numerical-data/polynomial-transforms",
+        "note": "Shows how adding the square of a feature lets a linear model separate two classes that no straight line can separate."
+      }
+    ]
+  },
+  {
+    "id": "logistic-regression-coefficient-as-odds-ratio",
+    "topic": "Supervised learning",
+    "subtopic": "Logistic regression",
+    "question": "A logistic regression for passing an exam has the coefficient $0.5$ on daily study hours. This means that one more hour multiplies the odds $p/(1-p)$ of passing by $e^{0.5}\\approx1.649$ when the other features stay fixed. What is the new pass probability after one more hour for a student who is now at $p=0.5$, and for one at $p=0.9$, and why are the two rises different?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can change a probability into odds and back, and explain why the same coefficient gives different rises in probability for different students.",
+      "key_idea": "Multiplying the odds by $1.649$ raises the student at $p = 0.5$ to $p = 0.622$ (a $+12.2$ percentage-point rise) and the student at $p = 0.9$ to $p = 0.937$ (a $+3.7$ percentage-point rise). Both get the same $+0.5$ boost in log-odds, but the sigmoid curve is steepest at $p = 0.5$ and flattens near $0$ and $1$.",
+      "steps": [
+        "State the odds conversion formulas: given probability $p$, the odds are $\\text{odds} = \\frac{p}{1 - p}$, and to convert new odds back to probability we use $p = \\frac{\\text{odds}}{1 + \\text{odds}}$.",
+        "Compute the first student ($p = 0.5$): current odds are $\\frac{0.5}{1 - 0.5} = 1$. Multiplying by $1.649$ gives new odds $1 \\times 1.649 = 1.649$, so the new probability is $$p' = \\frac{1.649}{1 + 1.649} = \\frac{1.649}{2.649} \\approx 0.622,$$ a rise of $12.2$ percentage points.",
+        "Compute the second student ($p = 0.9$): current odds are $\\frac{0.9}{1 - 0.9} = 9$. Multiplying by $1.649$ gives new odds $9 \\times 1.649 = 14.841$, so the new probability is $$p' = \\frac{14.841}{1 + 14.841} = \\frac{14.841}{15.841} \\approx 0.937,$$ a rise of $3.7$ percentage points.",
+        "Explain why the two rises differ: adding one study hour adds the same $0.5$ to the log-odds for every student, which moves them horizontally along the S-shaped sigmoid curve. Because the sigmoid is steepest at $p = 0.5$ and flattens near $1$, the same horizontal step produces a much smaller gain in probability near $0.9$."
+      ],
+      "pitfalls": [
+        "Misreading the coefficient $0.5$ as saying probability increases by $0.5$ or by $50\\%$, when it actually adds $0.5$ to the log-odds (a coefficient of $0$ multiplies odds by $e^0 = 1$, meaning no effect).",
+        "Confusing odds with probability when multiplying by $1.649$, which for $p = 0.9$ would wrongly give $0.9 \\times 1.649 > 1$.",
+        "Interpreting a logistic regression coefficient as proof of cause and effect, when it only summarises association in the data with other features held fixed."
+      ],
+      "answer_length_hint": "About 2 minutes; show both odds-to-probability calculations and one sentence on the sigmoid slope."
+    },
+    "links": [
+      {
+        "title": "Christoph Molnar: Interpretable Machine Learning, Logistic Regression",
+        "url": "https://christophm.github.io/interpretable-ml-book/logistic.html",
+        "note": "The section on interpretation shows that raising a feature by one unit multiplies the odds by e to the power of its coefficient."
+      },
+      {
+        "title": "Google Machine Learning Crash Course: Calculating a probability with the sigmoid function",
+        "url": "https://developers.google.com/machine-learning/crash-course/logistic-regression/sigmoid-function",
+        "note": "Defines the log-odds and the S-shaped sigmoid function that turns them into a probability."
+      }
+    ]
+  },
+  {
+    "id": "naive-bayes-missing-feature-at-prediction-time",
+    "topic": "Supervised learning",
+    "subtopic": "Naive Bayes",
+    "question": "A naive Bayes model labels mangoes as ripe or unripe, with $P(\\text{ripe})=0.6$, $P(\\text{soft}\\mid\\text{ripe})=0.7$, $P(\\text{soft}\\mid\\text{unripe})=0.2$, $P(\\text{yellow}\\mid\\text{ripe})=0.8$ and $P(\\text{yellow}\\mid\\text{unripe})=0.3$. One mango is soft, but nobody recorded its colour. What is the probability that it is ripe, and why can naive Bayes leave out the missing colour while a plain logistic regression cannot?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can compute a naive Bayes probability when one feature is missing, and explain why the missing feature drops out here but not in logistic regression.",
+      "key_idea": "Using softness only, the scores are $0.42$ for ripe and $0.08$ for unripe, so $P(\\text{ripe} \\mid \\text{soft}) = 0.42 / 0.50 = 0.84$. The colour can be left out because, within each class, the probabilities of the possible colours add up to $1$. Logistic regression has no such probabilities, only a weight that needs a colour value.",
+      "steps": [
+        "Compute one score per class from what was seen (soft): $P(\\text{unripe}) = 1 - 0.6 = 0.4$, so the ripe score is $0.6 \\times 0.7 = 0.42$ and the unripe score is $0.4 \\times 0.2 = 0.08$.",
+        "Divide by the total so that the two probabilities add up to $1$: $$P(\\text{ripe} \\mid \\text{soft}) = \\frac{0.42}{0.42 + 0.08} = \\frac{0.42}{0.50} = 0.84.$$",
+        "Explain why leaving out the colour is correct: add the ripe score over both possible colours, $0.42 \\times (0.8 + 0.2) = 0.42$, and the unripe score, $0.08 \\times (0.3 + 0.7) = 0.08$. The colour factor adds up to $1$, so nothing changes.",
+        "Compare with the cases where the colour is known: yellow gives $\\frac{0.42 \\times 0.8}{0.42 \\times 0.8 + 0.08 \\times 0.3} = \\frac{0.336}{0.360} = 0.933$, and not yellow gives $\\frac{0.42 \\times 0.2}{0.42 \\times 0.2 + 0.08 \\times 0.7} = \\frac{0.084}{0.140} = 0.60$. The answer $0.84$ lies between them, as it should.",
+        "Contrast with logistic regression: it computes one weighted sum that includes a colour term, and it has no model of how likely each colour is. So it needs a filled-in colour value, or a second model trained without colour."
+      ],
+      "pitfalls": [
+        "Using $0$ for the missing colour factor, which turns both class scores into $0$.",
+        "Treating an unrecorded colour as \"not yellow\", which wrongly lowers the probability to $0.60$.",
+        "Forgetting the condition: leaving out the colour is correct only if a missing colour says nothing about ripeness (it fails, for example, if staff skip the colour mainly for unripe mangoes)."
+      ],
+      "answer_length_hint": "About 2 minutes; compute 0.84, show the colour probabilities sum to 1, and contrast with logistic regression."
+    },
+    "links": [
+      {
+        "title": "Dive into Deep Learning: Naive Bayes",
+        "url": "https://d2l.ai/chapter_mdl-probability-statistics/mdl-naive-bayes.html",
+        "note": "Explains that naive Bayes handles a missing feature by leaving its factor out of the product, while softmax regression (logistic regression for several classes) has to fill the value in."
+      }
+    ]
+  },
+  {
+    "id": "copying-one-training-point-ten-times",
+    "topic": "Supervised learning",
+    "subtopic": "Classification",
+    "question": "By accident, one correctly labelled training point is copied so that it appears ten times. After retraining, which of these classifiers can change and which cannot: a hard-margin support vector machine (SVM), 1-nearest neighbour, 3-nearest neighbours, and logistic regression?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know which classifiers add up or count training points, and which use only the closest or outermost points.",
+      "key_idea": "A hard-margin SVM (support vector machine that allows no mistakes) and 1-NN (1-nearest neighbour) cannot change, because a copy adds no new limit and no new location. 3-NN (3-nearest neighbours) and logistic regression can change, because one counts votes and the other adds up a loss over all rows.",
+      "steps": [
+        "Hard-margin SVM: cannot change. It looks for the widest empty strip between the classes with every point on its correct side, and asking for the same condition ten times is the same as asking once.",
+        "1-NN: cannot change. The closest location to a new point is the same as before, and all ten copies there carry the same label.",
+        "3-NN: can change, because all three nearest neighbours can now be copies of one point. Example: class A at $x = 2$, class B at $x = 3$ and $x = 3.5$, new point $2.4$. The votes are A, B, B, so B wins; after copying A they are A, A, A, so A wins.",
+        "Logistic regression: can change. Training minimises a sum of losses with one term per row, so ten copies act like one point with weight $10$, and the boundary can move to suit that point.",
+        "State the general rule: methods that add up or count points notice copies, while methods that use only the closest location or the outermost points do not."
+      ],
+      "pitfalls": [
+        "Assuming duplicate training rows are always harmless because they contain no new information.",
+        "Thinking that 1-nearest neighbour can change because ten copies tie for closest, when all the copies have the same label.",
+        "Giving the same answer for a soft-margin SVM (the version that allows some mistakes at a price): there, ten copies of a point that breaks the margin cost ten times as much, so the line can move."
+      ],
+      "answer_length_hint": "About 2 minutes; one short verdict with reason for each classifier and a quick 3-NN example."
+    },
+    "links": [
+      {
+        "title": "scikit-learn user guide: Nearest Neighbors",
+        "url": "https://scikit-learn.org/stable/modules/neighbors.html",
+        "note": "Section 1.6.2 explains that the predicted class is a majority vote of the nearest stored points, so every copy gets its own vote."
+      },
+      {
+        "title": "Cornell CS4780: Lecture 9, SVM",
+        "url": "https://www.cs.cornell.edu/courses/cs4780/2018fa/lectures/lecturenote09.html",
+        "note": "Writes the hard-margin SVM as one condition per training point, so a repeated point only repeats a condition."
+      }
+    ]
+  },
+  {
+    "id": "leave-one-out-error-knn-on-a-line",
+    "topic": "Supervised learning",
+    "subtopic": "k-nearest neighbours",
+    "question": "Seven points lie on a number line: class + at $x=1,3,6$ and class − at $x=4,12,14,15$. In leave-one-out testing, each point is classified using only the other six. How many mistakes does 1-nearest neighbour make, how many does 3-nearest neighbours make, and which would you choose?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can carry out leave-one-out testing by hand for k-NN (k-nearest neighbours) and explain why a slightly larger $k$ copes better with one odd point.",
+      "key_idea": "1-NN (1-nearest neighbour) makes 3 mistakes out of 7, and 3-NN (3-nearest neighbours) makes 1 mistake out of 7. Choose $k = 3$: the single $-$ point at $x = 4$ sits among $+$ points, and with three votes it is outvoted.",
+      "steps": [
+        "Set up leave-one-out testing: for each of the $7$ points in turn, remove that point and predict its label from the closest $k$ of the remaining $6$ points using distance $|x_i - x_j|$.",
+        "Evaluate 1-NN (1-nearest neighbour) for each point: $x=1$ ($+$) uses $3$ ($+$), right; $x=3$ ($+$) uses $4$ ($-$) at distance $1$, wrong; $x=4$ ($-$) uses $3$ ($+$) at distance $1$, wrong; $x=6$ ($+$) uses $4$ ($-$) at distance $2$, wrong; $x=12$ ($-$) uses $14$ ($-$), right; $x=14$ ($-$) uses $15$ ($-$), right; $x=15$ ($-$) uses $14$ ($-$), right. That gives $3$ mistakes out of $7$.",
+        "Evaluate 3-NN (3-nearest neighbours) for the left cluster ($x=1,3,4,6$): $x=1$ ($+$) sees $\\{3(+), 4(-), 6(+)\\}$, predicts $+$, right; $x=3$ ($+$) sees $\\{4(-), 1(+), 6(+)\\}$, predicts $+$, right; $x=6$ ($+$) sees $\\{4(-), 3(+), 1(+)\\}$, predicts $+$, right; $x=4$ ($-$) sees $\\{3(+), 6(+), 1(+)\\}$, predicts $+$, wrong.",
+        "Evaluate 3-NN for the right cluster ($x=12,14,15$): $x=12$ ($-$) sees $\\{14(-), 15(-), 6(+)\\}$, predicts $-$, right; $x=14$ ($-$) sees $\\{15(-), 12(-), 6(+)\\}$, predicts $-$, right; $x=15$ ($-$) sees $\\{14(-), 12(-), 6(+)\\}$, predicts $-$, right. That gives $1$ mistake out of $7$ (at $x=4$).",
+        "Choose $k = 3$ and explain why: the $-$ point at $x = 4$ acts like an isolated outlier among $+$ points, so 1-NN lets it spoil itself and both neighbours ($3$ and $6$), whereas 3-NN outvotes it so only $x = 4$ itself is missed. Note that $7$ points give only a rough estimate of future error."
+      ],
+      "pitfalls": [
+        "Leaving the held-out point itself in the training set, which falsely gives 1-nearest neighbour zero mistakes.",
+        "Forgetting to re-find the nearest neighbours separately for each held-out point.",
+        "Treating a leave-one-out score on just 7 points as proof that $k = 3$ will always beat $k = 1$ on unseen data."
+      ],
+      "answer_length_hint": "About 3–4 minutes; list the predictions for all 7 points under $k=1$ and $k=3$, then compare."
+    },
+    "links": [
+      {
+        "title": "MIT 6.036: Spring 2019 final exam with solutions",
+        "url": "https://introml.mit.edu/_static/spring23/final/review/final_solutions_spring2019.pdf",
+        "note": "Past paper with solutions: question 1 practises the same skill (leave-one-out accuracy of 1-NN and 3-NN on a small data set)."
+      },
+      {
+        "title": "scikit-learn user guide: Nearest Neighbors",
+        "url": "https://scikit-learn.org/stable/modules/neighbors.html",
+        "note": "Section 1.6.2 says that a larger k suppresses the effect of noise but makes the class boundaries less distinct."
+      }
+    ]
+  },
+  {
+    "id": "parameter-count-logistic-naive-bayes-lda-qda",
+    "topic": "Supervised learning",
+    "subtopic": "Generative and discriminative models",
+    "question": "You have two classes and $d=50$ numeric features, and a symmetric $d\\times d$ matrix has $d(d+1)/2$ free entries. How many numbers must each of these models estimate: logistic regression, Gaussian naive Bayes (own mean and variance per feature and class), linear discriminant analysis (LDA, one shared covariance matrix) and quadratic discriminant analysis (QDA, one covariance matrix per class)?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can count what each classifier has to estimate, and see that full covariance matrices make the count grow much faster.",
+      "key_idea": "Logistic regression needs $51$ numbers and Gaussian naive Bayes $201$; both counts grow in proportion to $d$. LDA needs $1{,}376$ and QDA $2{,}651$, because a full covariance matrix (a table of how each pair of features varies together) has $d(d+1)/2$ free entries, which grows like $d^2$.",
+      "steps": [
+        "Count logistic regression parameters: one weight per feature plus one bias (intercept) term gives $d + 1 = 50 + 1 = 51$ numbers.",
+        "Count what the other three models share: each needs the class probabilities (called priors) and the class means. The two priors add up to $1$, so only $1$ must be estimated, and two mean vectors of length $50$ give $2 \\times 50 = 100$ numbers.",
+        "Count Gaussian naive Bayes: it treats the features as independent within each class, so it needs only one variance per feature and class, $2 \\times 50 = 100$. The total is $1 + 100 + 100 = 201$ numbers.",
+        "Count LDA (linear discriminant analysis) parameters: one shared symmetric $50 \\times 50$ covariance matrix has $\\frac{50 \\times 51}{2} = 1{,}275$ free entries, so the total is $1 + 100 + 1{,}275 = 1{,}376$ numbers.",
+        "Count QDA (quadratic discriminant analysis) parameters: two symmetric $50 \\times 50$ covariance matrices (one per class) require $2 \\times 1{,}275 = 2{,}550$ entries, so the total is $1 + 100 + 2{,}550 = 2{,}651$ numbers.",
+        "Compare: when $d$ doubles, the first two counts about double, while the LDA and QDA counts grow about four times. With only a few hundred rows, QDA is likely to overfit, but fewer numbers help only if the simpler assumption (independent features or a shared covariance) is not badly wrong."
+      ],
+      "pitfalls": [
+        "Counting all $50^2 = 2{,}500$ entries for a covariance matrix instead of $d(d+1)/2 = 1{,}275$, forgetting that covariance matrices are symmetric.",
+        "Counting two separate class priors instead of one, ignoring that the two class probabilities must sum to $1$.",
+        "Assuming that fewer numbers to estimate always means better accuracy, even when the features are far from independent or the classes have very different covariances."
+      ],
+      "answer_length_hint": "About 3–4 minutes; compute the four totals one by one, then compare growth like $d$ with growth like $d^2$."
+    },
+    "links": [
+      {
+        "title": "scikit-learn user guide: Linear and Quadratic Discriminant Analysis",
+        "url": "https://scikit-learn.org/stable/modules/lda_qda.html",
+        "note": "Section 1.2.2 explains one covariance matrix per class (QDA), one shared matrix (LDA), and why diagonal matrices in QDA give Gaussian naive Bayes."
+      },
+      {
+        "title": "Cornell CS4780: Lecture 5, Bayes classifier and naive Bayes",
+        "url": "https://www.cs.cornell.edu/courses/cs4780/2018fa/lectures/lecturenote05.html",
+        "note": "Case 3 (Gaussian features) estimates one mean and one variance for each feature and class separately, which is the count used here."
+      }
+    ]
+  },
+  {
+    "id": "feature-space-distance-from-kernel-values",
+    "topic": "Supervised learning",
+    "subtopic": "Kernel methods",
+    "question": "For numbers $x$ and $z$, the kernel $k(x,z)=(1+xz)^2$ equals a dot product $\\phi(x)^\\top\\phi(z)$ of longer feature vectors. The squared distance between two feature vectors is $\\lVert\\phi(x)-\\phi(z)\\rVert^2=k(x,x)-2k(x,z)+k(z,z)$. What is it for $x=1$ and $z=2$, and why does this let k-nearest neighbours work in the feature space without ever computing $\\phi$?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can compute a distance between feature vectors from kernel values only, and explain why k-nearest neighbours needs nothing more.",
+      "key_idea": "The kernel values $k(1,1)=4$, $k(1,2)=9$ and $k(2,2)=25$ give a squared distance of $4-18+25=11$. k-NN (k-nearest neighbours) uses only distances, and each distance needs only three kernel values, so $\\phi$ never has to be written down.",
+      "steps": [
+        "Compute the three kernel values for $x=1$ and $z=2$: $k(1,1) = (1 + 1\\times 1)^2 = 4$, $k(2,2) = (1 + 2\\times 2)^2 = 25$ and $k(1,2) = (1 + 1\\times 2)^2 = 9$.",
+        "Put them into the given formula: $\\lVert\\phi(1) - \\phi(2)\\rVert^2 = k(1,1) - 2k(1,2) + k(2,2) = 4 - 2\\times 9 + 25 = 11$.",
+        "Check with the feature vector itself, $\\phi(x) = (1, \\sqrt{2}x, x^2)$: $\\phi(1) = (1, \\sqrt{2}, 1)$ and $\\phi(2) = (1, 2\\sqrt{2}, 4)$. The difference is $(0, \\sqrt{2}, 3)$ up to sign, and its squared length is $0 + 2 + 9 = 11$.",
+        "Explain why this helps: k-NN only has to rank the stored points by distance, and the formula gives every distance from three kernel values. So k-NN can work in the feature space without $\\phi$, which is useful when $\\phi$ is very long or even infinite."
+      ],
+      "pitfalls": [
+        "Forgetting the factor of $2$ in front of $k(x,z)$ in $k(x,x) - 2k(x,z) + k(z,z)$.",
+        "Treating $k(x,z)$ itself as a distance, when a kernel value works more like a similarity than a distance.",
+        "Assuming that equal gaps on the number line stay equal in the feature space: from $2$ to $3$ the formula gives $25 - 98 + 100 = 27$, not $11$, so the nearest neighbour can change."
+      ],
+      "answer_length_hint": "About 2 minutes; three kernel evaluations, the subtraction, and two sentences on why $\\phi$ is never needed."
+    },
+    "links": [
+      {
+        "title": "UC Berkeley CS189: Spring 2015 midterm",
+        "url": "https://people.eecs.berkeley.edu/~jrs/189/exam/mids15.pdf",
+        "note": "Past paper: question 2, part (j), practises the same skill (which distances between feature vectors can be computed from inner products alone)."
+      },
+      {
+        "title": "Cornell CS4780: Lecture 13, Kernels",
+        "url": "https://www.cs.cornell.edu/courses/cs4780/2018fa/lectures/lecturenote13.html",
+        "note": "Defines the polynomial kernel and shows how an algorithm can be rewritten so that it uses only inner products of the training points."
+      }
+    ]
+  },
+  {
+    "id": "misclassification-rate-misses-a-useful-split",
+    "topic": "Supervised learning",
+    "subtopic": "Impurity measures",
+    "question": "A tree node holds 8 positive and 4 negative samples. A split sends 4 positive and 4 negative samples left, and 4 positive and 0 negative samples right. By how much does the split lower the misclassification rate, by how much does it lower the Gini impurity $2p(1-p)$ (children weighted by size), and which measure is better for growing a tree?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can compute how much a split improves the misclassification rate and the Gini impurity, and explain why trees are grown with the second one.",
+      "key_idea": "The split lowers the misclassification rate by $0$ (it stays at $1/3 \\approx 0.333$), but it lowers the Gini impurity by $1/9 \\approx 0.111$ (from $4/9$ to $1/3$). Gini (or entropy) is better for growing a tree, because it rewards the pure group of 4 positives even though the number of mistakes has not changed yet.",
+      "steps": [
+        "Compute the parent node metrics ($12$ samples: $8$ positive, $4$ negative, so positive fraction $p = 8/12 = 2/3$): predicting the majority class (positive) gives misclassification rate $4/12 = 1/3 \\approx 0.333$, and Gini impurity $2p(1-p) = 2 \\times \\frac{2}{3} \\times \\frac{1}{3} = \\frac{4}{9} \\approx 0.444$.",
+        "Compute the child metrics: the left child has $4$ positive and $4$ negative samples ($p_L = 0.5$), giving misclassification rate $4/8 = 0.5$ and Gini impurity $2(0.5)(0.5) = 0.5$; the right child has $4$ positive and $0$ negative samples ($p_R = 1$), giving misclassification rate $0$ and Gini impurity $0$.",
+        "Compute the size-weighted child misclassification rate and its drop: $\\frac{8}{12}(0.5) + \\frac{4}{12}(0) = \\frac{4}{12} = \\frac{1}{3} \\approx 0.333$, so the drop is $\\frac{1}{3} - \\frac{1}{3} = 0$.",
+        "Compute the size-weighted child Gini impurity and its drop: $\\frac{8}{12}(0.5) + \\frac{4}{12}(0) = \\frac{1}{3} \\approx 0.333$, so the drop is $\\frac{4}{9} - \\frac{1}{3} = \\frac{1}{9} \\approx 0.111$.",
+        "Choose Gini (or entropy) for growing: the split is useful, because it separates a pure group of $4$ positives. The curve $2p(1-p)$ bends everywhere, so it rewards every split whose children have different class mixes. The misclassification rate is made of two straight pieces, so it shows no gain when \"positive\" is a best guess in both children, as here."
+      ],
+      "pitfalls": [
+        "Averaging the two child impurities equally instead of weighting them by node size ($8/12$ and $4/12$).",
+        "Concluding that the split is useless just because the misclassification rate drop is zero.",
+        "Thinking that the misclassification rate is never useful; it is still sensible for pruning or for reporting the final tree."
+      ],
+      "answer_length_hint": "About 2 minutes; compute parent and weighted child values for both criteria, then explain why Gini wins."
+    },
+    "links": [
+      {
+        "title": "UC Berkeley CS189: Spring 2024 final exam with solutions",
+        "url": "https://people.eecs.berkeley.edu/~jrs/189/exam/finals24.pdf",
+        "note": "Past paper with solutions: question 1, part (a), practises the same skill (why trees choose splits by entropy and not by the number of misclassified points)."
+      },
+      {
+        "title": "UC Berkeley CS189: Lecture 14, Decision Trees (Jonathan Shewchuk)",
+        "url": "https://people.eecs.berkeley.edu/~jrs/189s25/lec/14.pdf",
+        "note": "The part on choosing the cost of a split shows two splits that look equal when misclassified points are counted, although one of them is much better."
+      }
+    ]
+  },
+  {
+    "id": "weighted-least-squares-unequal-sensors",
+    "topic": "Supervised learning",
+    "subtopic": "Linear regression",
+    "question": "Two good thermometers read 20 and 22 degrees, and a cheap one, whose noise has twice the standard deviation, reads 30 degrees. Weighted least squares chooses the constant $c$ that minimises $\\sum_i w_i(y_i-c)^2$, which gives $c=\\frac{\\sum_i w_iy_i}{\\sum_i w_i}$, with weights $w_i=1/\\sigma_i^2$. What is $c$ with weights 1, 1 and $\\frac14$, how does it compare with the plain average, and why is the weight $\\frac14$ and not $\\frac12$?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can compute a weighted least squares estimate and explain why the weight uses the square of the noise standard deviation.",
+      "key_idea": "With weights $1, 1, \\frac{1}{4}$ the estimate is $c = 22$ degrees, while the plain average is $24$ degrees. The cheap thermometer gets $\\frac{1}{4}$ and not $\\frac{1}{2}$ because the weight uses the variance, $\\sigma^2$, and twice the standard deviation means four times the variance.",
+      "steps": [
+        "Compute the weighted sum in the numerator: $1\\times 20 + 1\\times 22 + \\frac{1}{4}\\times 30 = 20 + 22 + 7.5 = 49.5$.",
+        "Compute the sum of the weights in the denominator: $1 + 1 + \\frac{1}{4} = 2.25$, giving $c = \\frac{49.5}{2.25} = 22$ degrees.",
+        "Compare with the plain average, $\\frac{20 + 22 + 30}{3} = \\frac{72}{3} = 24$ degrees. There the cheap thermometer has $33.3\\%$ of the say; with weights it has only $\\frac{0.25}{2.25} = \\frac{1}{9} \\approx 11.1\\%$, so $c$ moves towards the two good readings.",
+        "Explain the weight $\\frac{1}{4}$: the rule is $w_i = 1/\\sigma_i^2$, where $\\sigma_i$ is the standard deviation and $\\sigma_i^2$ the variance of the noise. Twice the standard deviation gives $(2\\sigma)^2 = 4\\sigma^2$, so the weight is $4$ times smaller. The same idea works when fitting a whole regression line: noisier rows get smaller weights."
+      ],
+      "pitfalls": [
+        "Using weight $\\frac{1}{2}$ instead of $\\frac{1}{4}$ by forgetting to square the standard deviation ratio.",
+        "Dividing the weighted sum by $3$ (the number of points) instead of by $\\sum_i w_i = 2.25$.",
+        "Giving a reading a low weight only because it looks far from the others; the weight should come from what is known about the noise of the sensor."
+      ],
+      "answer_length_hint": "About 2 minutes; four lines of arithmetic and two sentences on variance versus standard deviation."
+    },
+    "links": [
+      {
+        "title": "NIST/SEMATECH e-Handbook of Statistical Methods: Weighted Least Squares Regression",
+        "url": "https://www.itl.nist.gov/div898/handbook/pmd/section1/pmd143.htm",
+        "note": "Explains that the most precise estimates come from weights inversely proportional to the variance, and that only the relative sizes of the weights matter."
+      },
+      {
+        "title": "scikit-learn user guide: Linear Models",
+        "url": "https://scikit-learn.org/stable/modules/linear_model.html",
+        "note": "The drop-down on weighted least squares in section 1.1.1 gives the same weighted sum of squared errors for a full regression model."
+      }
+    ]
+  },
+  {
+    "id": "least-squares-classifier-moved-by-far-point",
+    "topic": "Supervised learning",
+    "subtopic": "Classification",
+    "question": "Least squares is used as a classifier: fit a straight line, with slope $\\frac{\\sum_i(x_i-\\bar x)(y_i-\\bar y)}{\\sum_i(x_i-\\bar x)^2}$ and passing through $(\\bar x,\\bar y)$, to labels 0 and 1, and predict class 1 where the line is above 0.5. The data are $x=0,1$ with label 0 and $x=3,4$ with label 1. Where is the cut-off, and where does it move when a very easy point $x=27$ with label 1 is added?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can fit a least-squares line by hand and see how a very easy, correctly placed point can spoil the cut-off.",
+      "key_idea": "Before adding $x=27$ the cut-off is $x=2$ and all four points are right. The easy point flattens the slope from $0.3$ to $13/510 \\approx 0.0255$ and moves the cut-off to $x \\approx 3.08$, so $x=3$ becomes wrong, because squared loss also punishes values far above $1$.",
+      "steps": [
+        "Fit the line to $(0,0), (1,0), (3,1), (4,1)$: the means are $\\bar x = \\frac{8}{4} = 2$ and $\\bar y = \\frac{2}{4} = 0.5$. The top sum is $(-2)(-0.5) + (-1)(-0.5) + (1)(0.5) + (2)(0.5) = 3$ and the bottom sum is $4 + 1 + 1 + 4 = 10$, so the slope is $\\frac{3}{10} = 0.3$.",
+        "Find the first cut-off: the line is $0.5 + 0.3(x - 2)$, where $0.5$ is reached at $x = 2$. So $0$ and $1$ get class 0, $3$ and $4$ get class 1, and all four points are right.",
+        "Add $(27, 1)$ and recompute both means: $\\bar x = \\frac{35}{5} = 7$ and $\\bar y = \\frac{3}{5} = 0.6$.",
+        "Recompute the slope: the top sum is $(-7)(-0.6) + (-6)(-0.6) + (-4)(0.4) + (-3)(0.4) + (20)(0.4) = 4.2 + 3.6 - 1.6 - 1.2 + 8 = 13$ and the bottom sum is $49 + 36 + 16 + 9 + 400 = 510$. The slope is $\\frac{13}{510} \\approx 0.0255$.",
+        "Find the new cut-off: $0.6 + 0.0255(x - 7) = 0.5$ gives $x = 7 - \\frac{0.1}{0.0255} \\approx 3.08$. The point $x = 3$ now gets $0.6 - 4 \\times 0.0255 \\approx 0.498$, which is below $0.5$, so it is wrongly given class 0.",
+        "Explain why: at $x = 27$ the old line gives $0.5 + 0.3 \\times 25 = 8$, but the label is $1$, so squared loss charges $(8 - 1)^2 = 49$ for being \"too right\" and flattens the line. Logistic loss is almost $0$ for a point far on the correct side, so logistic regression hardly reacts to it and is the better choice for classification."
+      ],
+      "pitfalls": [
+        "Thinking an easy point far on the correct side can only help a classifier.",
+        "Forgetting to recompute both $\\bar x$ and $\\bar y$ after adding the fifth point.",
+        "Judging the line by its squared error instead of by the classes it predicts: the new line fits all five labels best in the squared sense, yet it gets one more point wrong."
+      ],
+      "answer_length_hint": "About 4 minutes; compute the before and after means, slopes, and cut-offs, then explain the squared-loss penalty."
+    },
+    "links": [
+      {
+        "title": "UC Berkeley CS189: Lecture 11, More Regression; Newton's Method; ROC Curves (Jonathan Shewchuk)",
+        "url": "https://people.eecs.berkeley.edu/~jrs/189s25/lec/11.pdf",
+        "note": "The comparison of LDA and logistic regression says that correctly classified points far from the boundary have only a small effect on logistic regression."
+      },
+      {
+        "title": "Google Machine Learning Crash Course: Loss and regularization",
+        "url": "https://developers.google.com/machine-learning/crash-course/logistic-regression/loss-regularization",
+        "note": "Explains why logistic regression is trained with log loss and not with squared loss."
+      }
+    ]
+  },
+  {
+    "id": "kernel-valid-or-not-five-functions",
+    "topic": "Supervised learning",
+    "subtopic": "Kernel validity",
+    "question": "Which of these functions of real numbers $x$ and $z$ are valid kernels, meaning that every Gram matrix is positive semi-definite: (a) $xz+x^2z^2$, (b) $\\cos(x-z)$, (c) $xz-x^2z^2$, (d) $|x-z|$, (e) $e^{x+z}$? How do you justify each answer with a feature map or a counter-example?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can prove kernel validity using explicit feature maps or closure rules and disprove invalid candidates with concrete counter-examples.",
+      "key_idea": "Functions (a), (b), and (e) are valid kernels because each factors as an inner product $\\phi(x)^\\top\\phi(z)$. Functions (c) and (d) are invalid: (c) violates $k(x,x) \\ge 0$ at $x=2$, and (d) gives a Gram matrix on $\\{0, 1\\}$ with a negative eigenvalue.",
+      "steps": [
+        "State the proof strategy: a symmetric function $k(x,z)$ is a valid kernel if and only if every finite Gram matrix $K_{ij} = k(x_i, x_j)$ is PSD (positive semi-definite), meaning $v^\\top K v \\ge 0$ for all vectors $v$. To prove validity, exhibit $\\phi(x)$ with $k(x,z) = \\phi(x)^\\top\\phi(z)$ (or use closure under non-negative sums, products, and $f(x)f(z)$); to disprove validity, give one point set with $v^\\top K v < 0$ (or $k(x,x) < 0$).",
+        "Check (a) $xz + x^2 z^2$: valid. The map $\\phi(x) = (x, x^2)^\\top$ gives $\\phi(x)^\\top\\phi(z) = xz + x^2 z^2$. It is also the sum of the valid kernel $xz$ and its square $(xz)^2$.",
+        "Check (b) $\\cos(x - z)$: valid. The identity $\\cos(x - z) = \\cos x\\cos z + \\sin x\\sin z$ is exactly $\\phi(x)^\\top\\phi(z)$ with $\\phi(x) = (\\cos x, \\sin x)^\\top$. Some entries of its Gram matrix can be negative, but that does not matter: only $v^\\top K v \\ge 0$ is needed.",
+        "Check (c) $xz - x^2 z^2$: not valid. Every valid kernel satisfies $k(x,x) = \\lVert\\phi(x)\\rVert^2 \\ge 0$, whereas at $x = z = 2$ we get $k(2,2) = 4 - 16 = -12 < 0$. A difference of two valid kernels need not be a kernel.",
+        "Check (d) $|x - z|$: not valid. On the two points $x_1 = 0$ and $x_2 = 1$, the Gram matrix is $K = \\begin{pmatrix} 0 & 1 \\\\ 1 & 0 \\end{pmatrix}$, and for $v = (1, -1)^\\top$ we get $v^\\top K v = -2 < 0$ (its eigenvalues are $1$ and $-1$). A distance measures separation, not similarity.",
+        "Check (e) $e^{x + z}$: valid. Since $e^{x+z} = e^x e^z$, the feature map with the single entry $\\phi(x) = e^x$ works."
+      ],
+      "pitfalls": [
+        "Checking only symmetry or non-negativity of the diagonal $k(x,x) \\ge 0$: candidate (d) passes both checks and still fails PSD.",
+        "Testing a few sample matrices that happen to be PSD and concluding the function is valid for all point sets.",
+        "Assuming all entries of a Gram matrix must be non-negative, which would wrongly reject $\\cos(x-z)$ or even the linear kernel $xz$."
+      ],
+      "answer_length_hint": "About 4 minutes; state the feature map or counter-example cleanly for each of the five parts."
+    },
+    "links": [
+      {
+        "title": "UPenn CS446: Spring 2017 midterm with solutions",
+        "url": "https://www.seas.upenn.edu/~danroth/Teaching/CS446-17/midterm/midterm-17-sol.pdf",
+        "note": "Past paper with solutions: question 3, part (d), practises the same skill (deciding which of five functions are valid kernels)."
+      },
+      {
+        "title": "Cornell CS4780: Lecture 14, Kernels continued",
+        "url": "https://www.cs.cornell.edu/courses/cs4780/2018fa/lectures/lecturenote14.html",
+        "note": "Lists the rules for building valid kernels (sums, products, scaling) and links validity to positive semi-definite kernel matrices."
+      }
+    ]
+  },
+  {
+    "id": "adaboost-three-battery-tests",
+    "topic": "Supervised learning",
+    "subtopic": "AdaBoost by hand",
+    "question": "Three quick tests each call a phone battery good or faulty, and AdaBoost combines them using ten labelled phones that start with equal weights. Test A is wrong on phones 1 and 2, test B on phones 3, 4, 5 and 6, and test C on phones 2, 7 and 8. Each round takes the test with the lowest weighted error $\\varepsilon$ and gives it the vote weight $\\alpha=\\frac12\\ln\\frac{1-\\varepsilon}{\\varepsilon}$. Which test is taken in rounds 1, 2 and 3, with which $\\varepsilon$ and $\\alpha$, why is B taken before C although it makes more mistakes, and which phones does the final weighted vote get wrong?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can run three AdaBoost rounds by hand from a list of mistakes and see how the weights decide which weak learner is taken next.",
+      "key_idea": "AdaBoost takes A ($\\varepsilon=0.2$, $\\alpha\\approx0.693$), then B ($\\varepsilon=0.25$, $\\alpha\\approx0.549$), then C ($\\varepsilon=0.25$, $\\alpha\\approx0.549$). B comes before C because after round 1 the weight sits on A's mistakes, phones 1 and 2, and B is right on both. The final vote is wrong only on phone 2.",
+      "steps": [
+        "Round 1: every phone has weight $\\frac1{10}$, so the weighted errors are A $0.2$, B $0.4$ and C $0.3$. Take A, with $\\alpha_1=\\frac12\\ln\\frac{0.8}{0.2}=\\frac12\\ln4\\approx0.693$.",
+        "Update the weights. AdaBoost multiplies wrong points by $e^{\\alpha}$ and right points by $e^{-\\alpha}$ and then makes the total 1 again; the effect is always that the wrong points share $\\frac12$ and the right points share the other $\\frac12$, each group in its old proportions. So phones 1 and 2 get $\\frac14$ each and the other eight get $\\frac1{16}$ each.",
+        "Round 2: A now has error $\\frac14+\\frac14=\\frac12$, B has $\\frac4{16}=\\frac14$ and C has $\\frac14+\\frac2{16}=\\frac38$. Take B, with $\\alpha_2=\\frac12\\ln3\\approx0.549$. B makes four mistakes and C only three, but B's are all on light phones, while C repeats A's mistake on the heavy phone 2. AdaBoost asks which test helps most where the vote is still wrong, not which test is best alone.",
+        "Update again. B's mistakes, phones 3 to 6, share $\\frac12$, so each gets $\\frac18$. The right phones had total weight $\\frac34$ and must now share $\\frac12$, so they are multiplied by $\\frac23$: phones 1 and 2 get $\\frac16$ each, phones 7 to 10 get $\\frac1{24}$ each.",
+        "Round 3: A has error $\\frac16+\\frac16=\\frac13$, B has $\\frac12$ and C has $\\frac16+\\frac2{24}=\\frac14$. Take C, with $\\alpha_3=\\frac12\\ln3\\approx0.549$.",
+        "Final vote: for each phone add the $\\alpha$ of the tests that are right and subtract the $\\alpha$ of those that are wrong. Phone 1: $-0.693+0.549+0.549=0.405$. Phone 2: $-0.693+0.549-0.549=-0.693$, so the vote is wrong. Phones 3 to 6: $0.693-0.549+0.549=0.693$. Phones 7 and 8: $0.693+0.549-0.549=0.693$. Phones 9 and 10: $1.792$. One mistake remains, against 2, 4 and 3 for the single tests.",
+        "Check whether other vote weights could do better. Phone 2 needs $\\alpha_B>\\alpha_A+\\alpha_C$, but phones 3 to 6 need $\\alpha_A+\\alpha_C>\\alpha_B$. Both cannot hold, so no weighted vote of these three tests gets all ten right; another test has to join them."
+      ],
+      "pitfalls": [
+        "Counting mistakes without weights after round 1, which would wrongly put C before B.",
+        "Forgetting to rescale the weights so that they add up to 1 before computing the next errors.",
+        "Expecting boosting to reach zero training error whatever the weak learners are: here they cannot do it together."
+      ],
+      "answer_length_hint": "About 5 minutes; a small table of weights and errors for three rounds, then one score per group of phones."
+    },
+    "links": [
+      {
+        "title": "CMU 10-701: Fall 2010 midterm with solutions",
+        "url": "https://www.cs.cmu.edu/%7Eaarti/Class/10701/exams/midterm2010f_sol.pdf",
+        "note": "Past paper with solutions: question 6 practises related reasoning (which examples gain weight in each round of AdaBoost with decision stumps)."
+      },
+      {
+        "title": "scikit-learn user guide: AdaBoost",
+        "url": "https://scikit-learn.org/stable/modules/ensemble.html#adaboost",
+        "note": "Section 1.11.7 explains how wrongly predicted examples get larger weights and how the weak learners are combined by a weighted vote."
+      }
+    ]
+  },
+  {
+    "id": "noise-model-decides-regression-loss",
+    "topic": "Supervised learning",
+    "subtopic": "Loss functions",
+    "question": "The readings follow $y_i=c+\\varepsilon_i$ with independent noise. Which loss does maximum likelihood minimise when the noise is (a) Gaussian with mean 0, (b) Laplace, with density proportional to $e^{-|\\varepsilon|/b}$, or (c) uniform on $[-a,a]$ with unknown $a$? What estimate of $c$ does each choice give for the readings 2, 3, 3, 4, 18?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can derive a loss function from an assumption about the noise by maximum likelihood, and see how that choice decides the influence of one extreme reading.",
+      "key_idea": "Maximum likelihood turns Gaussian noise into squared loss (estimate: the mean, $6$), Laplace noise into absolute loss (the median, $3$) and uniform noise of unknown width into the largest residual (the midrange, $10$). The more likely the noise model makes large errors, the less one extreme reading moves the estimate.",
+      "steps": [
+        "Set up maximum likelihood: if the noise has density $p$, then reading $y_i$ has density $p(y_i - c)$. The readings are independent, so the log-likelihood is $\\ell(c) = \\sum_{i=1}^n \\ln p(y_i - c)$ with $n = 5$ readings. Maximising it is the same as minimising $-\\ell(c)$, and terms without $c$ can be dropped.",
+        "Derive (a), Gaussian noise with variance $\\sigma^2$: since $p(\\varepsilon) = \\frac{1}{\\sqrt{2\\pi}\\sigma}e^{-\\varepsilon^2/(2\\sigma^2)}$, the log-likelihood is $-\\frac{1}{2\\sigma^2}\\sum_i (y_i - c)^2$ plus a constant. Maximising it means minimising the squared loss $\\sum_i (y_i - c)^2$. Setting the derivative to zero gives $\\sum_i (y_i - c) = 0$, which is the mean: $\\hat c = \\frac{2 + 3 + 3 + 4 + 18}{5} = \\frac{30}{5} = 6$.",
+        "Derive (b), Laplace noise with $p(\\varepsilon) = \\frac{1}{2b}e^{-|\\varepsilon|/b}$: the log-likelihood is $-\\frac{1}{b}\\sum_i |y_i - c|$ plus a constant, so we minimise the absolute loss $\\sum_i |y_i - c|$. Moving $c$ towards the side with more readings lowers this sum, so the best $c$ is the median: the middle one of $2, 3, 3, 4, 18$ is $\\hat c = 3$.",
+        "Derive (c), uniform noise on $[-a, a]$: each reading has density $\\frac{1}{2a}$ if $|y_i - c| \\le a$ and $0$ otherwise. So the likelihood is $(2a)^{-n}$ if every $|y_i - c| \\le a$, and $0$ otherwise. It grows as $a$ shrinks, so for each $c$ take the smallest allowed value, $a = \\max_i |y_i - c|$, and then choose $c$ to minimise this largest residual.",
+        "Compute the uniform estimate: $\\max_i |y_i - c|$ depends only on the extreme values $2$ and $18$, so placing $c$ halfway between them minimises it, giving the midrange $\\hat c = \\frac{2 + 18}{2} = 10$ (with $a = 8$).",
+        "Compare: the single value $18$ pulls the mean to $6$, has no extra pull on the median ($3$), and together with $2$ it fully decides the midrange ($10$). A noise model with heavier tails treats large errors as less surprising, so the estimate is more robust. The same losses hold for regression with $c$ replaced by $w^\\top x_i$; the scale ($\\sigma$ or $b$) does not change the best fit here, but it matters once a penalty or prior is added."
+      ],
+      "pitfalls": [
+        "Claiming squared loss requires Gaussian features $x_i$, when the distributional assumption is on the noise $\\varepsilon_i$, not on the inputs.",
+        "Thinking that least squares is invalid when the noise is not Gaussian: it is still a sensible estimator (and unbiased when the noise has mean zero), only no longer the maximum likelihood one.",
+        "Forgetting the condition $|y_i - c| \\le a$ in the uniform likelihood, which is what turns the problem into minimising the largest residual."
+      ],
+      "answer_length_hint": "About 4 minutes; write each log-likelihood, identify the loss, and compute the mean, median, and midrange."
+    },
+    "links": [
+      {
+        "title": "Dive into Deep Learning: Linear Regression",
+        "url": "https://d2l.ai/chapter_linear-regression/linear-regression.html",
+        "note": "The part on squared loss and Gaussian noise derives squared loss by maximum likelihood, and the exercise on Laplace noise does the same for absolute loss."
+      },
+      {
+        "title": "Stanford CS229 lecture notes: Linear regression",
+        "url": "https://cs229.stanford.edu/main_notes.pdf",
+        "note": "Section 1.3 (probabilistic interpretation) derives least squares step by step from independent Gaussian noise."
+      }
+    ]
+  },
+  {
+    "id": "penalised-intercept-depends-on-zero-point",
+    "topic": "Supervised learning",
+    "subtopic": "Regularisation",
+    "question": "A café predicts from the day's temperature $x$ whether iced tea sells out, with $P(\\text{yes})=\\sigma(w_0+w_1x)$. The past days are: no at 20, 22 and 24 °C, and yes at 30, 32 and 34 °C. A huge penalty on $w_0^2$ holds the intercept $w_0$ at 0. How many of the six days must then be wrong, how many if 27 is first subtracted from every temperature, and why would this shift change nothing if only $w_1$ were penalised?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can see what the intercept does for a linear classifier, and show why penalising it makes the result depend on where the scale has its zero.",
+      "key_idea": "With $w_0=0$ the cut-off is stuck at $x=0$. On the raw scale all six days lie on the same side, so 3 of 6 are wrong; after subtracting 27 the classes lie on opposite sides of zero and 0 are wrong. If only $w_1$ is penalised, a free $w_0$ absorbs any shift, so the predictions do not change.",
+      "steps": [
+        "Read the model: $\\sigma(z)=\\frac1{1+e^{-z}}$ is above one half when $z>0$, so the model says yes when $w_0+w_1x>0$. The cut-off temperature is $-w_0/w_1$, and the intercept $w_0$ is what lets it sit anywhere on the scale.",
+        "Raw temperatures with $w_0=0$: the score is $w_1x$, and all six values of $x$ are positive. So all scores have the same sign and all six days get the same answer. Three days are yes and three are no, so exactly 3 are wrong, whatever non-zero value $w_1$ takes.",
+        "Shifted temperatures with $w_0=0$: subtracting 27 gives $-7,-5,-3$ for the no days and $3,5,7$ for the yes days. Any $w_1>0$ now gets all six right, and the fit chooses a positive $w_1$, so 0 are wrong. Nothing about the days changed, only the zero of the scale.",
+        "Show that the shift does not matter when only $w_1$ is penalised. Write $w_0+w_1x=(w_0+27w_1)+w_1(x-27)$. So each pair $(w_0,w_1)$ on the raw scale has a partner $(w_0+27w_1,\\,w_1)$ on the shifted scale with the same probabilities, the same log loss and the same penalty $\\lambda w_1^2$ (where $\\lambda$ is the penalty strength). Since $w_0$ is free, every partner is allowed, and both problems have the same best predictions.",
+        "Show where this breaks: with a penalty on $w_0^2$ the partners cost different amounts, $w_0^2$ against $(w_0+27w_1)^2$. A cut-off at 27 °C on the raw scale needs $w_0=-27w_1$, which is expensive. Even a mild version, adding $w_0^2+w_1^2$ to the summed log loss, moves the fitted cut-off on the raw data to about 11.5 °C, so every day is called yes and 3 are wrong; on the shifted data the cut-off is 27 °C and none is wrong.",
+        "Give the advice: leave the intercept out of the penalty, or centre the features first, and check what your library does by default. Otherwise the answer changes when somebody switches from Celsius to Fahrenheit."
+      ],
+      "pitfalls": [
+        "Treating the intercept like any other weight and penalising it without thinking about the units.",
+        "Believing that a large $w_1$ can make up for a missing intercept: it makes the curve steeper, but the cut-off stays at $x=0$.",
+        "Concluding that every strong penalty raises the training error: after centring, holding $w_0$ at 0 costs nothing here."
+      ],
+      "answer_length_hint": "About 4 minutes; count the errors on both scales, then one line of algebra for the shift."
+    },
+    "links": [
+      {
+        "title": "CMU 10-701: Fall 2010 midterm with solutions",
+        "url": "https://www.cs.cmu.edu/%7Eaarti/Class/10701/exams/midterm2010f_sol.pdf",
+        "note": "Past paper with solutions: question 3, part 1, practises related reasoning (what a penalty on a single logistic regression parameter does to the decision boundary)."
+      },
+      {
+        "title": "scikit-learn user guide: Logistic regression",
+        "url": "https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression",
+        "note": "Section 1.1.11 gives the penalised objective, and its table of solvers marks penalising the intercept as bad."
+      }
+    ]
+  },
+  {
+    "id": "greedy-tree-not-the-smallest-tree",
+    "topic": "Supervised learning",
+    "subtopic": "Decision trees",
+    "question": "Eight training rows have binary features $x_1,x_2,x_3$. Each combination of $(x_1,x_2)$ appears twice, and the label is $y=x_1\\oplus x_2$ (1 when exactly one of the two is 1). Feature $x_3$ equals $y$ in six rows, but is wrong in one of the two $(0,0)$ rows and in one of the two $(0,1)$ rows. Which feature does information gain pick at the root, how many leaves does the greedy tree end up with, and how does this compare with the smallest tree that fits the data?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can compute information gain step by step on an XOR (exclusive or) data set and explain why greedy splitting can build a larger tree than necessary.",
+      "key_idea": "Information gain picks $x_3$ at the root (gain $0.189$ bits versus $0$ for $x_1$ and $x_2$), producing a zero-error greedy tree of depth $3$ with $6$ leaves. In contrast, splitting on $x_1$ then $x_2$ gives the smallest consistent tree of depth $2$ with $4$ leaves.",
+      "steps": [
+        "Compute the root entropy and single-feature gains: out of $8$ rows, $4$ have $y=1$ and $4$ have $y=0$, so the root entropy is $H(Y) = -\\frac{1}{2}\\log_2\\frac{1}{2} - \\frac{1}{2}\\log_2\\frac{1}{2} = 1$ bit. Splitting on $x_1$ or $x_2$ produces two groups of $4$ rows each with a $2:2$ split of labels ($H = 1$), so both have information gain $1 - 1 = 0$.",
+        "Evaluate $x_3$ at the root: $x_3 = 0$ contains $(0,0)\\to 0$, $(0,1)\\to 1$ and $(1,1)\\to 0$ twice (a $3:1$ split of labels), while $x_3 = 1$ contains $(0,0)\\to 0$, $(0,1)\\to 1$ and $(1,0)\\to 1$ twice (also $3:1$). Each child has entropy $H(3/4, 1/4) = -\\frac{3}{4}\\log_2\\frac{3}{4} - \\frac{1}{4}\\log_2\\frac{1}{4} \\approx 0.811$ bits, so $x_3$ has gain $1 - 0.811 = 0.189$ bits and wins the root split.",
+        "Grow the $x_3 = 0$ branch: on these $4$ rows ($H = 0.811$), splitting on $x_1$ gives $x_1=1$ pure ($y=0$ twice, $H=0$) and $x_1=0$ balanced ($1:1$, $H=1$), for conditional entropy $\\frac{1}{2}(0) + \\frac{1}{2}(1) = 0.5$ and gain $0.811 - 0.5 = 0.311$ bits. Splitting on $x_2$ gives $x_2=0$ pure ($H=0$) and $x_2=1$ as $1:2$ ($H = 0.918$), for conditional entropy $\\frac{3}{4}(0.918) = 0.689$ and gain $0.123$ bits, so greedy picks $x_1$, then splits $x_1=0$ on $x_2$ to get $3$ pure leaves.",
+        "Grow the $x_3 = 1$ branch: by the exact same arithmetic, $(1,0)\\to 1$ appears twice so $x_1$ has gain $0.311$ bits against $0.123$ bits for $x_2$. Greedy again picks $x_1$ (making $x_1=1$ a pure $y=1$ leaf) and splits $x_1=0$ on $x_2$, giving $3$ more pure leaves, so the greedy tree has $6$ leaves, depth $3$ and no training errors.",
+        "Compare with the smallest tree: $x_1$ at the root and $x_2$ below it on both sides fits all rows with $4$ leaves and depth $2$. No smaller tree works, because a single answer about $x_1$, $x_2$ or $x_3$ never gives a pure group, so every leaf must be at depth $2$ or more, which needs at least $4$ leaves. Greedy search looks only one split ahead, so it cannot see that $x_1$ and $x_2$ are useful together although each has zero gain alone.",
+        "Connect to practice: finding the smallest tree that fits the data is NP-hard in general (no fast exact method is known), so libraries accept greedy trees and then prune them or average many trees. Also, a rule such as \"stop if the best gain is small\" would stop at the root if $x_3$ were absent, although a perfect tree exists."
+      ],
+      "pitfalls": [
+        "Assuming a feature with zero root information gain ($x_1$ or $x_2$ here) is useless, when XOR-style interactions only appear two splits deep.",
+        "Thinking the greedy tree has training errors because it picked $x_3$ first; it still achieves zero training error, only with $6$ leaves instead of $4$.",
+        "Confusing depth with leaf count: the greedy tree has depth $3$ and $6$ leaves (not $2^3 = 8$ leaves, because the $x_1=1$ branches terminate at depth $2$)."
+      ],
+      "answer_length_hint": "About 4 minutes; compute the root gains, trace both depth-3 branches and compare with the 4-leaf optimal tree."
+    },
+    "links": [
+      {
+        "title": "scikit-learn user guide: Decision Trees",
+        "url": "https://scikit-learn.org/stable/modules/tree.html",
+        "note": "The list of disadvantages in section 1.10 says that learning an optimal tree is NP-complete, that greedy methods are used instead, and that XOR is hard for trees; section 1.10.7 gives the entropy formula."
+      },
+      {
+        "title": "UC Berkeley CS189: Lecture 14, Decision Trees (Jonathan Shewchuk)",
+        "url": "https://people.eecs.berkeley.edu/~jrs/189s25/lec/14.pdf",
+        "note": "Gives the greedy top-down algorithm and a worked information gain calculation."
+      }
+    ]
+  },
+  {
+    "id": "indicator-regression-masks-the-middle-class",
+    "topic": "Supervised learning",
+    "subtopic": "Multiclass strategies",
+    "question": "Three classes have one training point each on a line: A at $x=-1$, B at $x=0$ and C at $x=1$. For each class a least-squares line is fitted to its 0/1 indicator (1 for that class, 0 for the others), and a new point goes to the class with the largest fitted value. What are the three lines, why is class B never the single winner, and why can softmax regression, which is also linear in $x$, choose B?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can compute the three least-squares lines, show why the middle class never wins, and see that the loss is to blame and not the linear scores.",
+      "key_idea": "The fitted lines are $\\frac{1}{3} - \\frac{x}{2}$ for A, $\\frac{1}{3}$ for B and $\\frac{1}{3} + \\frac{x}{2}$ for C, so B is below A or C everywhere except at $x=0$, where all three tie. Softmax regression also has linear scores, but its loss compares the scores with each other instead of pulling each one to $0$ or $1$, so B's flat score can lie above the other two in the middle.",
+      "steps": [
+        "Compute the summary statistics and the three OLS lines: the inputs are $x \\in \\{-1, 0, 1\\}$, so $\\bar x = 0$ and $\\sum_{i=1}^3 x_i^2 = 2$, while every 0/1 indicator vector $y^{(k)}$ has mean $\\bar y^{(k)} = \\frac{1}{3}$. Using slope $\\hat\\beta_1 = \\frac{\\sum x_i y_i^{(k)}}{\\sum x_i^2}$ and intercept $\\hat\\beta_0 = \\bar y^{(k)} - \\hat\\beta_1 \\bar x = \\frac{1}{3}$ gives $\\hat f_A(x) = \\frac{1}{3} - \\frac{x}{2}$, $\\hat f_B(x) = \\frac{1}{3}$ and $\\hat f_C(x) = \\frac{1}{3} + \\frac{x}{2}$.",
+        "Check why class B is masked: for every $x < 0$, $\\hat f_A(x) > \\frac{1}{3} = \\hat f_B(x) > \\hat f_C(x)$, so A wins; for every $x > 0$, $\\hat f_C(x) > \\frac{1}{3} = \\hat f_B(x) > \\hat f_A(x)$, so C wins. At $x = 0$, all three lines meet at $\\frac{1}{3}$, so B is never the single winner even though the three classes sit in clean order along the line (note that $\\hat f_A + \\hat f_B + \\hat f_C = 1$ everywhere, yet individual outputs can fall below $0$ or exceed $1$).",
+        "Show that linear scores can choose B: softmax regression uses $P(y=k\\mid x) = \\frac{e^{s_k(x)}}{\\sum_j e^{s_j(x)}}$ with linear scores $s_k(x) = w_k x + b_k$. Take for example $s_A = -4x$, $s_B = 2$ and $s_C = 4x$: then B has the largest score for $|x| < 0.5$, with $P(B\\mid x=0) = \\frac{e^2}{e^2 + 2} \\approx 0.787$ and $P(C\\mid x=1) = \\frac{e^4}{e^4 + e^2 + e^{-4}} \\approx 0.881$. All three training points are right.",
+        "Explain the difference through the loss: least squares pulls every line towards exactly $0$ and $1$ and also punishes values that are \"too right\", so A's and C's lines cannot become steep, and B's line is flat because its single $1$ sits in the middle. Cross-entropy, the loss of softmax regression, only asks that the true class has a higher score than the others, so A and C can be steep and fall well below B's flat score near $x = 0$.",
+        "State the fixes: use softmax regression; use LDA (linear discriminant analysis), which needs more than one point per class to estimate its shared variance; or add the feature $x^2$ to the least-squares fit, which here gives B the exact curve $1 - x^2$ and makes it win for $|x| < \\frac{2}{3}$. One-against-the-rest schemes need the same care: no single cut-off separates B from A and C together, so the \"B or not B\" model is poor on its own."
+      ],
+      "pitfalls": [
+        "Blaming the linear scores for the masking, when softmax regression also has scores that are linear in $x$ and can choose B.",
+        "Blaming class imbalance, even though all three classes have exact $1:1:1$ counts here.",
+        "Reading the fitted values as probabilities because they add up to $1$ everywhere: at $x = 1$, class A gets $\\frac{1}{3} - \\frac{1}{2} = -\\frac{1}{6}$."
+      ],
+      "answer_length_hint": "About 4 minutes; compute the three lines, check $x<0$, $x=0$, $x>0$ and contrast squared loss with cross-entropy."
+    },
+    "links": [
+      {
+        "title": "The Elements of Statistical Learning (Hastie, Tibshirani and Friedman): book page",
+        "url": "https://hastie.su.domains/ElemStatLearn/",
+        "note": "Chapter 4, section 4.2 (linear regression of an indicator matrix) describes how the middle one of three classes is masked."
+      },
+      {
+        "title": "Dive into Deep Learning: Softmax Regression",
+        "url": "https://d2l.ai/chapter_linear-classification/softmax-regression.html",
+        "note": "The parts on the model and on the cross-entropy loss define the linear scores, the softmax function and the loss."
+      }
+    ]
+  },
+  {
+    "id": "svm-margin-from-sum-of-dual-variables",
+    "topic": "Supervised learning",
+    "subtopic": "Support vectors and KKT",
+    "question": "A hard-margin SVM has the boundary $w^\\top x+b=0$, scaled so that $y_i(w^\\top x_i+b)\\ge1$ with equality at the closest points, and dual variables $\\alpha_i\\ge0$ with $w=\\sum_i\\alpha_iy_ix_i$ and $\\sum_i\\alpha_iy_i=0$. If $\\rho=1/\\lVert w\\rVert$ is the distance from the boundary to the closest point, how do you show that $\\frac1{\\rho^2}=\\sum_i\\alpha_i$, and how do you check it on the points $(1,0)$ with label $-1$ and $(3,2)$ with label $+1$?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can connect the geometric margin of a hard-margin SVM (support vector machine) to its dual variables via KKT (Karush-Kuhn-Tucker) complementary slackness and verify the identity on two points.",
+      "key_idea": "Writing $\\frac{1}{\\rho^2} = \\lVert w\\rVert^2 = \\sum_i \\alpha_i y_i (w^\\top x_i)$ and using complementary slackness ($w^\\top x_i = y_i - b$ whenever $\\alpha_i > 0$) alongside $\\sum_i \\alpha_i y_i = 0$ collapses the sum to $\\sum_i \\alpha_i$. Large dual variables therefore correspond to a narrow margin.",
+      "steps": [
+        "Expand $\\frac{1}{\\rho^2}$ in terms of $w$ and $\\alpha_i$: since $\\rho = 1/\\lVert w\\rVert$ is the half-margin distance from the hyperplane to the closest point, $\\frac{1}{\\rho^2} = \\lVert w\\rVert^2 = w^\\top w$. Substituting $w = \\sum_i \\alpha_i y_i x_i$ gives $\\frac{1}{\\rho^2} = \\sum_i \\alpha_i y_i (w^\\top x_i)$.",
+        "Apply KKT complementary slackness: optimality requires $\\alpha_i\\bigl(y_i(w^\\top x_i + b) - 1\\bigr) = 0$ for every training point $i$. Hence any point with $\\alpha_i > 0$ lies on the margin boundary with $y_i(w^\\top x_i + b) = 1$; multiplying by $y_i$ and using $y_i^2 = 1$ (since $y_i \\in \\{-1, +1\\}$) gives $w^\\top x_i = y_i - b$.",
+        "Complete the algebraic simplification: points with $\\alpha_i = 0$ contribute $0$, so substituting $w^\\top x_i = y_i - b$ into every non-zero term yields $\\frac{1}{\\rho^2} = \\sum_i \\alpha_i y_i (y_i - b) = \\sum_i \\alpha_i y_i^2 - b\\sum_i \\alpha_i y_i = \\sum_i \\alpha_i$ because $y_i^2 = 1$ and $\\sum_i \\alpha_i y_i = 0$.",
+        "Find the primal boundary for $(1,0)$ ($y_1 = -1$) and $(3,2)$ ($y_2 = +1$): with two opposite-label points, the maximum-margin boundary is the perpendicular bisector of the segment connecting them. The difference is $x_2 - x_1 = (2,2)$ and the midpoint is $(2,1)$, so $w = c(2,2)$; requiring $w^\\top(x_2 - x_1) = 1 - (-1) = 2$ gives $8c = 2$, hence $w = (0.5, 0.5)$ and $b = 1 - w^\\top x_2 = -1.5$ (so $w^\\top x_1 + b = -1$ and $w^\\top x_2 + b = +1$).",
+        "Check the dual variables and margin: from $\\alpha_2(+1) + \\alpha_1(-1) = 0$ we get $\\alpha_1 = \\alpha_2 = \\alpha$, so $w = \\alpha(3,2) - \\alpha(1,0) = \\alpha(2,2) = (0.5, 0.5)$, giving $\\alpha_1 = \\alpha_2 = 0.25$. Then $\\sum_i \\alpha_i = 0.5 = 0.5^2 + 0.5^2 = \\lVert w\\rVert^2$, which gives $\\rho = 1/\\sqrt{0.5} = \\sqrt{2} \\approx 1.414$, matching half the distance $\\frac{1}{2}\\sqrt{2^2 + 2^2} = \\sqrt{2}$ between the two points.",
+        "Interpret the identity: larger $\\sum_i \\alpha_i$ means a smaller margin $\\rho$ (closely spaced opposite-class points), and substituting $\\lVert w\\rVert^2 = \\sum_i \\alpha_i$ into the dual objective $\\sum_i \\alpha_i - \\frac{1}{2}\\lVert w\\rVert^2$ shows directly that at the optimum it equals the primal objective $\\frac{1}{2}\\lVert w\\rVert^2$ (zero duality gap)."
+      ],
+      "pitfalls": [
+        "Substituting $w^\\top x_i = y_i - b$ for every point without appealing to complementary slackness; it holds only for support vectors with $\\alpha_i > 0$.",
+        "Confusing the half-margin $\\rho = 1/\\lVert w\\rVert$ with the full margin width $2\\rho = 2/\\lVert w\\rVert$ between the two canonical hyperplanes.",
+        "Applying $\\frac{1}{\\rho^2} = \\sum_i \\alpha_i$ to a soft-margin SVM, where points inside the margin or misclassified have positive slack $\\xi_i > 0$ so $y_i(w^\\top x_i + b) = 1 - \\xi_i \\ne 1$."
+      ],
+      "answer_length_hint": "About 4 minutes; derive the identity in three short equations and verify $w, b, \\alpha$ on the two points."
+    },
+    "links": [
+      {
+        "title": "IIT Madras CS5691: Pattern recognition and machine learning, final exam (2019)",
+        "url": "https://www.cse.iitm.ac.in/~prashla/cs5691/2019/endsem.pdf",
+        "note": "Past paper without solutions: part II, problem 1, asks for a proof of the same identity."
+      },
+      {
+        "title": "Stanford CS229 lecture notes: Support vector machines",
+        "url": "https://cs229.stanford.edu/main_notes.pdf",
+        "note": "Chapter 6 (sections 6.3 to 6.6) covers margins, Lagrange duality, the KKT conditions and the dual form of the hard-margin SVM."
+      }
+    ]
+  },
+  {
+    "id": "rbf-svm-c-gamma-grid-diagnosis",
+    "topic": "Supervised learning",
+    "subtopic": "Kernel methods",
+    "question": "An SVM with the RBF kernel $e^{-\\gamma\\lVert x-z\\rVert^2}$ is tuned on standardised features with 1,000 validation points. Training / validation errors are: $(C=1,\\gamma=0.001)$: 21% / 22%; $(C=100,\\gamma=0.001)$: 11% / 12%; $(C=1,\\gamma=0.1)$: 6% / 9%; $(C=100,\\gamma=0.1)$: 1% / 10%; $(C=1,\\gamma=10)$: 0% / 31%. What does each result tell you about the model, and which settings would you try next?",
+    "level": "Advanced",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can interpret the joint effect of $C$ and $\\gamma$ in an RBF (radial basis function) kernel SVM (support vector machine) from train/validation errors and plan a principled next search.",
+      "key_idea": "$\\gamma$ sets how far one support vector reaches, and $C$ sets the price of a margin violation. In this example the results move from underfitting at $\\gamma=0.001$, through the lowest validation error at $(C=1,\\gamma=0.1)$, to fitting noise at $C=100$ and memorising at $\\gamma=10$. Next, search a finer log-spaced grid around $(1, 0.1)$, varying both together.",
+      "steps": [
+        "Explain the two settings. At distance $\\lVert x-z\\rVert = 1$ the kernel is $e^{-0.001} = 0.999$ for $\\gamma=0.001$, $e^{-0.1} = 0.905$ for $\\gamma=0.1$ and $e^{-10} \\approx 0.00005$ for $\\gamma=10$, so a larger $\\gamma$ means a shorter reach. $C$ is the price of margin violations: a small $C$ accepts them and gives a smoother boundary, a large $C$ tries hard to fit every training label. (The error figures are made up for this exercise; read the pattern, not the exact values.)",
+        "Diagnose the $\\gamma = 0.001$ runs: at $(C=1, \\gamma=0.001)$ (21% / 22%), the kernel is nearly constant across typical distances and violations are cheap, giving strong underfitting. Raising $C$ to $100$ at $\\gamma=0.001$ (11% / 12%) makes the model behave like a nearly linear SVM because $e^{-\\gamma d^2} \\approx 1 - \\gamma d^2$; both errors stay close (1 point gap), showing performance is still limited by high bias.",
+        "Diagnose the $\\gamma = 0.1$ runs: $(C=1, \\gamma=0.1)$ (6% / 9%) gives the lowest validation error so far with a modest 3-point generalisation gap. Increasing $C$ to $100$ at $\\gamma=0.1$ (1% / 10%) drives training error down to 1% while validation error nudges up to 10%, showing that high $C$ is fitting training noise.",
+        "Diagnose $(C=1, \\gamma=10)$ (0% / 31%): the kernel is almost zero even at distance $1$, so each training point influences only its immediate neighbourhood. Nearly every point is likely to be a support vector, and the model memorises the training set. No choice of $C$ repairs a $\\gamma$ this large.",
+        "Ask whether 9% is really better than 10%: with $1{,}000$ validation points the standard error (the typical random error of the measured rate) is about $\\sqrt{0.09 \\times 0.91 / 1{,}000} \\approx 0.009$, that is $0.9$ percentage points. A gap of 1 point is about one standard error, so it is not clear evidence. Comparing the two models point by point on the same validation set (for example with McNemar's test) is sharper.",
+        "Plan the next grid search: run cross-validation over a finer log-spaced 2D grid around $(1, 0.1)$, such as $C \\in \\{0.3, 1, 3, 10, 30\\}$ and $\\gamma \\in \\{0.01, 0.03, 0.1, 0.3\\}$, dropping $\\gamma \\ge 10$. Search jointly because good $(C, \\gamma)$ pairs follow a ridge where smaller $\\gamma$ can be offset by larger $C$; among near-ties prefer the smoother model (smaller $C$ or $\\gamma$), and evaluate the final pick once on an untouched test set."
+      ],
+      "pitfalls": [
+        "Tuning $C$ and $\\gamma$ one at a time instead of on a joint 2D log-spaced grid, which misses the diagonal trade-off between smoother kernels and stricter slack penalties.",
+        "Selecting $(C=100, \\gamma=0.1)$ or $(C=1, \\gamma=10)$ by looking at training error instead of validation error.",
+        "Running an RBF SVM without standardising features first, allowing large-scale features to dominate $\\lVert x - z\\rVert^2$ and distort $\\gamma$."
+      ],
+      "answer_length_hint": "About 4 minutes; interpret all five pairs via $C$ and $\\gamma$, note the $0.9\\%$ standard error and propose the refined grid."
+    },
+    "links": [
+      {
+        "title": "scikit-learn examples: RBF SVM parameters",
+        "url": "https://scikit-learn.org/stable/auto_examples/svm/plot_rbf_parameters.html",
+        "note": "Explains C and gamma, shows a heat map in which good models lie along a diagonal, and says that no C prevents overfitting when gamma is too large."
+      },
+      {
+        "title": "CMU 10-701: Fall 2015 midterm with solutions",
+        "url": "https://www.cs.cmu.edu/~epxing/Class/10701/files/midterm_solutions.pdf",
+        "note": "Past paper with solutions: question 5 practises the same skill (matching SVM boundaries to the value of C and the width of the RBF kernel)."
+      }
+    ]
+  },
+  {
+    "id": "kernel-ridge-versus-random-features-cost",
+    "topic": "Supervised learning",
+    "subtopic": "Kernel ridge regression",
+    "question": "You want kernel ridge regression with an RBF kernel on $n=200{,}000$ points with $d=50$ features. How much memory does the full Gram matrix need at 8 bytes per number, how does the cost of solving for the coefficients grow with $n$, and what do you gain and lose by using $D=2{,}000$ random Fourier features with ordinary ridge regression instead?",
+    "level": "Advanced",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can work out the memory and time of exact kernel ridge regression, and judge what random Fourier features gain and lose.",
+      "key_idea": "The exact method needs $320\\text{ GB}$ for the Gram matrix and about $n^3/3 \\approx 2.67\\times 10^{15}$ operations to solve, so doubling $n$ costs 8 times more. With $D = 2{,}000$ random Fourier features the cost grows only linearly in $n$ and is over $3{,}000$ times smaller here, and one prediction is about $100$ times cheaper. The price is an approximation error in every kernel value.",
+      "steps": [
+        "Compute the memory of the Gram matrix $K$ (the table of kernel values for all pairs of training points): it has $n^2 = (2\\times 10^5)^2 = 4\\times 10^{10}$ entries, so at $8$ bytes each it needs $3.2\\times 10^{11}$ bytes $= 320\\text{ GB}$. Storing only one half, because $K$ is symmetric, still needs about $160\\text{ GB}$.",
+        "Compute the time: solving $(K + \\lambda I)\\alpha = y$ by Cholesky factorisation (the standard method for symmetric positive definite systems) takes about $n^3/3 = (2\\times 10^5)^3 / 3 \\approx 2.67\\times 10^{15}$ additions and multiplications, so doubling $n$ makes it $8$ times slower. One prediction needs a kernel value with every training point, about $nd = 2\\times 10^5 \\times 50 = 10^7$ multiplications.",
+        "Construct the random features: the kernel $e^{-\\gamma\\lVert x-x'\\rVert^2}$ is the average of $\\cos(\\omega^\\top(x-x'))$ over $\\omega$ drawn from a Gaussian with mean $0$ and covariance $2\\gamma I$. So draw $D$ such vectors $\\omega_j$ and offsets $b_j$ uniform on $[0, 2\\pi]$, and set $z(x) = \\sqrt{2/D}\\,(\\cos(\\omega_j^\\top x + b_j))_{j=1}^D$. Then $z(x)^\\top z(x')$ is an unbiased estimate of $k(x, x')$ with a typical error of order $1/\\sqrt{D} = 1/\\sqrt{2{,}000} \\approx 0.022$.",
+        "Count what you gain: the feature matrix $Z$ has $nD = 4\\times 10^8$ numbers ($3.2\\text{ GB}$), but it can be built in batches while keeping only $Z^\\top Z$, a $D\\times D$ matrix of $32\\text{ MB}$, and $Z^\\top y$. Forming $Z^\\top Z$ (using its symmetry) takes about $nD^2 = 8\\times 10^{11}$ operations and solving the ridge system about $D^3/3 \\approx 2.7\\times 10^9$, together $8.03\\times 10^{11}$: about $3{,}300$ times fewer than before and linear in $n$. One prediction needs about $Dd = 10^5$ multiplications, $100$ times fewer.",
+        "State what you lose: the kernel is only approximated, and this matters more when the kernel is narrow (large $\\gamma$), when $\\lambda$ is small, or when a much larger $D$ would be needed. The features are also drawn without looking at the data; Nyström features, built from a sample of training points, do use the data, and iterative solvers or boosted trees are other options. To decide, raise $D$ until the validation error stops improving, and compare with exact kernel ridge on a subsample of about $10{,}000$ points."
+      ],
+      "pitfalls": [
+        "Saying that the kernel trick is always cheaper: it removes the cost of a long feature vector, not the $n^2$ memory and $n^3$ time that come from the number of points.",
+        "Forgetting the prediction cost: exact kernel ridge must keep all $n$ training points and compute $n$ kernel values for every new point, while random features need only the $D$ weights and the drawn $\\omega_j$ and $b_j$.",
+        "Storing the full $n\\times D$ feature matrix in memory, when $Z^\\top Z$ and $Z^\\top y$ can be added up batch by batch."
+      ],
+      "answer_length_hint": "About 4–5 minutes; show the $320\\text{ GB}$ and the $n^3/3$ operations, then the same counts for $D=2{,}000$ and the trade-offs."
+    },
+    "links": [
+      {
+        "title": "Rahimi and Recht: Random Features for Large-Scale Kernel Machines (2007)",
+        "url": "https://papers.nips.cc/paper_files/paper/2007/hash/013a006f03dbc5392effeb8f18fda755-Abstract.html",
+        "note": "The original paper: random features whose inner products approximate a shift-invariant kernel, with convergence bounds."
+      },
+      {
+        "title": "scikit-learn user guide: Kernel Approximation",
+        "url": "https://scikit-learn.org/stable/modules/kernel_approximation.html",
+        "note": "Section 8.7 compares the Nyström method and random features for the RBF kernel (RBFSampler), and gives the cost of the exact and the approximate method."
+      }
+    ]
+  },
+  {
+    "id": "boosting-test-error-falls-after-zero-training-error",
+    "topic": "Supervised learning",
+    "subtopic": "Ensembles",
+    "question": "AdaBoost reaches zero training error after 10 rounds, yet the test error keeps falling until round 200. How does the normalised margin $\\frac{y\\sum_t\\alpha_th_t(x)}{\\sum_t\\alpha_t}$ of a training point explain this? What is the margin of a point after three rounds with $\\alpha=(0.8,0.5,0.4)$ if only the second classifier is wrong on it, and what does it become if three more classifiers with $\\alpha=0.3,0.3,0.2$ are all right?",
+    "level": "Advanced",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can explain AdaBoost's continued test-error improvement after zero training error using normalised margins, compute a margin update and state the limits of the margin explanation.",
+      "key_idea": "Zero training error only says that every training point has a positive margin. AdaBoost keeps lowering the exponential loss, which tends to push the small margins up, so the vote becomes firmer. In the example the margin rises from $0.41$ to $0.60$ although the point was already classified correctly.",
+      "steps": [
+        "Explain what the normalised margin measures: for $y \\in \\{-1, +1\\}$ and weak learners $h_t(x) \\in \\{-1, +1\\}$ with non-negative weights $\\alpha_t$, the normalised margin $m(x,y) = \\frac{y\\sum_t \\alpha_t h_t(x)}{\\sum_t \\alpha_t} \\in [-1, 1]$ measures both correctness (positive sign) and ensemble confidence (magnitude). Training error only checks whether $m(x,y) > 0$, so the margins can still grow after the training error has reached zero.",
+        "Compute the margin after three rounds: with $\\alpha = (0.8, 0.5, 0.4)$ the total weight is $0.8 + 0.5 + 0.4 = 1.7$. Since only $h_2$ is wrong ($y h_1 = +1,\\ y h_2 = -1,\\ y h_3 = +1$), the weighted signed vote is $0.8 - 0.5 + 0.4 = 0.7$, giving normalised margin $\\frac{0.7}{1.7} \\approx 0.41$.",
+        "Compute the margin after three more correct rounds: adding $\\alpha = (0.3, 0.3, 0.2)$ adds $0.8$ to both the numerator and denominator, so the total weight is $1.7 + 0.8 = 2.5$ and the signed sum is $0.7 + 0.8 = 1.5$. The normalised margin rises to $\\frac{1.5}{2.5} = 0.60$, so the vote is firmer even though training error on this point was already $0$.",
+        "Explain the mechanism: AdaBoost lowers the exponential loss $\\sum_i e^{-y_i F(x_i)}$, where $F(x) = \\sum_t \\alpha_t h_t(x)$ is the score. This loss is still positive when every point is right, and the points with the smallest $y_iF(x_i)$ keep the largest weights, so later classifiers concentrate on them and tend to raise the smallest margins.",
+        "Give the theory and its limits: Schapire, Freund, Bartlett and Lee (1998) bound the test error by the fraction of training points with margin below a threshold $\\theta$, plus a term that depends on $\\theta$, the sample size and the complexity of the base classifiers, but not on the number of rounds. The bounds are loose, and Breiman's arc-gv, an algorithm built to raise the smallest margin, reached larger margins than AdaBoost but usually a slightly worse test error. So margins are a partial explanation.",
+        "Finish with the practical advice: AdaBoost can overfit, above all with wrong labels, because it keeps raising the weight of points it cannot get right. Choose the number of rounds on validation data, and use shrinkage (a small learning rate) or a gentler loss such as logistic loss when labels are noisy."
+      ],
+      "pitfalls": [
+        "Claiming that boosting never overfits, when wrong labels or very complex base classifiers can make the test error rise again.",
+        "Stopping training as soon as training error reaches zero instead of monitoring validation error.",
+        "Comparing unnormalised scores $y\\sum_t \\alpha_t h_t(x)$ across rounds without dividing by $\\sum_t \\alpha_t$, which confuses simple scaling of weights with a genuine margin improvement."
+      ],
+      "answer_length_hint": "About 4–5 minutes; define the margin, compute $0.41$ and $0.60$, explain the exponential loss and name the limits."
+    },
+    "links": [
+      {
+        "title": "Schapire, Freund, Bartlett and Lee: Boosting the Margin (1998)",
+        "url": "https://cseweb.ucsd.edu/~yfreund/papers/BoostingtheMargin.pdf",
+        "note": "Section 2 proves bounds on the test error in terms of training margins that do not depend on the number of combined classifiers, and the introduction shows test error falling after zero training error."
+      },
+      {
+        "title": "Reyzin and Schapire: How Boosting the Margin Can Also Boost Classifier Complexity (2006)",
+        "url": "https://homepages.math.uic.edu/~lreyzin/papers/reyzin06.pdf",
+        "note": "Describes Breiman's arc-gv experiments, which gave larger margins but worse test error, and explains them by more complex base classifiers."
+      },
+      {
+        "title": "UPenn CS446: Spring 2017 midterm with solutions",
+        "url": "https://www.seas.upenn.edu/~danroth/Teaching/CS446-17/midterm/midterm-17-sol.pdf",
+        "note": "Past paper with solutions: question 3, part (e), practises the same skill (why AdaBoost's test error keeps falling after zero training error)."
+      }
+    ]
+  },
+  {
+    "id": "bagging-does-not-change-one-nearest-neighbour",
+    "topic": "Supervised learning",
+    "subtopic": "Ensembles",
+    "question": "You bag a 1-nearest-neighbour classifier for two classes: each of $B$ copies is trained on a bootstrap sample ($n$ draws with replacement from the $n$ training points), and the copies vote. Assume there are no ties in distance. Why does the bagged classifier agree with the original one as $B$ grows, and why does the same procedure help deep decision trees?",
+    "level": "Advanced",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can use the bootstrap inclusion probability to prove that bagging leaves 1-NN (1-nearest neighbour) unchanged, and explain why unstable learners such as deep trees do benefit.",
+      "key_idea": "The nearest training point of a query is in each bootstrap sample with probability $1 - (1 - \\frac{1}{n})^n > 1 - \\frac{1}{e} \\approx 0.632$, which is more than one half. Every such copy repeats the original 1-NN answer, so with many copies the majority vote is the original answer. Deep trees change a lot from sample to sample, so averaging them lowers the variance.",
+      "steps": [
+        "Fix a query $q$ and identify its nearest training point $x_{(1)}$: because distances have no ties, $x_{(1)}$ is unique, and any bootstrap copy whose sample includes $x_{(1)}$ must still have $x_{(1)}$ as its closest point to $q$ and therefore predict $x_{(1)}$'s label.",
+        "Compute the inclusion probability of $x_{(1)}$: a single uniform draw misses $x_{(1)}$ with probability $1 - \\frac{1}{n}$, so $n$ independent draws with replacement miss it with probability $(1 - \\frac{1}{n})^n$. Thus $x_{(1)}$ appears at least once with probability $1 - (1 - \\frac{1}{n})^n$: this equals $1 - 0.9^{10} \\approx 0.651$ at $n = 10$ and $1 - 0.99^{100} \\approx 0.634$ at $n = 100$.",
+        "Compare it with one half: since $1 - u < e^{-u}$ for $u > 0$, taking $u = \\frac{1}{n}$ gives $(1 - \\frac{1}{n})^n < e^{-1}$ for every $n$, so the probability is always above $1 - \\frac{1}{e} \\approx 0.632 > 0.5$. A copy without $x_{(1)}$ may still give the same label by luck, so each copy agrees with the original 1-NN with some probability $p > 0.632$.",
+        "Apply the law of large numbers: given the training set, the $B$ bootstrap samples are drawn independently, so the votes for this query are independent with the same $p$. As $B$ grows, the share of votes for the original label tends to $p > 0.632$, which is a majority, so the bagged classifier gives the original 1-NN answer. This holds for every query.",
+        "Contrast with deep decision trees: a small change in the sample can change the root split and everything below it, so the copies differ a lot. Each deep tree has low bias but high variance, and averaging trees whose errors differ lowers the variance. This is Breiman's general rule (1996): bagging helps unstable learners, not stable ones.",
+        "Say what would help nearest neighbours: make the nearest point missing from most samples. With $m$ draws with replacement it is missing with probability about $e^{-m/n}$, which is above one half when $m < n\\ln 2 \\approx 0.69n$; without replacement the probability is $1 - \\frac{m}{n}$, so $m < 0.5n$ is needed. Giving each copy a random subset of the features also makes the copies differ."
+      ],
+      "pitfalls": [
+        "Quoting $0.632$ without comparing it with one half: the comparison is the step that decides the majority vote.",
+        "Assuming averaging or voting over many copies always reduces error, when a stable learner reproduces the same prediction in most bags.",
+        "Using the limit $0.69n$ for subsamples drawn without replacement, where the nearest point is missing more often than not only if $m < 0.5n$."
+      ],
+      "answer_length_hint": "About 3–4 minutes; derive the $>0.632$ bound, invoke majority voting as $B\\to\\infty$ and contrast with unstable trees."
+    },
+    "links": [
+      {
+        "title": "Breiman: Bagging Predictors (technical report 1994, published 1996)",
+        "url": "https://www.stat.berkeley.edu/~breiman/bagging.pdf",
+        "note": "Section 6.3 gives the same argument with 0.632 for nearest neighbours and shows unchanged error rates on six data sets; section 4 discusses unstable procedures."
+      },
+      {
+        "title": "scikit-learn user guide: Bagging meta-estimator",
+        "url": "https://scikit-learn.org/stable/modules/ensemble.html#bagging-meta-estimator",
+        "note": "Section 1.11.3 says that bagging works best with strong and complex models such as fully grown trees, and lists sampling with or without replacement and random feature subsets."
+      }
+    ]
+  },
+  {
+    "id": "stronger-penalty-raises-training-loss-shrinks-penalty",
+    "topic": "Supervised learning",
+    "subtopic": "Regularisation",
+    "question": "Let $\\hat w_\\lambda$ minimise $L(w)+\\lambda P(w)$, where $L$ is any training loss, $P\\ge0$ is any penalty and $\\lambda\\ge0$. How do you prove, without calculus, that a larger $\\lambda$ never gives a lower training loss $L(\\hat w_\\lambda)$ and never gives a larger penalty $P(\\hat w_\\lambda)$? Must every single weight then shrink as $\\lambda$ grows, and what can you say about the test error?",
+    "level": "Advanced",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can prove from optimality alone how the training loss and the penalty move with $\\lambda$, give an example where one weight grows, and keep training loss and test error apart.",
+      "key_idea": "Comparing optimality inequalities for $0 \\le \\lambda_1 < \\lambda_2$ directly proves $P(w_2) \\le P(w_1)$ and $L(w_1) \\le L(w_2)$ with no differentiability or convexity assumptions. However, individual coordinates can grow when features are correlated (as shown by ridge regression), and test error can rise or fall so $\\lambda$ must be tuned by validation.",
+      "steps": [
+        "Write the optimality inequalities for $0 \\le \\lambda_1 < \\lambda_2$: let $w_1 = \\hat w_{\\lambda_1}$ and $w_2 = \\hat w_{\\lambda_2}$. Because each minimiser beats or ties the other on its own objective, $L(w_1) + \\lambda_1 P(w_1) \\le L(w_2) + \\lambda_1 P(w_2)$ and $L(w_2) + \\lambda_2 P(w_2) \\le L(w_1) + \\lambda_2 P(w_1)$.",
+        "Prove the penalty never grows: add the two inequalities together, cancel $L(w_1) + L(w_2)$ from both sides and group terms to get $(\\lambda_2 - \\lambda_1)\\bigl(P(w_1) - P(w_2)\\bigr) \\ge 0$. Since $\\lambda_2 - \\lambda_1 > 0$, dividing gives $P(w_2) \\le P(w_1)$.",
+        "Prove the training loss never drops: rearrange the first inequality as $L(w_1) - L(w_2) \\le \\lambda_1\\bigl(P(w_2) - P(w_1)\\bigr)$. Because $\\lambda_1 \\ge 0$ and $P(w_2) - P(w_1) \\le 0$, the right-hand side is $\\le 0$, hence $L(w_1) \\le L(w_2)$. Neither step uses calculus, convexity or uniqueness, only that the minimisers exist.",
+        "Show that a single weight can grow: take ridge regression, $L(w) = \\lVert y - Xw\\rVert_2^2$ and $P(w) = \\lVert w\\rVert_2^2$, whose solution satisfies $(X^\\top X + \\lambda I)w = X^\\top y$. Let $X^\\top X = \\begin{pmatrix}1 & 0.9\\\\ 0.9 & 1\\end{pmatrix}$ and $X^\\top y = (1, 0.9)^\\top$. For $\\lambda = 0$ the solution is $(1, 0)$; for $\\lambda = 0.1$ it is $\\frac{1}{1.1^2 - 0.9^2}(1.1 - 0.81,\\ 0.99 - 0.9) = \\frac{1}{0.4}(0.29,\\ 0.09) = (0.725, 0.225)$. The second weight grows from $0$ to $0.225$, while $\\lVert w\\rVert_2^2$ falls from $1$ to $0.576$, as proved. With correlated features a lasso weight can also grow as $\\lambda$ rises.",
+        "Answer the last part: the proof says nothing about test error. It often falls at first, because the variance drops, and then rises, because the bias grows, so $\\lambda$ is chosen on validation data. The result is also a useful check of your code: if the training loss $L$ falls when $\\lambda$ rises, either the optimiser has not converged or the reported loss includes the penalty."
+      ],
+      "pitfalls": [
+        "Attempting to prove the claim only for ridge regression via its closed-form matrix inverse, which misses that it holds for any loss and non-negative penalty.",
+        "Comparing the total penalised objective $L(w) + \\lambda P(w)$ instead of isolating $L(w)$ and $P(w)$ separately.",
+        "Claiming strict monotonicity ($L(w_1) < L(w_2)$ and $P(w_2) < P(w_1)$), when both quantities can stay constant if the minimiser does not change (for instance once $\\lambda$ exceeds the lasso zero-out threshold)."
+      ],
+      "answer_length_hint": "About 4 minutes; write the two-line proof, work the $2\\times 2$ ridge counterexample and state the test-error caveat."
+    },
+    "links": [
+      {
+        "title": "scikit-learn user guide: Ridge regression and Lasso",
+        "url": "https://scikit-learn.org/stable/modules/linear_model.html#ridge-regression-and-classification",
+        "note": "Section 1.1.2 gives the ridge objective with a plot of how the weights change with the penalty; section 1.1.3 gives the lasso objective."
+      },
+      {
+        "title": "The Elements of Statistical Learning (Hastie, Tibshirani and Friedman): book page",
+        "url": "https://hastie.su.domains/ElemStatLearn/",
+        "note": "Chapter 3, section 3.4 (shrinkage methods) covers ridge regression and the lasso."
+      }
+    ]
+  },
+  {
+    "id": "hinge-loss-classification-consistency-excess-risk",
+    "topic": "Supervised learning",
+    "subtopic": "Hinge loss",
+    "question": "Let $y\\in\\{-1,+1\\}$ and $\\eta(x)=P(y=1\\mid x)$. How do you prove that the score $f(x)$ that minimises the expected hinge loss $\\mathbb E\\max(0,1-yf(x))$ is $\\operatorname{sign}(2\\eta(x)-1)$, the Bayes classifier, and that for any $f$ the excess 0-1 risk is at most the excess hinge risk? What does this say about reading SVM scores as probabilities?",
+    "level": "Expert",
+    "length": "Long",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can prove that hinge loss leads to the Bayes classifier and controls the excess 0-1 risk, and explain why SVM (support vector machine) scores are not probabilities.",
+      "key_idea": "For a fixed $x$ the expected hinge loss is piecewise linear in the score $f$ and is smallest at $\\operatorname{sign}(2\\eta - 1)$, with value $2\\min(\\eta, 1 - \\eta)$. If $f$ has the wrong sign, the expected hinge loss is at least $1$, so its excess is at least $1 - 2\\min(\\eta, 1 - \\eta) = |2\\eta - 1|$, which is exactly the excess 0-1 risk.",
+      "steps": [
+        "Work at one fixed $x$ and write $\\eta = \\eta(x)$ and $f = f(x)$. The expected hinge loss there is $C(f) = \\eta\\max(0, 1 - f) + (1 - \\eta)\\max(0, 1 + f)$. The total risk is the average of $C(f(x))$ over $x$, and $f$ may be any function, so it is enough to minimise $C$ separately for each $x$.",
+        "Minimise on $-1 \\le f \\le 1$: both maxima are active, so $C(f) = \\eta(1 - f) + (1 - \\eta)(1 + f) = 1 + (1 - 2\\eta)f$, a straight line in $f$. For $\\eta > \\frac{1}{2}$ the slope is negative and the minimum is at $f = 1$, with value $2(1 - \\eta)$. For $\\eta < \\frac{1}{2}$ the minimum is at $f = -1$, with value $2\\eta$. For $\\eta = \\frac{1}{2}$ every $f$ in $[-1, 1]$ gives $1$.",
+        "Check outside $[-1, 1]$: for $f > 1$, $C(f) = (1 - \\eta)(1 + f) \\ge 2(1 - \\eta) = C(1)$, and for $f < -1$, $C(f) = \\eta(1 - f) \\ge 2\\eta = C(-1)$, so nothing outside is better. Hence $\\operatorname{sign}(2\\eta(x) - 1)$, the Bayes classifier, minimises the expected hinge loss, with smallest value $C^* = 2\\min(\\eta, 1 - \\eta)$. It is the only minimiser when $0 < \\eta < 1$ and $\\eta \\ne \\frac{1}{2}$; for $\\eta = 1$, for example, every $f \\ge 1$ is equally good.",
+        "Write down the excess 0-1 risk at $x$: predicting $+1$ is wrong with probability $1 - \\eta$ and predicting $-1$ with probability $\\eta$. So the excess over the best choice is $|2\\eta - 1|$ if $f$ has the wrong sign, and $0$ otherwise.",
+        "Bound $C(f)$ when the sign is wrong. Take $\\eta > \\frac{1}{2}$ and $f \\le 0$ (counting $f = 0$ as wrong, the worst case). If $-1 \\le f \\le 0$, then $C(f) = 1 + (1 - 2\\eta)f \\ge 1$, because both factors are at most $0$. If $f < -1$, then $C(f) = \\eta(1 - f) > 2\\eta > 1$. So $C(f) - C^* \\ge 1 - 2(1 - \\eta) = 2\\eta - 1$. The case $\\eta < \\frac{1}{2}$, $f \\ge 0$ is the mirror image: swap $\\eta$ with $1 - \\eta$ and $f$ with $-f$.",
+        "Combine: at every $x$ the excess 0-1 risk is at most the excess hinge risk (when the sign is right, the left side is $0$ and the right side is at least $0$). Averaging over $x$ gives $R_{0\\text{-}1}(f) - R_{0\\text{-}1}^* \\le R_{\\text{hinge}}(f) - R_{\\text{hinge}}^*$. Check with $\\eta = 0.8$ and $f = -0.5$: $C(f) = 0.8\\times 1.5 + 0.2\\times 0.5 = 1.3$ and $C^* = 0.4$, so the excess hinge risk is $0.9$, above the excess 0-1 risk $2\\times 0.8 - 1 = 0.6$.",
+        "Answer the question about probabilities: $\\eta = 0.6$ and $\\eta = 0.99$ have the same best score, $+1$, so the score does not keep the probability, and SVM scores need calibration on held-out data. Logistic loss is different: its best score is $\\ln\\frac{\\eta}{1 - \\eta}$, from which $\\eta$ can be recovered.",
+        "State the limit of the result: it is about all functions $f$. Within a restricted class, such as linear scores, the function with the smallest hinge risk need not have the smallest 0-1 error."
+      ],
+      "pitfalls": [
+        "Concluding that a linear SVM has the smallest 0-1 error among linear classifiers, when the proof needs $f$ to be free to take any value at every $x$.",
+        "Passing an SVM score through a sigmoid and calling the result a probability, without fitting that sigmoid on held-out data.",
+        "Checking only $-1 \\le f \\le 1$: the regions $f > 1$ and $f < -1$ must be handled separately, both for the minimum and for the bound $C(f) \\ge 1$."
+      ],
+      "answer_length_hint": "About 8–10 minutes; derive the minimum of $C(f)$, check outside $[-1, 1]$, prove $C(f)\\ge 1$ for the wrong sign, then discuss calibration."
+    },
+    "links": [
+      {
+        "title": "Bartlett, Jordan and McAuliffe: Convexity, Classification, and Risk Bounds (technical report 2003, published 2006)",
+        "url": "https://statistics.berkeley.edu/sites/default/files/tech-reports/638.pdf",
+        "note": "Example 3 finds the hinge-loss minimiser and its value 2 min(eta, 1 - eta); Theorem 3 gives the excess-risk bound for general losses, extending earlier results of Zhang."
+      },
+      {
+        "title": "scikit-learn user guide: Probability calibration",
+        "url": "https://scikit-learn.org/stable/modules/calibration.html",
+        "note": "Section 1.16.1 shows the distorted calibration curve that is typical of maximum-margin methods, and sections 1.16.2 and 1.16.3 explain calibration on held-out data."
+      }
+    ]
+  },
+  {
+    "id": "lasso-fitted-values-are-unique",
+    "topic": "Supervised learning",
+    "subtopic": "Lasso",
+    "question": "The lasso problem $\\min_\\beta\\frac12\\lVert y-X\\beta\\rVert_2^2+\\lambda\\lVert\\beta\\rVert_1$ with $\\lambda>0$ can have many solutions when there are more features than samples. How do you prove that all solutions nevertheless have the same fitted values $X\\hat\\beta$ and the same $\\ell_1$ norm, and what is an example with infinitely many solutions?",
+    "level": "Expert",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can prove that the lasso predictions and $\\ell_1$ norm are unique from strict convexity in $X\\beta$, give an example with many solutions, and say when $\\hat\\beta$ itself is unique.",
+      "key_idea": "The loss is strictly convex in the fitted vector $u = X\\beta$, although not always in $\\beta$. If two solutions had different fitted values, their midpoint would be strictly better, which is impossible, so the fitted values agree and, because $\\lambda > 0$, the $\\ell_1$ norms agree too. Two identical columns give an example with infinitely many solutions.",
+      "steps": [
+        "Start a proof by contradiction: suppose $\\beta^{(1)}$ and $\\beta^{(2)}$ both reach the smallest objective value $m$, but $X\\beta^{(1)} \\ne X\\beta^{(2)}$. Look at the midpoint $\\bar\\beta = \\frac{1}{2}(\\beta^{(1)} + \\beta^{(2)})$, whose fitted values are the midpoint of the two fitted vectors.",
+        "Compare the two parts of the objective. The function $u \\mapsto \\frac{1}{2}\\lVert y - u\\rVert_2^2$ is strictly convex and the two fitted vectors differ, so the squared loss at $\\bar\\beta$ is strictly below the average of the two losses. By the triangle inequality, $\\lVert\\bar\\beta\\rVert_1 \\le \\frac{1}{2}\\lVert\\beta^{(1)}\\rVert_1 + \\frac{1}{2}\\lVert\\beta^{(2)}\\rVert_1$. Adding the two parts, the objective at $\\bar\\beta$ is strictly below $\\frac{1}{2}(m + m) = m$, which contradicts that $m$ is the minimum. Hence $X\\beta^{(1)} = X\\beta^{(2)}$.",
+        "Deduce the norms: with equal fitted values the two squared losses are equal. Both objectives equal $m$, so $\\lambda\\lVert\\beta^{(1)}\\rVert_1 = \\lambda\\lVert\\beta^{(2)}\\rVert_1$, and dividing by $\\lambda > 0$ gives equal $\\ell_1$ norms.",
+        "Build the example: $X = \\begin{pmatrix}1 & 1\\\\ 0 & 0\\end{pmatrix}$, $y = (2, 1)^\\top$ and $\\lambda = 0.5$. With $s = \\beta_1 + \\beta_2$ (now the two entries of one vector), the objective is $\\frac{1}{2}(2 - s)^2 + \\frac{1}{2} + 0.5(|\\beta_1| + |\\beta_2|)$. Since $|\\beta_1| + |\\beta_2| \\ge |s|$, with equality when the entries have the same sign, it is enough to minimise $\\frac{1}{2}(2 - s)^2 + 0.5|s|$; the derivative $-(2 - s) + 0.5 = 0$ gives $s = 1.5$. So every $\\beta_1, \\beta_2 \\ge 0$ with $\\beta_1 + \\beta_2 = 1.5$ is a solution: a whole line segment.",
+        "Check the example: all these solutions have fitted values $(1.5, 0)^\\top$, $\\ell_1$ norm $1.5$ and objective $\\frac{1}{2}(0.5^2 + 1^2) + 0.5\\times 1.5 = 0.625 + 0.75 = 1.375$. The KKT (Karush-Kuhn-Tucker) optimality condition also holds: $x_j^\\top(y - X\\beta) = 0.5 = \\lambda$ for both columns.",
+        "Say when $\\hat\\beta$ itself is unique: if the columns with $|x_j^\\top(y - X\\hat\\beta)| = \\lambda$ are linearly independent, there is only one solution. Tibshirani (2013) shows that this holds with probability $1$ when the entries of $X$ come from a continuous distribution, even for $p > n$. So the predictions are always well defined, but with repeated or linearly dependent columns the list of selected features may not be."
+      ],
+      "pitfalls": [
+        "Calling the objective strictly convex in $\\beta$: this fails whenever $X\\beta$ stays the same along some direction, which always happens for $p > n$.",
+        "Concluding that $p > n$ automatically makes the lasso solution non-unique, when continuous predictors still yield a unique $\\hat\\beta$ almost surely.",
+        "Forgetting that $\\lambda > 0$ is needed to deduce $\\lVert\\beta_1\\rVert_1 = \\lVert\\beta_2\\rVert_1$ from equal fitted values and equal total objective."
+      ],
+      "answer_length_hint": "About 5 minutes; give the midpoint proof, work out the example with two equal columns and state the uniqueness condition."
+    },
+    "links": [
+      {
+        "title": "Tibshirani: The Lasso Problem and Uniqueness (2013)",
+        "url": "https://arxiv.org/abs/1206.0313",
+        "note": "Lemma 1 proves that the fitted values and the l1 norm are unique, Lemma 2 gives the condition for a unique solution, and Lemma 4 covers continuous data."
+      }
+    ]
   }
 ]

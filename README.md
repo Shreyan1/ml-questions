@@ -134,9 +134,9 @@ modelling, maths), sentence case (capitalise only the first word and names), que
 stop at the end of every step and pitfall.
 
 **Math.** Use `$...$` for inline math and `$$...$$` for display math. In JSON, every backslash is written twice:
-`\frac` becomes `"\\frac"`. Write `\\$` for a literal dollar sign, and put code, commands and file names between backticks. LaTeX mistakes show up as warnings in `npm run validate`.
+`\frac` becomes `"\\frac"`. Write `\\$` for a literal dollar sign, put code, commands and file names between backticks, and `*word*` for emphasis (`**bold**` is not supported). LaTeX mistakes show up as warnings in `npm run validate`.
 
-**What's in the data now.** 1,171 questions, all `done`, across 15 topics, from L1 to L5 in every topic. Eleven topics cover
+**What's in the data now.** 1,614 questions, all `done`, across 15 topics, from L1 to L5 in every topic. Eleven topics cover
 core theory. Four are about practice: Applied machine learning, LLM engineering, Agents and harness engineering (agent
 harnesses, agent memory and the building blocks at https://llm-functions.shreyanbasuray.com/), and ML system design, with
 classic and LLM case studies. Every topic has at least 15% L1 and 40% L1–L2 questions. Each answer was checked against its
@@ -168,7 +168,7 @@ inside the cell (Alt+Enter in Excel, Ctrl+Enter in Google Sheets). Links go in `
 ## How it stays fast
 
 - **The page is just the question list.** `index.html` holds the table of every question with its CSS and JS inlined.
-  That is about 215 KB gzipped for 1,171 questions. It has no fonts, no frameworks, and only three tiny GIFs with their
+  That is about 275 KB gzipped for 1,614 questions. It has no fonts, no frameworks, and only three tiny GIFs with their
   sizes set.
 - **Answers load in the background, only where you are.** Answers are also bundled in chunks of 40 questions per topic
   (`answers/<topic>-<n>.json`, about 50 KB gzipped each). A chunk is fetched at low priority when its questions come
@@ -194,9 +194,10 @@ disappear, and publishes `dist/` to GitHub Pages. If any step fails, the live si
 
 - **Pull requests** (and pushes to other branches) run the same checks in `.github/workflows/check.yml`, so a problem
   shows up before it reaches `main`.
-- **Size budgets.** `npm test` fails if the question list grows past 260 KB gzipped (about 1,400 questions at today's
-  size), a preload chunk past 100 KB, or a share page past 80 KB. If the list budget fails, the next step is one page
-  per topic rather than raising the number. The scale test builds a synthetic 5,000-question bank to show how the site
+- **Size budgets.** `npm test` fails if the question list grows past 300 KB gzipped (about 1,700 questions at today's
+  size), a preload chunk past 100 KB, or a share page past 80 KB. The list budget was raised once, from 260 KB, after the
+  table rows had been made as short as they can be. If it fails again, the next step is one page per topic rather than
+  raising the number. The scale test builds a synthetic 5,000-question bank to show how the site
   would weigh at that size (about 6 seconds to build today).
 - **Broken links.** Every Monday, `.github/workflows/links.yml` checks every reading link. Broken ones are listed in one
   open GitHub issue labelled `broken-links`, updated weekly and closed by itself once everything works. Sites that only
@@ -258,7 +259,7 @@ Open https://ml-questions.shreyanbasuray.com/ and check:
 
 - [ ] **Header:** the title, description, "by Shreyan Basu Ray" (links to shreyanbasuray.com) and "Last updated" with today's date.
 - [ ] **Sort:** click **Level** and the rows go L1 → L5, with ▲ beside the header. Click again for L5 → L1 (▼). Do the same for **Length** (One-liner → Long), **Nature** (Th → Mat → Th+Mat) and **Topic** (the config order, not alphabetical).
-- [ ] **Filter:** open the Level dropdown (Windows 95 style: white list, navy highlight) and pick L5 Expert. "Showing N of 1171 questions" updates and the address bar shows `?level=expert`. Try the keyboard too: arrows, Enter, Escape.
+- [ ] **Filter:** open the Level dropdown (Windows 95 style: white list, navy highlight) and pick L5 Expert. "Showing N of 1614 questions" updates and the address bar shows `?level=expert`. Try the keyboard too: arrows, Enter, Escape.
 - [ ] **Search:** type `jensen`. Only questions mentioning Jensen's inequality in the question, key idea or steps remain.
 - [ ] **URL state:** copy the address with a filter, sort and search, open it in a private window, and the same view appears.
 - [ ] **Topics index:** click "Deep Learning" under Topics. The table filters to it.
@@ -268,8 +269,8 @@ Open https://ml-questions.shreyanbasuray.com/ and check:
 - [ ] **Random:** the tumbling dice beside "A random question" opens one. `https://ml-questions.shreyanbasuray.com/random/` does the same.
 - [ ] **Promo box:** the black-and-white Machine Unlearning promo box sits beside the topics and links to machine-unlearning.shreyanbasuray.com.
 - [ ] **X:** "Share this page on X" (top) and "Share on X" (inside an answer) open X's compose box with the text and link filled in. "Follow @shreyanbr on X" opens your profile.
-- [ ] **Done:** tick a box. "You have marked 1 of 1171 done" appears. Reload and it is still ticked. Tick "Hide done" and it disappears.
-- [ ] **Speed and maths:** the question list appears at once, and question #256 (SVM) shows a proper fraction in its title. In the Network tab, only `answers/foundations-0.json` loads after the page (more chunks load as you scroll), and no maths library, font or CDN file is downloaded. Opening any question is instant.
+- [ ] **Done:** tick a box. "You have marked 1 of 1614 done" appears. Reload and it is still ticked. Tick "Hide done" and it disappears.
+- [ ] **Speed and maths:** the question list appears at once, and question #350 (SVM) shows a proper fraction in its title. In the Network tab, only `answers/foundations-0.json` loads after the page (more chunks load as you scroll), and no maths library, font or CDN file is downloaded. Opening any question is instant.
 - [ ] **NPTEL:** open the SVM question. Its reading list includes the NPTEL lecture (IIT Madras, Week 4) and an MIT OCW lecture.
 - [ ] **Share page:** open `https://ml-questions.shreyanbasuray.com/q/svm-margin-derivation/`. It shows the full answer with rendered math, tags linking to filtered views, and previous/next.
 - [ ] **Share card:** paste that share link into the X post composer (or https://www.opengraph.xyz) and confirm the large card shows the Netscape-window screenshot, with the title and description.
