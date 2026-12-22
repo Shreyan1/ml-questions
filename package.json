@@ -1,8 +1,8 @@
 {
-  "name": "core-ml-questions",
+  "name": "ml-questions",
   "version": "1.0.0",
   "private": true,
-  "description": "Core Machine Learning Questions: a static, 1998-style question bank.",
+  "description": "Core Machine Learning and Language Model Questions: a static, 1998-style question bank.",
   "type": "commonjs",
   "scripts": {
     "validate": "node src/validate.js",

@@ -24,8 +24,8 @@ const CHROME = process.env.CHROME || [
 const FONTS = ['/System/Library/Fonts/Supplemental', '/usr/share/fonts/truetype/msttcorefonts'].find((d) => fs.existsSync(path.join(d, 'Tahoma.ttf')));
 
 // How much of the page to show, in CSS pixels from the top: the header, the file for AI assistants, the topics and the
-// promo box, ending just below the grey rule before "Questions". Adjust if the top of the page changes height.
-const SHOW_HEIGHT = 540;
+// promo box, ending just above the "A random question" row. Adjust if the top of the page changes height.
+const SHOW_HEIGHT = 530;
 
 function fail(msg) { console.error(`make-og: ${msg}`); process.exit(1); }
 if (!fs.existsSync(path.join(DIST, 'index.html'))) fail('run `npm run build` first.');
