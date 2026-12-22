@@ -1,4 +1,4 @@
-/* Core ML Questions: loading, sort, filter, search, URL state and "mark as done". Vanilla JS, no dependencies.
+/* Core Machine Learning and Language Model Questions: loading, sort, filter, search, URL state and "mark as done". Vanilla JS, no dependencies.
 
    How the page loads, in this order:
    1. index.html brings the first CHUNK questions as ordinary HTML, and a short list of facts about all of them

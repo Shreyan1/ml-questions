@@ -1,6 +1,6 @@
-# Core Machine Learning Questions
+# Core Machine Learning and Language Model Questions
 
-A one-page question bank of core ML questions, each with the best way to answer it and links to the best free reading.
+A one-page bank of questions on machine learning, LLMs and agents, each with the best way to answer it and links to the best free reading.
 It deliberately looks like a late-1990s web page as Netscape showed it on Windows: Times New Roman, blue underlined
 links, bevelled tables, Windows 95-style dropdowns, a tumbling clip-art dice and an old-style promo box.
 

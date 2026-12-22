@@ -185,7 +185,11 @@ function legendText(E) {
 
 // Berkshire Hathaway's title trick: big first letter, the rest of each word in smaller capitals.
 function smallCaps(title) {
-  return title.split(/\s+/).map((w) => `<span class="b">${esc(w[0].toUpperCase())}</span>${esc(w.slice(1).toUpperCase())}`).join(' ');
+  // The capitals as typed are large and the rest small, so "LLM" is all large and "and" all small.
+  return title.split(/\s+/).map((w) => {
+    const [, big, small] = w.match(/^([A-Z]*)(.*)$/);
+    return (big ? `<span class="b">${esc(big)}</span>` : '') + esc(small.toUpperCase());
+  }).join(' ');
 }
 
 // Footer: a navy banner matching the header, under a rainbow divider bar.
@@ -314,7 +318,7 @@ function topicPage(ctx, data, t) {
   const list = data.qs.filter((q) => q._topic === t);
   const used = topicsAtoZ(data.topics);
   const c = (x) => `<td class="c">${x.name === x.code ? esc(x.code) : `<abbr title="${esc(x.name)}">${esc(x.code)}</abbr>`}</td>`;
-  const description = `${t.count} machine learning questions on ${t.name}, from L1 Beginner to L5 Expert, each with a worked answer guide.`;
+  const description = `${t.count} machine learning and language model questions on ${t.name}, from L1 Beginner to L5 Expert, each with a worked answer guide.`;
   const body = `<table class="banner noprint" id="top" width="100%" border="0" cellspacing="0" cellpadding="6" bgcolor="#000080"><tr><td>
 <p class="center"><a href="/" class="home">${esc(cfg.title)}</a><br>
 <span class="small"><a href="/?topic=${t.slug}#questions">Search and filter these questions</a> | <a href="/random/">A random question</a></span></p>
@@ -601,7 +605,7 @@ function robots(cfg) {
   const base = cfg.baseUrl.replace(/\/$/, '');
   const p = cfg.basePath || '';
   const ai = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot-Extended', 'CCBot', 'Bingbot', 'Googlebot'];
-  return `# Core Machine Learning Questions: every page here is free to read and to index.
+  return `# ${cfg.title}: every page here is free to read and to index.
 # A plain-text guide for language models is at ${base}/llms.txt (and the full text at ${base}/llms-full.txt).
 
 User-agent: *
