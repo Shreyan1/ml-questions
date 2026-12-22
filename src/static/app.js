@@ -405,6 +405,34 @@
   }
   if (d.readyState === 'complete') startPreload(); else window.addEventListener('load', startPreload);
 
+  // ---- "Copy" beside study-with-ai.txt: put the instructions for AI assistants on the clipboard ----
+  (function () {
+    var btn = d.getElementById('ai-copy'), src = d.getElementById('ai-text'), note = d.getElementById('ai-note');
+    if (!btn || !src) return;
+    var say = note.textContent, timer;
+    function oldCopy(t) {   // for browsers, or plain http pages, without the clipboard API
+      var ta = d.createElement('textarea'), ok = false;
+      ta.value = t; ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+      d.body.appendChild(ta); ta.select();
+      try { ok = d.execCommand('copy'); } catch (e) {}
+      d.body.removeChild(ta); btn.focus();
+      return ok;
+    }
+    function show(ok) {
+      btn.textContent = ok ? 'Copied' : 'Copy';
+      note.textContent = ok ? 'Copied. Now paste it into your AI assistant and say what you want to study.'
+        : 'Your browser did not allow copying. Open the file, select all, and copy it from there.';
+      clearTimeout(timer);
+      timer = setTimeout(function () { btn.textContent = 'Copy'; note.textContent = say; }, 6000);
+    }
+    btn.addEventListener('click', function () {
+      var t = JSON.parse(src.textContent);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(t).then(function () { show(true); }, function () { show(oldCopy(t)); });
+      } else show(oldCopy(t));
+    });
+  })();
+
   toForm();
   apply();
   if (state.q) preloadAnswers();   // a search that came in the link also looks inside answers

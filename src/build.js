@@ -100,10 +100,14 @@ function main() {
   // Browsers also ask for /favicon.ico at the site root.
   write('favicon.ico', fs.readFileSync(path.join(imgDir, 'favicon.ico')));
 
+  // The instructions for AI assistants, with today's counts and addresses filled in.
+  const studyText = T.studyInstructions(cfg, qs, topics, date, fs.readFileSync(path.join(__dirname, 'static', 'study-with-ai.txt'), 'utf8'));
+
   const ctx = {
     cfg,
     css,
     appJs,
+    studyText,
   };
   const data = { qs, topics, E: ENUMS, date, anyMath: qs.some((q) => q._math) };
 
@@ -146,6 +150,9 @@ function main() {
   write('robots.txt', T.robots(cfg));
   write('llms.txt', T.llmsTxt(cfg, qs, topics, date));
   write('llms-full.txt', T.llmsFullTxt(cfg, qs, date));
+  write('study-with-ai.txt', studyText);
+  const study = T.studyFiles(cfg, qs, topics, ENUMS, date);
+  for (const [file, text] of study) write(file, text);
   // GitHub Pages: the custom domain (none for a *.github.io address), and no Jekyll processing.
   const host = new URL(cfg.baseUrl).hostname;
   if (!host.endsWith('.github.io')) write('CNAME', host + '\n');
@@ -155,6 +162,7 @@ function main() {
   console.log(`Built ${qs.length} questions from ${source} into dist/ (${hash(index)})`);
   console.log(`  index.html: ${kb(Buffer.byteLength(index))}, ${kb(gz(index))} gzipped (CSS and JS inlined; maths is MathML)`);
   console.log(`  answers: a/<id>.html, plus ${chunks} preload chunks in answers/ (largest: ${biggest.name}, ${kb(biggest.size)} gzipped)`);
+  console.log(`  study-with-ai.txt for AI assistants, plus ${study.length} study files (largest: ${kb(Math.max(...study.map((f) => Buffer.byteLength(f[1]))))})`);
   if (Object.keys(redirects).length) console.log(`  ${Object.keys(redirects).length} redirect(s) from data/redirects.json`);
   console.log(`  ${sharePages ? qs.length : 0} share pages in dist/q/, plus 404.html, random/, sitemap.xml, robots.txt`);
   if (warnings.length) console.log(`  ${warnings.length} warning(s) above.`);

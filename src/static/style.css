@@ -19,6 +19,7 @@ h2{font-size:1.5em;margin:.83em 0 .4em}
 .center{text-align:center}
 .small{font-size:13px}
 abbr{text-decoration:none}
+code{font-family:"Courier New",Courier,monospace}
 blockquote{margin:6px 0 10px 40px}
 [hidden]{display:none!important}
 .nojs .js{display:none!important}
@@ -26,6 +27,12 @@ blockquote{margin:6px 0 10px 40px}
 /* ---- bevels ---- */
 .raised{border:2px solid;border-color:var(--light) var(--shadow) var(--shadow) var(--light)}
 .sunken{border:2px solid;border-color:var(--shadow) var(--light) var(--light) var(--shadow)}
+
+/* ---- the file of instructions for AI assistants, at the top of the home page ---- */
+.ai-file{margin:0 auto 10px}
+.ai-file td{vertical-align:middle;padding:0 4px}
+.ai-icon{display:block}
+.ai-file .w95-btn{margin-left:6px}
 
 /* ---- topics and the promo box beside them ---- */
 table.topics{width:100%}

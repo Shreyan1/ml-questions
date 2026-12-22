@@ -23,9 +23,9 @@ const CHROME = process.env.CHROME || [
 ].find((p) => fs.existsSync(p));
 const FONTS = ['/System/Library/Fonts/Supplemental', '/usr/share/fonts/truetype/msttcorefonts'].find((d) => fs.existsSync(path.join(d, 'Tahoma.ttf')));
 
-// How much of the page to show, in CSS pixels from the top: the header, the topics and the promo box, ending
-// just below the grey rule before "Questions". Adjust if the top of the page changes height.
-const SHOW_HEIGHT = 498;
+// How much of the page to show, in CSS pixels from the top: the header, the file for AI assistants, the topics and the
+// promo box, ending just below the grey rule before "Questions". Adjust if the top of the page changes height.
+const SHOW_HEIGHT = 540;
 
 function fail(msg) { console.error(`make-og: ${msg}`); process.exit(1); }
 if (!fs.existsSync(path.join(DIST, 'index.html'))) fail('run `npm run build` first.');
@@ -60,8 +60,8 @@ const LOC = { top: Y + 40 };
 const CONTENT = { left: X + 8, top: LOC.top + 32, width: W - 16, bottom: Y + H - 6 };
 const contentHeight = CONTENT.bottom - CONTENT.top;
 
-// The page content (60–1140 CSS px wide, so 120–2280 in the 2× capture), scaled to the window width.
-magick(t('page.png'), '-crop', `2280x${SHOW_HEIGHT * 2}+60+0`, '+repage', '-filter', 'Lanczos', '-resize', `${CONTENT.width}x`,
+// The whole 1200 px wide page (2400 in the 2× capture), scaled to the window width.
+magick(t('page.png'), '-crop', `2400x${SHOW_HEIGHT * 2}+0+0`, '+repage', '-filter', 'Lanczos', '-resize', `${CONTENT.width}x`,
   '-background', 'white', '-gravity', 'north', '-extent', `${CONTENT.width}x${contentHeight}`, t('content.png'));
 
 // A Windows 95 raised button for the title bar.

@@ -10,7 +10,8 @@ const { loadQuestions } = require('../src/lib/load');
 // Size budgets (gzipped, as served). If one fails, the page has grown past what a reader on a slow phone
 // connection should download: split it further instead of raising the number.
 const BUDGET = {
-  indexGz: 260 * 1024,          // the question list everyone downloads first (~1,300 questions at today's size)
+  studyFile: 70 * 1024,         // one /study/ file: more than this and an AI assistant may read only part of it
+  indexGz: 260 * 1024,          // the question list everyone downloads first (~1,400 questions at today's size)
   chunkGz: 100 * 1024,          // one preload chunk of answers (40 questions)
   sharePage: 80 * 1024,         // one /q/<id>/ page, raw
 };
@@ -49,6 +50,48 @@ test('maths renders everywhere (no KaTeX errors in any answer)', () => {
   for (const f of fs.readdirSync(path.join(dist, 'a'))) {
     const html = read(`a/${f}`);
     assert.ok(!/katex-error|<merror/.test(html), `maths error in a/${f}`);
+  }
+});
+
+test('study-with-ai.txt: counts are current and every address in it was built', () => {
+  const text = read('study-with-ai.txt');
+  const base = require('../site.config.json').baseUrl.replace(/\/$/, '');
+  assert.ok(!/\{\{|\}\}/.test(text), 'every placeholder is filled in');
+  assert.ok(text.includes(`with ${questions.length} questions in`), 'the total is the real total');
+  const built = (url) => {
+    const p = url.slice(base.length).replace(/^\//, '');
+    return fs.existsSync(path.join(dist, p === '' || p.endsWith('/') ? `${p}index.html` : p));
+  };
+  const urls = (s) => [...s.matchAll(/https?:\/\/[^\s)>,]+/g)].map((m) => m[0]).filter((u) => u.startsWith(base) && !u.includes('/q/<id'));
+  const topicFiles = urls(text).filter((u) => u.includes('/study/'));
+  assert.ok(topicFiles.length > 1);
+  for (const u of urls(text)) assert.ok(built(u), `${u} is in the instructions but was not built`);
+  for (const u of topicFiles) for (const v of urls(read(u.slice(base.length + 1)))) assert.ok(built(v), `${v} (in ${u}) was not built`);
+});
+
+test('the study files hold every answer once, in pieces an AI assistant can open', () => {
+  const seen = {};
+  for (const f of fs.readdirSync(path.join(dist, 'study')).filter((x) => /-l\d(-part\d+)?\.txt$/.test(x))) {
+    const text = read(`study/${f}`);
+    assert.ok(Buffer.byteLength(text) <= BUDGET.studyFile, `study/${f} is ${Buffer.byteLength(text)} bytes`);
+    for (const m of text.matchAll(/^Page: \S+\/q\/([a-z0-9-]+)\//gm)) seen[m[1]] = (seen[m[1]] || 0) + 1;
+  }
+  for (const q of questions) assert.strictEqual(seen[q.id], 1, `${q.id} appears ${seen[q.id] || 0} times`);
+});
+
+test('the home page links the instructions and carries the same text for the Copy button', () => {
+  const html = read('index.html');
+  assert.ok(/<a href="[^"]*\/study-with-ai\.txt"/.test(html), 'the file is linked');
+  assert.ok(html.includes('id="ai-copy"'), 'there is a Copy button');
+  const m = html.match(/<script type="application\/json" id="ai-text">([\s\S]*?)<\/script>/);
+  assert.ok(m, 'the text is in the page');
+  assert.strictEqual(JSON.parse(m[1]), read('study-with-ai.txt'));
+});
+
+test('code between backticks is shown as code, never as literal backticks', () => {
+  for (const f of ['index.html', ...fs.readdirSync(path.join(dist, 'a')).map((x) => `a/${x}`)]) {
+    const html = read(f).replace(/<script[\s\S]*?<\/script>/g, '');
+    assert.ok(!html.includes('`'), `a backtick is left in ${f}`);
   }
 });
 

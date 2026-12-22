@@ -123,6 +123,18 @@ ${a.extra ? `<span class="mu-extra">${esc(a.extra)}</span><br>` : ''}
 </div>`;
 }
 
+// The strip at the top of the home page: a text file of instructions for AI assistants. Clicking the file opens it;
+// Copy puts the whole text on the clipboard (app.js reads it from #ai-text, so it works in one click).
+function studyStrip(text) {
+  const icon = '<svg class="ai-icon" viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges" aria-hidden="true"><path fill="#000" d="M2 1h9v1h1v1h1v1h1v11H2z"/><path fill="#fff" d="M3 2h7v3h3v9H3z"/><path fill="#c0c0c0" d="M11 3h1v1h-1z"/><path fill="#000080" d="M4 4h5v1H4zM4 6h8v1H4zM4 8h8v1H4zM4 10h8v1H4zM4 12h5v1H4z"/></svg>';
+  return `<table class="ai-file" border="0" cellspacing="0" cellpadding="0" align="center"><tr>
+<td><a href="/study-with-ai.txt" title="Open the file">${icon}</a></td>
+<td><a href="/study-with-ai.txt"><b>study-with-ai.txt</b></a> <button type="button" class="w95-btn js" id="ai-copy">Copy</button><br>
+<span class="small" id="ai-note" aria-live="polite">Study this site with ChatGPT, Claude or any AI: copy the file, paste it in, and ask for a quiz, a mock interview or a plan.</span></td>
+</tr></table>
+<script type="application/json" id="ai-text">${JSON.stringify(text).replace(/</g, '\\u003c')}</script>`;
+}
+
 function marker(q) {
   if (q.status === 'sample') return ' <small>(Sample)</small>';
   if (q.status === 'draft') return ' <small>(Draft)</small>';
@@ -223,6 +235,7 @@ by <a href="${esc(cfg.authorUrl)}">${esc(cfg.author)}</a>${cfg.x ? ` (<a href="$
 </td></tr></table>
 <div class="rainbow-bar" role="presentation"></div>
 <div class="noprint">
+${studyStrip(ctx.studyText)}
 <table class="top" width="100%" border="0" cellspacing="0" cellpadding="0">
 <tr><td valign="top">
 <h2>Topics</h2>
@@ -438,14 +451,16 @@ function llmsTxt(cfg, qs, topics, date) {
     '',
     `> ${cfg.description} ${qs.length} questions across ${used.length} topics, from beginner (L1) to expert (L5), each with what the question is really testing, the key idea, numbered steps, common mistakes, how long the answer should be, and the best free reading (including NPTEL and MIT OpenCourseWare lectures). Written for students in India and everywhere else; free to read. Maintained by ${cfg.author} (${cfg.authorUrl}${cfg.x ? `, ${cfg.x.url}` : ''}). Last updated ${date.human}.`,
     '',
-    'Every question has its own page at /q/<id>/ with the full worked answer. The complete text of every question and answer, in Markdown, is at /llms-full.txt.',
+    'Every question has its own page at /q/<id>/ with the full worked answer. The answers are also in smaller text files by topic and level under /study/, and all together, in Markdown, at /llms-full.txt.',
     '',
     'Levels: L1 Beginner, L2 Elementary, L3 Intermediate, L4 Advanced, L5 Expert. Nature: Th = theoretical, Mat = mathematical, Th+Mat = both.',
     '',
     '## Site',
     '',
     `- [All questions](${base}/): the full list, sortable and filterable by topic, level, length and nature`,
-    `- [Full text for language models](${base}/llms-full.txt): every question and worked answer in Markdown`,
+    `- [Instructions for an AI tutor](${base}/study-with-ai.txt): paste this into an AI assistant to be quizzed, interviewed or taught from this site`,
+    ...used.map((t) => `- [${t.name}, by level](${base}/study/${t.slug}.txt): ${t.count} questions, with links to files that hold the full answers of one level each`),
+    `- [Full text for language models](${base}/llms-full.txt): every question and worked answer in Markdown, in one large file`,
     `- [Sitemap](${base}/sitemap.xml)`,
     '',
   ];
@@ -459,24 +474,81 @@ function llmsTxt(cfg, qs, topics, date) {
   return lines.join('\n');
 }
 
-// /llms-full.txt: every question and answer as Markdown (maths kept as TeX between $ signs).
+// One question and its answer as Markdown (maths kept as TeX between $ signs).
+function questionMd(q, base) {
+  const a = q.approach || {};
+  const out = [`### ${q.question}`, '', `Page: ${base}/q/${q.id}/  `, `Subtopic: ${q.subtopic}. Level: ${q._level.code} ${q.level}. Length: ${q.length}. Nature: ${q.nature}.`, ''];
+  if (q.status === 'draft' || !q.approach) { out.push('Answer coming soon.', ''); return out; }
+  if (a.asked) out.push(`**What's being asked.** ${a.asked}`, '');
+  if (a.key_idea) out.push(`**Key idea.** ${a.key_idea}`, '');
+  if (a.steps && a.steps.length) out.push('**Steps.**', '', ...a.steps.map((x, i) => `${i + 1}. ${x}`), '');
+  if (a.pitfalls && a.pitfalls.length) out.push('**Common mistakes.**', '', ...a.pitfalls.map((x) => `- ${x}`), '');
+  if (a.answer_length_hint) out.push(`**How long your answer should be.** ${a.answer_length_hint}`, '');
+  if (q.links && q.links.length) out.push('**Read this.**', '', ...q.links.map((l) => `- [${l.title}](${l.url})${l.note ? `: ${l.note}` : ''}`), '');
+  return out;
+}
+
+// /llms-full.txt: every question and answer as Markdown.
 function llmsFullTxt(cfg, qs, date) {
   const base = cfg.baseUrl.replace(/\/$/, '');
   const out = [`# ${cfg.title}: full text`, '', `> ${cfg.description} By ${cfg.author} (${cfg.authorUrl}). ${qs.length} questions. Last updated ${date.human}. Maths is written in TeX between $ signs.`, ''];
   let topic = '';
   for (const q of qs) {
     if (q.topic !== topic) { topic = q.topic; out.push(`## ${topic}`, ''); }
-    const a = q.approach || {};
-    out.push(`### ${q.question}`, '', `Page: ${base}/q/${q.id}/  `, `Subtopic: ${q.subtopic}. Level: ${q._level.code} ${q.level}. Length: ${q.length}. Nature: ${q.nature}.`, '');
-    if (q.status === 'draft' || !q.approach) { out.push('Answer coming soon.', ''); continue; }
-    if (a.asked) out.push(`**What's being asked.** ${a.asked}`, '');
-    if (a.key_idea) out.push(`**Key idea.** ${a.key_idea}`, '');
-    if (a.steps && a.steps.length) out.push('**Steps.**', '', ...a.steps.map((x, i) => `${i + 1}. ${x}`), '');
-    if (a.pitfalls && a.pitfalls.length) out.push('**Common mistakes.**', '', ...a.pitfalls.map((x) => `- ${x}`), '');
-    if (a.answer_length_hint) out.push(`**How long your answer should be.** ${a.answer_length_hint}`, '');
-    if (q.links && q.links.length) out.push('**Read this.**', '', ...q.links.map((l) => `- [${l.title}](${l.url})${l.note ? `: ${l.note}` : ''}`), '');
+    out.push(...questionMd(q, base));
   }
   return out.join('\n');
+}
+
+// Study files for AI assistants: /study/<topic>.txt lists a topic's questions; /study/<topic>-l3.txt holds the
+// full answers of one level. An assistant can only open so much text at once, so a level that would pass
+// STUDY_MAX bytes is split into -part2, -part3 and so on. Returns [[path, text], ...].
+const STUDY_MAX = 60 * 1024;
+function studyFiles(cfg, qs, topics, E, date) {
+  const base = cfg.baseUrl.replace(/\/$/, '');
+  const files = [];
+  for (const t of topics.filter((x) => x.count > 0)) {
+    const inTopic = qs.filter((q) => q.topic === t.name);
+    const index = [`# ${t.name}: ${inTopic.length} questions`, '', `> From ${cfg.title} (${base}/) by ${cfg.author}. Last updated ${date.human}.`, '', '## Files with the full answers', ''];
+    const lists = [];
+    for (const lv of E.LEVELS) {
+      const list = inTopic.filter((q) => q.level === lv.name);
+      if (!list.length) continue;
+      const parts = [[]];
+      let size = 0;
+      for (const q of list) {
+        const text = questionMd(q, base).join('\n');
+        const n = Buffer.byteLength(text);
+        if (size && size + n > STUDY_MAX) { parts.push([]); size = 0; }
+        parts[parts.length - 1].push(text);
+        size += n;
+      }
+      parts.forEach((texts, i) => {
+        const path = `study/${t.slug}-${lv.code.toLowerCase()}${i ? `-part${i + 1}` : ''}.txt`;
+        const part = parts.length > 1 ? `, part ${i + 1} of ${parts.length}` : '';
+        files.push([path, [`# ${t.name}, ${lv.code} ${lv.name}${part}: ${texts.length} question${texts.length === 1 ? '' : 's'} with answers`, '', `> From ${cfg.title} (${base}/) by ${cfg.author}. Maths is written in TeX between $ signs.`, '', ...texts].join('\n')]);
+        index.push(`- ${lv.code} ${lv.name}${part} (${texts.length}): ${base}/${path}`);
+      });
+      lists.push(`## ${lv.code} ${lv.name}`, '', ...list.map((q) => `- ${q.question} (${q.subtopic}; ${q.length}; ${q.nature}) ${base}/q/${q.id}/`), '');
+    }
+    files.push([`study/${t.slug}.txt`, [...index, '', ...lists].join('\n')]);
+  }
+  return files;
+}
+
+// /study-with-ai.txt: the instructions a student pastes into an AI assistant. The wording is in
+// src/static/study-with-ai.txt; counts, dates and addresses are filled in here so they never go stale.
+function studyInstructions(cfg, qs, topics, date, template) {
+  const base = cfg.baseUrl.replace(/\/$/, '');
+  const used = topics.filter((t) => t.count > 0);
+  const values = {
+    title: cfg.title, url: base, author: cfg.author, questions: qs.length, topics: used.length, date: date.human,
+    files: used.map((t) => `${t.name} (${t.count} questions): ${base}/study/${t.slug}.txt`).join('\n'),
+  };
+  return template.replace(/\{\{(\w+)\}\}/g, (m, k) => {
+    if (!(k in values)) throw new Error(`src/static/study-with-ai.txt: unknown placeholder ${m}`);
+    return values[k];
+  });
 }
 
 function sitemap(cfg, qs, iso) {
@@ -509,4 +581,4 @@ Sitemap: ${base}/sitemap.xml
 `;
 }
 
-module.exports = { indexPage, questionPage, answerFragment, notFoundPage, redirectPage, randomPage, sharePage, sitemap, robots, llmsTxt, llmsFullTxt };
+module.exports = { indexPage, questionPage, answerFragment, notFoundPage, redirectPage, randomPage, sharePage, sitemap, robots, llmsTxt, llmsFullTxt, studyFiles, studyInstructions };
