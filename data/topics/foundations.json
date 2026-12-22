@@ -1820,5 +1820,76 @@
         "note": "The polynomial features section shows the expansion in code, including interaction-only terms."
       }
     ]
+  },
+  {
+    "id": "supervised-vs-unsupervised-vs-reinforcement-learning",
+    "topic": "Foundations",
+    "subtopic": "Learning setup",
+    "question": "What is the difference between supervised, unsupervised and reinforcement learning, with one example of each?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can distinguish the three main machine learning paradigms by the kind of feedback the learner receives and give a clear example of each.",
+      "key_idea": "The three setups differ in the feedback the learner gets: supervised learning gets the correct answer (label) for every example, unsupervised learning gets no answers at all, and reinforcement learning gets only a reward score after acting.",
+      "steps": [
+        "Supervised learning: the computer learns from examples that come with the right answer, called a label. For example, it sees many emails marked spam or not spam and learns to label new ones, or it sees house details with their prices and learns to predict the price of a new house.",
+        "Unsupervised learning: the computer gets only the inputs, with no right answers, and looks for patterns on its own. For example, it groups customers into segments with similar shopping habits.",
+        "Reinforcement learning: a program (the agent) takes actions in a setting, gets a reward score for how well it did, and learns by trial and error which actions earn more reward over time. For example, a game-playing program learns which moves lead to winning.",
+        "Summarise the contrast by feedback type: supervised learning receives the right answer on each example, unsupervised learning receives no answers at all, and reinforcement learning receives only a delayed score telling it how good its actions were."
+      ],
+      "pitfalls": [
+        "Confusing unsupervised learning with supervised classification when both involve putting items into groups: clustering discovers groups without labels, whereas classification predicts pre-existing labels.",
+        "Describing reinforcement learning as having a teacher give the exact best action at every step, when in fact the agent only observes a reward and must discover good actions through exploration.",
+        "Assuming labels are always free or already present, when collecting reliable labels is often the main bottleneck in supervised learning."
+      ],
+      "answer_length_hint": "About 1 to 2 minutes; one short definition and one example per paradigm, plus a one-line summary."
+    },
+    "links": [
+      {
+        "title": "Google Machine Learning Crash Course: What is Machine Learning?",
+        "url": "https://developers.google.com/machine-learning/intro-to-ml/what-is-ml?hl=en",
+        "note": "Section 'Types of ML Systems' contrasts supervised, unsupervised and reinforcement learning with everyday examples."
+      }
+    ]
+  },
+  {
+    "id": "parameters-vs-hyperparameters",
+    "topic": "Foundations",
+    "subtopic": "Model selection",
+    "question": "What is the difference between a model's parameters and its hyperparameters, and which data is each one chosen on?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know which values a training algorithm learns directly from data versus which settings are chosen outside training, and why they use different data splits.",
+      "key_idea": "Parameters are internal numbers learned automatically from the training data, whereas hyperparameters are external settings chosen before or around training by comparing models on validation data (or via cross-validation), never on the test set.",
+      "steps": [
+        "Parameters are the numbers the training algorithm adjusts by itself to fit the training data, such as the weights of a linear model or the split thresholds of a decision tree.",
+        "Hyperparameters are settings you choose before training that control how learning happens or how big the model is, such as the learning rate (how big each learning step is), the maximum depth of a tree, $k$ (the number of neighbours) in $k$-nearest neighbours, or the regularisation strength (a penalty that discourages overly complicated models).",
+        "Hyperparameters are chosen by trying several values, training a model for each on the training set, and keeping the value that scores best on a separate validation set (held-out data used only for choosing settings). Cross-validation does the same by rotating which part of the training data is held out.",
+        "Short example: in a decision tree, the maximum depth is a hyperparameter tuned on validation data, while the feature and threshold at each split are parameters learned on training data. The test set is kept untouched until the end, because tuning on it would leak its answers into your choices and make the final score look better than it really is."
+      ],
+      "pitfalls": [
+        "Tuning hyperparameters on the test set, which turns the test set into part of training and hides overfitting.",
+        "Choosing hyperparameters on the training set alone, which favours overly complex models (such as unlimited tree depth) that memorise the training data, including its random noise, and then do badly on new data.",
+        "Calling learned weights 'hyperparameters' or calling the learning rate a 'parameter'."
+      ],
+      "answer_length_hint": "About 1 to 2 minutes; two definitions with data splits, plus one concrete example."
+    },
+    "links": [
+      {
+        "title": "Google Machine Learning Crash Course: Linear regression hyperparameters",
+        "url": "https://developers.google.com/machine-learning/crash-course/linear-regression/hyperparameters?hl=en",
+        "note": "Explains that hyperparameters such as learning rate, batch size and epochs are values you set, while the weights and bias are what the model learns during training."
+      },
+      {
+        "title": "scikit-learn user guide: Cross-validation",
+        "url": "https://scikit-learn.org/stable/modules/cross_validation.html",
+        "note": "Opening section explains why a separate validation set or cross-validation is needed when tuning hyperparameters so the test set remains uncontaminated."
+      }
+    ]
   }
 ]

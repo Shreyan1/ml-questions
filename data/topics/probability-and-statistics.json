@@ -3381,5 +3381,143 @@
         "note": "Defines consistency and relates it to the sample mean and the MLE."
       }
     ]
+  },
+  {
+    "id": "normal-distribution-68-95-99-rule-z-score",
+    "topic": "Probability and statistics",
+    "subtopic": "Common distributions",
+    "question": "What is a z-score, and what does the 68–95–99.7 rule say about a normal distribution? If exam marks are normally distributed with mean 70 and standard deviation 10, what is the z-score of a mark of 90, and roughly what fraction of students score above it?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can interpret a z-score, recall the 68–95–99.7 rule for normal distributions, and use symmetry to estimate a tail probability.",
+      "key_idea": "A z-score measures how many standard deviations a value lies above or below the mean. A mark of $90$ has $z = 2$, and since about $95\\%$ of a normal distribution lies within $2$ standard deviations of the mean, symmetry leaves roughly $2.5\\%$ above $90$.",
+      "steps": [
+        "Define the z-score: for a value $x$ from a distribution with mean $\\mu$ (the average) and standard deviation $\\sigma$ (the typical spread around the average), the z-score is $z = \\frac{x - \\mu}{\\sigma}$, which tells you how many standard deviations $x$ is from the mean.",
+        "State the 68–95–99.7 rule: in a normal (bell-shaped) distribution, about $68\\%$ of values fall within $1$ standard deviation of the mean, about $95\\%$ within $2$ standard deviations, and about $99.7\\%$ within $3$ standard deviations.",
+        "Compute the z-score for $x = 90$ with $\\mu = 70$ and $\\sigma = 10$: $$z = \\frac{90 - 70}{10} = \\frac{20}{10} = 2.$$ So a mark of $90$ is $2$ standard deviations above the mean.",
+        "Estimate the fraction scoring above $90$: by the rule, about $95\\%$ of marks fall within $2$ standard deviations of the mean (between $70 - 20 = 50$ and $70 + 20 = 90$), leaving $100\\% - 95\\% = 5\\%$ outside. Because the normal curve is symmetric, half of that $5\\%$ lies above $90$, so roughly $2.5\\%$ of students score above $90$ (the exact value is $2.28\\%$)."
+      ],
+      "pitfalls": [
+        "Forgetting to divide the $5\\%$ outer area by $2$, and wrongly reporting $5\\%$ instead of $2.5\\%$ for the upper tail alone.",
+        "Reversing the subtraction in $z = (x - \\mu)/\\sigma$ to $(\\mu - x)/\\sigma$, which flips the sign and makes high marks look below average.",
+        "Applying the 68–95–99.7 rule to heavily skewed distributions, where symmetry and Gaussian tail percentages do not hold."
+      ],
+      "answer_length_hint": "About 2 minutes; two short definitions and two lines of arithmetic."
+    },
+    "links": [
+      {
+        "title": "OpenStax Introductory Statistics 2e: 6.1 The Standard Normal Distribution",
+        "url": "https://openstax.org/books/introductory-statistics-2e/pages/6-1-the-standard-normal-distribution",
+        "note": "Defines z-scores and walks through the empirical 68-95-99.7 rule with worked normal-distribution examples."
+      }
+    ]
+  },
+  {
+    "id": "variance-of-sum-correlated-variables",
+    "topic": "Probability and statistics",
+    "subtopic": "Expectation and variance",
+    "question": "Two random variables have $\\operatorname{Var}(X)=4$, $\\operatorname{Var}(Y)=9$ and correlation $\\rho=0.5$. What are $\\operatorname{Var}(X+Y)$ and $\\operatorname{Var}(X-Y)$, and what do they become if $X$ and $Y$ are independent?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can compute the variance of a sum and difference of correlated random variables and explain what correlation changes.",
+      "key_idea": "Using $\\operatorname{Var}(X \\pm Y) = \\operatorname{Var}(X) + \\operatorname{Var}(Y) \\pm 2\\operatorname{Cov}(X, Y)$ with $\\operatorname{Cov}(X, Y) = \\rho\\,\\sigma_X\\sigma_Y = 3$, we get $\\operatorname{Var}(X + Y) = 19$ and $\\operatorname{Var}(X - Y) = 7$. When $X$ and $Y$ are independent, covariance is $0$ and both variances equal $13$.",
+      "steps": [
+        "State the variance identity: for any two random variables $X$ and $Y$, $\\operatorname{Var}(X \\pm Y) = \\operatorname{Var}(X) + \\operatorname{Var}(Y) \\pm 2\\operatorname{Cov}(X, Y)$, where $\\operatorname{Cov}(X, Y)$ is the covariance between $X$ and $Y$.",
+        "Compute the covariance from correlation $\\rho$: first take square roots of the variances to get the standard deviations $\\sigma_X = \\sqrt{4} = 2$ and $\\sigma_Y = \\sqrt{9} = 3$. Then $\\operatorname{Cov}(X, Y) = \\rho\\,\\sigma_X\\sigma_Y = 0.5 \\times 2 \\times 3 = 3$.",
+        "Evaluate the sum and difference: $\\operatorname{Var}(X + Y) = 4 + 9 + 2 \\times 3 = 19$, and $\\operatorname{Var}(X - Y) = 4 + 9 - 2 \\times 3 = 7$.",
+        "Check the independent case: if $X$ and $Y$ are independent, then $\\operatorname{Cov}(X, Y) = 0$, so both $\\operatorname{Var}(X + Y)$ and $\\operatorname{Var}(X - Y)$ equal $4 + 9 = 13$.",
+        "Interpret the result: positively correlated variables tend to move together, so adding them reinforces the spread while subtracting them partly cancels it. This is why averaging correlated models (an ensemble, meaning several models combined) reduces prediction variance less than averaging independent ones."
+      ],
+      "pitfalls": [
+        "Writing $\\operatorname{Var}(X - Y) = \\operatorname{Var}(X) - \\operatorname{Var}(Y)$, forgetting that subtracting a variable still adds $\\operatorname{Var}(Y) = (-1)^2\\operatorname{Var}(Y)$.",
+        "Plugging variances ($4$ and $9$) instead of standard deviations ($2$ and $3$) into $\\operatorname{Cov}(X, Y) = \\rho\\,\\sigma_X\\sigma_Y$.",
+        "Omitting the factor of $2$ in front of $\\operatorname{Cov}(X, Y)$."
+      ],
+      "answer_length_hint": "About 2 minutes; four short lines of calculation and one sentence of interpretation."
+    },
+    "links": [
+      {
+        "title": "ProbabilityCourse.com: 5.3.1 Covariance and Correlation",
+        "url": "https://www.probabilitycourse.com/chapter5/5_3_1_covariance_correlation.php",
+        "note": "Derives the formula for the variance of a sum using covariance and relates covariance to the correlation coefficient."
+      }
+    ]
+  },
+  {
+    "id": "expected-tosses-until-two-consecutive-heads",
+    "topic": "Probability and statistics",
+    "subtopic": "Expectation and variance",
+    "question": "What is the expected number of tosses of a fair coin until the first head appears, and until two heads in a row appear?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can use first-step analysis to compute expected waiting times for coin-toss patterns and see why resets increase the wait.",
+      "key_idea": "By conditioning on the next toss, the expected number of tosses for the first head is $2$, and for two heads in a row is $6$. Two heads in a row takes more than $2 \\times 2 = 4$ tosses because tossing a tail after the first head erases your progress and sends you back to the start.",
+      "steps": [
+        "Find the expected tosses $E$ until the first head: on the first toss, with probability $1/2$ we get a head and stop ($0$ further tosses), and with probability $1/2$ we get a tail and start over ($E$ further tosses). Thus $E = 1 + \\frac{1}{2}(0) + \\frac{1}{2}E$, which gives $\\frac{1}{2}E = 1$ and $E = 2$ (equivalently, a geometric random variable with success probability $p = 1/2$ has mean $1/p = 2$).",
+        "Define states for two heads in a row: let $E_0$ be the expected remaining tosses when we have $0$ consecutive heads so far (the start, or right after a tail), and $E_1$ be the expected remaining tosses when our last toss was a single head.",
+        "Write the first-step equation from state $0$: one toss counts as $1$ toss and moves to state $1$ on a head (probability $1/2$) or stays at state $0$ on a tail (probability $1/2$). Hence $$E_0 = 1 + \\frac{1}{2}E_1 + \\frac{1}{2}E_0 \\implies \\frac{1}{2}E_0 = 1 + \\frac{1}{2}E_1 \\implies E_0 = 2 + E_1.$$",
+        "Write the first-step equation from state $1$: one toss either finishes two heads in a row ($0$ further tosses, probability $1/2$) or gives a tail that resets the streak back to state $0$ (probability $1/2$). Hence $$E_1 = 1 + \\frac{1}{2}(0) + \\frac{1}{2}E_0.$$",
+        "Solve the two linear equations: substitute $E_0 = 2 + E_1$ into the $E_1$ equation to get $E_1 = 1 + \\frac{1}{2}(2 + E_1) = 2 + \\frac{1}{2}E_1$, so $\\frac{1}{2}E_1 = 2$ and $E_1 = 4$. Therefore $E_0 = 2 + 4 = 6$.",
+        "Check the intuition: getting the first head takes $2$ tosses on average, and from there we need one more head, yet $E_0 = 6$ exceeds $2 + 2 = 4$ because a tail on the second toss forfeits the first head and returns us to state $0$."
+      ],
+      "pitfalls": [
+        "Multiplying $2 \\times 2 = 4$ by treating the two heads as two separate geometric waiting times, ignoring that a tail breaks the run.",
+        "Writing $E_1 = 1 + \\frac{1}{2}E_1$ as if a tail keeps you at $1$ head instead of resetting to state $0$.",
+        "Forgetting to include the $+1$ for the current coin toss when writing the first-step equations."
+      ],
+      "answer_length_hint": "About 3 to 4 minutes; set up the two-state system, solve for $2$ and $6$, and add one sentence on resets."
+    },
+    "links": [
+      {
+        "title": "UC Berkeley Data 140: 9.3 Expected waiting times",
+        "url": "https://data140.org/textbook/content/chapter-09/expected-waiting-times/",
+        "note": "Section 'Waiting till HH' finds the expected number of tosses until two heads in a row by conditioning, giving (1+p)/p^2, which is 6 for a fair coin."
+      }
+    ]
+  },
+  {
+    "id": "maximum-entropy-gaussian-derivation",
+    "topic": "Probability and statistics",
+    "subtopic": "Information theory",
+    "question": "Among all continuous distributions on the real line with a given mean $\\mu$ and variance $\\sigma^2$, why does the Gaussian have the largest differential entropy, and what is that entropy?",
+    "level": "Advanced",
+    "length": "Long",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can compute the differential entropy of a Gaussian and prove via KL divergence that no continuous distribution with the same mean and variance has larger entropy.",
+      "key_idea": "For any continuous density $p$ with mean $\\mu$ and variance $\\sigma^2$, the non-negativity of $\\mathrm{KL}(p \\| g)$ against the Gaussian $g = \\mathcal{N}(\\mu, \\sigma^2)$ gives $h(p) \\le -\\int p(x)\\ln g(x)\\,dx$. Because $\\ln g(x)$ is quadratic in $x$, that integral depends only on the mean and variance of $p$, so it equals $-\\int g(x)\\ln g(x)\\,dx = h(g) = \\tfrac{1}{2}\\ln(2\\pi e\\sigma^2)$.",
+      "steps": [
+        "Define differential entropy: for a continuous probability density $p(x)$ on $\\mathbb{R}$, the differential entropy (in nats, using the natural logarithm $\\ln$) is $$h(p) = -\\int_{-\\infty}^{\\infty} p(x)\\ln p(x)\\,dx.$$",
+        "Compute the entropy of the Gaussian $g = \\mathcal{N}(\\mu, \\sigma^2)$: its density is $g(x) = \\frac{1}{\\sqrt{2\\pi\\sigma^2}}\\exp\\!\\left(-\\frac{(x - \\mu)^2}{2\\sigma^2}\\right)$, so $$-\\ln g(x) = \\frac{1}{2}\\ln(2\\pi\\sigma^2) + \\frac{(x - \\mu)^2}{2\\sigma^2}.$$ Taking the expectation under $g$, where $\\mathbb{E}_g[(X - \\mu)^2] = \\sigma^2$, gives $$h(g) = \\frac{1}{2}\\ln(2\\pi\\sigma^2) + \\frac{\\sigma^2}{2\\sigma^2} = \\frac{1}{2}\\ln(2\\pi\\sigma^2) + \\frac{1}{2} = \\frac{1}{2}\\ln(2\\pi e \\sigma^2).$$",
+        "Set up the KL (Kullback-Leibler) divergence comparison: let $p(x)$ be any continuous density on $\\mathbb{R}$ with mean $\\mu$ and variance $\\sigma^2$. By Gibbs' inequality (which follows from Jensen's inequality), KL divergence is non-negative and equals zero only when $p = g$ almost everywhere: $$0 \\le \\mathrm{KL}(p \\| g) = \\int_{-\\infty}^{\\infty} p(x)\\ln\\frac{p(x)}{g(x)}\\,dx = -h(p) - \\int_{-\\infty}^{\\infty} p(x)\\ln g(x)\\,dx.$$",
+        "Evaluate the cross term: substitute $-\\ln g(x) = \\frac{1}{2}\\ln(2\\pi\\sigma^2) + \\frac{(x - \\mu)^2}{2\\sigma^2}$ into $-\\int p\\ln g$. This is an average of a quadratic in $x$ under $p$, so only $\\int p\\,dx = 1$ and $\\int p(x)(x-\\mu)^2\\,dx$ are needed. The second one is the variance of $p$ about its mean $\\mu$, and $p$ was chosen to have mean $\\mu$ and variance $\\sigma^2$, so it equals $\\sigma^2$, exactly as for $g$. Hence $$-\\int_{-\\infty}^{\\infty} p(x)\\ln g(x)\\,dx = \\frac{1}{2}\\ln(2\\pi\\sigma^2) + \\frac{\\sigma^2}{2\\sigma^2} = h(g).$$ A density with other moments would give a different value, which is why the matched moments matter.",
+        "Conclude the inequality: plugging this back into $0 \\le \\mathrm{KL}(p \\| g)$ yields $0 \\le -h(p) + h(g)$, so $h(p) \\le h(g) = \\frac{1}{2}\\ln(2\\pi e \\sigma^2)$, with equality if and only if $p = g$ almost everywhere.",
+        "Optional cross-check with Lagrange multipliers: maximising $-\\int p\\ln p\\,dx$ subject to $\\int p\\,dx = 1$, $\\int x\\,p\\,dx = \\mu$ and $\\int (x - \\mu)^2 p\\,dx = \\sigma^2$ and setting the variational derivative to zero gives $\\ln p(x) = \\lambda_0 - 1 + \\lambda_1 x + \\lambda_2(x-\\mu)^2$, so $p$ is the exponential of a quadratic. With $\\lambda_2<0$ (needed for $p$ to be integrable) this is a Gaussian, and the constraints fix it as $\\mathcal{N}(\\mu,\\sigma^2)$. The KL proof above is what shows this stationary point is a true maximum.",
+        "Interpret the result in modelling: when only the mean and variance are known, the Gaussian assumes the least extra structure (maximum entropy), which is one justification for Gaussian noise models. Note that $h(g)$ grows with $\\ln\\sigma$ and does not depend on the mean $\\mu$."
+      ],
+      "pitfalls": [
+        "Assuming differential entropy is always non-negative like discrete entropy: $h(g) = \\frac{1}{2}\\ln(2\\pi e\\sigma^2)$ becomes negative whenever $2\\pi e\\sigma^2 < 1$.",
+        "Forgetting that the theorem requires the fixed-variance constraint on $\\mathbb{R}$: without a variance bound, you can spread a distribution arbitrarily wide and make differential entropy unbounded.",
+        "Swapping the order to $\\mathrm{KL}(g \\| p)$, which needs $\\ln p$ averaged under $g$ and so does not reduce to the known quadratic $\\ln g$ averaged under $p$; the moment-matching step then no longer works."
+      ],
+      "answer_length_hint": "About 7 to 9 minutes; derive $h(g)$, run the KL-divergence proof with the moment-matching step, and note the intuition."
+    },
+    "links": [
+      {
+        "title": "Dive into Deep Learning: Information Theory",
+        "url": "https://d2l.ai/chapter_mdl-information-theory/mdl-information-theory.html",
+        "note": "Section 'Maximum entropy and the Gaussian' proves that, for fixed mean and variance, the Gaussian has the largest differential entropy, using Gibbs' inequality."
+      }
+    ]
   }
 ]

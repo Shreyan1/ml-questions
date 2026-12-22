@@ -2176,5 +2176,82 @@
         "note": "Explains the 2:4 structured sparsity pattern and why hardware needs structure for real speedups."
       }
     ]
+  },
+  {
+    "id": "ab-test-peeking-inflated-false-positives",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Online experiments",
+    "question": "Why does checking an A/B test every day and stopping as soon as $p<0.05$ inflate the false positive rate? If you made 5 independent looks at the 5% level when there is no true effect, what would be the chance of at least one false alarm, and what are the correct ways to monitor an experiment continuously?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand why repeated peeking breaks fixed-horizon p-values, can compute the multi-look false-alarm probability, and know valid ways to monitor live tests.",
+      "key_idea": "A 5% significance level only bounds the false positive rate for a single planned check; stopping the moment $p < 0.05$ on daily checks captures random noise peaks and inflates false alarms. Five independent looks at the 5% level give a $1 - 0.95^5 \\approx 22.6\\%$ false-alarm rate (and correlated real looks still reach about $14.2\\%$), so teams must use a fixed horizon, group sequential boundaries, always-valid p-values, or a Bonferroni split.",
+      "steps": [
+        "Explain why peeking inflates false positives: a fixed-horizon threshold of $p < 0.05$ guarantees a 5% Type I error rate only when you analyse the data once at a pre-set sample size. Each extra look gives random noise another chance to dip below $0.05$, and stopping on the first crossing locks in those lucky spikes (which also exaggerates the estimated effect size).",
+        "Compute the false-alarm chance for 5 independent looks under no true effect: at each look, the probability of not seeing a false alarm is $1 - 0.05 = 0.95$. Across 5 independent looks, the probability of avoiding a false alarm every time is $0.95^5 \\approx 0.7738$, so the probability of at least one false alarm is $$1 - 0.95^5 \\approx 1 - 0.7738 = 0.2262 \\text{ (about } 22.6\\%\\text{, or } 23\\%\\text{)}.$$",
+        "Account for correlation in real A/B tests: daily looks at accumulating data overlap, so consecutive $p$-values are positively correlated rather than independent. The true inflation is smaller than $22.6\\%$ but still well above $5\\%$ (Armitage, McPherson and Rowe, 1969, as quoted in Lakens' textbook, found the rate rises to $14.2\\%$, about $14\\%$, after 5 equally spaced looks at a nominal 5% level).",
+        "Describe valid monitoring options: (1) use a fixed-horizon sample size from a power calculation and make the ship decision once at the end (watching dashboards only to catch bugs or severe guardrail failures); (2) use a group sequential design that spends the 5% error budget across planned looks with stricter early boundaries (such as O'Brien–Fleming or Pocock bounds); (3) use always-valid (anytime-valid) p-values or confidence sequences designed for continuous peeking; or (4) apply a simple conservative Bonferroni split, testing each of 5 looks at $0.05 / 5 = 0.01$."
+      ],
+      "pitfalls": [
+        "Assuming correlated daily looks barely inflate the 5% rate, when 5 equally spaced looks already nearly triple it to about 14%.",
+        "Thinking you cannot look at experiment dashboards at all; monitoring for crashes, latency spikes, or logging bugs is essential, as long as you do not make early shipping decisions from a fixed-horizon p-value.",
+        "Stopping early on a significant peek and trusting the observed lift, which is biased upwards because you stopped specifically when random noise helped."
+      ],
+      "answer_length_hint": "About 3–4 minutes; explain optional stopping, calculate $1 - 0.95^5 \\approx 22.6\\%$ versus correlated $14\\%$, and list the four valid monitoring approaches."
+    },
+    "links": [
+      {
+        "title": "Evan Miller: How Not To Run an A/B Test",
+        "url": "https://www.evanmiller.org/how-not-to-run-an-ab-test.html",
+        "note": "Explains with worked examples and a table why stopping as soon as $p < 0.05$ inflates false positives, and describes fixed-sample and sequential alternatives."
+      },
+      {
+        "title": "Spotify Engineering: Choosing a Sequential Testing Framework – Comparisons and Discussions",
+        "url": "https://engineering.atspotify.com/2023/03/choosing-sequential-testing-framework-comparisons-and-discussions",
+        "note": "Compares group sequential testing (alpha-spending) and always-valid sequential tests such as mSPRT (mixture sequential probability ratio test) for continuous experiment monitoring."
+      },
+      {
+        "title": "Lakens: Improving your statistical inferences, chapter 10, Sequential analysis",
+        "url": "https://lakens.github.io/statistical_inferences/10-sequential.html",
+        "note": "Section 10.1 quotes the Armitage et al. inflation figure (0.142 after 5 looks) and covers Pocock, O'Brien–Fleming and alpha-spending boundaries."
+      }
+    ]
+  },
+  {
+    "id": "sisa-machine-unlearning-retraining-cost",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Privacy",
+    "question": "What is machine unlearning, and how does SISA training (sharded, isolated, sliced, aggregated) make exact unlearning cheaper than retraining from scratch? If 1,000,000 training points are split into 10 equal shards and one point must be deleted, at most how many points are retrained on, and what happens to the saving when 10 deletion requests fall in 10 different shards?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand exact machine unlearning via SISA training, can compute its per-deletion retraining bound, and recognise how multiple distributed deletions erode the sharding speedup.",
+      "key_idea": "Machine unlearning removes a training point's influence so the model behaves as if that point were never seen, which naively requires retraining from scratch on all data. SISA (sharded, isolated, sliced, aggregated) isolates data into independent shard models with slice checkpoints, cutting a single deletion on $1{,}000{,}000$ points across $10$ shards to at most $100{,}000$ points ($10\\%$), though $10$ deletions across all $10$ shards force all $1{,}000{,}000$ points to be revisited.",
+      "steps": [
+        "Define machine unlearning and the naive baseline: machine unlearning removes the influence of specific training points (for example after a privacy deletion request) so the updated model matches one trained without them. Exact unlearning can always be done by retraining from scratch on the remaining data, which is prohibitively expensive for large models.",
+        "Explain SISA training: (1) Sharded and Isolated: randomly split the training set into disjoint shards and train a separate constituent model on each shard with zero information crossing between shards; (2) Sliced: split each shard into sequential slices, train incrementally, and save a checkpoint after each slice; (3) Aggregated: combine predictions across shard models (the simplest rule is a majority vote over the predicted labels). To unlearn one point, only its shard's model is retrained, starting from the last checkpoint saved before that point's slice.",
+        "Calculate the single-deletion cost: splitting $1{,}000{,}000$ points into $10$ equal shards puts $\\frac{1{,}000{,}000}{10} = 100{,}000$ points in each shard. Deleting one point therefore retrains on at most $100{,}000$ points ($10\\%$ of a full retrain), and even fewer if slicing lets training resume partway through the shard.",
+        "Calculate what happens with 10 deletions in 10 different shards: every one of the $10$ shard models is affected, so in total $10 \\times 100{,}000 = 1{,}000{,}000$ points must be retrained across the shards (losing the sharding speedup, though slicing still reduces work inside each shard and requests can be batched before retraining). This is the worst case: random requests often land in the same shard, so fewer shards are hit, and Bourtoule et al. report that sharding still gives a speed-up while the number of requests stays below about three times the number of shards.",
+        "State key trade-offs and contrast with approximate unlearning: using more shards lowers single-deletion cost, but each constituent model sees less data, hurting accuracy on complex tasks, and saving slice checkpoints increases storage cost. By contrast, approximate unlearning adjusts the existing model weights directly (using cheaper gradient or curvature updates) rather than retraining, giving speed at the cost of weaker unlearning guarantees."
+      ],
+      "pitfalls": [
+        "Assuming SISA updates all shards during a single deletion, missing that isolation restricts retraining to just the one shard holding the deleted point.",
+        "Forgetting that 10 deletions spread across 10 different shards eliminate the sharding saving, turning a $10\\%$ retrain back into a $100\\%$ retrain across the ensemble.",
+        "Ignoring the accuracy-versus-unlearning-speed trade-off: sharding too aggressively starves each constituent model of data and weakens the aggregated predictor."
+      ],
+      "answer_length_hint": "About 3–4 minutes; define SISA's four parts, compute the $100{,}000$ and $1{,}000{,}000$ point counts, and note accuracy, checkpoint storage, and approximate unlearning."
+    },
+    "links": [
+      {
+        "title": "Bourtoule et al.: Machine Unlearning (2021)",
+        "url": "https://arxiv.org/abs/1912.03817",
+        "note": "The SISA sections define the framework (shards, isolation, slices, aggregation by majority vote) and the retraining-time analysis, and the evaluation shows the accuracy cost of more shards."
+      }
+    ]
   }
 ]

@@ -2950,5 +2950,44 @@
         "note": "The original RAG paper (more technical; skim) (Sections 1–2): introduces pairing a non-parametric document retriever with a parametric sequence-to-sequence generator."
       }
     ]
+  },
+  {
+    "id": "lstm-single-step-forward-numeric",
+    "topic": "Sequence models and transformers",
+    "subtopic": "Recurrent networks",
+    "question": "An LSTM cell with a single hidden unit has previous cell state $c_{t-1}=0.5$. At this time step its pre-activations are $1.0$ for the forget gate, $0.0$ for the input gate, $2.0$ for the output gate and $0.5$ for the candidate. Using $c_t=f\\,c_{t-1}+i\\,g$ and $h_t=o\\tanh(c_t)$, what are the gate values, the new cell state $c_t$ and the new hidden state $h_t$?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know which non-linearities an LSTM (long short-term memory) cell applies to its gates versus its candidate, and can compute one forward time step.",
+      "key_idea": "In an LSTM, the three gates use the sigmoid $\\sigma$ (giving $f\\approx 0.731$, $i=0.5$, $o\\approx 0.881$) and the candidate uses $\\tanh$ (giving $g\\approx 0.462$). Combining them yields $c_t\\approx 0.597$ and $h_t\\approx 0.471$.",
+      "steps": [
+        "Explain how pre-activations are turned into gates and candidate memory: in a full LSTM cell, each pre-activation comes from multiplying the current input $x_t$ and previous hidden state $h_{t-1}$ by learned weights plus a bias. The three gates pass through $\\sigma(z)=\\frac{1}{1+e^{-z}}$ so they stay in $(0,1)$ and act like smooth switches, whereas the candidate passes through $\\tanh(z)$ so new content can be positive or negative in $(-1,1)$.",
+        "Evaluate the three gates and the candidate memory from the given pre-activations: $f=\\sigma(1.0)=\\frac{1}{1+e^{-1}}\\approx 0.731$ (forget gate: how much of $c_{t-1}$ to keep), $i=\\sigma(0.0)=0.5$ (input gate: how much candidate memory to write), $o=\\sigma(2.0)=\\frac{1}{1+e^{-2}}\\approx 0.881$ (output gate: how much of $\\tanh(c_t)$ to expose), and $g=\\tanh(0.5)\\approx 0.462$.",
+        "Update the cell state using $c_t=f\\,c_{t-1}+i\\,g$ with $c_{t-1}=0.5$: $c_t\\approx 0.731\\times 0.5+0.5\\times 0.462=0.3655+0.231=0.5965\\approx 0.597$ (more precisely $0.5966$).",
+        "Compute the new hidden state using $h_t=o\\tanh(c_t)$: first evaluate $\\tanh(0.5966)\\approx 0.535$, then multiply by the output gate to get $h_t\\approx 0.881\\times 0.535\\approx 0.471$.",
+        "Note why the cell-state equation helps training: updating $c_t$ additively ($f\\,c_{t-1}+i\\,g$) rather than overwriting it through a squashing function lets gradients flow across many steps when $f$ is close to $1$, mitigating vanishing gradients."
+      ],
+      "pitfalls": [
+        "Applying $\\sigma$ to the candidate $g$ or $\\tanh$ to a gate; gates must lie in $(0,1)$ via $\\sigma$ while the candidate lies in $(-1,1)$ via $\\tanh$.",
+        "Forgetting to apply $\\tanh$ to $c_t$ before multiplying by the output gate $o$ (computing $o\\,c_t$ gives $0.881\\times 0.597\\approx 0.526$ instead of $0.471$).",
+        "Mixing up $c_{t-1}$ and $h_{t-1}$, or forgetting that the pre-activations themselves are linear functions of the current input and previous hidden state."
+      ],
+      "answer_length_hint": "About 3–4 minutes; compute the four activations, $c_t$, and $h_t$, and state what each gate controls."
+    },
+    "links": [
+      {
+        "title": "Christopher Olah: Understanding LSTM Networks",
+        "url": "https://colah.github.io/posts/2015-08-Understanding-LSTMs/",
+        "note": "Walks step by step through the forget, input, and output gates and the additive cell-state conveyor belt."
+      },
+      {
+        "title": "Dive into Deep Learning: Long Short-Term Memory (LSTM)",
+        "url": "https://d2l.ai/chapter_recurrent-modern/lstm.html",
+        "note": "The LSTM section states the exact gate, candidate, cell-state and hidden-state equations with weight matrices."
+      }
+    ]
   }
 ]

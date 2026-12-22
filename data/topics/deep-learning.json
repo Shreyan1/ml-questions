@@ -3879,5 +3879,155 @@
         "note": "Walks through how values flow through hidden-layer nodes to an output."
       }
     ]
+  },
+  {
+    "id": "classification-detection-segmentation-outputs",
+    "topic": "Deep learning",
+    "subtopic": "Computer vision tasks",
+    "question": "What is the difference between image classification, object detection and semantic segmentation, in terms of what the network outputs?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can distinguish the three core computer vision tasks solely by the structure of the predictions each model produces.",
+      "key_idea": "Image classification outputs one label for the whole image, object detection outputs a variable-length list of bounding boxes with class labels and scores, and semantic segmentation outputs a class label for every pixel in the image.",
+      "steps": [
+        "Describe image classification: the network outputs one label (or a probability for each class) for the entire picture, such as \"cat\", without telling you where in the image the object appears.",
+        "Describe object detection: the network outputs a list of detected objects whose length changes from image to image, with each entry giving a rectangular bounding box (four coordinates), a class label, and a confidence score.",
+        "Describe semantic segmentation: the network outputs a grid of class labels with the same height and width as the input image, labelling every single pixel (for example, road, person, or sky), without separating two touching objects of the same class (separating individual objects requires instance segmentation).",
+        "Note the progression across tasks: moving from classification to detection to semantic segmentation gives finer spatial detail, and the time and cost of labelling training images rises in the same order."
+      ],
+      "pitfalls": [
+        "Claiming semantic segmentation tells two overlapping cars apart; semantic segmentation gives both cars the same \"car\" pixel class, whereas instance segmentation separates them.",
+        "Saying object detection outputs a fixed-size grid of pixels instead of a variable-length list of bounding boxes and class scores.",
+        "Forgetting that image classification provides no spatial location at all, only what is present overall."
+      ],
+      "answer_length_hint": "About 1–2 minutes; three short descriptions of the output shapes plus one sentence on detail and labelling cost."
+    },
+    "links": [
+      {
+        "title": "Dive into Deep Learning: Object Detection and Bounding Boxes",
+        "url": "https://d2l.ai/chapter_computer-vision/bounding-box.html",
+        "note": "Contrasts whole-image classification with object detection outputs represented as bounding boxes and class labels."
+      },
+      {
+        "title": "Dive into Deep Learning: Semantic Segmentation and the Dataset",
+        "url": "https://d2l.ai/chapter_computer-vision/semantic-segmentation-and-dataset.html",
+        "note": "Introduces pixel-level semantic segmentation and explains how it differs from image classification and instance segmentation."
+      }
+    ]
+  },
+  {
+    "id": "iou-and-non-maximum-suppression-by-hand",
+    "topic": "Deep learning",
+    "subtopic": "Object detection",
+    "question": "Boxes are written as $(x_1,y_1,x_2,y_2)$. A detector outputs box A $=(0,0,4,4)$ with score 0.9, box B $=(1,1,5,5)$ with score 0.8 and box C $=(6,6,8,8)$ with score 0.7, all for the same class. What is the IoU (intersection over union) of A and B, and which boxes survive non-maximum suppression (NMS) with an IoU threshold of 0.5? What changes if the threshold is 0.3?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can calculate bounding-box IoU (intersection over union) by hand and trace greedy NMS (non-maximum suppression) at two IoU thresholds.",
+      "key_idea": "Boxes A and B overlap on $(1,1,4,4)$ with area $9$ and union $23$, giving $\\text{IoU}(A,B)=9/23\\approx 0.391$, while C has zero overlap with both. All three boxes ($A,B,C$) survive NMS at threshold $0.5$, whereas at threshold $0.3$ box B is suppressed and only $A$ and $C$ survive.",
+      "steps": [
+        "Find the areas and intersection of $A=(0,0,4,4)$ and $B=(1,1,5,5)$: box A has area $4\\times 4=16$ and box B has area $4\\times 4=16$. Their intersection spans $x$ from $\\max(0,1)=1$ to $\\min(4,5)=4$ and $y$ from $1$ to $4$, so the intersection area is $3\\times 3=9$.",
+        "Compute the union and IoU of A and B, and check C: $\\text{Union}=16+16-9=23$, so $\\text{IoU}(A,B)=\\frac{9}{23}\\approx 0.391$. Box $C=(6,6,8,8)$ lies strictly beyond $x=5$ and $y=5$, so its overlap (and IoU) with both A and B is $0$.",
+        "State the NMS procedure: sort boxes of the same class by descending confidence score ($A:0.9, B:0.8, C:0.7$), keep the highest-scoring box, remove any remaining box whose IoU with it exceeds the threshold (treating it as a duplicate), and repeat on the remaining boxes.",
+        "Run NMS with IoU threshold $0.5$: keep A first. Because $\\text{IoU}(A,B)\\approx 0.391<0.5$ and $\\text{IoU}(A,C)=0<0.5$, neither box is removed; next keep B, whose IoU with C is $0<0.5$, and keep C. All three boxes ($A,B,C$) survive.",
+        "Run NMS with IoU threshold $0.3$: keep A first. Now $\\text{IoU}(A,B)\\approx 0.391>0.3$, so B is suppressed as a duplicate, while $\\text{IoU}(A,C)=0<0.3$, so C survives. Only A and C survive, showing that a lower threshold removes more duplicates but risks deleting a distinct nearby object."
+      ],
+      "pitfalls": [
+        "Setting the union to $16+16=32$ without subtracting the intersection area $9$, which double-counts the overlap and yields $9/32$ instead of $9/23$.",
+        "Thinking a higher NMS IoU threshold suppresses more boxes, when in fact a lower threshold is stricter because boxes need less overlap to be deleted.",
+        "Applying NMS across different object classes together instead of per class, which would suppress overlapping detections of genuinely different objects (such as a person sitting on a chair)."
+      ],
+      "answer_length_hint": "About 3 minutes; compute IoU $= 9/23$, then trace NMS for thresholds 0.5 and 0.3."
+    },
+    "links": [
+      {
+        "title": "Dive into Deep Learning: Anchor Boxes",
+        "url": "https://d2l.ai/chapter_computer-vision/anchor.html",
+        "note": "The sections on intersection over union and on predicting bounding boxes with non-maximum suppression define IoU and the greedy NMS algorithm."
+      }
+    ]
+  },
+  {
+    "id": "vision-transformer-patch-tokens-and-embedding-params",
+    "topic": "Deep learning",
+    "subtopic": "Vision transformers",
+    "question": "A vision transformer (ViT) splits a $224\\times224$ RGB image into $16\\times16$ patches. How many patch tokens are there, how long is the sequence once a class token is added, how many numbers are in each flattened patch, and how many parameters does the linear patch-embedding layer have for an embedding size of 768?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can convert image dimensions and patch size into ViT (vision transformer) sequence length, flattened patch size, and linear-projection parameter count.",
+      "key_idea": "A $224\\times 224$ image splits into $14\\times 14=196$ patch tokens ($197$ with the class token), each $16\\times 16$ RGB (red, green, blue) patch flattens to $768$ numbers, and a linear projection from $768$ to $768$ with bias has $590{,}592$ parameters.",
+      "steps": [
+        "Count the patch tokens: dividing $224$ by $16$ gives $14$ patches along each side, so there are $14\\times 14=196$ non-overlapping patch tokens.",
+        "Add the class token: prepending one learnable classification token to aggregate image features makes the sequence length $196+1=197$ tokens.",
+        "Compute the flattened patch length: each RGB image has $3$ colour channels, so one $16\\times 16$ patch contains $16\\times 16\\times 3=768$ numbers.",
+        "Count the parameters in the linear patch-embedding layer: projecting a $768$-dimensional flattened patch to an embedding size of $768$ uses a $768\\times 768$ weight matrix plus $768$ biases, giving $768\\times 768+768=589{,}824+768=590{,}592$ parameters (or $589{,}824$ without a bias term).",
+        "Note two architecture implications: a learned position embedding is added to keep track of patch locations, and halving the patch size to $8\\times 8$ quadruples the patch count to $784$, which multiplies quadratic self-attention cost by $16$."
+      ],
+      "pitfalls": [
+        "Forgetting the $3$ RGB colour channels when flattening a patch, giving $16\\times 16=256$ instead of $768$ inputs.",
+        "Forgetting the bias vector of $768$ parameters in the linear layer (leaving $589{,}824$ instead of $590{,}592$), or forgetting to add $1$ for the class token.",
+        "Confusing $196$ tokens with $196$ pixels; each token represents an entire $16\\times 16$ patch."
+      ],
+      "answer_length_hint": "About 2 minutes; four quick calculations and one short remark on patch size and position embeddings."
+    },
+    "links": [
+      {
+        "title": "Dive into Deep Learning: Vision Transformers",
+        "url": "https://d2l.ai/chapter_transformers/vision-transformer.html",
+        "note": "Walks through splitting an image into patches, the linear patch embedding, the class token and the position embeddings."
+      },
+      {
+        "title": "Dosovitskiy et al.: An Image is Worth 16x16 Words (2020)",
+        "url": "https://arxiv.org/abs/2010.11929",
+        "note": "The method section defines the patch-embedding projection, the class token and the 1D position embeddings."
+      }
+    ]
+  },
+  {
+    "id": "fgsm-adversarial-example-linear-model",
+    "topic": "Deep learning",
+    "subtopic": "Adversarial robustness",
+    "question": "What is the fast gradient sign method (FGSM) for making an adversarial example, $x_{\\text{adv}}=x+\\epsilon\\,\\operatorname{sign}(\\nabla_x L)$? For a logistic model with $w=(2,-1,0.5)$ and $b=0$, input $x=(1,1,2)$ with true label $y=1$, and $\\epsilon=0.5$, what are the prediction before the attack, the adversarial input and the prediction after it, and why does the damage grow with the input dimension?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can construct an FGSM (fast gradient sign method) adversarial input by hand and explain why small per-coordinate shifts add up in high dimensions.",
+      "key_idea": "FGSM takes a single step, chosen using the first-order approximation of the loss, within an $L_\\infty$ (maximum per-coordinate) budget $\\epsilon$ to raise the loss. Here the predicted probability falls from $p=\\sigma(2)\\approx 0.881$ to $p_{\\text{adv}}=\\sigma(0.25)\\approx 0.562$ at $x_{\\text{adv}}=(0.5,1.5,1.5)$ because the logit drops by $\\epsilon\\|w\\|_1=1.75$, a sum that scales with input dimension $d$.",
+      "steps": [
+        "Explain FGSM: to raise the loss $L$ while changing no coordinate of $x$ by more than $\\epsilon$ (an $L_\\infty$-norm limit), FGSM uses the first-order approximation of the loss and moves each coordinate by $\\epsilon$ in the sign of its input gradient: $x_{\\text{adv}}=x+\\epsilon\\,\\operatorname{sign}(\\nabla_x L)$.",
+        "Compute the prediction before the attack for $w=(2,-1,0.5)$, $b=0$, and $x=(1,1,2)$: the logit is $z=w\\cdot x+b=2\\times 1+(-1)\\times 1+0.5\\times 2=2$, so $p=\\sigma(2)=\\frac{1}{1+e^{-2}}\\approx 0.881$.",
+        "Compute the input gradient and adversarial input for $\\epsilon=0.5$: for log loss with $y=1$, $L=-\\ln\\sigma(w\\cdot x+b)$, so $\\nabla_x L=(p-y)\\,w\\approx(0.881-1)(2,-1,0.5)=-0.119\\,(2,-1,0.5)$. Because $p-y<0$, $\\operatorname{sign}(\\nabla_x L)=-\\operatorname{sign}(w)=(-1,+1,-1)$, giving $x_{\\text{adv}}=(1,1,2)+0.5(-1,1,-1)=(0.5,1.5,1.5)$.",
+        "Compute the prediction after the attack: the new logit is $z_{\\text{adv}}=2\\times 0.5+(-1)\\times 1.5+0.5\\times 1.5=1-1.5+0.75=0.25$, so $p_{\\text{adv}}=\\sigma(0.25)=\\frac{1}{1+e^{-0.25}}\\approx 0.562$.",
+        "Explain why damage grows with input dimension $d$ and how to defend: the change in logit is $w\\cdot(x_{\\text{adv}}-x)=-\\epsilon\\sum_{j=1}^d |w_j|=-\\epsilon\\|w\\|_1=-0.5\\times(2+1+0.5)=-1.75$. In $d$ dimensions, if the weights have similar size, $\\|w\\|_1$ grows roughly in proportion to $d$ while every coordinate moves by only $\\epsilon$, so many tiny changes accumulate into a large output shift (the linearity explanation of adversarial examples); one defence is adversarial training, which trains the model on such perturbed examples."
+      ],
+      "pitfalls": [
+        "Using $\\operatorname{sign}(w)$ instead of $\\operatorname{sign}(\\nabla_x L)$ and forgetting the negative factor $p-y=-0.119$, which raises $p$ towards $1$ instead of attacking it.",
+        "Descending the gradient (subtracting $\\epsilon\\,\\operatorname{sign}(\\nabla_x L)$) instead of ascending it, which minimises the loss rather than increasing it.",
+        "Thinking adversarial vulnerability requires a complicated non-linear network, when even a simple linear or logistic classifier suffers a $\\epsilon\\|w\\|_1$ logit shift."
+      ],
+      "answer_length_hint": "About 4 minutes; compute $p$, $x_{\\text{adv}}$, and $p_{\\text{adv}}$, then show the $\\epsilon\\|w\\|_1$ scaling."
+    },
+    "links": [
+      {
+        "title": "Goodfellow, Shlens and Szegedy: Explaining and Harnessing Adversarial Examples (2014)",
+        "url": "https://arxiv.org/abs/1412.6572",
+        "note": "The sections on the linear explanation and on perturbing non-linear models derive FGSM and the $\\epsilon\\|w\\|_1$ effect, and the paper also covers adversarial training."
+      },
+      {
+        "title": "PyTorch Tutorials: Adversarial Example Generation",
+        "url": "https://docs.pytorch.org/tutorials/beginner/fgsm_tutorial.html",
+        "note": "Demonstrates computing the input gradient $\\nabla_x L$ and applying the FGSM perturbation step in code."
+      }
+    ]
   }
 ]

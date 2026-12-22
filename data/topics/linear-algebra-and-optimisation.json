@@ -3370,5 +3370,79 @@
         "note": "Opening sections state that a matrix is invertible exactly when its determinant is non-zero."
       }
     ]
+  },
+  {
+    "id": "taylor-second-order-approximation-numeric",
+    "topic": "Linear algebra and optimisation",
+    "subtopic": "Taylor approximation",
+    "question": "The second-order Taylor approximation of a function near $x_0$ is $f(x)\\approx f(x_0)+f'(x_0)(x-x_0)+\\tfrac12 f''(x_0)(x-x_0)^2$. For $f(x)=e^{x}$ around $x_0=0$, what are the first-order and second-order approximations of $f(0.2)$, how close are they to the true value $1.2214$, and why do gradient descent and Newton's method care about these approximations?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can evaluate first-order and second-order Taylor approximations numerically and connect them to how gradient descent and Newton's method choose steps.",
+      "key_idea": "At $x_0 = 0$, $e^x$ has value, slope and curvature all equal to $1$, giving a first-order estimate of $1.2$ (error $0.0214$) and a second-order estimate of $1.22$ (error $0.0014$, about $15$ times smaller). Gradient descent follows the first-order straight-line model with small steps, whereas Newton's method minimises the second-order parabola.",
+      "steps": [
+        "Evaluate derivatives at $x_0 = 0$: for $f(x) = e^x$, every derivative is $e^x$, so $f(0) = e^0 = 1$, $f'(0) = 1$ and $f''(0) = 1$. The step from $x_0$ is $x - x_0 = 0.2 - 0 = 0.2$.",
+        "Compute the first-order (linear) approximation and its error: $f_1(0.2) = f(0) + f'(0)(0.2) = 1 + 1 \\times 0.2 = 1.2$. Against the true value $1.2214$, the absolute error is $|1.2214 - 1.2| = 0.0214$.",
+        "Compute the second-order (quadratic) approximation and its error: $f_2(0.2) = 1 + 0.2 + \\frac{1}{2}(1)(0.2)^2 = 1.2 + 0.5 \\times 0.04 = 1.22$. The absolute error drops to $|1.2214 - 1.22| = 0.0014$, which is $\\frac{0.0214}{0.0014} \\approx 15.3$ times smaller.",
+        "Connect to gradient descent: gradient descent replaces the loss with its first-order straight-line model; because a straight line drops forever in the downhill direction, the approximation is only reliable close to $x_0$, forcing a small learning rate.",
+        "Connect to Newton's method: Newton's method uses the second-order parabola (which captures local curvature $f''$) and jumps straight to that parabola's minimum in one step."
+      ],
+      "pitfalls": [
+        "Forgetting the $\\frac{1}{2}$ factor in front of $f''(x_0)(x - x_0)^2$, which gives $1.24$ instead of $1.22$.",
+        "Evaluating the derivatives at $x = 0.2$ instead of at the expansion point $x_0 = 0$.",
+        "Thinking a first-order tangent approximation knows where to stop: a linear model has no minimum, which is why gradient descent needs a learning rate."
+      ],
+      "answer_length_hint": "About 2 minutes; three short lines of arithmetic and two sentences linking to gradient descent and Newton's method."
+    },
+    "links": [
+      {
+        "title": "Dive into Deep Learning: Gradient Descent",
+        "url": "https://d2l.ai/chapter_optimization/gd.html",
+        "note": "The gradient descent section derives the update from a first-order Taylor expansion, and the Newton's method section uses a second-order Taylor expansion."
+      }
+    ]
+  },
+  {
+    "id": "coordinate-descent-quadratic-two-sweeps",
+    "topic": "Linear algebra and optimisation",
+    "subtopic": "Coordinate descent",
+    "question": "How does coordinate descent minimise a function? For $f(x,y)=x^2+y^2+xy-3x$ starting at $(0,0)$, what are the iterates after two full sweeps (update $x$ by exact minimisation, then $y$), and what is the true minimiser?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can run exact coordinate descent by hand on a coupled quadratic and explain when the method works well or struggles.",
+      "key_idea": "Coordinate descent cycles through the variables, minimising over one variable at a time while holding the others fixed. Starting from $(0, 0)$, two sweeps give $(1.5, -0.75)$ and $(1.875, -0.9375)$, shrinking the distance to the true minimiser $(2, -1)$ (where $f = -3$) by a factor of $4$ per sweep.",
+      "steps": [
+        "Explain the method and find the one-dimensional update rules: coordinate descent holds all variables except one fixed, solves the resulting one-dimensional minimisation, and cycles through coordinates. Setting partial derivatives of $f(x, y) = x^2 + y^2 + xy - 3x$ to zero gives $$\\frac{\\partial f}{\\partial x} = 2x + y - 3 = 0 \\implies x = \\frac{3 - y}{2}, \\qquad \\frac{\\partial f}{\\partial y} = 2y + x = 0 \\implies y = -\\frac{x}{2},$$ and both second derivatives equal $2 > 0$, confirming each is a unique minimum.",
+        "Run sweep 1 from $(0, 0)$ (where $f(0, 0) = 0$): first update $x_1 = \\frac{3 - 0}{2} = 1.5$, then update $y_1 = -\\frac{1.5}{2} = -0.75$. At $(1.5, -0.75)$, $f(1.5, -0.75) = 2.25 + 0.5625 - 1.125 - 4.5 = -2.8125$.",
+        "Run sweep 2 from $(1.5, -0.75)$: first update $x_2 = \\frac{3 - (-0.75)}{2} = 1.875$, then update $y_2 = -\\frac{1.875}{2} = -0.9375$. At $(1.875, -0.9375)$, $f(1.875, -0.9375) = 3.515625 + 0.87890625 - 1.7578125 - 5.625 = -2.98828125 \\approx -2.9883$.",
+        "Find the true minimiser and check the convergence rate: solving $2x + y = 3$ and $x + 2y = 0$ gives $x = -2y$, so $-4y + y = 3$, giving $y^* = -1$ and $x^* = 2$, with $f(2, -1) = 4 + 1 - 2 - 6 = -3$. Notice the error in $x$ goes $2 \\to 0.5 \\to 0.125$, shrinking by a factor of $4$ each sweep.",
+        "Explain why coordinate descent is popular in ML (machine learning): each one-dimensional update is cheap and requires no learning rate, making it the standard solver for the lasso (least absolute shrinkage and selection operator), where each coordinate problem has a closed-form soft-thresholding update.",
+        "Note the convergence caveat: coordinate descent converges reliably on smooth convex functions like this quadratic (and convex functions whose non-smooth part separates across coordinates, like the lasso), but it can get stuck on non-smooth functions with coupled kinks and slows down when variables are strongly correlated."
+      ],
+      "pitfalls": [
+        "Using the stale value $x_0 = 0$ instead of the newly updated $x_1 = 1.5$ when computing $y_1$ inside sweep 1.",
+        "Forgetting to drop the $-3x$ term when differentiating with respect to $y$, or keeping it as a constant inside $\\partial f / \\partial y$.",
+        "Assuming coordinate descent converges for every convex function: when a non-smooth term couples the variables (such as $|x - y|$), axis-aligned moves can stall at a point that is not the minimiser."
+      ],
+      "answer_length_hint": "About 4 minutes; derive the two update formulas, compute two sweeps and the true minimiser, then note lasso and caveats."
+    },
+    "links": [
+      {
+        "title": "Stephen J. Wright: Coordinate Descent Algorithms (2015)",
+        "url": "https://arxiv.org/abs/1502.04759",
+        "note": "Survey of cyclic coordinate descent, its convergence results (mainly for convex objectives) and its use in machine learning."
+      },
+      {
+        "title": "scikit-learn user guide: Lasso",
+        "url": "https://scikit-learn.org/stable/modules/linear_model.html#lasso",
+        "note": "The Lasso section states that the solver fits the coefficients by coordinate descent and gives the soft-thresholding update."
+      }
+    ]
   }
 ]

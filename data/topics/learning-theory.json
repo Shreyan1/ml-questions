@@ -2033,5 +2033,72 @@
       "date": "2026-12-04",
       "by": "Shreyan"
     }
+  },
+  {
+    "id": "union-bound-in-learning-theory",
+    "topic": "Learning theory",
+    "subtopic": "Concentration inequalities",
+    "question": "What is the union bound, and why does learning theory use it? If each of 10 hypotheses has at most a 1% chance of giving a misleading result on the test data, what is the largest possible chance that at least one of them is misleading?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know what the union bound says, can apply it in a simple calculation, and understand why learning theory needs it to cover an entire set of candidate models.",
+      "key_idea": "The union bound states that the chance of at least one event happening is at most the sum of their individual probabilities, without needing independence. With 10 hypotheses each having at most a 1% failure chance, the chance that at least one misleads is at most $10 \\times 1\\% = 10\\%$, which is how learning theory scales a single-model guarantee to a whole hypothesis class.",
+      "steps": [
+        "State the union bound: for any $k$ events $A_1, A_2, \\dots, A_k$, the probability that at least one of them occurs is at most the sum of their separate probabilities: $$P(A_1 \\text{ or } A_2 \\text{ or } \\dots \\text{ or } A_k) \\le P(A_1) + P(A_2) + \\dots + P(A_k).$$ Crucially, the events do not have to be independent.",
+        "Compute the example: let $A_i$ be the event that hypothesis $i$ gives a misleading result, with $P(A_i) \\le 0.01$ ($1\\%$) for each of the $k = 10$ hypotheses. By the union bound, the chance that at least one misleads is at most $10 \\times 1\\% = 10\\%$ ($0.10$).",
+        "Explain why learning theory uses it: basic probability bounds apply to one fixed hypothesis chosen before seeing the data. Because a learning algorithm inspects the data and picks the best candidate out of a class $\\mathcal{H}$ of $|\\mathcal{H}|$ hypotheses (candidate models), we need the guarantee to hold simultaneously for every hypothesis in $\\mathcal{H}$.",
+        "Connect to sample size: multiplying the single-hypothesis failure probability by $|\\mathcal{H}|$ ensures the combined failure chance stays small, which is where the $\\ln |\\mathcal{H}|$ complexity term in sample-size bounds comes from."
+      ],
+      "pitfalls": [
+        "Treating the answer as $1 - 0.99^{10} \\approx 9.56\\%$, which assumes the ten events are independent; the union bound needs no such assumption and its worst-case ceiling is $10\\%$.",
+        "Forgetting that the $10\\%$ figure is a worst-case ceiling, reached only when the misleading events never overlap.",
+        "Applying a single-hypothesis test bound directly to the winning model selected after trying many models, which ignores the multiple-testing risk."
+      ],
+      "answer_length_hint": "About 2 minutes; state the inequality, multiply $10 \\times 1\\% = 10\\%$, and explain why searching over $|\\mathcal{H}|$ models requires a simultaneous bound."
+    },
+    "links": [
+      {
+        "title": "Shalev-Shwartz and Ben-David: Understanding Machine Learning: From Theory to Algorithms (2014)",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
+        "note": "Chapter 2 (Section 2.3.1, 'Finite Hypothesis Classes', with the union bound as Lemma 2.2) applies the union bound over all hypotheses in $\\mathcal{H}$ to get the $\\ln |\\mathcal{H}|$ sample-size bound."
+      }
+    ]
+  },
+  {
+    "id": "fundamental-theorem-of-statistical-learning",
+    "topic": "Learning theory",
+    "subtopic": "PAC learning",
+    "question": "What does the fundamental theorem of statistical learning say about the link between finite VC dimension, uniform convergence and PAC learnability for binary classification, and how does the sample complexity depend on the VC dimension $d$, the accuracy $\\epsilon$ and the confidence $\\delta$?",
+    "level": "Advanced",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know the qualitative equivalences and quantitative sample-complexity rates of the fundamental theorem of statistical learning, along with the proof structure and scope.",
+      "key_idea": "For binary classification under 0-1 loss, finite VC (Vapnik–Chervonenkis) dimension, uniform convergence, PAC (probably approximately correct) learnability, agnostic PAC learnability, and success of ERM (empirical risk minimisation) are all equivalent. With $d = \\text{VCdim}(\\mathcal{H})$, accuracy $\\epsilon$, and failure probability $\\delta$, agnostic sample complexity is $\\Theta\\left(\\frac{d + \\ln(1/\\delta)}{\\epsilon^2}\\right)$, while realisable ERM needs between $\\Omega\\left(\\frac{d + \\ln(1/\\delta)}{\\epsilon}\\right)$ and $O\\left(\\frac{d \\ln(1/\\epsilon) + \\ln(1/\\delta)}{\\epsilon}\\right)$ samples.",
+      "steps": [
+        "State the qualitative theorem (for a binary hypothesis class $\\mathcal{H}$ with 0-1 loss): the following six properties are equivalent: (a) $\\mathcal{H}$ has the uniform convergence property; (b) any ERM rule is a successful agnostic PAC learner for $\\mathcal{H}$; (c) $\\mathcal{H}$ is agnostic PAC learnable; (d) $\\mathcal{H}$ is PAC learnable in the realisable case (where a zero-error hypothesis exists in $\\mathcal{H}$); (e) any ERM rule is a successful PAC learner in the realisable case; (f) $\\mathcal{H}$ has finite VC dimension ($d = \\text{VCdim}(\\mathcal{H}) < \\infty$).",
+        "Give the quantitative sample complexity in the agnostic setting: to guarantee excess error at most $\\epsilon$ with probability at least $1 - \\delta$, the sample complexity is $$m_{\\mathcal{H}}(\\epsilon, \\delta) = \\Theta\\left(\\frac{d + \\ln(1/\\delta)}{\\epsilon^2}\\right),$$ which holds both as a lower bound for any learner and as an upper bound for ERM.",
+        "Give the quantitative sample complexity in the realisable setting: any PAC learner requires at least $\\Omega\\left(\\frac{d + \\ln(1/\\delta)}{\\epsilon}\\right)$ examples, while ERM achieves error at most $\\epsilon$ with $O\\left(\\frac{d \\ln(1/\\epsilon) + \\ln(1/\\delta)}{\\epsilon}\\right)$ examples.",
+        "Sketch why the equivalence holds: if $\\text{VCdim}(\\mathcal{H}) = d < \\infty$, Sauer's lemma bounds the growth function (maximum number of labellings on $m$ points) polynomially rather than exponentially ($2^m$), which yields uniform convergence between empirical and true errors, which guarantees ERM succeeds in both agnostic and realisable settings. Conversely, if $\\text{VCdim}(\\mathcal{H}) = \\infty$, arbitrarily large sets can be shattered, and the no-free-lunch theorem rules out PAC learnability.",
+        "Explain the takeaway and scope caveat: a single combinatorial number $d$ completely governs distribution-free learnability, with rates $1/\\epsilon^2$ (agnostic) versus roughly $1/\\epsilon$ (realisable), and ERM suffices whenever a class is learnable. This equivalence is specific to binary classification under 0-1 loss; it does not hold for all learning problems (the book's Remark 6.3 notes that some tasks are learnable without uniform convergence, or by rules other than ERM)."
+      ],
+      "pitfalls": [
+        "Mixing up the agnostic $1/\\epsilon^2$ rate and the realisable $1/\\epsilon$ rate, or omitting the $\\ln(1/\\epsilon)$ factor in the standard ERM upper bound.",
+        "Claiming the theorem guarantees learning is computationally fast; PAC sample complexity only bounds data size, while solving ERM can still be NP-hard.",
+        "Applying the binary 0-1 equivalences directly to other learning problems, when the book notes that similar results hold only for some of them, such as regression with absolute or squared loss."
+      ],
+      "answer_length_hint": "About 4 minutes; list the six equivalent conditions, state both sample-complexity bounds, sketch Sauer's lemma plus no-free-lunch, and note the binary 0-1 scope."
+    },
+    "links": [
+      {
+        "title": "Shalev-Shwartz and Ben-David: Understanding Machine Learning: From Theory to Algorithms (2014)",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
+        "note": "Section 6.4 states Theorems 6.7 (the six equivalences) and 6.8 (the sample-complexity rates); Section 6.5 proves Theorem 6.7 and the proof of Theorem 6.8 is in Chapter 28."
+      }
+    ]
   }
 ]

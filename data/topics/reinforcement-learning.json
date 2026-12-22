@@ -2283,5 +2283,111 @@
         "note": "The original paper: the potential-based shaping theorem and its proof."
       }
     ]
+  },
+  {
+    "id": "rl-episodic-vs-continuing-tasks",
+    "topic": "Reinforcement learning",
+    "subtopic": "Basic setting",
+    "question": "What is the difference between an episodic task and a continuing task in reinforcement learning, and why does a continuing task need a discount factor?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can distinguish finite-length episodic tasks from ongoing continuing tasks and explain why discounting keeps infinite reward sums meaningful.",
+      "key_idea": "Episodic tasks end at a terminal state and reset, so total reward is a finite sum, whereas continuing tasks run forever without ending. Multiplying future rewards by powers of a discount factor $\\gamma < 1$ keeps an infinite sum finite and gives more weight to rewards earned sooner.",
+      "steps": [
+        "Define an episodic task: the agent's interaction breaks into separate runs (episodes) that reach a terminal state (an ending condition, such as checkmate in chess or reaching the exit of a maze), after which the environment resets. Because every episode finishes, the return (total reward collected) is a finite sum.",
+        "Define a continuing task: the interaction has no terminal state and runs indefinitely, such as controlling a thermostat or managing a server queue. The sequence of rewards never ends.",
+        "Explain why a continuing task needs a discount factor $\\gamma$ (a number with $0 \\le \\gamma < 1$): if you added all future rewards without discounting, any policy (rule for choosing actions) that earns steady positive reward would give an infinite total, making good and bad policies impossible to compare.",
+        "Show how discounting works: reward $k$ steps ahead is multiplied by $\\gamma^k$, so distant rewards shrink towards zero and sooner rewards matter more. For example, earning a reward of $1$ at every step with $\\gamma = 0.9$ gives a finite total of $1 + 0.9 + 0.9^2 + \\dots = \\frac{1}{1 - 0.9} = 10$."
+      ],
+      "pitfalls": [
+        "Thinking $\\gamma = 1$ works for every continuing task, when undiscounted infinite sums can diverge and stop the agent from telling policies apart.",
+        "Confusing a terminal state in an episode with the agent getting stuck in a bad state; a terminal state ends the run and triggers a fresh reset.",
+        "Assuming episodic tasks can never use a discount factor $\\gamma < 1$, when discounting is still often used in episodes to prefer faster wins."
+      ],
+      "answer_length_hint": "About 2 minutes; define both task types with one example each, then explain $\\gamma < 1$ and the $1 / (1 - 0.9) = 10$ example."
+    },
+    "links": [
+      {
+        "title": "Sutton and Barto: Reinforcement Learning: An Introduction (2nd edition)",
+        "url": "http://incompleteideas.net/book/the-book-2nd.html",
+        "note": "Chapter 3 (Sections 3.3 and 3.4, 'Returns and Episodes' and 'Unified Notation for Episodic and Continuing Tasks') defines episodic versus continuing tasks and discounted returns."
+      }
+    ]
+  },
+  {
+    "id": "rl-dqn-experience-replay-and-target-network",
+    "topic": "Reinforcement learning",
+    "subtopic": "Deep Q-networks",
+    "question": "Why does a deep Q-network (DQN) use an experience replay buffer and a separate target network?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand the two main training instabilities in deep Q-learning and how experience replay and a frozen target network fix them.",
+      "key_idea": "A DQN (deep Q-network) trains a neural network $Q(s, a)$ towards a target $r + \\gamma \\max_{a'} Q(s', a')$, where $s$ is the state, $a$ is the action, $r$ is the reward, $\\gamma$ is the discount factor, and $s'$ is the next state. Sampling random mini-batches from an experience replay buffer breaks correlations and smooths out shifts in the data distribution, while a separate target network stops the regression target from moving at every gradient step.",
+      "steps": [
+        "Explain the problem of correlated data: consecutive transitions $(s, a, r, s')$ from playing an episode are strongly correlated, and the state distribution shifts as the policy improves, which violates the independent-data assumption of SGD (stochastic gradient descent) and causes the network to forget older situations.",
+        "Explain experience replay: the agent stores past transitions in a replay buffer and trains on random mini-batches sampled from it, which breaks temporal correlations, smooths distribution shifts, and reuses each transition many times.",
+        "Note why replay is allowed: Q-learning is an off-policy method, meaning it can learn the optimal action-value function $Q(s, a)$ using data collected by older policies.",
+        "Explain the moving-target problem and the target network: if the same network weights compute both the prediction $Q(s, a)$ and the target $r + \\gamma \\max_{a'} Q(s', a')$, every update shifts the target too, creating oscillations or divergence. Keeping a separate copy of the weights (the target network) that is only refreshed periodically holds targets steady during training."
+      ],
+      "pitfalls": [
+        "Claiming that experience replay can be used unchanged in on-policy algorithms like standard policy gradients, when stale transitions from old policies violate on-policy assumptions.",
+        "Thinking the target network is trained by its own gradient updates, rather than being copied periodically (or slowly averaged) from the online network.",
+        "Forgetting that both components fix stability problems caused by combining nonlinear neural networks with bootstrapping (using estimated next-state values in the target)."
+      ],
+      "answer_length_hint": "About 2 minutes; cover correlated transitions, random mini-batch replay, off-policy validity, and frozen target weights."
+    },
+    "links": [
+      {
+        "title": "Mnih et al.: Playing Atari with Deep Reinforcement Learning (2013)",
+        "url": "https://arxiv.org/abs/1312.5602",
+        "note": "Section 4 ('Deep Reinforcement Learning') introduces experience replay and explains why random mini-batches break correlations and why replay needs an off-policy method; the separate target network came in the later 2015 version of DQN, not in this paper."
+      },
+      {
+        "title": "PyTorch tutorials: Reinforcement learning (DQN) tutorial",
+        "url": "https://docs.pytorch.org/tutorials/intermediate/reinforcement_q_learning.html",
+        "note": "The 'Replay Memory' section and the training loop show random mini-batch sampling and a separate target network that is softly updated towards the online network."
+      }
+    ]
+  },
+  {
+    "id": "rl-behaviour-cloning-compounding-error-dagger",
+    "topic": "Reinforcement learning",
+    "subtopic": "Imitation learning",
+    "question": "What is behaviour cloning, and why can its expected number of mistakes grow like $\\epsilon T^2$ over a horizon of $T$ steps when the per-step error rate on the expert's states is $\\epsilon$? How does DAgger (dataset aggregation) bring this down to order $\\epsilon T$?",
+    "level": "Advanced",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can derive the quadratic compounding-error bound of behaviour cloning under covariate shift and explain how DAgger removes it.",
+      "key_idea": "Behaviour cloning fits a policy by supervised learning on expert state-action pairs, so a single mistake can push the agent into unfamiliar states where it fails for all remaining steps, giving expected mistakes up to about $\\epsilon T^2 / 2$ (for example $50$ mistakes instead of $1$ when $\\epsilon = 0.01$ and $T = 100$). DAgger (dataset aggregation) queries the expert on states visited by the learner's own policy, aligning the training distribution with deployment and cutting errors to $O(\\epsilon T)$.",
+      "steps": [
+        "Define behaviour cloning: treat imitation learning as standard supervised learning on $(s, a)$ (state, action) pairs recorded along trajectories generated by an expert policy $\\pi^*$. The learner trains a policy $\\hat{\\pi}$ to predict the expert's action given a state.",
+        "Contrast independent predictions with sequential control: if examples were i.i.d. (independent and identically distributed) and the per-step error rate were $\\epsilon$, the expected number of mistakes over $T$ steps would be $\\epsilon T$. In sequential decision making, however, the learner's own action changes the next state it sees, creating distribution shift.",
+        "Derive the $O(\\epsilon T^2)$ bound: while the agent stays on the expert's trajectory, it makes an error at step $t$ with probability at most $\\epsilon$. Once its first mistake occurs at step $t \\in \\{1, \\dots, T\\}$, it can enter states absent from the training data and fail on every remaining step, causing up to $T - t + 1$ total mistakes. Summing over $t$ gives $$\\mathbb{E}[\\text{mistakes}] \\le \\sum_{t=1}^{T} \\epsilon (T - t + 1) = \\epsilon \\frac{T(T + 1)}{2} \\approx \\frac{\\epsilon T^2}{2}.$$ Ross and Bagnell (2010) prove the bound $J(\\hat{\\pi}) \\le J(\\pi^*) + T^2\\epsilon$ for costs in $[0,1]$ and show it is tight, so the quadratic growth is real, not an artefact of our simple argument (their bound has constant $1$ where ours has $\\tfrac12$).",
+        "Illustrate with numbers: for $\\epsilon = 0.01$ and horizon $T = 100$, the i.i.d. baseline is $\\epsilon T = 1$ mistake, whereas the compounding-error bound is $\\frac{\\epsilon T^2}{2} = 0.01 \\times \\frac{100^2}{2} = 50$ mistakes (or $50.5$ using $\\frac{T(T+1)}{2}$).",
+        "Explain how DAgger (dataset aggregation) works: roll out the current learned policy $\\hat{\\pi}_i$ (or a mixture with $\\pi^*$ early in training) to collect the states the learner actually visits, ask the expert for the optimal action in those visited states, add the new $(s, \\pi^*(s))$ pairs to the aggregated data set, retrain $\\hat{\\pi}_{i+1}$ on all collected data, and repeat.",
+        "Explain why DAgger reduces the bound to $O(\\epsilon T)$ and state its cost: because the learner is trained under its own induced state distribution, it learns how to recover from small drifts rather than failing on every subsequent step. Ross, Gordon and Bagnell (2011) show that, with a no-regret learner, $J(\\hat{\\pi}) \\le J(\\pi^*) + uT\\epsilon_N + O(1)$, where $\\epsilon_N$ is the loss of the best policy in hindsight on the learner's own states and $u$ bounds the extra cost of one mistake. The constant $u$ is $O(1)$ when the expert can recover from a mistake at bounded cost, giving order $\\epsilon T$. The price is needing an interactive expert available to label new states during training."
+      ],
+      "pitfalls": [
+        "Assuming standard supervised generalisation guarantees apply directly to sequential policies, ignoring that the policy shapes its own future state distribution.",
+        "Describing DAgger as collecting full expert rollouts at every round, instead of rolling out the learner's policy and asking the expert only to label the visited states.",
+        "Forgetting the practical limitation of DAgger: querying a human or expensive planner interactively on off-trajectory states can be slow, costly or unsafe."
+      ],
+      "answer_length_hint": "About 4 minutes; derive the $\\epsilon T^2 / 2$ sum, show the $1$ versus $50$ calculation, and trace the DAgger loop."
+    },
+    "links": [
+      {
+        "title": "Ross, Gordon and Bagnell: A Reduction of Imitation Learning and Structured Prediction to No-Regret Online Learning (2011)",
+        "url": "https://arxiv.org/abs/1011.0686",
+        "note": "Section 2.1 states the $T^2\\epsilon$ bound for supervised imitation (credited to Ross and Bagnell, 2010) and says it is tight, and Section 3 introduces DAgger with its $uT\\epsilon_N$ guarantee."
+      }
+    ]
   }
 ]
