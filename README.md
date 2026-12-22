@@ -281,7 +281,7 @@ Open https://ml-questions.shreyanbasuray.com/ and check:
 - [ ] **Filter:** open the Level dropdown (Windows 95 style: white list, navy highlight) and pick L5 Expert. "Showing N of 1709 questions" updates and the address bar shows `?level=expert`. Try the keyboard too: arrows, Enter, Escape.
 - [ ] **Search:** type `jensen`. Only questions mentioning Jensen's inequality in the question, key idea or steps remain.
 - [ ] **URL state:** copy the address with a filter, sort and search, open it in a private window, and the same view appears.
-- [ ] **Topics index:** click "Deep Learning" under Topics. The table filters to it.
+- [ ] **Topics index:** the topics under Topics and in the Topic filter are in A to Z order (question numbers still follow the config order). Click "Deep learning" under Topics. The table filters to it.
 - [ ] **Expand:** click a question. The `[+]` turns into `[−]`, the answer opens and its formulas render. Refreshing the page does not reopen it.
 - [ ] **Question links:** open `https://ml-questions.shreyanbasuray.com/#q-elbo-derivation` in a new tab. It scrolls to that question and opens it.
 - [ ] **Previous / Next:** inside an open answer, "Next in Foundations" jumps to the next question in the topic.

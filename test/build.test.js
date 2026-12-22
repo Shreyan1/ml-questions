@@ -83,6 +83,15 @@ test('search finds words in questions and answers, also inside longer words', ()
   assert.strictEqual(searchFind(small(), ' ? ', 3), null, 'nothing to search for');
 });
 
+test('the topics index and the Topic filter are in A to Z order', () => {
+  const html = read('index.html');
+  const index = [...html.matchAll(/data-topic="[^"]*">([^<]+)<\/a>/g)].map((m) => m[1]);
+  const filter = [...html.match(/<select name="topic">.*?<\/select>/s)[0].matchAll(/<option value="[^"]+">([^<]+)</g)].map((m) => m[1]);
+  assert.ok(index.length > 1);
+  assert.deepStrictEqual(index, [...index].sort((a, b) => a.toLowerCase() < b.toLowerCase() ? -1 : 1));
+  assert.deepStrictEqual(filter, index);
+});
+
 test('each topic page lists its whole topic as plain links', () => {
   let total = 0;
   for (const [slug, , count] of list.topics) {

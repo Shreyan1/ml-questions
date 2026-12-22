@@ -28,29 +28,33 @@ blockquote{margin:6px 0 10px 40px}
 .raised{border:2px solid;border-color:var(--light) var(--shadow) var(--shadow) var(--light)}
 .sunken{border:2px solid;border-color:var(--shadow) var(--light) var(--light) var(--shadow)}
 
-/* ---- the file of instructions for AI assistants, at the top of the home page ---- */
-.ai-file{margin:0 auto 10px}
-.ai-file td{vertical-align:middle;padding:0 4px}
+/* ---- the file of instructions for AI assistants: a grey toolbar across the top of the home page ---- */
+.ai-file{display:flex;align-items:center;gap:10px;padding:6px 10px;background:var(--face)}
 .ai-icon{display:block}
-.ai-file .w95-btn{margin-left:6px}
+.ai-file .w95-btn{margin:0 0 3px 6px}
 
-/* ---- topics and the promo box beside them ---- */
-table.topics{width:100%}
-table.topics ul{margin:0}
+/* ---- topics (A to Z, read down each column) and the promo box beside them ----
+   Everything starts at the left edge of the page; the promo box ends at the right edge. */
+.top{display:flex;align-items:flex-start;gap:40px;margin:20px 0}
+.topics{flex:1;min-width:0}
+.topics h2{margin:0 0 8px}
+.topics ol{columns:3 290px;column-gap:16px;margin:0;padding:0}
+.topics li{margin-left:26px;padding:3px 0;break-inside:avoid}
+.topics p{margin:12px 0 0}
 .dice{vertical-align:middle;border:0}
-.mu-cell{width:270px;padding-left:16px}
-.mu{width:260px}
-.mu-box{display:block;position:relative;margin-top:22px;padding:14px 10px 10px;background:#fff;color:#000;text-align:center;text-decoration:none;font-size:15px;border:2px solid;border-color:var(--light) var(--shadow) var(--shadow) var(--light);box-shadow:0 0 0 1px #000}
+.mu{flex:none;width:270px}
+.mu-box{display:block;position:relative;padding:12px 10px;background:var(--face);color:#000;text-align:center;text-decoration:none}
 .mu-box:visited{color:#000}
-.mu-burst{position:absolute;top:-28px;left:-22px;transform:rotate(-14deg)}
-.mu-kick{font-weight:bold}
-.mu-title{font-weight:bold;font-size:18px;text-decoration:underline}
+.mu-burst{position:absolute;top:-16px;left:-18px;transform:rotate(-14deg)}
+.mu-kick,.mu-by,.mu-extra{font-size:13px}
+.mu-title{display:inline-block;text-wrap:balance;margin:2px 0;font-weight:bold;font-size:18px;text-decoration:underline}
 .mu-by{font-style:italic}
-.mu-text{display:inline-block;margin:4px 0}
-.mu-cta{font-weight:bold;font-size:16px;text-decoration:underline}
+.mu-text{display:inline-block;margin:8px 0 4px}
+.mu-cta{display:inline-block;margin-top:8px;font-weight:bold;text-decoration:underline}
 .mu-arr{vertical-align:middle}
 .mu-flip{transform:scaleX(-1)}
-.mu-label{font-size:13px;text-align:center}
+.mu-label{margin-top:2px;font-size:13px;text-align:center}
+@media (max-width:760px){.top{flex-direction:column;gap:28px}.topics{width:100%}.mu{margin-left:18px}}
 
 /* ---- the question table: <table border=1 cellpadding=4 cellspacing=2> with Windows bevels ---- */
 #qs{width:100%;border:1px solid;border-color:var(--light) var(--shadow) var(--shadow) var(--light)}
