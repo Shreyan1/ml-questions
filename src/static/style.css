@@ -19,6 +19,7 @@ h2{font-size:1.5em;margin:.83em 0 .4em}
 .center{text-align:center}
 .small{font-size:13px}
 abbr{text-decoration:none}
+code{font-family:"Courier New",Courier,monospace}
 blockquote{margin:6px 0 10px 40px}
 [hidden]{display:none!important}
 .nojs .js{display:none!important}
@@ -26,6 +27,12 @@ blockquote{margin:6px 0 10px 40px}
 /* ---- bevels ---- */
 .raised{border:2px solid;border-color:var(--light) var(--shadow) var(--shadow) var(--light)}
 .sunken{border:2px solid;border-color:var(--shadow) var(--light) var(--light) var(--shadow)}
+
+/* ---- the file of instructions for AI assistants, at the top of the home page ---- */
+.ai-file{margin:0 auto 10px}
+.ai-file td{vertical-align:middle;padding:0 4px}
+.ai-icon{display:block}
+.ai-file .w95-btn{margin-left:6px}
 
 /* ---- topics and the promo box beside them ---- */
 table.topics{width:100%}
@@ -139,10 +146,12 @@ input[type=checkbox]:focus{outline:1px dotted #000;outline-offset:1px}
 /* Windows 95 text fields show only the caret when focused, never a modern focus ring */
 #f input[type=search]:focus,#goto:focus{outline:none;box-shadow:none;border-color:var(--shadow) var(--light) var(--light) var(--shadow)}
 
-/* Fixed table layout with set column widths: the browser lays out the 693-row table from the first rows
+/* Fixed table layout with set column widths: the browser lays out the table from the first rows
    instead of measuring every cell first (the same trick 1990s pages used so Netscape could draw long tables
    as they arrived). */
-#qs{table-layout:fixed}
+#qs{table-layout:fixed;overflow-anchor:none}
+/* stands in for a group of rows until the reader comes near it (see app.js) */
+#qs .wait td{color:var(--shadow);text-align:center}
 #qs col.w-x{width:46px}
 #qs col.w-n{width:40px}
 #qs col.w-t{width:150px}

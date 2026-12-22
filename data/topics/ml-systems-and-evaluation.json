@@ -2176,5 +2176,787 @@
         "note": "Explains the 2:4 structured sparsity pattern and why hardware needs structure for real speedups."
       }
     ]
+  },
+  {
+    "id": "ab-test-peeking-inflated-false-positives",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Online experiments",
+    "question": "Why does checking an A/B test every day and stopping as soon as $p<0.05$ inflate the false positive rate? If you made 5 independent looks at the 5% level when there is no true effect, what would be the chance of at least one false alarm, and what are the correct ways to monitor an experiment continuously?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand why repeated peeking breaks fixed-horizon p-values, can compute the multi-look false-alarm probability, and know valid ways to monitor live tests.",
+      "key_idea": "A 5% significance level only bounds the false positive rate for a single planned check; stopping the moment $p < 0.05$ on daily checks captures random noise peaks and inflates false alarms. Five independent looks at the 5% level give a $1 - 0.95^5 \\approx 22.6\\%$ false-alarm rate (and correlated real looks still reach about $14.2\\%$), so teams must use a fixed horizon, group sequential boundaries, always-valid p-values, or a Bonferroni split.",
+      "steps": [
+        "Explain why peeking inflates false positives: a fixed-horizon threshold of $p < 0.05$ guarantees a 5% Type I error rate only when you analyse the data once at a pre-set sample size. Each extra look gives random noise another chance to dip below $0.05$, and stopping on the first crossing locks in those lucky spikes (which also exaggerates the estimated effect size).",
+        "Compute the false-alarm chance for 5 independent looks under no true effect: at each look, the probability of not seeing a false alarm is $1 - 0.05 = 0.95$. Across 5 independent looks, the probability of avoiding a false alarm every time is $0.95^5 \\approx 0.7738$, so the probability of at least one false alarm is $$1 - 0.95^5 \\approx 1 - 0.7738 = 0.2262 \\text{ (about } 22.6\\%\\text{, or } 23\\%\\text{)}.$$",
+        "Account for correlation in real A/B tests: daily looks at accumulating data overlap, so consecutive $p$-values are positively correlated rather than independent. The true inflation is smaller than $22.6\\%$ but still well above $5\\%$ (Armitage, McPherson and Rowe, 1969, as quoted in Lakens' textbook, found the rate rises to $14.2\\%$, about $14\\%$, after 5 equally spaced looks at a nominal 5% level).",
+        "Describe valid monitoring options: (1) use a fixed-horizon sample size from a power calculation and make the ship decision once at the end (watching dashboards only to catch bugs or severe guardrail failures); (2) use a group sequential design that spends the 5% error budget across planned looks with stricter early boundaries (such as O'Brien–Fleming or Pocock bounds); (3) use always-valid (anytime-valid) p-values or confidence sequences designed for continuous peeking; or (4) apply a simple conservative Bonferroni split, testing each of 5 looks at $0.05 / 5 = 0.01$."
+      ],
+      "pitfalls": [
+        "Assuming correlated daily looks barely inflate the 5% rate, when 5 equally spaced looks already nearly triple it to about 14%.",
+        "Thinking you cannot look at experiment dashboards at all; monitoring for crashes, latency spikes, or logging bugs is essential, as long as you do not make early shipping decisions from a fixed-horizon p-value.",
+        "Stopping early on a significant peek and trusting the observed lift, which is biased upwards because you stopped specifically when random noise helped."
+      ],
+      "answer_length_hint": "About 3–4 minutes; explain optional stopping, calculate $1 - 0.95^5 \\approx 22.6\\%$ versus correlated $14\\%$, and list the four valid monitoring approaches."
+    },
+    "links": [
+      {
+        "title": "Evan Miller: How Not To Run an A/B Test",
+        "url": "https://www.evanmiller.org/how-not-to-run-an-ab-test.html",
+        "note": "Explains with worked examples and a table why stopping as soon as $p < 0.05$ inflates false positives, and describes fixed-sample and sequential alternatives."
+      },
+      {
+        "title": "Spotify Engineering: Choosing a Sequential Testing Framework – Comparisons and Discussions",
+        "url": "https://engineering.atspotify.com/2023/03/choosing-sequential-testing-framework-comparisons-and-discussions",
+        "note": "Compares group sequential testing (alpha-spending) and always-valid sequential tests such as mSPRT (mixture sequential probability ratio test) for continuous experiment monitoring."
+      },
+      {
+        "title": "Lakens: Improving your statistical inferences, chapter 10, Sequential analysis",
+        "url": "https://lakens.github.io/statistical_inferences/10-sequential.html",
+        "note": "Section 10.1 quotes the Armitage et al. inflation figure (0.142 after 5 looks) and covers Pocock, O'Brien–Fleming and alpha-spending boundaries."
+      }
+    ]
+  },
+  {
+    "id": "sisa-machine-unlearning-retraining-cost",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Privacy",
+    "question": "What is machine unlearning, and how does SISA training (sharded, isolated, sliced, aggregated) make exact unlearning cheaper than retraining from scratch? If 1,000,000 training points are split into 10 equal shards and one point must be deleted, at most how many points are retrained on, and what happens to the saving when 10 deletion requests fall in 10 different shards?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand exact machine unlearning via SISA training, can compute its per-deletion retraining bound, and recognise how multiple distributed deletions erode the sharding speedup.",
+      "key_idea": "Machine unlearning removes a training point's influence so the model behaves as if that point were never seen, which naively requires retraining from scratch on all data. SISA (sharded, isolated, sliced, aggregated) isolates data into independent shard models with slice checkpoints, cutting a single deletion on $1{,}000{,}000$ points across $10$ shards to at most $100{,}000$ points ($10\\%$), though $10$ deletions across all $10$ shards force all $1{,}000{,}000$ points to be revisited.",
+      "steps": [
+        "Define machine unlearning and the naive baseline: machine unlearning removes the influence of specific training points (for example after a privacy deletion request) so the updated model matches one trained without them. Exact unlearning can always be done by retraining from scratch on the remaining data, which is prohibitively expensive for large models.",
+        "Explain SISA training: (1) Sharded and Isolated: randomly split the training set into disjoint shards and train a separate constituent model on each shard with zero information crossing between shards; (2) Sliced: split each shard into sequential slices, train incrementally, and save a checkpoint after each slice; (3) Aggregated: combine predictions across shard models (the simplest rule is a majority vote over the predicted labels). To unlearn one point, only its shard's model is retrained, starting from the last checkpoint saved before that point's slice.",
+        "Calculate the single-deletion cost: splitting $1{,}000{,}000$ points into $10$ equal shards puts $\\frac{1{,}000{,}000}{10} = 100{,}000$ points in each shard. Deleting one point therefore retrains on at most $100{,}000$ points ($10\\%$ of a full retrain), and even fewer if slicing lets training resume partway through the shard.",
+        "Calculate what happens with 10 deletions in 10 different shards: every one of the $10$ shard models is affected, so in total $10 \\times 100{,}000 = 1{,}000{,}000$ points must be retrained across the shards (losing the sharding speedup, though slicing still reduces work inside each shard and requests can be batched before retraining). This is the worst case: random requests often land in the same shard, so fewer shards are hit, and Bourtoule et al. report that sharding still gives a speed-up while the number of requests stays below about three times the number of shards.",
+        "State key trade-offs and contrast with approximate unlearning: using more shards lowers single-deletion cost, but each constituent model sees less data, hurting accuracy on complex tasks, and saving slice checkpoints increases storage cost. By contrast, approximate unlearning adjusts the existing model weights directly (using cheaper gradient or curvature updates) rather than retraining, giving speed at the cost of weaker unlearning guarantees."
+      ],
+      "pitfalls": [
+        "Assuming SISA updates all shards during a single deletion, missing that isolation restricts retraining to just the one shard holding the deleted point.",
+        "Forgetting that 10 deletions spread across 10 different shards eliminate the sharding saving, turning a $10\\%$ retrain back into a $100\\%$ retrain across the ensemble.",
+        "Ignoring the accuracy-versus-unlearning-speed trade-off: sharding too aggressively starves each constituent model of data and weakens the aggregated predictor."
+      ],
+      "answer_length_hint": "About 3–4 minutes; define SISA's four parts, compute the $100{,}000$ and $1{,}000{,}000$ point counts, and note accuracy, checkpoint storage, and approximate unlearning."
+    },
+    "links": [
+      {
+        "title": "Bourtoule et al.: Machine Unlearning (2021)",
+        "url": "https://arxiv.org/abs/1912.03817",
+        "note": "The SISA sections define the framework (shards, isolation, slices, aggregation by majority vote) and the retraining-time analysis, and the evaluation shows the accuracy cost of more shards."
+      }
+    ]
+  },
+  {
+    "id": "roc-curve-corners-and-diagonal",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Classification metrics",
+    "question": "On an ROC curve, what do the corner points $(0,0)$, $(1,1)$ and $(0,1)$ and the diagonal line from $(0,0)$ to $(1,1)$ mean?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can read an ROC curve: what the axes are, what each corner means and why the diagonal is guessing.",
+      "key_idea": "An ROC (receiver operating characteristic) curve plots the true positive rate against the false positive rate as the threshold moves. $(0,0)$ means nothing is called positive, $(1,1)$ means everything is, $(0,1)$ is a perfect classifier, and the diagonal is no better than guessing, with AUC (area under the curve) $0.5$.",
+      "steps": [
+        "Axes: the x axis is the false positive rate (the share of real negatives wrongly called positive) and the y axis is the true positive rate (the share of real positives correctly caught). Each point on the curve is one threshold for turning a score into a yes or no.",
+        "$(0,0)$: the threshold is so high that nothing is called positive, so there are no false alarms and no catches. $(1,1)$: the threshold is so low that everything is called positive, so every positive is caught but every negative is a false alarm.",
+        "$(0,1)$: every positive is caught with no false alarms, which is a perfect classifier. Curves that bend closer to this corner are better.",
+        "The diagonal from $(0,0)$ to $(1,1)$: the model catches positives and wrongly flags negatives at the same rate, so it is no better than guessing and its AUC is $0.5$.",
+        "A curve below the diagonal means the scores are inverted, so flipping the predictions would help."
+      ],
+      "pitfalls": [
+        "Reading the x axis as precision; it is the false positive rate.",
+        "Thinking one curve point is \"the\" accuracy; each point is a different threshold with its own trade-off.",
+        "Thinking a curve below the diagonal is hopeless; it only means the scores point the wrong way, and flipping them gives AUC $1-\\text{AUC}$."
+      ],
+      "answer_length_hint": "About 2 minutes; one line for each corner and one for the diagonal."
+    },
+    "links": [
+      {
+        "title": "Google Machine Learning Crash Course: ROC and AUC",
+        "url": "https://developers.google.com/machine-learning/crash-course/classification/roc-and-auc",
+        "note": "Shows that the curve plots true positive rate against false positive rate at every threshold, with the perfect model at $(0,1)$ and a coin-flip model on the diagonal with AUC $0.5$."
+      },
+      {
+        "title": "University of Wisconsin CS760: Lecture 7 evaluation quiz (2021)",
+        "url": "https://pages.cs.wisc.edu/~yliang/cs760_spring21/quiz/lecture7-evaluate-quiz.pdf",
+        "note": "Past quiz: question Q3-1 asks which statements about an ROC figure are true, including the dashed random-guessing line, and practises the same skill."
+      }
+    ]
+  },
+  {
+    "id": "novelty-effect-in-ab-tests",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Online experiments",
+    "question": "A new button colour wins a one-week A/B test with a big lift, but the lift shrinks every day. What is a novelty effect, and what would you do before launching?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know that early A/B test lifts can fade and how to check for this before launching.",
+      "key_idea": "A novelty effect is an early lift that exists only because users find something new, so it shrinks over time. Before launch, run longer, plot the lift by day, compare new and returning users, and judge on the late-period effect.",
+      "steps": [
+        "Define it: users click on something new simply because it is new, so the early lift overstates the lasting effect of the change.",
+        "Spot it: the daily difference between the two groups decays towards zero over the days. Returning users, who know the old button, usually show a lift that fades, while new users, who have no memory of the old design, show a steadier effect, so compare the two groups.",
+        "Act: run the test longer, at least one or two full weekly cycles, plot the effect by day, split by new and returning users, and base the decision on the late-period effect.",
+        "Remember the opposite case, change aversion: users dislike a change at first, show an early dip, and then recover."
+      ],
+      "pitfalls": [
+        "Stopping on day $3$ because the p-value is small; the early effect may not last.",
+        "Averaging the whole week into one number, which hides the downward trend.",
+        "Assuming the lift will persist just because it was large at the start."
+      ],
+      "answer_length_hint": "About 2 minutes; define it, name the signs, list the checks."
+    },
+    "links": [
+      {
+        "title": "Sadeghi et al.: Novelty and Primacy: A Long-Term Estimator for Online Experiments (2021)",
+        "url": "https://arxiv.org/abs/2102.12893",
+        "note": "The abstract defines novelty as the desire to use new technology that tends to diminish over time and describes a way to estimate such user-learning effects in experiments."
+      }
+    ]
+  },
+  {
+    "id": "what-is-a-model-card",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Documentation and governance",
+    "question": "What is a model card, and what are four things it should tell a reader?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know what a model card is for and what a useful one contains.",
+      "key_idea": "A model card is a short document shipped with a model so others know when to use it and when not to. It should state intended use, training data, evaluation results split by group, and known limits.",
+      "steps": [
+        "Define it: a short document that goes with a model and tells readers what it is for, how it was built and how well it works.",
+        "Four things it should tell a reader: (1) intended use and out-of-scope uses; (2) a description of the training data; (3) evaluation data and metrics, including results split by group or slice; (4) known limits, failure modes and ethical risks. Add the version, date and owner as well.",
+        "Why it matters: a model with $95\\%$ overall accuracy may fail badly for one group, and only a sliced report shows this."
+      ],
+      "pitfalls": [
+        "Giving one overall accuracy figure and nothing else.",
+        "Describing only what the model can do and leaving out where it should not be used.",
+        "Writing the card once and never updating it when the model or data changes."
+      ],
+      "answer_length_hint": "About 2 minutes; a definition and four items with a reason."
+    },
+    "links": [
+      {
+        "title": "Mitchell et al.: Model Cards for Model Reporting (2018)",
+        "url": "https://arxiv.org/abs/1810.03993",
+        "note": "The abstract proposes short documents that accompany trained models and report performance across groups, intended use contexts and evaluation procedures."
+      }
+    ]
+  },
+  {
+    "id": "membership-inference-in-plain-words",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Privacy",
+    "question": "What is a membership inference attack on a trained model, and why do models that overfit leak more?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand what membership inference asks and why overfitting makes models leak.",
+      "key_idea": "In a membership inference attack the attacker tries to tell whether one person's record was in the training set. An overfit model is more confident, with lower loss, on records it was trained on, so unusually low loss is a hint of membership.",
+      "steps": [
+        "State the attack: the attacker takes one particular record and asks only \"was this in the training data?\". The attacker does not need to see the training data itself, only the model's outputs.",
+        "Explain the signal: an overfit model memorises its training examples, so it is more confident and has a lower loss on them than on unseen records. Unusually low loss on a record is therefore a hint that it was used for training.",
+        "Give an example: a hospital model that is very sure about one patient may reveal that the patient was in the hospital's data.",
+        "Name defences: reduce overfitting, use regularisation, train for fewer passes, or train with differential privacy."
+      ],
+      "pitfalls": [
+        "Thinking the attacker needs access to the training data.",
+        "Believing a model with high test accuracy cannot leak; leakage depends on the gap between training and test behaviour.",
+        "Treating the attack as certain: it gives only a probabilistic guess."
+      ],
+      "answer_length_hint": "About 2 minutes; the attack, why overfitting leaks, one example and defences."
+    },
+    "links": [
+      {
+        "title": "Shokri et al.: Membership Inference Attacks against Machine Learning Models (2016)",
+        "url": "https://arxiv.org/abs/1610.05820",
+        "note": "The abstract defines membership inference as deciding whether a record was in the training set from black-box model access, and reports tests on a hospital discharge dataset."
+      },
+      {
+        "title": "UPenn CIS 4230: Homework 3, Membership Inference Attack (2024)",
+        "url": "https://www.cis.upenn.edu/~mkearns/teaching/EADSpring24/mia.pdf",
+        "note": "Course assignment: describes an attacker who guesses which of two datasets produced a noisy output and measures the success rate against the privacy parameter."
+      }
+    ]
+  },
+  {
+    "id": "unit-tests-for-data-and-ml-code",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Testing ML systems",
+    "question": "Which four automatic checks would you add to a machine learning pipeline so that bad data or broken code is caught before a model is trained or served?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can name concrete automatic checks that catch bad data or broken code before a model is trained or served.",
+      "key_idea": "Check the data (schema, ranges and missing values, distribution against a reference) and the code (feature functions on tiny inputs, a baseline and shape check, a ten-row training smoke test), and run them automatically.",
+      "steps": [
+        "Schema check: confirm the expected columns and types are present, so a renamed or missing column fails loudly.",
+        "Range and missing-value checks: for example age is not negative and the share of nulls is below a set limit.",
+        "Distribution check against a reference: flag a feature whose mean suddenly doubles, which often means an upstream change.",
+        "Code and model checks: unit tests for feature functions on tiny hand-made inputs; a test that the model beats a trivial baseline and that output shapes are right and probabilities sum to $1$; and a smoke test that training on ten rows makes the loss fall.",
+        "Run them in continuous integration (an automatic test run on every change) and at each data refresh."
+      ],
+      "pitfalls": [
+        "Testing only the model's accuracy at the end, when the fault is in the data or a feature function.",
+        "Setting limits so loose that bad data still passes.",
+        "Running the checks once by hand instead of automatically on every change."
+      ],
+      "answer_length_hint": "About 2 minutes; four checks with one reason each."
+    },
+    "links": [
+      {
+        "title": "Eugene Yan: How to Test Machine Learning Code and Systems",
+        "url": "https://eugeneyan.com/writing/testing-ml/",
+        "note": "Covers pre-train tests such as output shape and range and a check that the model can overfit simple data, and post-train behavioural tests."
+      },
+      {
+        "title": "CMU 17-645: Midterm, Fall 2020",
+        "url": "https://github.com/ckaestne/seai/blob/F2020/exams/midterm_f20.pdf",
+        "note": "Past paper: question 3 asks how to design test sets for subpopulations and how to measure model quality from telemetry, practising the same skill."
+      }
+    ]
+  },
+  {
+    "id": "bootstrap-resampling-accuracy-five-examples",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Evaluation statistics",
+    "question": "A model is right on 4 of 5 test examples. In one bootstrap resample (5 draws with replacement from these 5 results), what is the probability that every drawn result is a correct one, and what is the standard deviation of the resampled accuracy?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can apply the bootstrap idea to a tiny test set and read the resulting spread honestly.",
+      "key_idea": "Each resampled result is correct with probability $4/5$, so the probability that all five are correct is $0.8^5\\approx0.328$ and the resampled accuracy has standard deviation about $0.179$.",
+      "steps": [
+        "Set up: the five results are four correct and one wrong. A bootstrap resample draws $5$ results with replacement, so every draw is independent and correct with probability $4/5=0.8$.",
+        "All correct: $0.8^5=0.32768\\approx0.328$.",
+        "Number correct: it follows a Binomial$(5,0.8)$ distribution, with standard deviation $\\sqrt{5\\times0.8\\times0.2}=\\sqrt{0.8}\\approx0.894$.",
+        "Accuracy is the number correct divided by $5$, so its standard deviation is $0.894/5\\approx0.179$.",
+        "Meaning: a spread of $0.179$ on an accuracy of $0.8$ is huge. With five examples the bootstrap honestly shows how little the test says."
+      ],
+      "pitfalls": [
+        "Sampling without replacement, which just returns the same five results every time.",
+        "Quoting $0.894$, the spread of the count, as the spread of the accuracy; divide by $5$ first.",
+        "Trusting a bootstrap on five examples; use more test examples and a percentile interval over many resamples."
+      ],
+      "answer_length_hint": "About 3 minutes; two short calculations and a sentence of interpretation."
+    },
+    "links": [
+      {
+        "title": "MIT 18.05: Class 24 reading, Bootstrap confidence intervals (2022)",
+        "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_class24-prep.pdf",
+        "note": "Introduces the empirical bootstrap and how to use resampling from the data to build confidence intervals."
+      },
+      {
+        "title": "Stanford CS109: Lecture 16 worksheet, Bootstrapping",
+        "url": "https://web.stanford.edu/class/cs109/worksheets/Lecture16-Worksheet.pdf",
+        "note": "Past worksheet: problem 3 enumerates a tiny bootstrap and asks what goes wrong when sampling without replacement, which practises the same skill."
+      }
+    ]
+  },
+  {
+    "id": "ratio-of-sums-vs-mean-of-ratios-ctr",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Online experiments",
+    "question": "Three users saw 10, 10 and 100 items and clicked 1, 5 and 10. What is the click-through rate as total clicks over total views, and as the average of the three per-user rates, and which one fits a test where users are randomised?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can tell the two common ways of computing a click-through rate apart and choose one for a user-randomised test.",
+      "key_idea": "Total clicks over total views is $16/120\\approx0.133$; the mean of per-user rates is $(0.1+0.5+0.1)/3\\approx0.233$. They differ because the heavy user counts for more in the first, and a user-randomised test should use user-level variance.",
+      "steps": [
+        "Ratio of sums: total clicks are $1+5+10=16$ and total views are $10+10+100=120$, so the rate is $16/120\\approx0.133$.",
+        "Mean of per-user rates: the three rates are $1/10=0.1$, $5/10=0.5$ and $10/100=0.1$, so the mean is $(0.1+0.5+0.1)/3\\approx0.233$.",
+        "Why they differ: the first weights each user by the number of views, so the user with $100$ views dominates; the second gives every user equal weight.",
+        "Choose: if you want a rate \"per view\", use the first, but compute its variance at user level (for example with the delta method, a way to get a variance for a ratio), because the views of one user are not independent. If you want \"per user\", use the second."
+      ],
+      "pitfalls": [
+        "Running an ordinary two-sample test on views as if each view were a randomised unit, which gives p-values that are far too small.",
+        "Averaging the per-user rates and calling it the overall click-through rate.",
+        "Not saying which version a reported number is."
+      ],
+      "answer_length_hint": "About 3 minutes; two short calculations and a rule for choosing."
+    },
+    "links": [
+      {
+        "title": "Deng, Knoblich and Lu: Applying the Delta method in metric analytics (2018)",
+        "url": "https://arxiv.org/abs/1803.06336",
+        "note": "The abstract presents a practical guide to the Delta method for online business metrics in large-scale A/B testing."
+      }
+    ]
+  },
+  {
+    "id": "randomised-response-privacy-and-estimate",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Privacy",
+    "question": "Each person flips a fair coin: heads, they answer a sensitive yes/no question truthfully; tails, they answer by a second fair coin flip (yes for heads). What is $\\varepsilon$ for this randomised response, and if 40% of answers are \"yes\", what share truly have the trait?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can compute the privacy parameter of a simple randomised response and undo the noise to estimate a true rate.",
+      "key_idea": "The probabilities of saying yes are $0.75$ with the trait and $0.25$ without, so $\\varepsilon=\\ln3\\approx1.10$. If $40\\%$ say yes, the true share is $(0.4-0.25)/0.5=0.30$.",
+      "steps": [
+        "With the trait: heads (probability $0.5$) gives a truthful yes; tails (probability $0.5$) gives yes with probability $0.5$. So $P(\\text{yes}\\mid\\text{trait})=0.5+0.5\\times0.5=0.75$.",
+        "Without the trait: only the tails branch can say yes, so $P(\\text{yes}\\mid\\text{no trait})=0.5\\times0.5=0.25$.",
+        "Privacy: $\\varepsilon$ is the logarithm of the biggest ratio between the output probabilities for the two true answers: $\\varepsilon=\\ln(0.75/0.25)=\\ln3\\approx1.10$. The ratio for \"no\" answers is $0.75/0.25$ as well.",
+        "Estimate: if $p$ is the true share, $P(\\text{yes})=0.25+0.5\\,p$. With $0.4$ observed, $p=(0.4-0.25)/0.5=0.30$.",
+        "Cost: noise is added per person, so nobody can be sure of any answer, but the estimate is noisier. Because the estimate is the observed yes-rate divided by $0.5$ after subtracting $0.25$, its variance is $1/0.5^2=4$ times the variance of the observed yes-rate."
+      ],
+      "pitfalls": [
+        "Reporting $40\\%$ as the true share without undoing the noise.",
+        "Using $0.5$ rather than $0.25$ as the yes probability for people without the trait.",
+        "Forgetting that the correction makes the estimate noisier, especially with few respondents."
+      ],
+      "answer_length_hint": "About 3 minutes; two probabilities, one logarithm and one rearranged equation."
+    },
+    "links": [
+      {
+        "title": "Dwork and Roth: The Algorithmic Foundations of Differential Privacy",
+        "url": "https://www.cis.upenn.edu/~aaroth/Papers/privacybook.pdf",
+        "note": "Free book whose table of contents lists section 3.2, Randomized response, under the basic techniques chapter."
+      }
+    ]
+  },
+  {
+    "id": "roc-operating-point-by-cost",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Decision thresholds",
+    "question": "Out of 10,000 cases, 2% are positive. A missed positive costs 50 and a false alarm costs 1. A model can run at (false positive rate, true positive rate) of $(0.02,0.70)$, $(0.05,0.85)$, $(0.10,0.92)$ or $(0.20,0.96)$; which has the lowest total cost?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can turn an ROC curve into expected costs and pick the operating point with the lowest total, rather than the one that looks best.",
+      "key_idea": "With $200$ positives and $9{,}800$ negatives, the total costs are $3196$, $1990$, $1780$ and $2360$, so the third point $(0.10,0.92)$ is cheapest.",
+      "steps": [
+        "Counts: $2\\%$ of $10{,}000$ gives $200$ positives and $9{,}800$ negatives.",
+        "Cost formula: $\\text{cost}=200\\,(1-\\text{TPR})\\times50+9800\\times\\text{FPR}\\times1$. The first part counts missed positives at $50$ each; the second counts false alarms at $1$ each.",
+        "$(0.02,0.70)$: $200\\times0.30\\times50=3000$ plus $9800\\times0.02=196$ gives $3196$. $(0.05,0.85)$: $1500+490=1990$.",
+        "$(0.10,0.92)$: $200\\times0.08\\times50=800$ plus $980$ gives $1780$. $(0.20,0.96)$: $400+1960=2360$.",
+        "The lowest is the third point. Check with slopes: the best point is where the curve's slope falls to $\\frac{c_{FP}(1-\\pi)}{c_{FN}\\pi}=\\frac{1\\times0.98}{50\\times0.02}=0.98$. From the second to the third point the slope is $0.07/0.05=1.4$ (worth moving), and from the third to the fourth it is $0.04/0.10=0.4$ (not worth it).",
+        "Lesson: the best point is not the corner nearest $(0,1)$ nor the highest accuracy; it moves with the costs and the prevalence $\\pi$ (the share of positives)."
+      ],
+      "pitfalls": [
+        "Choosing the threshold nearest $(0,1)$ and ignoring the costs.",
+        "Forgetting that false alarms are multiplied by the $9{,}800$ negatives, not by $200$.",
+        "Using the highest accuracy as the rule when the two errors cost very different amounts."
+      ],
+      "answer_length_hint": "About 3 minutes; four short cost calculations and a conclusion."
+    },
+    "links": [
+      {
+        "title": "Google Machine Learning Crash Course: ROC and AUC",
+        "url": "https://developers.google.com/machine-learning/crash-course/classification/roc-and-auc",
+        "note": "Explains that the best threshold depends on how costly false positives and false negatives are, with different points of the ROC curve suiting different costs."
+      }
+    ]
+  },
+  {
+    "id": "regression-discontinuity-fraud-score-cutoff",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Causal inference",
+    "question": "An online shop holds every order with a fraud score of 70 or more for a manual check, which delays delivery. How can you use the orders scoring 68 to 69 and those scoring 70 to 71 to estimate how much the check changes the share of customers who order again, and what must be true for this to work?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can use a sharp rule in a running system as a small natural experiment, and say what must hold for that.",
+      "key_idea": "Orders scoring just below and just above 70 are nearly alike, but only the second group is checked. So the jump in the reorder share at 70 estimates the effect of the check for orders near 70. This works only if nothing else changes at 70 and nobody can steer the score.",
+      "steps": [
+        "Idea: an order with score 69 and one with score 70 are almost equally risky, but only the second gets the check and the delay. Comparing cases just below and just above such a limit is called regression discontinuity.",
+        "Estimate: compare the share of customers who order again in the two groups. Better, draw a smooth line of that share against the score on each side of 70 and take the gap between the lines at 70, because risk still rises a little from 68 to 71.",
+        "What must be true: nothing else changes at exactly 70, for example no extra fee with the same limit, and nobody can steer an order to just below 70, for example a fraudster who knows the rule.",
+        "Check: count the orders at each score. A pile-up at 69 is a warning that somebody is steering.",
+        "Limit: the result holds for orders near 70. It says little about checking orders with a score of 20 or 95."
+      ],
+      "pitfalls": [
+        "Comparing all checked orders with all unchecked ones: checked orders are riskier anyway, so their customers may differ for reasons that have nothing to do with the check.",
+        "Using a very wide range of scores around the limit, where the two groups are no longer alike.",
+        "Using a very narrow range with only a few orders, where the gap is mostly noise."
+      ],
+      "answer_length_hint": "About 2 minutes; the idea, the estimate, the two conditions and the limit."
+    },
+    "links": [
+      {
+        "title": "Cunningham: Causal Inference, the Mixtape: Regression discontinuity",
+        "url": "https://mixtape.scunning.com/06-regression_discontinuity",
+        "note": "Chapter 6 covers the sharp design, the smoothness assumption, the target parameter as a local average effect and the density test for manipulation."
+      },
+      {
+        "title": "Old: Econ 140 course review slides (2023)",
+        "url": "https://jonathanold.github.io/pdf/teaching/140-2023-Section-12.pdf",
+        "note": "Course review slides: the 'Recap: Regression Discontinuity' part lists the assumptions and limits, and the 'RDD question' under 'Exam practice' (slide 14) practises the same skill with an eligibility rule."
+      }
+    ]
+  },
+  {
+    "id": "small-subgroup-error-interval",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Fairness",
+    "question": "A classifier has an 8% error overall but 10% on a subgroup with only 50 test examples. Is this evidence of unfairness, and how large must the subgroup test set be to estimate its error within $\\pm0.02$ at 95% confidence?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can put an interval around a small group's error rate before calling a gap unfair, and size a test set for a target precision.",
+      "key_idea": "With $n=50$, the standard error is about $0.042$ and the $95\\%$ interval is about $[0.017,0.183]$, which contains $8\\%$, so there is no evidence either way. A margin of $\\pm0.02$ needs about $865$ examples.",
+      "steps": [
+        "Standard error: $\\sqrt{\\hat p(1-\\hat p)/n}=\\sqrt{0.1\\times0.9/50}=\\sqrt{0.0018}\\approx0.042$, where $\\hat p=0.10$ is the observed subgroup error.",
+        "Interval: $0.10\\pm1.96\\times0.042=0.10\\pm0.083$, which is about $[0.017,0.183]$. The overall error $8\\%$ lies inside, so the data do not show that the subgroup is treated differently.",
+        "Sample size for margin $0.02$: solve $1.96\\sqrt{0.09/n}\\le0.02$, so $n\\ge\\frac{1.96^2\\times0.09}{0.02^2}=\\frac{0.3457}{0.0004}\\approx864.4$, so $865$ examples.",
+        "Practice: many subgroup audits are underpowered, so report intervals and collect more data for small groups."
+      ],
+      "pitfalls": [
+        "Reading a difference between two small point estimates as a finding.",
+        "Testing many subgroups and ignoring that this raises false alarms (multiple testing).",
+        "Calling the model fair just because the interval is wide; wide means unknown, not safe."
+      ],
+      "answer_length_hint": "About 4 minutes; one interval, one sample-size calculation and a conclusion."
+    },
+    "links": [
+      {
+        "title": "Google Machine Learning Crash Course: Evaluating for bias",
+        "url": "https://developers.google.com/machine-learning/crash-course/fairness/evaluating-for-bias",
+        "note": "Says that good overall performance can mask poor performance on a minority subset of examples, which is why subgroup results need checking."
+      }
+    ]
+  },
+  {
+    "id": "instrumental-variable-wald-nudge",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Causal inference",
+    "question": "An app randomly sends a reminder to half of its users. Of those reminded, 30% use a new feature, against 10% of those not reminded; average weekly sessions are 6.0 and 5.0. Using the Wald ratio, what is the effect of using the feature, and who does it apply to?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can compute a Wald estimate from a randomised nudge and say whom it applies to.",
+      "key_idea": "The reminder raises sessions by $1.0$ and feature use by $0.20$, so the Wald estimate is $1.0/0.20=5$ extra sessions per week for users whose feature use the reminder changed (compliers).",
+      "steps": [
+        "The reminder is the instrument: it is assigned at random, so it is not confounded with user keenness.",
+        "Effect of the reminder on sessions (intention to treat): $6.0-5.0=1.0$.",
+        "Effect of the reminder on feature use (the first stage): $0.30-0.10=0.20$.",
+        "Wald estimate: divide the first by the second, $1.0/0.20=5$ extra sessions per week. It applies to compliers, the users whose use of the feature was changed by the reminder. This is the local average treatment effect.",
+        "Needed: relevance (the first stage is non-zero), exclusion (the reminder affects sessions only through the feature) and monotonicity (nobody uses the feature less because of the reminder)."
+      ],
+      "pitfalls": [
+        "Comparing users and non-users of the feature, which is confounded by keenness.",
+        "Applying the $5$ to every user, when it covers only compliers.",
+        "Ignoring a weak first stage, which makes the estimate very noisy."
+      ],
+      "answer_length_hint": "About 3 minutes; two differences, one ratio and the three assumptions."
+    },
+    "links": [
+      {
+        "title": "Cunningham: Causal Inference, the Mixtape: Instrumental variables",
+        "url": "https://mixtape.scunning.com/07-instrumental_variables",
+        "note": "Section 7.2 on the Wald estimator and section 7.5 on the LATE theorem, where compliers, exclusion and monotonicity are defined."
+      }
+    ]
+  },
+  {
+    "id": "marketplace-interference-naive-ab",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Online experiments",
+    "question": "A marketplace has 100 orders a day and 10 sellers, and a new ranking boost is tested on 5 randomly chosen sellers. Treated sellers win 1.5 times as many orders as untreated ones in direct competition. What lift does the naive A/B test show, and what happens if everyone is boosted?",
+    "level": "Intermediate",
+    "length": "Long",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can see that treated and control units compete, so a naive test overstates the effect of a change that shifts orders around.",
+      "key_idea": "Treated sellers win $12$ orders each and control sellers $8$, a naive lift of $+50\\%$. If all $10$ are boosted, each gets $10$ orders, so the true lift is $0$.",
+      "steps": [
+        "The total is fixed at $100$ orders, so the groups compete. A treated seller wins $1.5$ times as many as an untreated one, so the treated share is $1.5/(1.5+1)=0.6$ of the orders.",
+        "Orders: the $5$ treated sellers win $60$ together, which is $12$ each; the $5$ control sellers win $40$, which is $8$ each.",
+        "Naive lift: $12/8-1=+50\\%$.",
+        "Boost everyone: all $10$ sellers are equal again, so each gets $100/10=10$ orders. The true lift is $0$, because the boost only moved orders from one seller to another.",
+        "Name the problem: this is interference. SUTVA (the assumption that one unit's outcome does not depend on others' treatment) is broken. Remedies: randomise whole markets or regions, run switchback tests over time slices, or randomise on the buyer side with a model of the sharing."
+      ],
+      "pitfalls": [
+        "Shipping on the naive $+50\\%$.",
+        "Assuming a bigger test fixes this; the bias comes from sharing a fixed pool, not from small samples.",
+        "Forgetting that the real market effect (more total orders, say) is a different quantity from the share effect."
+      ],
+      "answer_length_hint": "About 6 minutes; share arithmetic, a comparison and the name of the problem with remedies."
+    },
+    "links": [
+      {
+        "title": "Johari et al.: Experimental Design in Two-Sided Platforms: An Analysis of Bias (2020)",
+        "url": "https://arxiv.org/abs/2002.05670",
+        "note": "The abstract analyses how interventions on one side of a marketplace spill over to the other and bias treatment effect estimates, and compares randomising customers, listings or both."
+      }
+    ]
+  },
+  {
+    "id": "behavioural-tests-invariance-directional",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Testing ML systems",
+    "question": "How would you test a sentiment model with invariance tests and directional-expectation tests, and what do these find that a single held-out accuracy does not?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know how to write tests that probe specific behaviours of a model rather than relying on one accuracy number.",
+      "key_idea": "Invariance tests change something that must not matter and check the prediction stays; directional tests change something with a known effect and check the score moves the right way. Failures grouped by test type show bugs that held-out accuracy hides.",
+      "steps": [
+        "Invariance test: change something that should not change the label, such as swapping names (\"Ravi\" for \"Maria\"), adding typos or adding a neutral phrase, and check that the prediction stays the same.",
+        "Directional test: change something with a known effect, such as adding \"not\" or a strong positive word, and check that the score moves the right way.",
+        "Add minimum functionality tests: simple cases such as negation that the model must always get right.",
+        "What they find: failures grouped by test type point to specific bugs, including bias, that average accuracy hides because the held-out set may contain few such cases.",
+        "Make it practical: generate cases from templates at scale and add every failing case to a regression suite."
+      ],
+      "pitfalls": [
+        "Measuring only accuracy on the held-out set.",
+        "Writing a test whose expected outcome is unclear, for example changing a word that really does change the meaning.",
+        "Fixing failures one by one without adding them to a regression suite."
+      ],
+      "answer_length_hint": "About 3 minutes; two test types, one more, and what they find."
+    },
+    "links": [
+      {
+        "title": "Ribeiro et al.: Beyond Accuracy: Behavioral Testing of NLP models with CheckList (2020)",
+        "url": "https://arxiv.org/abs/2005.04118",
+        "note": "The abstract argues that held-out accuracy often overestimates performance and introduces behavioural test types with a tool to generate many test cases."
+      },
+      {
+        "title": "Eugene Yan: How to Test Machine Learning Code and Systems",
+        "url": "https://eugeneyan.com/writing/testing-ml/",
+        "note": "Post-train tests section gives invariance examples (changing a name should not change the prediction) and directional expectations."
+      },
+      {
+        "title": "CMU 17-645: Midterm, Fall 2020",
+        "url": "https://github.com/ckaestne/seai/blob/F2020/exams/midterm_f20.pdf",
+        "note": "Past paper: question 3(b) asks for subpopulations to test separately and why, which practises the same skill."
+      }
+    ]
+  },
+  {
+    "id": "membership-inference-advantage-and-epsilon",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Privacy",
+    "question": "A threshold attack flags 80% of training members and 30% of non-members as members. What is its advantage (TPR minus FPR), and what is the smallest $\\varepsilon$ for which a pure $\\varepsilon$-differentially private training procedure could produce these rates?",
+    "level": "Advanced",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can connect an attack's measured rates to a lower bound on the privacy parameter of the training procedure.",
+      "key_idea": "The advantage is $0.8-0.3=0.5$. Pure $\\varepsilon$-differential privacy forces both $\\text{TPR}\\le e^\\varepsilon\\text{FPR}$ and $1-\\text{FPR}\\le e^\\varepsilon(1-\\text{TPR})$, which give $\\varepsilon\\ge0.98$ and $\\varepsilon\\ge1.25$, so $\\varepsilon\\ge1.25$.",
+      "steps": [
+        "Advantage: TPR (true positive rate, members correctly flagged) minus FPR (false positive rate, non-members flagged) is $0.8-0.3=0.5$.",
+        "Constraint one: any test on a pure $\\varepsilon$-differentially private output obeys $\\text{TPR}\\le e^\\varepsilon\\,\\text{FPR}$, so $0.8\\le0.3\\,e^\\varepsilon$ and $\\varepsilon\\ge\\ln(0.8/0.3)\\approx0.98$.",
+        "Constraint two: the same holds for the complement event, so $1-\\text{FPR}\\le e^\\varepsilon(1-\\text{TPR})$, that is $0.7\\le0.2\\,e^\\varepsilon$ and $\\varepsilon\\ge\\ln(0.7/0.2)\\approx1.25$.",
+        "Both must hold, so the smallest possible value is the larger one, $\\varepsilon\\ge1.25$.",
+        "Check: with $\\varepsilon=1$ the second bound would need $0.7\\le e\\times0.2=0.54$, which is false, so such an attack is impossible at $\\varepsilon=1$.",
+        "Caveat: one measured attack gives only a lower bound on the true $\\varepsilon$ of the training algorithm, and sampling noise in the measured rates matters."
+      ],
+      "pitfalls": [
+        "Checking only the first inequality and answering $0.98$.",
+        "Reading the lower bound as the value of $\\varepsilon$ of the algorithm; the true value may be larger.",
+        "Using rates measured on a small number of trials without allowing for their uncertainty."
+      ],
+      "answer_length_hint": "About 4 minutes; two logarithms, a comparison and a caveat."
+    },
+    "links": [
+      {
+        "title": "Dwork and Roth: The Algorithmic Foundations of Differential Privacy",
+        "url": "https://www.cis.upenn.edu/~aaroth/Papers/privacybook.pdf",
+        "note": "Free book that defines differential privacy and its guarantees; start from the chapter on definitions."
+      },
+      {
+        "title": "UCSD DSC 291: Homework 3 on differential privacy (2024)",
+        "url": "https://cseweb.ucsd.edu/~yuxiangw/classes/DSC291-2024Fall/Assignments/dp_course_hw3.pdf",
+        "note": "Past homework: question 1(c) asks whether differential privacy stops an attacker who knows the rest of the dataset from identifying one person, which practises related reasoning."
+      }
+    ]
+  },
+  {
+    "id": "alpha-spending-group-sequential-test",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Online experiments",
+    "question": "You want to look at an A/B test 4 times and stop early if it is clearly good, while keeping the overall false-positive rate at 5%. How do testing at $p<0.05$ each time, a Bonferroni split and an O'Brien-Fleming-type boundary compare?",
+    "level": "Advanced",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can compare ways of looking at an A/B test several times without inflating the false-positive rate.",
+      "key_idea": "Testing at $0.05$ at every look inflates the overall false-positive rate to about $13\\%$ for $4$ looks. Bonferroni uses $0.0125$ per look and is valid but conservative. An O'Brien-Fleming-type boundary is very strict early and close to the usual level at the end.",
+      "steps": [
+        "Test at $0.05$ each look: the overall false-positive rate is far above $5\\%$. Independent looks would give $1-0.95^4\\approx18.5\\%$; because the looks use overlapping data and are positively correlated, the real figure for $4$ equally spaced looks and two-sided tests is lower, about $13\\%$ (a simulation of $400{,}000$ runs gave $12.6\\%$).",
+        "Bonferroni: split the budget as $0.05/4=0.0125$ per look, which needs $|z|>2.50$ at every look. This is valid but conservative, because it ignores that the looks are correlated.",
+        "O'Brien-Fleming-type spending: very strict early boundaries, about $z\\approx4.05$ at the first of four looks, and a final boundary close to the usual one, about $2.02$. Early stopping needs strong evidence, but almost no power is lost at the end (two-sided, equally spaced looks).",
+        "Pocock: the same threshold at all looks, about $z\\approx2.36$ for four looks, which is easier to stop on early but costs more power at the end.",
+        "Rule: the looks must be planned in advance in terms of information fractions (the share of the planned data collected at each look)."
+      ],
+      "pitfalls": [
+        "Peeking ad hoc, which breaks the guarantee for every method above.",
+        "Quoting $18.5\\%$ for correlated looks; that is the figure for independent looks.",
+        "Choosing the boundary after seeing the data."
+      ],
+      "answer_length_hint": "About 4 minutes; one false-positive calculation and a comparison of three rules."
+    },
+    "links": [
+      {
+        "title": "Johari, Pekelis and Walsh: Always Valid Inference: Bringing Sequential Analysis to A/B Testing (2015)",
+        "url": "https://arxiv.org/abs/1512.04922",
+        "note": "The abstract explains that ordinary p-values become unreliable when experimenters check results continuously and introduces p-values that stay valid whenever one stops."
+      },
+      {
+        "title": "University of Minnesota PubH 8482: Week 3, Sequential analysis lecture notes (2012)",
+        "url": "http://www.biostat.umn.edu/~josephk/courses/pubh8482_fall2012/lecture_notes/pubh8482_week3.pdf",
+        "note": "Lecture notes with sections on Pocock bounds and O'Brien-Fleming bounds, the latter using a very large critical value early."
+      }
+    ]
+  },
+  {
+    "id": "privacy-budget-split-sequential-vs-parallel",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Privacy",
+    "question": "A total budget of $\\varepsilon=1$ must cover 20 counting queries (sensitivity 1) answered with the Laplace mechanism. What noise do you add per query if all 20 queries use the same people, and what if the queries are on 20 disjoint groups of people?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can split a privacy budget across queries and see why disjoint groups need no splitting.",
+      "key_idea": "On the same people each query gets $\\varepsilon=1/20=0.05$, Laplace scale $20$, standard deviation about $28$. On disjoint groups each query can use $\\varepsilon=1$, scale $1$, standard deviation about $1.4$.",
+      "steps": [
+        "Same people, sequential composition: the privacy costs add up, so each of the $20$ queries gets $\\varepsilon=1/20=0.05$.",
+        "Noise: for a count (sensitivity $1$), the Laplace scale is sensitivity over $\\varepsilon$, so $1/0.05=20$, and the standard deviation is $20\\sqrt2\\approx28$.",
+        "Effect: on a count of $1000$ the error is about $2.8\\%$; on a count of $50$ it is useless.",
+        "Disjoint groups, parallel composition: each person affects only one query, so every query can use the full $\\varepsilon=1$, with scale $1$ and standard deviation $\\sqrt2\\approx1.4$.",
+        "Lesson: structure queries to be disjoint where possible and drop unnecessary queries. Advanced composition helps only when there are many queries and some small failure probability $\\delta>0$ is accepted."
+      ],
+      "pitfalls": [
+        "Giving each query the full $\\varepsilon$ on overlapping data, which spends $20$ times the budget.",
+        "Assuming queries on different columns of the same people are disjoint; disjoint means different people.",
+        "Forgetting to say that the noise on small counts can swamp the answer."
+      ],
+      "answer_length_hint": "About 3 minutes; split the budget, compute the noise, compare."
+    },
+    "links": [
+      {
+        "title": "Dwork and Roth: The Algorithmic Foundations of Differential Privacy",
+        "url": "https://www.cis.upenn.edu/~aaroth/Papers/privacybook.pdf",
+        "note": "Free book whose table of contents lists section 3.3 on the Laplace mechanism and section 3.5 on composition theorems."
+      }
+    ]
+  },
+  {
+    "id": "dp-membership-advantage-bound-proof",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Privacy",
+    "question": "How do you prove that for a pure $\\varepsilon$-differentially private training algorithm, any membership inference test has advantage $\\text{TPR}-\\text{FPR}\\le\\frac{e^{\\varepsilon}-1}{e^{\\varepsilon}+1}$?",
+    "level": "Expert",
+    "length": "Long",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can prove a tight bound on any membership test's advantage from the definition of pure differential privacy.",
+      "key_idea": "Writing $\\alpha$ for the false-positive rate and $\\beta$ for the true-positive rate, privacy gives $\\beta\\le e^\\varepsilon\\alpha$ and $\\beta\\le1-e^{-\\varepsilon}(1-\\alpha)$. The difference $\\beta-\\alpha$ is largest where they meet, giving $\\frac{e^\\varepsilon-1}{e^\\varepsilon+1}$.",
+      "steps": [
+        "Set up: let $S$ be the set of outputs on which the test says \"member\". Let $P$ be the output distribution when the record is in the data and $Q$ when it is not (neighbouring datasets). Put $\\beta=P(S)$ (true-positive rate) and $\\alpha=Q(S)$ (false-positive rate). If the test is randomised, let $S$ be replaced by the probability that it says \"member\" at each output; the same two inequalities hold by averaging.",
+        "Apply the definition to $S$ and to its complement: $P(S)\\le e^\\varepsilon Q(S)$ gives $\\beta\\le e^\\varepsilon\\alpha$, and $1-Q(S)\\le e^\\varepsilon(1-P(S))$ gives $1-\\alpha\\le e^\\varepsilon(1-\\beta)$, so $\\beta\\le1-e^{-\\varepsilon}(1-\\alpha)$.",
+        "Maximise $\\beta-\\alpha$ over $\\alpha$: the first bound gives $\\beta-\\alpha\\le(e^\\varepsilon-1)\\alpha$, which rises with $\\alpha$; the second gives $\\beta-\\alpha\\le(1-e^{-\\varepsilon})(1-\\alpha)$, which falls with $\\alpha$. So the best case is where the two bounds meet.",
+        "Solve $e^\\varepsilon\\alpha=1-e^{-\\varepsilon}(1-\\alpha)$. This gives $\\alpha=\\frac1{e^\\varepsilon+1}$ and $\\beta=\\frac{e^\\varepsilon}{e^\\varepsilon+1}$.",
+        "Hence $\\beta-\\alpha\\le\\frac{e^\\varepsilon-1}{e^\\varepsilon+1}$. For $\\varepsilon=1$ this is $\\frac{e-1}{e+1}\\approx0.462$, and the bound is tight for randomised response.",
+        "Caveats: this is for pure differential privacy only (with $\\delta$ there are extra $\\delta$ terms), and it applies to the worst-case record and dataset."
+      ],
+      "pitfalls": [
+        "Using only the first inequality, which alone does not bound the advantage when $\\alpha$ is large.",
+        "Forgetting to apply the definition to the complement of $S$.",
+        "Applying the pure-DP bound to an $(\\varepsilon,\\delta)$ procedure without the $\\delta$ terms."
+      ],
+      "answer_length_hint": "About 8 minutes; two inequalities, one maximisation and the value at $\\varepsilon=1$."
+    },
+    "links": [
+      {
+        "title": "Wasserman and Zhou: A statistical framework for differential privacy (2008)",
+        "url": "https://arxiv.org/abs/0811.2501",
+        "note": "The abstract treats differential privacy statistically, as randomising a database so that an observer cannot easily tell whether an individual is included."
+      },
+      {
+        "title": "Dwork and Roth: The Algorithmic Foundations of Differential Privacy",
+        "url": "https://www.cis.upenn.edu/~aaroth/Papers/privacybook.pdf",
+        "note": "Free book whose table of contents lists section 3.3 on the Laplace mechanism and section 3.5 on composition theorems."
+      },
+      {
+        "title": "UCSD DSC 291: Homework 3 on differential privacy (2024)",
+        "url": "https://cseweb.ucsd.edu/~yuxiangw/classes/DSC291-2024Fall/Assignments/dp_course_hw3.pdf",
+        "note": "Past homework: question 1(c) asks whether differential privacy stops an attacker who knows the rest of the dataset from identifying one person, which practises related reasoning."
+      }
+    ]
+  },
+  {
+    "id": "benjamini-hochberg-fdr-control-proof",
+    "topic": "ML systems and evaluation",
+    "subtopic": "Multiple testing",
+    "question": "How do you prove that the Benjamini-Hochberg procedure at level $q$ controls the false discovery rate at $\\frac{m_0}{m}q$ when the $m$ p-values are independent and $m_0$ of them are true nulls (uniform on $[0,1]$)?",
+    "level": "Expert",
+    "length": "Long",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can carry out the standard conditioning proof that the Benjamini-Hochberg procedure controls the false discovery rate under independence.",
+      "key_idea": "Write the false discovery rate as a sum over true nulls and rejection counts. Independence and uniformity turn each term into $\\frac qm P(C_k^{(i)})$, and the events $C_k^{(i)}$ partition the sample space, so the total is $m_0q/m\\le q$.",
+      "steps": [
+        "Setup: let $R$ be the number of rejections and $V$ the number of false ones. The false discovery rate is $\\text{FDR}=E\\bigl[V/\\max(R,1)\\bigr]=\\sum_{i\\in H_0}\\sum_{k=1}^m\\frac1k\\,P(p_i\\text{ rejected},\\,R=k)$, where $H_0$ is the set of true nulls.",
+        "Rewrite the event. Let $N(t)$ be the number of p-values at most $t$; BH rejects exactly the hypotheses with p-value at most $kq/m$ for $k=\\max\\{j:N(jq/m)\\ge j\\}$. Let $C_k^{(i)}$ be the event that, after replacing $p_i$ by $0$, this maximum is $k$; it depends only on the other p-values. Claim: $\\{p_i\\text{ rejected},R=k\\}=\\{p_i\\le kq/m\\}\\cap C_k^{(i)}$. Reason: if $p_i\\le kq/m$ then for every $j\\ge k$ we have $p_i\\le jq/m$, so $N(jq/m)$ is the same whether $p_i$ is its true value or $0$; hence the maximum is $k$ in one case exactly when it is $k$ in the other. Conversely a rejected $p_i$ satisfies $p_i\\le kq/m$ when $R=k$.",
+        "Use independence and uniformity: $P(p_i\\le kq/m,\\,C_k^{(i)})=\\frac{kq}{m}\\,P(C_k^{(i)})$, because $kq/m\\le1$ and a true null p-value is uniform on $[0,1]$ and independent of the others.",
+        "Each term then becomes $\\frac1k\\cdot\\frac{kq}{m}P(C_k^{(i)})=\\frac qm P(C_k^{(i)})$, so the factors $k$ cancel.",
+        "Sum over $k$: the events $C_k^{(i)}$ for $k=1,\\dots,m$ partition the sample space, since with $p_i=0$ the count of rejections is exactly one value. So $\\sum_kP(C_k^{(i)})=1$ and each true null contributes $q/m$.",
+        "Sum over the $m_0$ true nulls: $\\text{FDR}=m_0q/m\\le q$.",
+        "Conditions: this needs independence (or positive dependence of PRDS type). Under arbitrary dependence, use level $q/\\sum_{j=1}^m1/j$."
+      ],
+      "pitfalls": [
+        "Forgetting that $R$ depends on $p_i$ itself, which is why $p_i$ is set to $0$ inside $C_k^{(i)}$.",
+        "Dropping the factor $1/k$ from $V/R$, which breaks the cancellation.",
+        "Claiming control at level exactly $q$; the proof gives $m_0q/m$, which is smaller when some nulls are false."
+      ],
+      "answer_length_hint": "About 10 minutes; one decomposition, one conditioning step and a sum."
+    },
+    "links": [
+      {
+        "title": "Benditkis, Heesen and Janssen: The False Discovery Rate (FDR) of Multiple Tests in a Class Room Lecture",
+        "url": "https://arxiv.org/abs/1511.07050",
+        "note": "The abstract presents a quick approach to the Benjamini-Hochberg procedure and discusses FDR inequalities under dependence."
+      },
+      {
+        "title": "Stanford STATS 200: Lecture 11, Testing multiple hypotheses (2017)",
+        "url": "https://web.stanford.edu/class/archive/stats/stats200/stats200.1172/Lecture11.pdf",
+        "note": "Lecture notes that set up testing $n$ hypotheses of which $n_0$ are true nulls, the set-up of the false discovery rate theorem."
+      }
+    ]
   }
 ]

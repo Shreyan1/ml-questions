@@ -1,9 +1,18 @@
 // Text with $inline$ and $$display$$ LaTeX -> HTML (rendered by KaTeX at build time, so no JS is needed in the browser).
-// Write \$ for a literal dollar sign.
+// Write \$ for a literal dollar sign, `code` for commands, file names and other code,
+// and *word* for emphasis.
 const katex = require('katex');
 
 function esc(s) {
   return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+const CODE = /`([^`]+)`/g;
+// *word* or *a few words* for emphasis: only next to spaces and punctuation, so a lone * (as in Q* or 3 * 4) is left alone.
+const EMPH = /(^|[\s(])\*([A-Za-z][^*`\n]{0,80}?)\*(?=[\s.,;:!?)’'-]|$)/g;
+// Plain text to HTML: `code` and *emphasis*; nothing inside code is touched.
+function textHtml(s) {
+  return esc(s).split(/(`[^`]+`)/).map((p) => (/^`[^`]+`$/.test(p) ? `<code>${p.slice(1, -1)}</code>` : p.replace(EMPH, '$1<i>$2</i>'))).join('');
 }
 
 // Split into [{type:'text'|'inline'|'display', value}]
@@ -47,7 +56,7 @@ function findClose(s, from, display) {
 // maths JavaScript, CSS or fonts. errors[] collects KaTeX parse problems (used by the validator).
 function renderMath(src, errors) {
   return tokenize(src).map((t) => {
-    if (t.type === 'text') return esc(t.value);
+    if (t.type === 'text') return textHtml(t.value);
     try {
       const html = katex.renderToString(t.value, { displayMode: t.type === 'display', throwOnError: true, output: 'mathml', strict: 'ignore' });
       // Drop the TeX source annotation (saves bytes) and KaTeX's wrapper spans.
@@ -85,7 +94,7 @@ function texToText(tex) {
 }
 
 function plain(src) {
-  return tokenize(src).map((t) => (t.type === 'text' ? t.value : texToText(t.value))).join('').replace(/\s+/g, ' ').trim();
+  return tokenize(src).map((t) => (t.type === 'text' ? t.value.replace(CODE, '$1').replace(EMPH, '$1$2') : texToText(t.value))).join('').replace(/\s+/g, ' ').trim();
 }
 
 module.exports = { esc, renderMath, hasMath, plain };

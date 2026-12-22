@@ -3381,5 +3381,1317 @@
         "note": "Defines consistency and relates it to the sample mean and the MLE."
       }
     ]
+  },
+  {
+    "id": "normal-distribution-68-95-99-rule-z-score",
+    "topic": "Probability and statistics",
+    "subtopic": "Common distributions",
+    "question": "What is a z-score, and what does the 68–95–99.7 rule say about a normal distribution? If exam marks are normally distributed with mean 70 and standard deviation 10, what is the z-score of a mark of 90, and roughly what fraction of students score above it?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can interpret a z-score, recall the 68–95–99.7 rule for normal distributions, and use symmetry to estimate a tail probability.",
+      "key_idea": "A z-score measures how many standard deviations a value lies above or below the mean. A mark of $90$ has $z = 2$, and since about $95\\%$ of a normal distribution lies within $2$ standard deviations of the mean, symmetry leaves roughly $2.5\\%$ above $90$.",
+      "steps": [
+        "Define the z-score: for a value $x$ from a distribution with mean $\\mu$ (the average) and standard deviation $\\sigma$ (the typical spread around the average), the z-score is $z = \\frac{x - \\mu}{\\sigma}$, which tells you how many standard deviations $x$ is from the mean.",
+        "State the 68–95–99.7 rule: in a normal (bell-shaped) distribution, about $68\\%$ of values fall within $1$ standard deviation of the mean, about $95\\%$ within $2$ standard deviations, and about $99.7\\%$ within $3$ standard deviations.",
+        "Compute the z-score for $x = 90$ with $\\mu = 70$ and $\\sigma = 10$: $$z = \\frac{90 - 70}{10} = \\frac{20}{10} = 2.$$ So a mark of $90$ is $2$ standard deviations above the mean.",
+        "Estimate the fraction scoring above $90$: by the rule, about $95\\%$ of marks fall within $2$ standard deviations of the mean (between $70 - 20 = 50$ and $70 + 20 = 90$), leaving $100\\% - 95\\% = 5\\%$ outside. Because the normal curve is symmetric, half of that $5\\%$ lies above $90$, so roughly $2.5\\%$ of students score above $90$ (the exact value is $2.28\\%$)."
+      ],
+      "pitfalls": [
+        "Forgetting to divide the $5\\%$ outer area by $2$, and wrongly reporting $5\\%$ instead of $2.5\\%$ for the upper tail alone.",
+        "Reversing the subtraction in $z = (x - \\mu)/\\sigma$ to $(\\mu - x)/\\sigma$, which flips the sign and makes high marks look below average.",
+        "Applying the 68–95–99.7 rule to heavily skewed distributions, where symmetry and Gaussian tail percentages do not hold."
+      ],
+      "answer_length_hint": "About 2 minutes; two short definitions and two lines of arithmetic."
+    },
+    "links": [
+      {
+        "title": "OpenStax Introductory Statistics 2e: 6.1 The Standard Normal Distribution",
+        "url": "https://openstax.org/books/introductory-statistics-2e/pages/6-1-the-standard-normal-distribution",
+        "note": "Defines z-scores and walks through the empirical 68-95-99.7 rule with worked normal-distribution examples."
+      }
+    ]
+  },
+  {
+    "id": "variance-of-sum-correlated-variables",
+    "topic": "Probability and statistics",
+    "subtopic": "Expectation and variance",
+    "question": "Two random variables have $\\operatorname{Var}(X)=4$, $\\operatorname{Var}(Y)=9$ and correlation $\\rho=0.5$. What are $\\operatorname{Var}(X+Y)$ and $\\operatorname{Var}(X-Y)$, and what do they become if $X$ and $Y$ are independent?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can compute the variance of a sum and difference of correlated random variables and explain what correlation changes.",
+      "key_idea": "Using $\\operatorname{Var}(X \\pm Y) = \\operatorname{Var}(X) + \\operatorname{Var}(Y) \\pm 2\\operatorname{Cov}(X, Y)$ with $\\operatorname{Cov}(X, Y) = \\rho\\,\\sigma_X\\sigma_Y = 3$, we get $\\operatorname{Var}(X + Y) = 19$ and $\\operatorname{Var}(X - Y) = 7$. When $X$ and $Y$ are independent, covariance is $0$ and both variances equal $13$.",
+      "steps": [
+        "State the variance identity: for any two random variables $X$ and $Y$, $\\operatorname{Var}(X \\pm Y) = \\operatorname{Var}(X) + \\operatorname{Var}(Y) \\pm 2\\operatorname{Cov}(X, Y)$, where $\\operatorname{Cov}(X, Y)$ is the covariance between $X$ and $Y$.",
+        "Compute the covariance from correlation $\\rho$: first take square roots of the variances to get the standard deviations $\\sigma_X = \\sqrt{4} = 2$ and $\\sigma_Y = \\sqrt{9} = 3$. Then $\\operatorname{Cov}(X, Y) = \\rho\\,\\sigma_X\\sigma_Y = 0.5 \\times 2 \\times 3 = 3$.",
+        "Evaluate the sum and difference: $\\operatorname{Var}(X + Y) = 4 + 9 + 2 \\times 3 = 19$, and $\\operatorname{Var}(X - Y) = 4 + 9 - 2 \\times 3 = 7$.",
+        "Check the independent case: if $X$ and $Y$ are independent, then $\\operatorname{Cov}(X, Y) = 0$, so both $\\operatorname{Var}(X + Y)$ and $\\operatorname{Var}(X - Y)$ equal $4 + 9 = 13$.",
+        "Interpret the result: positively correlated variables tend to move together, so adding them reinforces the spread while subtracting them partly cancels it. This is why averaging correlated models (an ensemble, meaning several models combined) reduces prediction variance less than averaging independent ones."
+      ],
+      "pitfalls": [
+        "Writing $\\operatorname{Var}(X - Y) = \\operatorname{Var}(X) - \\operatorname{Var}(Y)$, forgetting that subtracting a variable still adds $\\operatorname{Var}(Y) = (-1)^2\\operatorname{Var}(Y)$.",
+        "Plugging variances ($4$ and $9$) instead of standard deviations ($2$ and $3$) into $\\operatorname{Cov}(X, Y) = \\rho\\,\\sigma_X\\sigma_Y$.",
+        "Omitting the factor of $2$ in front of $\\operatorname{Cov}(X, Y)$."
+      ],
+      "answer_length_hint": "About 2 minutes; four short lines of calculation and one sentence of interpretation."
+    },
+    "links": [
+      {
+        "title": "ProbabilityCourse.com: 5.3.1 Covariance and Correlation",
+        "url": "https://www.probabilitycourse.com/chapter5/5_3_1_covariance_correlation.php",
+        "note": "Derives the formula for the variance of a sum using covariance and relates covariance to the correlation coefficient."
+      }
+    ]
+  },
+  {
+    "id": "expected-tosses-until-two-consecutive-heads",
+    "topic": "Probability and statistics",
+    "subtopic": "Expectation and variance",
+    "question": "What is the expected number of tosses of a fair coin until the first head appears, and until two heads in a row appear?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can use first-step analysis to compute expected waiting times for coin-toss patterns and see why resets increase the wait.",
+      "key_idea": "By conditioning on the next toss, the expected number of tosses for the first head is $2$, and for two heads in a row is $6$. Two heads in a row takes more than $2 \\times 2 = 4$ tosses because tossing a tail after the first head erases your progress and sends you back to the start.",
+      "steps": [
+        "Find the expected tosses $E$ until the first head: on the first toss, with probability $1/2$ we get a head and stop ($0$ further tosses), and with probability $1/2$ we get a tail and start over ($E$ further tosses). Thus $E = 1 + \\frac{1}{2}(0) + \\frac{1}{2}E$, which gives $\\frac{1}{2}E = 1$ and $E = 2$ (equivalently, a geometric random variable with success probability $p = 1/2$ has mean $1/p = 2$).",
+        "Define states for two heads in a row: let $E_0$ be the expected remaining tosses when we have $0$ consecutive heads so far (the start, or right after a tail), and $E_1$ be the expected remaining tosses when our last toss was a single head.",
+        "Write the first-step equation from state $0$: one toss counts as $1$ toss and moves to state $1$ on a head (probability $1/2$) or stays at state $0$ on a tail (probability $1/2$). Hence $$E_0 = 1 + \\frac{1}{2}E_1 + \\frac{1}{2}E_0 \\implies \\frac{1}{2}E_0 = 1 + \\frac{1}{2}E_1 \\implies E_0 = 2 + E_1.$$",
+        "Write the first-step equation from state $1$: one toss either finishes two heads in a row ($0$ further tosses, probability $1/2$) or gives a tail that resets the streak back to state $0$ (probability $1/2$). Hence $$E_1 = 1 + \\frac{1}{2}(0) + \\frac{1}{2}E_0.$$",
+        "Solve the two linear equations: substitute $E_0 = 2 + E_1$ into the $E_1$ equation to get $E_1 = 1 + \\frac{1}{2}(2 + E_1) = 2 + \\frac{1}{2}E_1$, so $\\frac{1}{2}E_1 = 2$ and $E_1 = 4$. Therefore $E_0 = 2 + 4 = 6$.",
+        "Check the intuition: getting the first head takes $2$ tosses on average, and from there we need one more head, yet $E_0 = 6$ exceeds $2 + 2 = 4$ because a tail on the second toss forfeits the first head and returns us to state $0$."
+      ],
+      "pitfalls": [
+        "Multiplying $2 \\times 2 = 4$ by treating the two heads as two separate geometric waiting times, ignoring that a tail breaks the run.",
+        "Writing $E_1 = 1 + \\frac{1}{2}E_1$ as if a tail keeps you at $1$ head instead of resetting to state $0$.",
+        "Forgetting to include the $+1$ for the current coin toss when writing the first-step equations."
+      ],
+      "answer_length_hint": "About 3 to 4 minutes; set up the two-state system, solve for $2$ and $6$, and add one sentence on resets."
+    },
+    "links": [
+      {
+        "title": "UC Berkeley Data 140: 9.3 Expected waiting times",
+        "url": "https://data140.org/textbook/content/chapter-09/expected-waiting-times/",
+        "note": "Section 'Waiting till HH' finds the expected number of tosses until two heads in a row by conditioning, giving (1+p)/p^2, which is 6 for a fair coin."
+      }
+    ]
+  },
+  {
+    "id": "maximum-entropy-gaussian-derivation",
+    "topic": "Probability and statistics",
+    "subtopic": "Information theory",
+    "question": "Among all continuous distributions on the real line with a given mean $\\mu$ and variance $\\sigma^2$, why does the Gaussian have the largest differential entropy, and what is that entropy?",
+    "level": "Advanced",
+    "length": "Long",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can compute the differential entropy of a Gaussian and prove via KL divergence that no continuous distribution with the same mean and variance has larger entropy.",
+      "key_idea": "For any continuous density $p$ with mean $\\mu$ and variance $\\sigma^2$, the non-negativity of $\\mathrm{KL}(p \\| g)$ against the Gaussian $g = \\mathcal{N}(\\mu, \\sigma^2)$ gives $h(p) \\le -\\int p(x)\\ln g(x)\\,dx$. Because $\\ln g(x)$ is quadratic in $x$, that integral depends only on the mean and variance of $p$, so it equals $-\\int g(x)\\ln g(x)\\,dx = h(g) = \\tfrac{1}{2}\\ln(2\\pi e\\sigma^2)$.",
+      "steps": [
+        "Define differential entropy: for a continuous probability density $p(x)$ on $\\mathbb{R}$, the differential entropy (in nats, using the natural logarithm $\\ln$) is $$h(p) = -\\int_{-\\infty}^{\\infty} p(x)\\ln p(x)\\,dx.$$",
+        "Compute the entropy of the Gaussian $g = \\mathcal{N}(\\mu, \\sigma^2)$: its density is $g(x) = \\frac{1}{\\sqrt{2\\pi\\sigma^2}}\\exp\\!\\left(-\\frac{(x - \\mu)^2}{2\\sigma^2}\\right)$, so $$-\\ln g(x) = \\frac{1}{2}\\ln(2\\pi\\sigma^2) + \\frac{(x - \\mu)^2}{2\\sigma^2}.$$ Taking the expectation under $g$, where $\\mathbb{E}_g[(X - \\mu)^2] = \\sigma^2$, gives $$h(g) = \\frac{1}{2}\\ln(2\\pi\\sigma^2) + \\frac{\\sigma^2}{2\\sigma^2} = \\frac{1}{2}\\ln(2\\pi\\sigma^2) + \\frac{1}{2} = \\frac{1}{2}\\ln(2\\pi e \\sigma^2).$$",
+        "Set up the KL (Kullback-Leibler) divergence comparison: let $p(x)$ be any continuous density on $\\mathbb{R}$ with mean $\\mu$ and variance $\\sigma^2$. By Gibbs' inequality (which follows from Jensen's inequality), KL divergence is non-negative and equals zero only when $p = g$ almost everywhere: $$0 \\le \\mathrm{KL}(p \\| g) = \\int_{-\\infty}^{\\infty} p(x)\\ln\\frac{p(x)}{g(x)}\\,dx = -h(p) - \\int_{-\\infty}^{\\infty} p(x)\\ln g(x)\\,dx.$$",
+        "Evaluate the cross term: substitute $-\\ln g(x) = \\frac{1}{2}\\ln(2\\pi\\sigma^2) + \\frac{(x - \\mu)^2}{2\\sigma^2}$ into $-\\int p\\ln g$. This is an average of a quadratic in $x$ under $p$, so only $\\int p\\,dx = 1$ and $\\int p(x)(x-\\mu)^2\\,dx$ are needed. The second one is the variance of $p$ about its mean $\\mu$, and $p$ was chosen to have mean $\\mu$ and variance $\\sigma^2$, so it equals $\\sigma^2$, exactly as for $g$. Hence $$-\\int_{-\\infty}^{\\infty} p(x)\\ln g(x)\\,dx = \\frac{1}{2}\\ln(2\\pi\\sigma^2) + \\frac{\\sigma^2}{2\\sigma^2} = h(g).$$ A density with other moments would give a different value, which is why the matched moments matter.",
+        "Conclude the inequality: plugging this back into $0 \\le \\mathrm{KL}(p \\| g)$ yields $0 \\le -h(p) + h(g)$, so $h(p) \\le h(g) = \\frac{1}{2}\\ln(2\\pi e \\sigma^2)$, with equality if and only if $p = g$ almost everywhere.",
+        "Optional cross-check with Lagrange multipliers: maximising $-\\int p\\ln p\\,dx$ subject to $\\int p\\,dx = 1$, $\\int x\\,p\\,dx = \\mu$ and $\\int (x - \\mu)^2 p\\,dx = \\sigma^2$ and setting the variational derivative to zero gives $\\ln p(x) = \\lambda_0 - 1 + \\lambda_1 x + \\lambda_2(x-\\mu)^2$, so $p$ is the exponential of a quadratic. With $\\lambda_2<0$ (needed for $p$ to be integrable) this is a Gaussian, and the constraints fix it as $\\mathcal{N}(\\mu,\\sigma^2)$. The KL proof above is what shows this stationary point is a true maximum.",
+        "Interpret the result in modelling: when only the mean and variance are known, the Gaussian assumes the least extra structure (maximum entropy), which is one justification for Gaussian noise models. Note that $h(g)$ grows with $\\ln\\sigma$ and does not depend on the mean $\\mu$."
+      ],
+      "pitfalls": [
+        "Assuming differential entropy is always non-negative like discrete entropy: $h(g) = \\frac{1}{2}\\ln(2\\pi e\\sigma^2)$ becomes negative whenever $2\\pi e\\sigma^2 < 1$.",
+        "Forgetting that the theorem requires the fixed-variance constraint on $\\mathbb{R}$: without a variance bound, you can spread a distribution arbitrarily wide and make differential entropy unbounded.",
+        "Swapping the order to $\\mathrm{KL}(g \\| p)$, which needs $\\ln p$ averaged under $g$ and so does not reduce to the known quadratic $\\ln g$ averaged under $p$; the moment-matching step then no longer works."
+      ],
+      "answer_length_hint": "About 7 to 9 minutes; derive $h(g)$, run the KL-divergence proof with the moment-matching step, and note the intuition."
+    },
+    "links": [
+      {
+        "title": "Dive into Deep Learning: Information Theory",
+        "url": "https://d2l.ai/chapter_mdl-information-theory/mdl-information-theory.html",
+        "note": "Section 'Maximum entropy and the Gaussian' proves that, for fixed mean and variance, the Gaussian has the largest differential entropy, using Gibbs' inequality."
+      }
+    ]
+  },
+  {
+    "id": "gamblers-fallacy-law-of-large-numbers",
+    "topic": "Probability and statistics",
+    "subtopic": "Limit theorems",
+    "question": "A fair coin has just landed heads five times in a row. Is tails now more likely on the next toss, and does the law of large numbers not say that things even out?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can distinguish independent coin tosses from the gambler's fallacy and explain what the law of large numbers actually guarantees.",
+      "key_idea": "No, tails is not more likely: a fair coin has no memory, so the probability of tails on the next toss is still $1/2$. The law of large numbers is about the share of heads over many tosses: an early streak is diluted, not paid back by extra tails.",
+      "steps": [
+        "Answer for the next toss: a fair coin has no memory, so the earlier tosses do not change the next one, and the probability of tails is still $1/2$. Believing that tails is now \"due\" is called the gambler's fallacy.",
+        "Say what the law of large numbers really says: over a very large number of independent tosses, the share (proportion) of heads gets close to $1/2$. It says nothing about the next toss, and it does not promise extra tails to cancel the early heads.",
+        "Show the dilution with numbers: in $1{,}000$ more tosses you expect about $500$ heads. That makes $5 + 500 = 505$ heads in $1{,}005$ tosses, a share of $505 / 1{,}005 \\approx 0.5025$, so the five early heads hardly matter any more.",
+        "Add one caveat: if you are not sure that the coin is fair, five heads in a row are a small hint that it favours heads. So tails is not due in that case either."
+      ],
+      "pitfalls": [
+        "Treating independent coin tosses like drawing cards without replacement, where removing five red cards genuinely lowers the share of red cards left.",
+        "Thinking that the numbers of heads and tails must become equal: only the share of heads gets close to $1/2$, while the gap between the two counts can stay or even grow.",
+        "Taking five heads in a row as proof of an unfair coin: a fair coin does this with probability $(1/2)^5 = 1/32$, about 3 times in 100."
+      ],
+      "answer_length_hint": "1 to 2 minutes; four short points with one small calculation."
+    },
+    "links": [
+      {
+        "title": "OpenStax Introductory Statistics 2e: 4.2 Mean or Expected Value and Standard Deviation",
+        "url": "https://openstax.org/books/introductory-statistics-2e/pages/4-2-mean-or-expected-value-and-standard-deviation",
+        "note": "The opening paragraphs state the law of large numbers for repeated coin tosses, with a historical example of 24,000 tosses."
+      },
+      {
+        "title": "Dive into Deep Learning: Probability and Statistics",
+        "url": "https://d2l.ai/chapter_preliminaries/probability.html",
+        "note": "The first section simulates 10,000 coin tosses and plots how the running share of heads settles down."
+      }
+    ]
+  },
+  {
+    "id": "mean-vs-median-one-large-value",
+    "topic": "Probability and statistics",
+    "subtopic": "Descriptive statistics",
+    "question": "Nine people in a room earn ₹20,000 a month each, and a tenth person earns ₹820,000. What are the mean and the median income, and which one describes a typical person better?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can compute a mean and a median by hand and choose the better one when a single value is extremely large.",
+      "key_idea": "The mean is ₹100,000 and the median is ₹20,000. Because one huge income pulls the mean far above what nine out of ten people earn, the median describes a typical person much better, while the mean remains useful when you care about the total.",
+      "steps": [
+        "Compute the mean: add all ten incomes and divide by $10$. This gives $\\frac{9 \\times 20{,}000 + 820{,}000}{10} = \\frac{1{,}000{,}000}{10} = 100{,}000$, so the mean is ₹100,000.",
+        "Compute the median, the middle value after sorting. With ten values there are two middle ones, the 5th and the 6th; both are ₹20,000, so their average, the median, is ₹20,000.",
+        "Compare them: nobody in the room earns anything near ₹100,000, while nine of the ten earn exactly ₹20,000. One large value pulls the mean up but does not move the median, so the median describes a typical person better.",
+        "Say when to use each. Use the median when a few values are very large, as with incomes, house prices or waiting times. Use the mean when the total matters: ₹100,000 times 10 people gives back the total of ₹1,000,000."
+      ],
+      "pitfalls": [
+        "Calling the mean wrong: it is correct, but it answers another question (what each person would get if the total were shared equally).",
+        "Forgetting to sort the values before taking the middle one, or taking only one of the two middle values when the number of values is even.",
+        "Reporting only the mean for salaries or response times, where a few very large values are common."
+      ],
+      "answer_length_hint": "1 to 2 minutes; two quick calculations and two sentences comparing them."
+    },
+    "links": [
+      {
+        "title": "OpenStax Introductory Statistics 2e: 2.5 Measures of the Center of the Data",
+        "url": "https://openstax.org/books/introductory-statistics-2e/pages/2-5-measures-of-the-center-of-the-data",
+        "note": "Defines the mean and the median; one example has 49 people with the same income and one very rich person, and explains why the median is the better centre there."
+      },
+      {
+        "title": "OpenStax Introductory Statistics 2e: 2.6 Skewness and the Mean, Median, and Mode",
+        "url": "https://openstax.org/books/introductory-statistics-2e/pages/2-6-skewness-and-the-mean-median-and-mode",
+        "note": "Shows with small histograms how a long tail on one side pulls the mean away from the median."
+      }
+    ]
+  },
+  {
+    "id": "at-least-one-complement-rule-alarms",
+    "topic": "Probability and statistics",
+    "subtopic": "Probability axioms and counting",
+    "question": "A house has three smoke alarms. In a fire each one fails with probability 0.1, independently of the others. What is the probability that at least one alarm goes off?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can find the probability of \"at least one\" by looking at its opposite, \"none\".",
+      "key_idea": "The opposite of \"at least one alarm goes off\" is \"all three fail\". That has probability $0.1 \\times 0.1 \\times 0.1 = 0.001$, so the answer is $1 - 0.001 = 0.999$.",
+      "steps": [
+        "Look at the opposite event, because it is only one case: \"at least one goes off\" fails to happen only when all three alarms fail. An event and its opposite have probabilities that add up to $1$ (the complement rule).",
+        "Find the probability that all three fail: the alarms fail independently (one failing does not change the chance for the others), so you may multiply: $0.1 \\times 0.1 \\times 0.1 = 0.001$.",
+        "Subtract from $1$: $1 - 0.001 = 0.999$, so at least one alarm goes off with probability $99.9\\%$.",
+        "Name the assumption: multiplying is only allowed because the failures are independent. If all three alarms hang on one power supply, a power cut stops them together and the true chance is lower than $0.999$."
+      ],
+      "pitfalls": [
+        "Adding $0.9 + 0.9 + 0.9 = 2.7$: no probability can be larger than $1$, and adding is wrong here because two or three alarms can go off in the same fire.",
+        "Answering $0.9^3 = 0.729$, which is the probability that all three alarms go off, not at least one.",
+        "Multiplying without asking whether the failures share a cause, such as one power cut."
+      ],
+      "answer_length_hint": "About 1 minute; three short lines of arithmetic plus one sentence on independence."
+    },
+    "links": [
+      {
+        "title": "OpenStax Introductory Statistics 2e: 3.3 Two Basic Rules of Probability",
+        "url": "https://openstax.org/books/introductory-statistics-2e/pages/3-3-two-basic-rules-of-probability",
+        "note": "States the multiplication rule for independent events and the addition rule, which shows why overlapping events cannot just be added."
+      }
+    ]
+  },
+  {
+    "id": "regression-to-the-mean-top-scorers",
+    "topic": "Probability and statistics",
+    "subtopic": "Covariance and correlation",
+    "question": "The ten best students in a first test score lower on average in the second test, although nobody studied less. What is a likely explanation?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you recognise regression to the mean: a group chosen for extreme scores comes back towards the average on a second test without any special cause.",
+      "key_idea": "This is regression to the mean. A score is ability plus the luck of the day; the top ten of one test are partly able and partly lucky. Next time the ability stays but the luck is average again, so the group is still good but less extreme.",
+      "steps": [
+        "Name the effect: regression to the mean. A group picked because of extreme scores on one test usually scores closer to the overall average on the next one.",
+        "Split each score into ability plus luck, where luck means things like guessing well or sleeping well. The top ten were chosen for a high total, so most of them are able and also had a lucky day.",
+        "Follow both parts to the second test: ability stays, but luck is drawn afresh and is only average for the group. So the top ten are still above average, but less than before, and the bottom ten rise for the same reason.",
+        "Warn about the false conclusion: a teacher who praises the best and scolds the worst may think that praise hurts and scolding helps. To test a real effect, compare with a similar group that was treated normally.",
+        "Add when the effect is strong: the more a score depends on luck, the weaker the link between the two tests, and the more the group falls back."
+      ],
+      "pitfalls": [
+        "Inventing a cause, such as laziness or overconfidence, for a drop that chance alone explains.",
+        "Thinking that the top ten fall all the way back to the class average: on average they stay above it, because their ability is real.",
+        "Judging a coaching course or a medicine on people with extreme first scores without a comparison group."
+      ],
+      "answer_length_hint": "1 to 2 minutes; five short points."
+    },
+    "links": [
+      {
+        "title": "Online Statistics Education (Lane): Regression Toward the Mean",
+        "url": "https://onlinestatbook.com/2/regression/regression_toward_mean.html",
+        "note": "Explains the effect as skill plus luck, with a small simulation and exam-style examples."
+      },
+      {
+        "title": "Morton and Torgerson: Effect of regression to the mean on decision making in health care (BMJ, 2003)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1125994/",
+        "note": "Short article with real health care examples of groups chosen for extreme values that improve by themselves."
+      }
+    ]
+  },
+  {
+    "id": "standard-deviation-vs-standard-error",
+    "topic": "Probability and statistics",
+    "subtopic": "Sampling distributions",
+    "question": "The heights of 100 randomly chosen students have a standard deviation of 10 cm. What is the standard error of their mean height, how does it differ from the standard deviation, and which of the two gets smaller if you measure 400 students?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can tell the spread of single people (standard deviation) from the uncertainty of an average (standard error).",
+      "key_idea": "The SE (standard error) is $10/\\sqrt{100} = 1\\text{ cm}$, which measures how far the sample mean typically sits from the true mean, whereas the SD (standard deviation) of $10\\text{ cm}$ measures how much individual students differ. Measuring $400$ students halves the SE to $0.5\\text{ cm}$, while the SD stays around $10\\text{ cm}$.",
+      "steps": [
+        "Say what each one measures. The SD (standard deviation) of $10\\text{ cm}$ tells how much single students differ from the average. The SE (standard error) tells how far the average of the sample is typically off the true average of all students.",
+        "Compute the SE for $100$ students: divide the SD by the square root of the number of students, $\\text{SE} = \\frac{10}{\\sqrt{100}} = \\frac{10}{10} = 1\\text{ cm}$.",
+        "Repeat for $400$ students: $\\text{SE} = \\frac{10}{\\sqrt{400}} = \\frac{10}{20} = 0.5\\text{ cm}$. Four times as much data halves the error of the average.",
+        "Say what does not shrink: with $400$ students the SD stays around $10\\text{ cm}$, because measuring more students does not make them more alike.",
+        "Name the assumption: the formula for the SE needs students chosen at random and independently, not for example one basketball team."
+      ],
+      "pitfalls": [
+        "Seeing error bars of one SE in a plot and reading them as the spread of the people.",
+        "Expecting $4$ times as many students to make the SE $4$ times smaller: it only halves, because of the square root.",
+        "Believing that the SD of the heights goes to zero when the sample grows."
+      ],
+      "answer_length_hint": "About 2 minutes; two small calculations and the contrast in words."
+    },
+    "links": [
+      {
+        "title": "Altman and Bland: Standard deviations and standard errors (BMJ, 2005)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1255808/",
+        "note": "One-page note that explains when to use each of the two and why they are often confused."
+      },
+      {
+        "title": "OpenStax Introductory Statistics 2e: 7.1 The Central Limit Theorem for Sample Means",
+        "url": "https://openstax.org/books/introductory-statistics-2e/pages/7-1-the-central-limit-theorem-for-sample-means-averages",
+        "note": "Defines the standard error of the mean as $\\sigma/\\sqrt{n}$ and uses it in worked examples."
+      }
+    ]
+  },
+  {
+    "id": "average-of-squares-vs-square-of-average",
+    "topic": "Probability and statistics",
+    "subtopic": "Expectation and variance",
+    "question": "A square tile has a side of 1 m or 3 m, each with probability one half. The average side is 2 m. Is the average area 4 m²?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you see that putting an average into a formula does not, in general, give the average result.",
+      "key_idea": "No, the average area is $5\\text{ m}^2$, not $4\\text{ m}^2$. The average of the squares is not the square of the average, and the difference, here $1$, is exactly the variance of the side.",
+      "steps": [
+        "Compute the area of each tile and then average: the $1\\text{ m}$ tile has area $1\\text{ m}^2$, the $3\\text{ m}$ tile has area $9\\text{ m}^2$, and each has probability $1/2$, so the average area is $\\frac{1 + 9}{2} = 5\\text{ m}^2$.",
+        "Compare with squaring the average side: $2^2 = 4\\text{ m}^2$, which is too small. In symbols, with $X$ for the side and $\\mathbb{E}$ for \"average value of\" (the expected value): $\\mathbb{E}[X^2] \\ne (\\mathbb{E}[X])^2$.",
+        "Explain the difference $5 - 4 = 1$: both sides are $1\\text{ m}$ away from the average of $2\\text{ m}$, so the average squared distance from the mean is $1$. This is the variance, and since squares are never negative, the average of the squares is never smaller than the square of the average.",
+        "Take the everyday lesson: average the results, not the inputs. Only for a straight-line formula do both ways always agree; for a curved one, such as an area or many prediction models, they usually differ."
+      ],
+      "pitfalls": [
+        "Putting average inputs into a prediction model and reporting the output as the average outcome.",
+        "Believing that the average of the squares can be smaller than the square of the average: the difference is a variance, which is never negative.",
+        "Making the same mistake with speeds: driving the same distance once at 30 km/h and once at 60 km/h gives an average speed of 40 km/h, not 45 km/h."
+      ],
+      "answer_length_hint": "1 to 2 minutes; two averages, one comparison and the lesson."
+    },
+    "links": [
+      {
+        "title": "StatLect: Variance",
+        "url": "https://www.statlect.com/fundamentals-of-probability/variance",
+        "note": "Defines the variance and derives the formula $\\text{Var}(X) = \\mathbb{E}[X^2] - (\\mathbb{E}[X])^2$, which is the difference found here."
+      }
+    ]
+  },
+  {
+    "id": "statistical-vs-practical-significance",
+    "topic": "Probability and statistics",
+    "subtopic": "Hypothesis testing",
+    "question": "A test with 2 million users finds that a new button raises the average visit by 0.1 seconds, with $p=0.001$. Is this an important result?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can separate \"hard to explain by chance\" (statistical significance) from \"large enough to matter\" (practical importance).",
+      "key_idea": "Not necessarily. $p = 0.001$ says that the gain is hard to explain by chance alone, not that it is useful. With 2 million users even a tiny effect gives a small p-value, so look at the size of the effect, here $0.1$ seconds, and ask whether it is worth anything.",
+      "steps": [
+        "Say what the p-value tells you: if the button changed nothing, a difference at least this large would appear only about once in $1{,}000$ such tests. So the gain is statistically significant: hard to explain by chance alone.",
+        "Say what it does not tell you: how large or useful the gain is. A visit that is $0.1$ seconds longer may be worth nothing.",
+        "Explain why the p-value is so small: the average over millions of users has very little random noise, so even a tiny difference stands out from it.",
+        "Say what to look at instead: the size of the effect and its confidence interval (the range of gains that fit the data). Compare them with the smallest gain that would pay for the change, chosen before the test.",
+        "Add the opposite case: a small study with $p = 0.2$ does not prove that there is no effect. The study may just be too small to see it."
+      ],
+      "pitfalls": [
+        "Reading a small p-value as a large effect.",
+        "Choosing the smallest gain that matters after seeing the result instead of before the test.",
+        "Reading $p = 0.001$ as \"the probability that the button does nothing is $0.001$\": the p-value is computed by assuming that the button does nothing."
+      ],
+      "answer_length_hint": "About 2 minutes; five short sentences."
+    },
+    "links": [
+      {
+        "title": "Online Statistics Education (Lane): Significance Testing",
+        "url": "https://onlinestatbook.com/2/logic_of_hypothesis_testing/significance.html",
+        "note": "Explains why a small effect can be highly significant in a large sample, and why statistical significance is not practical significance."
+      }
+    ]
+  },
+  {
+    "id": "match-story-to-distribution",
+    "topic": "Probability and statistics",
+    "subtopic": "Common distributions",
+    "question": "Which common distribution fits each story: (a) the number of right answers when you guess on 20 multiple-choice questions, (b) the number of phone calls until someone first says yes, (c) the number of customers entering a shop in one hour, (d) the waiting time until the next customer, and (e) the number of girls in a team of 4 drawn from a class of 12 girls and 8 boys?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can recognise five common distributions from the way a story produces its number.",
+      "key_idea": "Ask three questions: is it a count or a waiting time, is the number of tries fixed or until the first success, and is sampling with or without replacement? That matches (a) binomial, (b) geometric, (c) Poisson, (d) exponential, and (e) hypergeometric.",
+      "steps": [
+        "Ask three questions of every story: do you count something or measure a time, is the number of tries fixed or do you go on until the first success, and is the draw with or without replacement. The answers point to the distribution.",
+        "(a) is binomial: a fixed number of independent guesses, each with the same chance of being right. With, for example, $4$ options per question the chance is $1/4$, and the average number of right answers is $20 \\times \\frac{1}{4} = 5$.",
+        "(b) is geometric: you repeat independent calls, each with the same chance $p$ of a yes, until the first success. On average this takes $1/p$ calls, for example $10$ calls when $p = 0.1$.",
+        "(c) is Poisson and (d) is exponential, and they belong together. If customers come one by one, independently and at a steady average rate, the number in an hour is Poisson and the time until the next one is exponential.",
+        "(e) is hypergeometric: the team is drawn at random without replacement, so each pick changes the mix of the students who are left. The average number of girls is team size times share of girls, $4 \\times \\frac{12}{20} = 2.4$.",
+        "Check the assumptions, because each fit depends on them: customers who arrive in groups or a lunch rush break (c) and (d), and questions of different difficulty with real knowledge instead of guessing break (a)."
+      ],
+      "pitfalls": [
+        "Using the binomial for (e): in a class of only $20$ students, drawing without replacement changes the chances from pick to pick.",
+        "Mixing up Poisson (a count: $0, 1, 2, \\dots$) with exponential (a time: any positive number).",
+        "Using the Poisson for any count without asking whether the events come independently and at a steady rate."
+      ],
+      "answer_length_hint": "3 to 4 minutes; one line per story with the reason, best as a small table."
+    },
+    "links": [
+      {
+        "title": "OpenStax Introductory Statistics 2e: 4.3 Binomial Distribution",
+        "url": "https://openstax.org/books/introductory-statistics-2e/pages/4-3-binomial-distribution",
+        "note": "Lists the three conditions of a binomial experiment and works through examples; the neighbouring sections 4.4 and 4.6 cover the geometric and the Poisson distribution."
+      },
+      {
+        "title": "OpenStax Introductory Statistics 2e: 4.5 Hypergeometric Distribution",
+        "url": "https://openstax.org/books/introductory-statistics-2e/pages/4-5-hypergeometric-distribution",
+        "note": "Explains sampling without replacement from two groups and computes its mean."
+      },
+      {
+        "title": "OpenStax Introductory Statistics 2e: 5.3 The Exponential Distribution",
+        "url": "https://openstax.org/books/introductory-statistics-2e/pages/5-3-the-exponential-distribution",
+        "note": "Connects continuous waiting times in the exponential distribution to Poisson event counts."
+      }
+    ]
+  },
+  {
+    "id": "indicator-variables-expected-idle-servers",
+    "topic": "Probability and statistics",
+    "subtopic": "Expectation and variance",
+    "question": "Ten requests are sent independently and uniformly at random to 5 servers. What is the expected number of servers that receive no request at all?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can write a count as a sum of 0/1 variables and add up their averages.",
+      "key_idea": "Give each server a variable that is $1$ if it stays idle and $0$ if not. Its average is the probability of staying idle, $(4/5)^{10} \\approx 0.107$, and adding the five averages gives $5 \\times 0.107 \\approx 0.537$ idle servers.",
+      "steps": [
+        "Write the count as a sum: for each server $j$ let $I_j = 1$ if it receives no request and $I_j = 0$ otherwise (an indicator variable). The number of idle servers is then $I_1 + I_2 + I_3 + I_4 + I_5$.",
+        "Find the average of one of them: a 0/1 variable is on average equal to the probability that it is $1$. One request misses server $j$ with probability $4/5$, and all ten independent requests miss it with probability $(4/5)^{10} \\approx 0.107$.",
+        "Add the five averages: $5 \\times 0.1074 \\approx 0.537$. The average of a sum is always the sum of the averages; this rule is called linearity of expectation.",
+        "Note why this is allowed although the variables are linked (all five servers cannot be idle at once): linearity of expectation does not need independence. This is what makes the trick so useful.",
+        "Give the general formula: for $n$ requests and $m$ servers the expected number of idle servers is $m\\left(1 - \\frac{1}{m}\\right)^n$."
+      ],
+      "pitfalls": [
+        "Arguing that $10$ requests for $5$ servers make $2$ each, so no server is idle: random requests do not spread evenly.",
+        "Thinking that the averages may not be added because the servers are not independent.",
+        "Using $(1/5)^{10}$, the probability that all ten requests hit one given server, instead of $(4/5)^{10}$."
+      ],
+      "answer_length_hint": "About 2 minutes; define the variables, compute one probability, multiply by $5$."
+    },
+    "links": [
+      {
+        "title": "UC Berkeley EECS 70: Spring 2024 final exam with solutions",
+        "url": "https://www.eecs70.org/resources/final/final_sp24_sol.pdf",
+        "note": "Past paper with solutions: question 12, parts (a) and (b), practises the same skill, an expected count from one indicator variable per item."
+      },
+      {
+        "title": "Pishro-Nik: Introduction to Probability, Section 6.1.2 Sums of Random Variables",
+        "url": "https://www.probabilitycourse.com/chapter6/6_1_2_sums_random_variables.php",
+        "note": "The first lines state linearity of expectation for any sum of random variables; the variance formulas come after it."
+      }
+    ]
+  },
+  {
+    "id": "density-constant-probability-median",
+    "topic": "Probability and statistics",
+    "subtopic": "Random variables",
+    "question": "The time $X$ in hours that a task takes has density $f(x)=c\\,x^2$ for $0\\le x\\le3$ and 0 elsewhere. What are the constant $c$, the probability that the task takes more than 2 hours, the mean and the median?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can find the missing constant of a density and then read off a probability, a mean and a median by integrating.",
+      "key_idea": "The total area under a density must be $1$, which gives $c = 1/9$. The CDF (cumulative distribution function, the probability of a value up to $x$) is then $F(x) = x^3/27$, and from it $P(X > 2) = 19/27 \\approx 0.704$, mean $2.25$ hours and median $\\approx 2.38$ hours.",
+      "steps": [
+        "Find $c$: the total probability must be $1$, so the area under the density must be $1$: $$\\int_0^3 c\\,x^2\\,dx = c\\left[\\frac{x^3}{3}\\right]_0^3 = 9c = 1, \\qquad c = \\frac{1}{9}.$$",
+        "Find the CDF, the probability $F(x) = P(X \\le x)$, because it answers the next questions quickly: for $0 \\le x \\le 3$, $F(x) = \\int_0^x \\frac{t^2}{9}\\,dt = \\frac{x^3}{27}$.",
+        "Compute the probability of more than $2$ hours as one minus the probability of at most $2$ hours: $$P(X > 2) = 1 - F(2) = 1 - \\frac{8}{27} = \\frac{19}{27} \\approx 0.704.$$",
+        "Compute the mean by weighting every value $x$ with its density: $$\\mathbb{E}[X] = \\int_0^3 x\\cdot \\frac{x^2}{9}\\,dx = \\frac{1}{9}\\left[\\frac{x^4}{4}\\right]_0^3 = \\frac{81}{36} = 2.25\\text{ hours}.$$",
+        "Compute the median $m$, the value with half of the probability on each side: $$\\frac{m^3}{27} = \\frac{1}{2}, \\qquad m^3 = 13.5, \\qquad m \\approx 2.38\\text{ hours}.$$",
+        "Check that this makes sense: the density rises towards $3$, so most tasks take long and the few short ones form a tail on the left. That tail pulls the mean ($2.25$) below the median ($2.38$)."
+      ],
+      "pitfalls": [
+        "Reading the density value $f(2) = 4/9$ as a probability: only an area under the curve is a probability.",
+        "Starting with the probability or the mean before finding $c$.",
+        "Integrating $f(x)$ instead of $x\\,f(x)$ for the mean."
+      ],
+      "answer_length_hint": "About 4 minutes; one short integral or equation for each of the four results."
+    },
+    "links": [
+      {
+        "title": "MIT 18.05: practice final exam with solutions (Spring 2022)",
+        "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_prac_exam_final_sol.pdf",
+        "note": "Past paper with solutions: problems 20 and 21 practise the same skill, a probability, a percentile and a mean from a density or its CDF."
+      },
+      {
+        "title": "OpenStax Introductory Statistics 2e: 5.1 Continuous Probability Functions",
+        "url": "https://openstax.org/books/introductory-statistics-2e/pages/5-1-continuous-probability-functions",
+        "note": "Explains with pictures that a probability is an area under the density, not its height."
+      }
+    ]
+  },
+  {
+    "id": "difference-of-two-normals-couriers",
+    "topic": "Probability and statistics",
+    "subtopic": "Transformations of variables",
+    "question": "Courier A's delivery time is $\\mathcal N(30,16)$ and courier B's is $\\mathcal N(34,9)$ in minutes (mean, variance), independently. What is the probability that A arrives before B, given $\\Phi(0.8)\\approx0.788$?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can turn \"A before B\" into a statement about one normal variable, the difference of the two times.",
+      "key_idea": "Look at the difference $D = A - B$. It is again normal; the means subtract to $-4$ and the variances add to $25$, so the standard deviation is $5$. Then $P(D < 0) = \\Phi(0.8) \\approx 0.788$.",
+      "steps": [
+        "Turn the question into one variable: A arrives before B exactly when $D = A - B$ is negative. A difference of two independent normal variables is again normal, so only its mean and variance are missing.",
+        "Find the mean and the variance: the means subtract, $30 - 34 = -4$ minutes, but the variances add, $16 + 9 = 25$, because both times bring their own uncertainty. The SD (standard deviation) is $\\sqrt{25} = 5$ minutes.",
+        "Standardise: subtract the mean and divide by the SD, so that the table of the standard normal can be used ($\\Phi(z)$ is the probability that a standard normal variable is at most $z$): $$P(D < 0) = \\Phi\\!\\left(\\frac{0 - (-4)}{5}\\right) = \\Phi(0.8) \\approx 0.788.$$",
+        "Read the result: A is $4$ minutes faster on average, yet still arrives after B with probability $1 - 0.788 = 0.212$, about 1 time in 5.",
+        "Name the assumption: the variances add only because the times are independent. If both couriers sit in the same traffic jam, the variance is $25 - 2\\operatorname{Cov}(A, B)$, where the covariance measures how the two times move together."
+      ],
+      "pitfalls": [
+        "Subtracting the variances ($16 - 9 = 7$): the uncertainty of a difference is larger than that of each part, not smaller.",
+        "Adding the standard deviations ($4 + 3 = 7$) instead of adding the variances and taking the root.",
+        "Reading the $16$ in $\\mathcal N(30, 16)$ as a standard deviation: here it is the variance, so the standard deviation is $4$."
+      ],
+      "answer_length_hint": "About 2 minutes; four lines of arithmetic and one sentence on independence."
+    },
+    "links": [
+      {
+        "title": "Data 140 textbook (UC Berkeley): 18.2 Sums of Independent Normal Variables",
+        "url": "https://data140.org/textbook/content/chapter-18/sums-of-independent-normal-variables/",
+        "note": "Section 18.2.2 covers the difference of two independent normal variables, with its mean and variance."
+      },
+      {
+        "title": "UC Berkeley Stat 134: Spring 2016 final exam",
+        "url": "https://www.stat.berkeley.edu/~ani/s134s17/s134_s16_final.pdf",
+        "note": "Past paper: question 7(b) practises the same skill, the chance that one normal variable is larger than another, there for two correlated scores."
+      }
+    ]
+  },
+  {
+    "id": "exact-permutation-test-seven-values",
+    "topic": "Probability and statistics",
+    "subtopic": "Resampling",
+    "question": "Four patients on a new treatment score 9, 12, 14 and 15, and three on the old one score 7, 8 and 10. If the treatment makes no difference, every way of splitting the seven scores into groups of 4 and 3 is equally likely. What is the one-sided p-value of the permutation test for the difference of the means?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can compute an exact p-value by counting all equally likely ways to form the two groups.",
+      "key_idea": "If the treatment changes nobody's score, the seven scores are fixed and only the grouping is random: $35$ equally likely splits. Only $2$ of them give a difference at least as large as the observed one, so $p = 2/35 \\approx 0.057$.",
+      "steps": [
+        "Compute the observed difference: the new group has sum $50$ and mean $50/4 = 12.5$, the old group has sum $25$ and mean $25/3 \\approx 8.33$, so the difference is about $4.17$.",
+        "Count the splits: choosing which $3$ of the $7$ scores belong to the old treatment can be done in $\\binom{7}{3} = \\frac{7 \\times 6 \\times 5}{3 \\times 2 \\times 1} = 35$ ways.",
+        "Make the comparison easy: all seven scores always add up to $75$, so a larger difference means a smaller sum in the group of three. \"At least as large as observed\" becomes \"the group of three has a sum of at most $25$\".",
+        "List these splits: $7 + 8 + 9 = 24$ and the observed one, $7 + 8 + 10 = 25$. The next smallest sum is $7 + 9 + 10 = 26$, so exactly $2$ splits count.",
+        "Give the p-value: $p = 2/35 \\approx 0.057$, just above $0.05$. No normal distribution was needed, only the random assignment of the patients.",
+        "Say what small groups can show: even the most extreme split has $p = 1/35 \\approx 0.029$. For large groups there are too many splits to list, so a few thousand random shuffles are used instead."
+      ],
+      "pitfalls": [
+        "Leaving out the observed split itself, which would give $1/35$ instead of $2/35$.",
+        "Doubling the p-value for a two-sided test without counting: here only one split on the other side is as extreme (12, 14 and 15 in the group of three, difference $-5.17$), so the two-sided value is $3/35 \\approx 0.086$, not $4/35$.",
+        "Forgetting the assumption: the splits are equally likely because the patients were assigned at random and the treatment is assumed to change no score at all."
+      ],
+      "answer_length_hint": "About 3 minutes; the observed difference, the 35 splits and the two extreme ones."
+    },
+    "links": [
+      {
+        "title": "Adhikari, DeNero and Wagner: Computational and Inferential Thinking, 12.1 A/B Testing",
+        "url": "https://inferentialthinking.com/chapters/12/1/ab-testing/",
+        "note": "Section 12.1.4 shuffles the group labels at random to see which differences chance alone produces, the method for larger groups."
+      },
+      {
+        "title": "Dalhousie University STAT 2080: October 2024 midterm with solutions",
+        "url": "https://www.mathstat.dal.ca/~bsmith/stat2080/Notes/midtermF24sol.pdf",
+        "note": "Past paper with solutions: question 1 practises the same skill, counting the arrangements and the p-value for two groups of three."
+      }
+    ]
+  },
+  {
+    "id": "overlapping-confidence-intervals-significant",
+    "topic": "Probability and statistics",
+    "subtopic": "Confidence intervals",
+    "question": "Two independent groups have means 10 and 13, each with a standard error of 1. Their 95% confidence intervals overlap. Does this mean that the difference is not significant at the 5% level?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know that two overlapping confidence intervals do not settle whether the difference is significant.",
+      "key_idea": "No. Test the difference itself: it is $3$ with standard error $\\sqrt{1^2 + 1^2} \\approx 1.41$, so $z = 3/1.41 \\approx 2.12$ and $p \\approx 0.034$, which is significant although the two intervals overlap.",
+      "steps": [
+        "Check the overlap: a 95% interval is the mean plus or minus $1.96$ standard errors, so the intervals are $(8.04, 11.96)$ and $(11.04, 14.96)$. They share the range from $11.04$ to $11.96$.",
+        "Find the SE (standard error) of the difference: for independent groups the variances add, not the standard errors, so $\\text{SE} = \\sqrt{1^2 + 1^2} \\approx 1.414$ and not $1 + 1 = 2$.",
+        "Test the difference: $z = 3/1.414 \\approx 2.12$ is larger than $1.96$, with two-sided $p \\approx 0.034$. The 95% interval for the difference, $3 \\pm 1.96 \\times 1.414 = (0.23, 5.77)$, does not contain $0$, which says the same.",
+        "Explain why the two views differ: with equal standard errors the intervals separate only when the gap is above $2 \\times 1.96 = 3.92$ SE, but the test needs only $1.96 \\times \\sqrt{2} \\approx 2.77$ SE. A gap of $3$ lies between the two.",
+        "State the rule for independent groups: no overlap means significant at the $5\\%$ level; overlap decides nothing. So always report the interval of the difference."
+      ],
+      "pitfalls": [
+        "Adding the standard errors ($1 + 1 = 2$), which gives $z = 1.5$ and the wrong conclusion.",
+        "Taking overlapping intervals or error bars in a plot as proof that there is no difference.",
+        "Using either method when the same people are measured twice: then the groups are not independent, and you must work with the difference of each pair."
+      ],
+      "answer_length_hint": "About 2 minutes; the two intervals, the standard error of the difference and the test."
+    },
+    "links": [
+      {
+        "title": "Cornell Statistical Consulting Unit (Knezevic): Overlapping Confidence Intervals and Statistical Significance",
+        "url": "https://cscu.cornell.edu/wp-content/uploads/ci.pdf",
+        "note": "Three-page note with a similar example and a short derivation of why the two criteria differ."
+      },
+      {
+        "title": "Introduction to Modern Statistics (2e): 20 Inference for comparing two independent means",
+        "url": "https://openintro-ims.netlify.app/inference-two-means.html",
+        "note": "Section 20.4 gives the standard error of a difference of two means and the conditions for using it."
+      }
+    ]
+  },
+  {
+    "id": "method-of-moments-gamma-waiting-times",
+    "topic": "Probability and statistics",
+    "subtopic": "Estimation",
+    "question": "A gamma distribution with shape $k$ and scale $\\theta$ has mean $k\\theta$ and variance $k\\theta^2$. A sample of waiting times has mean 6 minutes and variance 12. What are the method of moments estimates of $k$ and $\\theta$?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can choose the parameters so that the mean and the variance of the distribution match those of the sample.",
+      "key_idea": "Set the formulas equal to the sample values: $k\\theta = 6$ and $k\\theta^2 = 12$. Dividing the second by the first gives $\\hat\\theta = 2$ minutes, and then $\\hat k = 6/2 = 3$ (a hat marks an estimate).",
+      "steps": [
+        "Write one equation for each unknown: mean $k\\theta = 6$ and variance $k\\theta^2 = 12$. Two unknown parameters need two equations.",
+        "Divide the second equation by the first, because $k$ cancels: $\\hat\\theta = \\frac{12}{6} = 2$ minutes.",
+        "Put this into the first equation: $\\hat k = \\frac{6}{2} = 3$. Check both: $3 \\times 2 = 6$ and $3 \\times 2^2 = 12$.",
+        "Say what is good about it: it is quick and needs no computer search. The more precise method, maximum likelihood, has no closed formula for the gamma shape $k$, and these estimates are good starting values for it.",
+        "Say what is weak: it is usually less precise, outliers disturb it, and it can give impossible answers. For a uniform distribution on $0$ to $\\theta$ the data 1, 2, 9 have mean $4$, so the estimate is $\\hat\\theta = 8$, although the value $9$ was seen."
+      ],
+      "pitfalls": [
+        "Mixing up the scale $\\theta$ with the rate $1/\\theta$: some books and software use the rate, and then the mean is shape divided by rate.",
+        "Using the standard deviation instead of the variance in the second equation.",
+        "Trusting the estimates without comparing the fitted distribution with the data."
+      ],
+      "answer_length_hint": "Under 2 minutes; two equations, two lines of algebra and one strength and weakness."
+    },
+    "links": [
+      {
+        "title": "Siegrist: Random, The Method of Moments",
+        "url": "https://www.randomservices.org/random/point/Moments.html",
+        "note": "Explains the method in general; the section on the gamma distribution derives the estimators of shape and scale used here."
+      }
+    ]
+  },
+  {
+    "id": "on-time-again-tomorrow-updated-probability",
+    "topic": "Probability and statistics",
+    "subtopic": "Bayesian inference",
+    "question": "Two thirds of a taxi firm's drivers are careful and come on time on 90% of days; the others manage only 60%. You get one driver for the whole week, and on Monday the driver is on time. What is the probability that this driver is also on time on Tuesday, if each driver's days are independent of each other?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can update your belief about the driver after Monday and use it to predict Tuesday.",
+      "key_idea": "Being on time makes a careful driver more likely: the probability rises from $\\frac23$ to $0.75$. Tuesday is then on time with probability $0.75 \\times 0.9 + 0.25 \\times 0.6 = 0.825$, a little more than the $0.8$ before Monday.",
+      "steps": [
+        "Start before Monday: average over the two kinds of driver. The driver is on time with probability $\\frac23 \\times 0.9 + \\frac13 \\times 0.6 = 0.6 + 0.2 = 0.8$.",
+        "Update with Bayes' rule, which asks how much of the $0.8$ comes from careful drivers: $P(\\text{careful} \\mid \\text{on time}) = \\frac{0.6}{0.8} = 0.75$. The other kind now has probability $0.25$.",
+        "Predict Tuesday by averaging again, with the new probabilities: $0.75 \\times 0.9 + 0.25 \\times 0.6 = 0.675 + 0.15 = 0.825$. This is called the posterior predictive probability.",
+        "Explain the change from $0.8$ to $0.825$: Monday does not cause Tuesday, but it tells you something about which kind of driver you have. If you knew the kind, Monday would tell you nothing new."
+      ],
+      "pitfalls": [
+        "Answering $0.8$ because the days are independent: they are independent only once you know the kind of driver.",
+        "Answering $0.9$, as if one good day proved that the driver is careful.",
+        "Using the old probabilities $\\frac23$ and $\\frac13$ again for Tuesday instead of the updated $0.75$ and $0.25$."
+      ],
+      "answer_length_hint": "Under 2 minutes; three lines of arithmetic and one sentence on why the chance rises."
+    },
+    "links": [
+      {
+        "title": "Pishro-Nik: Introduction to Probability, Section 1.4.3 Bayes' Rule",
+        "url": "https://www.probabilitycourse.com/chapter1/1_4_3_bayes_rule.php",
+        "note": "States the rule and uses it to find which of several bags a red marble came from."
+      },
+      {
+        "title": "IIT JAM 2024: Mathematical Statistics question paper with answer key",
+        "url": "https://jam.iitkgp.ac.in/docs/2024_MS_QP_AK.pdf",
+        "note": "Past paper with answer key: question 54 practises the same skill, a second draw from a source that was itself chosen at random."
+      },
+      {
+        "title": "MIT 18.05: practice final exam with solutions (Spring 2022)",
+        "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_prac_exam_final_sol.pdf",
+        "note": "Problem 32, with a full solution, practises the same update and prediction with a die taken at random from a drawer."
+      }
+    ]
+  },
+  {
+    "id": "choose-hypothesis-test-four-situations",
+    "topic": "Probability and statistics",
+    "subtopic": "Hypothesis testing",
+    "question": "Which test would you use for each: (a) blood pressure of the same 12 patients before and after a drug, (b) mean delivery time of two companies, 80 orders each, (c) whether the favourite drink (tea, coffee, juice) depends on the age group, and (d) star ratings from 1 to 5 in two small separate groups?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can choose a test from the kind of data, the design (same or different people) and the size of the groups.",
+      "key_idea": "Ask three things: numbers or categories, the same or different subjects, and how many and how skewed. This gives (a) paired t-test, (b) Welch's two-sample t-test, (c) chi-squared test of independence, (d) a rank test or a permutation test.",
+      "steps": [
+        "Write down the three questions first: are the data numbers, ordered steps or categories; are the same subjects measured twice or are the groups separate; and are the groups large enough that skewed data do no harm.",
+        "(a) Paired t-test on the $12$ differences \"after minus before\", because each patient is their own control. It assumes that the patients are independent and the differences roughly normal; with outliers or strong skew use the Wilcoxon signed-rank test, which works with the ranks of the differences.",
+        "(b) Two-sample t-test in the Welch version, which does not assume equal variances. It needs independent orders; with $80$ orders in each group the means are close to normal even if single delivery times are skewed.",
+        "(c) Chi-squared test of independence on the table of counts (drink by age group), because both variables put people into groups. Each person may be counted only once, and the expected count in every cell should be at least about $5$.",
+        "(d) Mann-Whitney rank test or a permutation test: star ratings are ordered steps rather than real measurements, and the groups are too small to rely on a normal approximation. Both assume independent ratings and ask whether the two groups could come from the same distribution."
+      ],
+      "pitfalls": [
+        "Using an unpaired test in (a): it ignores that the same people were measured twice, and usually misses effects that the paired test finds.",
+        "Running the chi-squared test on percentages instead of counts: the test must know how many people were asked.",
+        "Trying several tests and reporting the one with the smallest p-value: choose the test before looking at the result."
+      ],
+      "answer_length_hint": "About 3 minutes; the three questions, then one line with a reason for each case, best as a table."
+    },
+    "links": [
+      {
+        "title": "University of York, Maths Skills Centre: Which statistical test?",
+        "url": "https://subjectguides.york.ac.uk/maths-skills-centre/which-statistical-test",
+        "note": "Step-by-step guide that leads from the type of variable and the matching of the groups to the test."
+      },
+      {
+        "title": "Introduction to Modern Statistics (2e): 21 Inference for comparing paired means",
+        "url": "https://openintro-ims.netlify.app/inference-paired-means.html",
+        "note": "Explains with an example why paired data are analysed through their differences; chapters 18 and 20 cover cases (c) and (b)."
+      }
+    ]
+  },
+  {
+    "id": "joint-density-triangle-not-independent",
+    "topic": "Probability and statistics",
+    "subtopic": "Joint distributions",
+    "question": "On a working day a help-desk agent spends the share $X$ of the time on calls and the share $Y$ on emails, with joint density $f(x,y)=24xy$ for $x>0$, $y>0$, $x+y<1$ and 0 elsewhere. The formula looks like a product. Are $X$ and $Y$ independent, and what are the conditional density of $Y$ given $X=x$, $E[Y\\mid X=x]$ and $\\operatorname{Cov}(X,Y)$?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you check the region of a joint density before claiming independence, and can go from the joint density to conditional means and the covariance.",
+      "key_idea": "$X$ and $Y$ are not independent, because the two shares must fit into one day: the region $x + y < 1$ is a triangle, not a rectangle. Integrating gives $f_X(x) = 12x(1-x)^2$, the conditional density $\\frac{2y}{(1-x)^2}$ on $(0, 1-x)$ and $\\mathbb{E}[Y \\mid X = x] = \\frac{2(1-x)}{3}$. Total expectation then gives $\\operatorname{Cov}(X, Y) = -\\frac{2}{75} \\approx -0.0267$.",
+      "steps": [
+        "Test independence first. $X$ and $Y$ are independent only if $f(x, y) = f_X(x)f_Y(y)$ on the whole plane, and the full formula here is $24xy\\,\\mathbf 1\\{x > 0,\\ y > 0,\\ x + y < 1\\}$, where the indicator $\\mathbf 1\\{\\cdot\\}$ is $1$ inside the region and $0$ outside. At $(0.7, 0.6)$ the joint density is $0$, because the shares add up to more than one day, but both marginals found below are positive there. So $X$ and $Y$ are dependent.",
+        "Find the marginal density of $X$ by integrating out $y$, which runs from $0$ to $1 - x$: $$f_X(x) = \\int_0^{1-x} 24xy\\,dy = 24x\\cdot\\frac{(1-x)^2}{2} = 12x(1-x)^2, \\qquad 0 < x < 1.$$ The formula is symmetric in $x$ and $y$, so $f_Y(y) = 12y(1-y)^2$.",
+        "Divide to get the conditional density of $Y$ given $X = x$: $$f_{Y\\mid X}(y \\mid x) = \\frac{24xy}{12x(1-x)^2} = \\frac{2y}{(1-x)^2}, \\qquad 0 < y < 1 - x.$$ It depends on $x$, which confirms the dependence.",
+        "Take its mean: $$\\mathbb{E}[Y \\mid X = x] = \\int_0^{1-x} y\\cdot\\frac{2y}{(1-x)^2}\\,dy = \\frac{2}{(1-x)^2}\\cdot\\frac{(1-x)^3}{3} = \\frac{2(1-x)}{3}.$$ So on average two thirds of the time left after the calls goes to emails.",
+        "Use total expectation (average the conditional mean over $X$) to avoid double integrals. From $f_X$: $\\mathbb{E}[X] = \\int_0^1 12x^2(1-x)^2\\,dx = 12\\cdot\\frac{1}{30} = \\frac25$ and $\\mathbb{E}[X^2] = \\int_0^1 12x^3(1-x)^2\\,dx = 12\\cdot\\frac{1}{60} = \\frac15$. By symmetry $\\mathbb{E}[Y] = \\frac25$; check: $\\frac23\\left(1 - \\frac25\\right) = \\frac25$. Then $\\mathbb{E}[XY] = \\mathbb{E}\\!\\left[X\\cdot\\frac{2(1-X)}{3}\\right] = \\frac23\\left(\\frac25 - \\frac15\\right) = \\frac{2}{15}$.",
+        "Finish: $$\\operatorname{Cov}(X, Y) = \\mathbb{E}[XY] - \\mathbb{E}[X]\\,\\mathbb{E}[Y] = \\frac{2}{15} - \\frac{4}{25} = \\frac{10 - 12}{75} = -\\frac{2}{75} \\approx -0.0267.$$ It is negative, as expected: more time on calls leaves less time for emails."
+      ],
+      "pitfalls": [
+        "Concluding that $X$ and $Y$ are independent from the product $24xy$ alone, without checking whether the region is a rectangle.",
+        "Using the limits $0$ to $1$ instead of $0$ to $1 - x$ when integrating out $y$.",
+        "Leaving out the range $0 < y < 1 - x$ when stating the conditional density: without it the formula is not a density."
+      ],
+      "answer_length_hint": "About 4 minutes; cover the counterexample for independence, marginal and conditional densities, then total expectation for the covariance."
+    },
+    "links": [
+      {
+        "title": "Pishro-Nik: Introduction to Probability, Section 5.2.1 Joint Probability Density Function",
+        "url": "https://www.probabilitycourse.com/chapter5/5_2_1_joint_pdf.php",
+        "note": "One worked example uses a density on a triangle and shows how the limits of the integrals follow from the region."
+      },
+      {
+        "title": "Pishro-Nik: Introduction to Probability, Section 5.2.3 Conditioning and Independence",
+        "url": "https://www.probabilitycourse.com/chapter5/5_2_3_conditioning_independence.php",
+        "note": "Defines the conditional density and conditional expectation and states the condition for independence."
+      },
+      {
+        "title": "UC Berkeley Statistics 134 (Pitman): Fall 2005 final exam",
+        "url": "https://www.stat.berkeley.edu/users/pitman/s134f06/05fin.pdf",
+        "note": "Past paper: question 5 practises the same skill, a marginal density, a conditional mean and E(XY), there for another density on another triangle."
+      }
+    ]
+  },
+  {
+    "id": "order-statistics-second-highest-bid",
+    "topic": "Probability and statistics",
+    "subtopic": "Order statistics",
+    "question": "Five bids are independent Uniform$(0,1)$. How do you derive the density of the $k$-th smallest of $n$ such values, what is the mean of the second-highest bid, and what is the probability that it is at most 0.8?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can derive the order-statistic density from first principles and compute both its mean and tail probability.",
+      "key_idea": "For $n$ i.i.d. (independent and identically distributed) $\\text{Uniform}(0,1)$ draws, placing $k - 1$ values below $x$, one in $[x, x + dx]$, and $n - k$ above $x$ gives a $\\operatorname{Beta}(k, n - k + 1)$ density with mean $k/(n + 1)$. For $n = 5$ and $k = 4$ (second-highest), the mean is $4/6 = 2/3$ and $\\mathbb{P}(X_{(4)} \\le 0.8) = 5(0.8)^4(0.2) + (0.8)^5 \\approx 0.737$.",
+      "steps": [
+        "Think of a tiny interval of length $dx$ at $x$. The $k$-th smallest value $X_{(k)}$ lies in it when one of the $n$ values falls there (probability $dx$ for a uniform), $k-1$ values lie below $x$ (probability $x^{k-1}$) and $n-k$ lie above (probability $(1-x)^{n-k}$). Two or more values in the interval have probability of order $dx^2$ and can be ignored.",
+        "Count in how many ways the $n$ values can take these three roles: $\\frac{n!}{(k-1)!\\,1!\\,(n-k)!}$. Multiply and divide by $dx$: $$f_{X_{(k)}}(x) = \\frac{n!}{(k-1)!\\,(n-k)!}\\,x^{k-1}(1 - x)^{n-k}, \\qquad 0 < x < 1.$$ For another continuous distribution with CDF (cumulative distribution function) $F$ and density $f$, replace $x$ by $F(x)$ and multiply by $f(x)$.",
+        "Recognise the density: it is $\\operatorname{Beta}(k, n - k + 1)$, whose mean is $\\frac{k}{k + (n - k + 1)} = \\frac{k}{n+1}$. A picture for this: $n$ uniform points cut $(0,1)$ into $n+1$ pieces with equal average length $\\frac{1}{n+1}$.",
+        "Apply it to the second-highest of $5$ bids, which is the 4th smallest, so $k = 4$: the density is $\\frac{5!}{3!\\,1!}x^3(1-x) = 20x^3(1 - x)$ and the mean is $\\frac46 = \\frac23 \\approx 0.667$. The highest bid has mean $\\frac56$, one piece further.",
+        "Compute the probability by counting instead of integrating: the second-highest bid is at most $0.8$ exactly when at least $4$ of the $5$ bids are at most $0.8$. Each bid is at most $0.8$ with probability $0.8$, so $$P(X_{(4)} \\le 0.8) = \\binom{5}{4}(0.8)^4(0.2) + (0.8)^5 = 0.4096 + 0.3277 \\approx 0.737.$$"
+      ],
+      "pitfalls": [
+        "Using $(0.8)^4$ or $(0.8)^5$ alone for $\\mathbb{P}(X_{(4)} \\le 0.8)$ instead of summing the cases of exactly $4$ and all $5$ bids being at most $0.8$.",
+        "Treating the ordered values as independent: they are linked, because $X_{(4)}$ can never be larger than $X_{(5)}$.",
+        "Taking $k = 2$ for the second-highest bid: $k$ counts from the smallest, so among $5$ bids it is $k = 4$."
+      ],
+      "answer_length_hint": "About 4 minutes; show the multinomial density argument, Beta mean 2/3, and binomial tail sum 0.737."
+    },
+    "links": [
+      {
+        "title": "Siegrist: Random, Order Statistics",
+        "url": "https://www.randomservices.org/random/sample/OrderStatistics.html",
+        "note": "Derives the density of the k-th order statistic and shows that it is a beta distribution for uniform samples."
+      },
+      {
+        "title": "Oxford Part A Statistics: Problem Sheet 1 (HT 2021)",
+        "url": "https://courses.maths.ox.ac.uk/mod/resource/view.php?id=46525",
+        "note": "Problem sheet: question 2 practises the same skill, the mean and variance of the order statistics of a uniform sample."
+      }
+    ]
+  },
+  {
+    "id": "mgf-sum-of-independent-poissons",
+    "topic": "Probability and statistics",
+    "subtopic": "Moment generating functions",
+    "question": "The moment generating function of $X$ is $M_X(t)=E[e^{tX}]$. For $X\\sim\\text{Poisson}(\\lambda)$, how do you derive it, read off the mean and variance, and show that the sum of independent Poisson$(2)$ and Poisson$(3)$ variables is Poisson$(5)$? Is their difference Poisson too?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can derive a Poisson MGF, extract moments by differentiation, and use the uniqueness theorem for sums of independent random variables.",
+      "key_idea": "For $X \\sim \\text{Poisson}(\\lambda)$, $M_X(t) = \\exp(\\lambda(e^t - 1))$, whose derivatives at $t = 0$ give mean $\\lambda$ and variance $\\lambda$. By independence, $M_{X+Y}(t) = M_X(t)M_Y(t) = \\exp(5(e^t - 1))$, so $X + Y \\sim \\text{Poisson}(5)$, whereas $X - Y$ is not Poisson because its MGF has the wrong form and it can take negative values.",
+      "steps": [
+        "Derive the MGF (moment generating function) by summing over the Poisson probabilities $P(X = k) = e^{-\\lambda}\\lambda^k/k!$ and using the series $\\sum_{k=0}^\\infty a^k / k! = e^a$ with $a = \\lambda e^t$: $$M_X(t) = \\sum_{k=0}^{\\infty} e^{tk}\\frac{e^{-\\lambda}\\lambda^k}{k!} = e^{-\\lambda}\\sum_{k=0}^{\\infty} \\frac{(\\lambda e^t)^k}{k!} = e^{-\\lambda}e^{\\lambda e^t} = \\exp\\!\\left(\\lambda(e^t - 1)\\right).$$ The sum is finite for every $t$.",
+        "Read off the moments, since the $r$-th derivative at $t = 0$ is $\\mathbb{E}[X^r]$. First: $M_X'(t) = \\lambda e^t M_X(t)$, so $\\mathbb{E}[X] = M_X'(0) = \\lambda$. Second: $M_X''(t) = (\\lambda e^t + \\lambda^2 e^{2t})M_X(t)$, so $\\mathbb{E}[X^2] = \\lambda + \\lambda^2$ and $\\operatorname{Var}(X) = \\lambda + \\lambda^2 - \\lambda^2 = \\lambda$.",
+        "Multiply for the sum: for independent $X \\sim \\text{Poisson}(2)$ and $Y \\sim \\text{Poisson}(3)$ the mean of the product $e^{tX}e^{tY}$ is the product of the means, so $$M_{X+Y}(t) = M_X(t)M_Y(t) = e^{2(e^t - 1)}\\,e^{3(e^t - 1)} = \\exp\\!\\left(5(e^t - 1)\\right).$$",
+        "Conclude with the uniqueness theorem: an MGF that is finite on an interval around $0$ belongs to only one distribution. The result is the MGF of $\\text{Poisson}(5)$, so $X + Y \\sim \\text{Poisson}(5)$. For example $P(X + Y \\le 1) = e^{-5}(1 + 5) \\approx 0.040$.",
+        "Answer the last part: no. The difference can be negative, for example when $X = 0$ and $Y = 1$, and a Poisson variable cannot. Its MGF $M_X(t)M_Y(-t) = \\exp\\!\\left(2(e^t - 1) + 3(e^{-t} - 1)\\right)$ also has another form; its mean is $2 - 3 = -1$ and its variance $2 + 3 = 5$."
+      ],
+      "pitfalls": [
+        "Adding MGFs instead of multiplying them when combining independent variables.",
+        "Multiplying MGFs without independence: $X + X = 2X$ takes only even values, so it is not $\\text{Poisson}(2\\lambda)$.",
+        "Assuming that every distribution has an MGF that is finite around $0$: the Cauchy and the log-normal distribution do not."
+      ],
+      "answer_length_hint": "About 4 minutes; derive the exponential MGF, take two derivatives at 0, multiply for the sum, and refute the difference."
+    },
+    "links": [
+      {
+        "title": "Pishro-Nik: Introduction to Probability, Section 6.1.3 Moment Generating Functions",
+        "url": "https://www.probabilitycourse.com/chapter6/6_1_3_moment_functions.php",
+        "note": "Derives the Poisson MGF in a worked example and explains moments from derivatives, uniqueness and sums of independent variables."
+      },
+      {
+        "title": "Siegrist: Random, Generating Functions",
+        "url": "https://www.randomservices.org/random/expect/Generating.html",
+        "note": "Gives the same properties with short proofs for readers who want more detail."
+      }
+    ]
+  },
+  {
+    "id": "sufficient-statistic-poisson-total",
+    "topic": "Probability and statistics",
+    "subtopic": "Sufficiency",
+    "question": "Daily counts $X_1,\\dots,X_n$ are independent Poisson$(\\lambda)$. What does it mean that a statistic is sufficient for $\\lambda$, how do you show with the factorisation theorem that the total $S=\\sum_iX_i$ is sufficient, and what does the distribution of $X_1$ given $X_1+X_2=5$ show?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand the definition of sufficiency, can apply the Fisher-Neyman factorisation theorem, and can verify sufficiency via the conditional distribution.",
+      "key_idea": "A statistic $S$ is sufficient for $\\lambda$ if the conditional distribution of the data given $S$ does not depend on $\\lambda$. Factoring the joint Poisson PMF into $e^{-n\\lambda}\\lambda^S \\cdot (1/\\prod_i x_i!)$ proves $S = \\sum_i X_i$ is sufficient, and for $n = 2$, $X_1 \\mid (X_1 + X_2 = 5) \\sim \\operatorname{Binomial}(5, 1/2)$ with $\\lambda$ cancelling completely.",
+      "steps": [
+        "Define it: a statistic $S$ (any number computed from the data) is sufficient for $\\lambda$ if the conditional distribution of the data given $S$ does not depend on $\\lambda$. Once $S$ is known, the remaining detail of the sample carries no further information about $\\lambda$.",
+        "State the factorisation theorem: $S$ is sufficient if and only if the joint probability of the data can be written as $g(S(\\mathbf x), \\lambda)\\,h(\\mathbf x)$, where $\\lambda$ meets the data only through $S$ and $h$ is free of $\\lambda$. For independent Poisson counts with $S = \\sum_i x_i$: $$p(x_1, \\dots, x_n; \\lambda) = \\prod_{i=1}^n \\frac{e^{-\\lambda}\\lambda^{x_i}}{x_i!} = \\underbrace{e^{-n\\lambda}\\lambda^S}_{g(S,\\lambda)}\\cdot\\underbrace{\\frac{1}{\\prod_i x_i!}}_{h(\\mathbf x)},$$ so the total is sufficient.",
+        "Check it directly for two days with $X_1 + X_2 = 5$. The total of two independent Poisson variables is $\\text{Poisson}(2\\lambda)$, so for $k = 0, \\dots, 5$: $$P(X_1 = k \\mid X_1 + X_2 = 5) = \\frac{\\frac{e^{-\\lambda}\\lambda^k}{k!}\\cdot\\frac{e^{-\\lambda}\\lambda^{5-k}}{(5-k)!}}{\\frac{e^{-2\\lambda}(2\\lambda)^5}{5!}} = \\binom{5}{k}\\left(\\frac{1}{2}\\right)^5.$$",
+        "Interpret: every $\\lambda$ has cancelled. Given the total, $X_1$ is $\\operatorname{Binomial}(5, \\frac12)$ whatever $\\lambda$ is, for example $P(X_1 = 2 \\mid \\text{total } 5) = 10/32 = 0.3125$. How the $5$ events split over the two days says nothing about $\\lambda$.",
+        "Say what follows: the maximum likelihood estimate $\\hat\\lambda = S/n$ uses the data only through $S$, so under the model it is enough to store $n$ and $S$. Any one-to-one function of $S$, such as the mean, is sufficient too, but $X_1$ alone or the maximum is not (for $n \\ge 2$).",
+        "Add the caveat: this holds only if the counts really are independent Poisson with one common $\\lambda$. The total hides a variance much larger than the mean, a weekday pattern or a trend, so keep the daily counts to check the model."
+      ],
+      "pitfalls": [
+        "Thinking that sufficient means \"a good estimate of $\\lambda$\": it means that no information about $\\lambda$ is lost by keeping only $S$.",
+        "Leaving a factor with $\\lambda$ in $h$, or letting $g$ depend on single counts instead of on $S$ only.",
+        "Throwing away the daily counts because $S$ is sufficient, and losing the chance to notice that the model is wrong."
+      ],
+      "answer_length_hint": "About 4 minutes; define sufficiency, show the two-line factorisation, derive Binomial(5, 1/2), and note the model caveat."
+    },
+    "links": [
+      {
+        "title": "Siegrist: Random, Sufficient, Complete, and Ancillary Statistics",
+        "url": "https://www.randomservices.org/random/point/Sufficient.html",
+        "note": "Defines sufficiency, proves the factorisation theorem and treats the total of a Poisson sample in its own section."
+      },
+      {
+        "title": "Cambridge Part IB Statistics: Example Sheet 1",
+        "url": "https://www.dpmms.cam.ac.uk/study/IB/Statistics/2025-2026/Qu1.pdf",
+        "note": "Example sheet: question 3(a) practises the same skill, a sufficient statistic for Poisson counts with different means."
+      }
+    ]
+  },
+  {
+    "id": "bus-gaps-inspection-paradox",
+    "topic": "Probability and statistics",
+    "subtopic": "Expectation and variance",
+    "question": "Buses come with gaps of 5 and 15 minutes in turn, so the average gap is 10 minutes. You arrive at the stop at a random moment. Why is your average wait 6.25 minutes and not 5?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you notice that a random moment falls into a long gap more often than into a short one.",
+      "key_idea": "Half of the gaps are long, but the long gaps cover three quarters of the time. So you usually land in a long gap, and the average wait is $0.25\\times2.5+0.75\\times7.5=6.25$ minutes. This is called the inspection paradox.",
+      "steps": [
+        "Look at one full cycle of $5+15=20$ minutes. A random moment falls into the short gap with probability $5/20=0.25$ and into the long gap with probability $15/20=0.75$.",
+        "Inside a gap you arrive at a random point, so on average you wait half of it: $2.5$ minutes in the short gap and $7.5$ minutes in the long one.",
+        "Combine the two cases with their probabilities: $0.25\\times2.5+0.75\\times7.5=0.625+5.625=6.25$ minutes.",
+        "See why $5$ is wrong: it is half of the average gap of $10$ minutes. That average counts each gap once, but passengers meet a gap in proportion to its length. The average gap that a passenger lands in is $0.25\\times5+0.75\\times15=12.5$ minutes, and half of that is $6.25$.",
+        "Give the lesson: ask who is doing the counting. In the same way, most students sit in large classes, so they report a larger average class size than the school does."
+      ],
+      "pitfalls": [
+        "Giving both gaps the same weight $\\tfrac12$: this is right when you count gaps, but wrong when you pick a moment in time.",
+        "Thinking that the buses must be late. The timetable is kept exactly; only the uneven gaps make the wait longer.",
+        "Forgetting that with equal gaps of $10$ minutes the average wait really is $5$ minutes. The more uneven the gaps, the longer the average wait."
+      ],
+      "answer_length_hint": "About 2 minutes; the two probabilities, the two average waits, and one sentence on why long gaps count more."
+    },
+    "links": [
+      {
+        "title": "Jake VanderPlas: The Waiting Time Paradox, or, Why Is My Bus Always Late? (2018)",
+        "url": "https://jakevdp.github.io/blog/2018/09/13/waiting-time-paradox/",
+        "note": "Explains with buses and simulations why passengers meet long gaps more often, and names this the inspection paradox."
+      }
+    ]
+  },
+  {
+    "id": "bayes-estimate-depends-on-loss-function",
+    "topic": "Probability and statistics",
+    "subtopic": "Bayesian estimation",
+    "question": "A posterior distribution puts probability 0.4, 0.35 and 0.25 on $\\theta=1,2$ and $6$. Which single estimate minimises the expected squared loss, which the expected absolute loss, and which the probability of being wrong, and why are the three answers different?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can derive the optimal Bayes point estimate for squared, absolute and zero-one loss on a discrete posterior and explain why skewness separates them.",
+      "key_idea": "Each loss picks another summary of the posterior: squared loss the mean ($2.6$), absolute loss the median ($2$), and the probability of being wrong the mode ($1$). They differ because the posterior is skewed, with a far value at $\\theta = 6$; for a symmetric posterior with a single peak all three agree.",
+      "steps": [
+        "Squared loss: write $a$ for the estimate and $\\mathbb E$ for the average over the posterior. The derivative of $\\mathbb E[(\\theta - a)^2]$ with respect to $a$ is $-2(\\mathbb E[\\theta] - a)$, the second derivative is $2 > 0$, so the minimum is at the posterior mean: $$a = \\mathbb E[\\theta] = 0.4 \\cdot 1 + 0.35 \\cdot 2 + 0.25 \\cdot 6 = 2.6.$$ The expected loss there is the posterior variance, $0.4(1.6)^2 + 0.35(0.6)^2 + 0.25(3.4)^2 = 4.04$; at $a = 2$ it is $4.40$.",
+        "Absolute loss: move $a$ to the right by a small $d > 0$ that does not pass another possible value. The distance grows by $d$ for every $\\theta \\le a$ and shrinks by $d$ for every $\\theta > a$, so the expected loss changes by $d\\,[P(\\theta \\le a) - P(\\theta > a)]$. Moving right helps as long as less than half of the probability lies at or below $a$, so the best $a$ is the posterior median.",
+        "Find the median: the cumulative probabilities are $0.4$ at $1$ and $0.75$ at $2$, so $0.5$ is passed at $a = 2$. The expected absolute loss is $0.4 \\cdot 1 + 0.35 \\cdot 0 + 0.25 \\cdot 4 = 1.40$, against $1.60$ at $a = 1$ and $1.70$ at $a = 2.6$.",
+        "Probability of being wrong (zero-one loss): $P(\\theta \\ne a) = 1 - P(\\theta = a)$ is smallest where $P(\\theta = a)$ is largest, at the posterior mode $a = 1$. This estimate, also called MAP (maximum a posteriori), is wrong with probability $0.6$, less than for any other value.",
+        "Explain the difference: squared loss makes a miss by $4$ sixteen times as bad as a miss by $1$, so the far value $6$ pulls the estimate up. Absolute loss only asks how much probability lies on each side, and zero-one loss ignores distance completely.",
+        "Draw the lesson: choose the loss first, from what mistakes cost, and then the estimate. If the estimate must be one of $1$, $2$ and $6$, squared loss picks $2$ (loss $4.40$, against $6.60$ at $1$ and $15.60$ at $6$). For a continuous $\\theta$ every single value has probability $0$, so the mode appears as the limit of \"wrong by more than a small tolerance\"."
+      ],
+      "pitfalls": [
+        "Reporting the posterior mean by habit, although the cost of a mistake does not grow with the square of its size.",
+        "Forgetting that $2.6$ is not a possible value of $\\theta$, which matters when the decision must be one of $1$, $2$ and $6$.",
+        "Believing that the mode of a continuous posterior does not depend on the scale: the mode for $\\theta$ and the mode for $\\ln\\theta$ generally belong to different values, while the median carries over."
+      ],
+      "answer_length_hint": "4 to 5 minutes; one short argument and one number for each loss, then the reason for the difference."
+    },
+    "links": [
+      {
+        "title": "Siegrist: Random, Bayes' Estimators",
+        "url": "https://www.randomservices.org/random/point/Bayes.html",
+        "note": "The introduction states that the posterior mean minimises the mean square error and the posterior median the mean absolute error."
+      },
+      {
+        "title": "Pishro-Nik: Introduction to Probability, Section 9.1.2 Maximum A Posteriori (MAP) Estimation",
+        "url": "https://www.probabilitycourse.com/chapter9/9_1_2_MAP_estimation.php",
+        "note": "Defines the MAP estimate as the value that maximises the posterior and computes it in worked examples."
+      }
+    ]
+  },
+  {
+    "id": "poisson-process-electric-bikes-thinning",
+    "topic": "Probability and statistics",
+    "subtopic": "Poisson process",
+    "question": "Bikes cross a bridge as a Poisson process at 40 per hour, and each is an electric bike with probability $0.15$, independently. What is the distribution of the number of electric bikes in half an hour, and what is its mean if you learn (a) that 25 ordinary bikes crossed, or (b) that 25 bikes crossed altogether?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can derive Poisson thinning (splitting) from the joint distribution and distinguish conditioning on the other thinned stream from conditioning on the total.",
+      "key_idea": "Marking each arrival independently splits a Poisson process into two independent Poisson processes, here with rates $6$ (electric) and $34$ (ordinary) per hour. So the number of electric bikes in half an hour is $\\text{Poisson}(3)$. Knowing (a) the other stream leaves the mean at $3$, while knowing (b) the total of $25$ gives $\\text{Binomial}(25, 0.15)$ with mean $3.75$.",
+      "steps": [
+        "Set up: the total number of bikes in half an hour is $N \\sim \\text{Poisson}(40 \\times 0.5) = \\text{Poisson}(20)$. Let $K$ be the electric ones and $M = N - K$ the ordinary ones. Given $N = n$, each bike is electric independently with probability $0.15$, so $K$ is $\\text{Binomial}(n, 0.15)$.",
+        "Multiply the two probabilities to get the joint distribution, with $n = k + m$: $$P(K = k, M = m) = e^{-20}\\frac{20^{k+m}}{(k+m)!}\\cdot\\frac{(k+m)!}{k!\\,m!}\\,0.15^k\\,0.85^m = \\left(e^{-3}\\frac{3^k}{k!}\\right)\\left(e^{-17}\\frac{17^m}{m!}\\right).$$ The factorials $(k+m)!$ cancel, $20 \\times 0.15 = 3$, $20 \\times 0.85 = 17$ and $e^{-20} = e^{-3}e^{-17}$.",
+        "Read off the result: the joint probability is a product of two Poisson probabilities, so $K \\sim \\text{Poisson}(3)$, $M \\sim \\text{Poisson}(17)$, and $K$ and $M$ are independent. This is called thinning. For example, half an hour without any electric bike has probability $e^{-3} \\approx 0.050$.",
+        "(a) Because $K$ and $M$ are independent, learning $M = 25$ changes nothing: $\\mathbb E[K \\mid M = 25] = 3$, although $25$ is far more than the expected $17$. This is special to a Poisson total. If the number of bikes were fixed, more of one kind would mean fewer of the other.",
+        "(b) Given the total $N = 25$, each of the 25 bikes is electric with probability $0.15$, so $K \\sim \\text{Binomial}(25, 0.15)$ with mean $25 \\times 0.15 = 3.75$. The total does carry information: $25$ is more than the expected $20$, so more electric bikes are expected too.",
+        "Name the assumptions: a constant rate, arrivals that do not influence each other, and marks that are independent of the times and of each other. Rush hours, or groups of friends who ride together, break them."
+      ],
+      "pitfalls": [
+        "Answering $25 \\times \\frac{15}{85} \\approx 4.4$ in (a) from the ratio $15 : 85$: this treats the two streams as if they moved together, but they are independent.",
+        "Giving the same answer for (a) and (b): the other stream says nothing about $K$, while the total contains $K$.",
+        "Using the hourly mean $40$ instead of the mean $20$ for half an hour."
+      ],
+      "answer_length_hint": "4 to 5 minutes; the joint probability in one line, then one sentence each for (a) and (b)."
+    },
+    "links": [
+      {
+        "title": "Pishro-Nik: Introduction to Probability, Section 11.1.3 Merging and Splitting Poisson Processes",
+        "url": "https://www.probabilitycourse.com/chapter11/11_1_3_merging_and_splitting_poisson_processes.php",
+        "note": "The part on splitting (thinning) works through an example with customers who each buy a drink with a fixed probability, then states the general result."
+      },
+      {
+        "title": "MIT 6.041: Fall 2010 final exam with solutions",
+        "url": "https://www.ocw.mit.edu/courses/6-041-probabilistic-systems-analysis-and-applied-probability-fall-2010/64230cd7298294d4a580eba7366d743f_MIT6_041F10_final_sol.pdf",
+        "note": "Past paper with solutions: problem 2, part 4(d), practises the same skill as (b), the binomial split of a known total between two Poisson streams."
+      }
+    ]
+  },
+  {
+    "id": "delta-method-clicks-per-view-ratio",
+    "topic": "Probability and statistics",
+    "subtopic": "Limit theorems",
+    "question": "In an experiment user $i$ has $x_i$ page views and $y_i$ clicks, with users independent. For $n=10{,}000$ users $\\bar x=10$, $\\bar y=2$, $s_x^2=100$, $s_y^2=9$ and $s_{xy}=18$. How does the delta method give the standard error of the clicks per view $\\bar y/\\bar x$, and what goes wrong if you treat the 100,000 views as independent?",
+    "level": "Advanced",
+    "length": "Long",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can find the standard error of a ratio of two averages with the delta method, and see why the user and not the page view is the independent unit.",
+      "key_idea": "The ratio $\\hat R = \\bar y/\\bar x = 0.2$ is a smooth function of two averages over independent users. A first-order expansion turns it into one average, that of $y_i - R x_i$, and gives a standard error of $0.00241$. Treating the 100,000 views as independent gives $0.00126$, which is $1.9$ times too small, and a nominal 5% test then rejects a true null about 30% of the time.",
+      "steps": [
+        "Start from the CLT (central limit theorem) for the pair of averages. The pairs $(x_i, y_i)$ are independent across users, with means $(\\mu_x, \\mu_y)$, finite variances $\\sigma_x^2, \\sigma_y^2$ and covariance $\\sigma_{xy}$. So for large $n$ the pair $(\\bar x, \\bar y)$ is approximately normal around $(\\mu_x, \\mu_y)$, with variances $\\sigma_x^2/n$, $\\sigma_y^2/n$ and covariance $\\sigma_{xy}/n$.",
+        "Linearise the ratio, which is the delta method. For $g(x, y) = y/x$ and $R = \\mu_y/\\mu_x$ the partial derivatives at the means are $\\partial g/\\partial x = -\\mu_y/\\mu_x^2 = -R/\\mu_x$ and $\\partial g/\\partial y = 1/\\mu_x$. Hence $$\\hat R - R \\approx \\frac{1}{\\mu_x}\\bigl[(\\bar y - \\mu_y) - R(\\bar x - \\mu_x)\\bigr] = \\frac{1}{\\mu_x}\\cdot\\frac1n\\sum_{i=1}^n (y_i - R x_i).$$ The last step uses $\\mu_y - R\\mu_x = 0$.",
+        "Take the variance of this average of independent terms, $\\text{Var}(y_i - Rx_i) = \\sigma_y^2 - 2R\\sigma_{xy} + R^2\\sigma_x^2$: $$\\text{Var}(\\hat R) \\approx \\frac{1}{n\\,\\mu_x^2}\\left(\\sigma_y^2 - 2R\\sigma_{xy} + R^2\\sigma_x^2\\right).$$ In practice the unknown means, variances and covariance are replaced by their sample values, which is harmless for large $n$.",
+        "Put in the numbers with $\\hat R = 2/10 = 0.2$: the bracket is $9 - 2(0.2)(18) + (0.2)^2(100) = 9 - 7.2 + 4 = 5.8$, and $n\\bar x^2 = 10{,}000 \\times 100 = 10^6$. So the variance is $5.8 \\times 10^{-6}$, the SE (standard error) is $\\sqrt{5.8 \\times 10^{-6}} \\approx 0.00241$, and the 95% interval is $0.2 \\pm 1.96 \\times 0.00241 = 0.2 \\pm 0.0047$.",
+        "Compare with the naive calculation, which treats $n\\bar x = 100{,}000$ views as independent yes/no trials: $\\sqrt{0.2 \\times 0.8/100{,}000} \\approx 0.00126$. This is $0.00241/0.00126 \\approx 1.90$ times too small, a variance $3.6$ times too small. The reason: some people click often and others hardly ever, so the views of one user are alike, and users with many views make this worse. If every view really were an independent trial, the bracket would be $10 \\times 0.2 \\times 0.8 = 1.6$ and not $5.8$.",
+        "Show the damage in an A/B test (a randomised comparison of two versions, called arms) with two such arms: the variances of both arms add, so the SE is again $1.904$ times too small and the naive $z$ has a standard deviation of $1.904$ when there is no effect. A nominal 5% test rejects with probability $2\\left(1 - \\Phi(1.96/1.904)\\right) = 2\\left(1 - \\Phi(1.03)\\right) \\approx 0.30$ instead of $0.05$.",
+        "State the principle and the conditions. Analyse at the level at which you randomise, here the user. The method needs independent users, finite variances, a mean $\\mu_x$ well away from $0$ and a large $n$; a few extremely heavy users can make the approximation poor. An alternative is to bootstrap whole users. Averaging each user's own rate is also valid, but it answers another question, because every user then counts equally."
+      ],
+      "pitfalls": [
+        "Leaving out the covariance term: $9 + 4 = 13$ instead of $5.8$ makes the SE $1.5$ times too large, because clicks and views rise together.",
+        "Dividing the variance of $y$ by the variance of $x$: the variance of a ratio is not the ratio of the variances.",
+        "Blaming only the unequal numbers of views: with independent views the naive formula would be right even then; it fails because views of the same user are correlated."
+      ],
+      "answer_length_hint": "8 to 10 minutes; the linearisation, the numbers, and the comparison with the naive standard error."
+    },
+    "links": [
+      {
+        "title": "Deng, Knoblich and Lu: Applying the Delta Method in Metric Analytics: A Practical Guide with Novel Ideas (2018)",
+        "url": "https://arxiv.org/abs/1803.06336",
+        "note": "Section 2 derives the variance of a ratio of two averages; Section 3 applies it when users are randomised but page views are analysed."
+      },
+      {
+        "title": "StatLect: Delta method",
+        "url": "https://www.statlect.com/asymptotic-theory/delta-method",
+        "note": "States the theorem and its conditions for one and for several variables."
+      }
+    ]
+  },
+  {
+    "id": "convergence-in-probability-mean-almost-surely",
+    "topic": "Probability and statistics",
+    "subtopic": "Limit theorems",
+    "question": "Let $X_n$ be independent with $P(X_n=n)=\\tfrac1n$ and $X_n=0$ otherwise. Does $X_n$ converge to 0 in probability, in mean and almost surely, and what changes if $\\tfrac1n$ is replaced by $\\tfrac1{n^2}$?",
+    "level": "Advanced",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can keep three kinds of convergence apart and prove or disprove each one for a simple sequence of rare but large values.",
+      "key_idea": "With $\\tfrac1n$ the values are rarer and rarer but larger and larger: $X_n \\to 0$ in probability, but the mean stays at $1$, and by independence non-zero values keep coming for ever, so there is no almost sure convergence. With $\\tfrac1{n^2}$ the mean is $\\tfrac1n \\to 0$ and only finitely many values are non-zero, so all three hold.",
+      "steps": [
+        "In probability ($\\tfrac1n$ case): the probability of being further than any fixed $\\varepsilon > 0$ from $0$ must tend to $0$. Since $X_n$ is either $0$ or $n$, $P(|X_n| > \\varepsilon) \\le P(X_n = n) = \\tfrac1n \\to 0$. So yes.",
+        "In mean ($\\tfrac1n$ case): $\\mathbb E|X_n - 0|$ must tend to $0$. But $\\mathbb E|X_n| = n \\cdot \\tfrac1n = 1$ for every $n$. So no: the values become rarer exactly as fast as they become larger.",
+        "Almost surely ($\\tfrac1n$ case): with probability $1$ the sequence itself must tend to $0$. Non-zero values are at least $1$, so this means that $X_k = 0$ for all $k$ beyond some $n$. By independence, for $m > n$, $$P(X_{n+1} = \\dots = X_m = 0) = \\prod_{k=n+1}^m \\left(1 - \\frac1k\\right) = \\prod_{k=n+1}^m \\frac{k-1}{k} = \\frac{n}{m} \\to 0 \\quad (m \\to \\infty).$$ So \"all zero after $n$\" has probability $0$ for every $n$, and a countable union of such events still has probability $0$. Hence $X_n$ converges to $0$ with probability $0$, not $1$.",
+        "Name the general tool: this is the second Borel-Cantelli lemma. For independent events whose probabilities add up to infinity, here $\\sum \\tfrac1n = \\infty$, infinitely many of them happen with probability $1$.",
+        "Repeat with $\\tfrac1{n^2}$: in probability yes, because $\\tfrac1{n^2} \\to 0$. In mean yes, because $\\mathbb E|X_n| = n \\cdot \\tfrac1{n^2} = \\tfrac1n \\to 0$. Almost surely yes, because $\\sum \\tfrac1{n^2} < \\infty$ and the first Borel-Cantelli lemma (which needs no independence) says that with probability $1$ only finitely many $X_n$ are non-zero.",
+        "Show that independence matters: take one $U$ uniform on $(0,1)$ and $X_n = n\\,\\mathbf 1\\{U < 1/n\\}$. Each $X_n$ has the same distribution as in the $\\tfrac1n$ case, but now $X_n = 0$ as soon as $n \\ge 1/U$, so $X_n \\to 0$ almost surely, still with mean $1$.",
+        "Put the results in order: almost sure convergence implies convergence in probability, and so does convergence in mean, by Markov's inequality $P(|X_n| > \\varepsilon) \\le \\mathbb E|X_n|/\\varepsilon$. Neither implication can be reversed, and neither of the two strong kinds implies the other (independent variables with value $1$ instead of $n$, again with probability $\\tfrac1n$, converge in mean but not almost surely). In statistics: a consistent estimator (convergence in probability) need not have a bias that tends to $0$."
+      ],
+      "pitfalls": [
+        "Using the second Borel-Cantelli lemma without independence: in the example with one $U$ the probabilities also add up to infinity, yet the sequence converges almost surely.",
+        "Concluding from convergence in probability that the means converge: rare but huge values can hold the mean at $1$.",
+        "Moving the limit inside the expectation without a reason: dominated convergence needs one variable with finite mean that is at least as large as every $|X_n|$, and here there is none."
+      ],
+      "answer_length_hint": "4 to 5 minutes; three checks for each of the two cases, then one remark on independence."
+    },
+    "links": [
+      {
+        "title": "Pishro-Nik: Introduction to Probability, Section 7.2.7 Almost Sure Convergence",
+        "url": "https://www.probabilitycourse.com/chapter7/7_2_7_almost_sure_convergence.php",
+        "note": "Proves the summability criterion for almost sure convergence, and its example with independent $\\text{Bernoulli}(1/n)$ variables uses the same product as here."
+      },
+      {
+        "title": "Pishro-Nik: Introduction to Probability, Section 7.2.6 Convergence in Mean",
+        "url": "https://www.probabilitycourse.com/chapter7/7_2_6_convergence_in_mean.php",
+        "note": "Proves that convergence in mean implies convergence in probability and gives a similar counterexample for the reverse."
+      }
+    ]
+  },
+  {
+    "id": "permutation-test-unequal-variances-fails",
+    "topic": "Probability and statistics",
+    "subtopic": "Resampling",
+    "question": "Group A has 20 values with standard deviation 10 and group B has 200 values with standard deviation 1; the true means are equal. Why does a permutation test on the difference of the means reject far more often than 5%, roughly how often, and how can you repair it?",
+    "level": "Advanced",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know what a permutation test really assumes, can estimate how wrong it goes with unequal variances and group sizes, and can repair it.",
+      "key_idea": "Shuffling assumes that both groups have the same distribution, not only the same mean. Here it spreads the noisy values of the small group over both groups, so the shuffled difference has a standard deviation of only about $0.74$ although the real one is $2.24$. The nominal 5% test then rejects about half of the time; permuting the Welch t-statistic repairs it.",
+      "steps": [
+        "State the assumption: a permutation test is exact when the values are exchangeable under the null hypothesis, meaning that every relabelling is equally likely. That holds if both groups have the same whole distribution. Here only the means are equal; the variances are $100$ and $1$.",
+        "Compute the real SD (standard deviation) of the difference of the means: $$\\text{SD}_{\\text{true}} = \\sqrt{\\frac{100}{20} + \\frac{1}{200}} = \\sqrt{5.005} \\approx 2.24.$$ Almost all of it comes from the small noisy group A.",
+        "Compute the SD that the shuffling produces. After mixing, every group is drawn from the pool of all $220$ values, whose variance is about $\\frac{20 \\times 100 + 200 \\times 1}{220} = 10$, so $$\\text{SD}_{\\text{perm}} \\approx \\sqrt{10\\left(\\frac{1}{20} + \\frac{1}{200}\\right)} = \\sqrt{0.55} \\approx 0.74.$$ The noisy values are now mostly in the large group, where averaging hides them.",
+        "Turn this into a rejection rate: the test rejects when the difference is beyond about $1.96 \\times 0.74 = 1.45$, but the real difference has SD $2.24$, so $$P(\\text{reject}) \\approx 2\\left(1 - \\Phi\\!\\left(\\frac{1.45}{2.24}\\right)\\right) = 2\\left(1 - \\Phi(0.65)\\right) \\approx 0.52.$$ This is an approximation; simulations with normal data also give about half, ten times the promised 5%.",
+        "Look at the other cases. If the small group has SD $1$ and the large one SD $10$, the two numbers swap ($0.74$ real, $2.24$ after shuffling): the test almost never rejects and has little power. With equal group sizes $n$ both variances are about $(\\sigma_A^2 + \\sigma_B^2)/n$, so the test is roughly right for large $n$.",
+        "Repair it by permuting a statistic that carries its own scale, the Welch t-statistic $$T = \\frac{\\bar X_A - \\bar X_B}{\\sqrt{s_A^2/n_A + s_B^2/n_B}}.$$ Its null distribution is approximately standard normal whatever the variances are, before and after shuffling, so the test is valid for equal means when both groups are large. In a simulation of this case it rejects about 4% of the time. Welch's t-test, or a bootstrap that resamples each group separately, also works.",
+        "Say when the plain test is exact: in a randomised experiment with the null hypothesis that the treatment changes nobody's value. A rejection then says that the treatment does something to somebody, not that the means differ."
+      ],
+      "pitfalls": [
+        "Believing that a test without a normal distribution has no assumptions: the permutation test assumes exchangeability.",
+        "Thinking that unequal variances always cause too many rejections: when the larger group has the larger variance, the test rejects too rarely.",
+        "Reading a rejection as \"the means differ\" when only the spreads differ."
+      ],
+      "answer_length_hint": "About 5 minutes; the assumption, the two standard deviations, the rejection rate and the repair."
+    },
+    "links": [
+      {
+        "title": "Chung and Romano: Exact and asymptotically robust permutation tests (2013)",
+        "url": "https://arxiv.org/abs/1304.5939",
+        "note": "The introduction explains why the plain test fails when only the means are equal; the main results show that a studentised statistic makes it valid in large samples."
+      }
+    ]
+  },
+  {
+    "id": "information-lost-by-thresholding-normal",
+    "topic": "Probability and statistics",
+    "subtopic": "Estimators",
+    "question": "Readings are $\\mathcal N(\\mu,1)$, but you store only whether each reading is positive. What share of the Fisher information about $\\mu$ is kept when $\\mu=0$ and when $\\mu=2$, and what does this mean for the sample size?",
+    "level": "Advanced",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can compute the Fisher information that is left in a yes/no version of a measurement and turn it into a sample size.",
+      "key_idea": "A full reading has information $1$ about $\\mu$. The stored bit is a coin with success probability $\\Phi(\\mu)$ and has information $\\phi(\\mu)^2/[\\Phi(\\mu)(1 - \\Phi(\\mu))]$. This is $2/\\pi \\approx 0.637$ at $\\mu = 0$ and only $0.131$ at $\\mu = 2$, so you need about $1.57$ and $7.6$ times as many readings.",
+      "steps": [
+        "Full reading: Fisher information is the variance of the score, the derivative of the log-density with respect to $\\mu$. The log-density of $X \\sim \\mathcal N(\\mu, 1)$ is $-\\frac12(x - \\mu)^2$ plus a constant, so the score is $X - \\mu$ and the information is $\\text{Var}(X - \\mu) = 1$ per reading.",
+        "Stored bit: $B = 1$ if $X > 0$ has success probability $p = P(X > 0) = \\Phi(\\mu)$, where $\\Phi$ and $\\phi$ are the CDF (cumulative distribution function) and the density of the standard normal. Its log-likelihood is $B\\ln p + (1 - B)\\ln(1 - p)$, and with $dp/d\\mu = \\phi(\\mu)$ the score is $\\frac{B - p}{p(1 - p)}\\,\\phi(\\mu)$.",
+        "Take the variance, using $\\text{Var}(B) = p(1 - p)$: $$I_B(\\mu) = \\frac{\\phi(\\mu)^2}{p(1-p)} = \\frac{\\phi(\\mu)^2}{\\Phi(\\mu)\\left(1 - \\Phi(\\mu)\\right)}.$$ The delta method for the estimator $\\hat\\mu = \\Phi^{-1}(\\hat p)$, with $\\hat p$ the share of ones, gives the matching large-sample variance $1/(n I_B)$.",
+        "At $\\mu = 0$: $\\phi(0)^2 = \\frac{1}{2\\pi}$ and $\\Phi(0) = \\frac12$, so $I_B = \\frac{1/(2\\pi)}{1/4} = \\frac2\\pi \\approx 0.637$. Large-sample variances behave like $1/(nI)$, so the same precision needs $1/0.637 = \\pi/2 \\approx 1.57$ times as many readings.",
+        "At $\\mu = 2$: $\\phi(2) \\approx 0.0540$ and $\\Phi(2) \\approx 0.97725$, so $I_B \\approx \\frac{0.0540^2}{0.97725 \\times 0.02275} \\approx 0.131$, and you need $1/0.131 \\approx 7.6$ times as many. Almost every bit is $1$ there, so a single bit tells you little.",
+        "Explain why the share can never exceed $1$: the score of $B$ is the conditional mean of the score of $X$ given $B$, and by the law of total variance a conditional mean never has a larger variance. The loss is smallest when the threshold lies at the mean, where the bit is most uncertain.",
+        "Draw the lesson: turning a number into yes/no costs data, so keep the number if you can. The bit can still be a sensible choice when large readings are unreliable, because an outlier of any size changes only one bit. It also relies on the known variance: with unknown $\\sigma$, one threshold can only identify $\\mu/\\sigma$."
+      ],
+      "pitfalls": [
+        "Using $\\frac{1}{p(1-p)}$, the information about $p$, and forgetting the factor $(dp/d\\mu)^2 = \\phi(\\mu)^2$ that converts it to $\\mu$.",
+        "Quoting $2/\\pi$ as a general rule: it holds only when the threshold equals the mean, and at $\\mu = 2$ only 13% is left.",
+        "Trusting the large-sample result for few readings: at $\\mu = 2$ all bits may be $1$, and then $\\hat\\mu = \\Phi^{-1}(1)$ is infinite."
+      ],
+      "answer_length_hint": "About 5 minutes; the two scores, the formula, two numbers and what they mean."
+    },
+    "links": [
+      {
+        "title": "StatLect: Information matrix",
+        "url": "https://www.statlect.com/glossary/information-matrix",
+        "note": "Defines Fisher information as the covariance matrix of the score and works it out for the normal distribution."
+      },
+      {
+        "title": "Naggara et al.: Analysis by Categorizing or Dichotomizing Continuous Variables Is Inadvisable (2011)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8013096/",
+        "note": "Discusses, with a medical example, the loss of power and other problems when a measurement is cut into two groups."
+      }
+    ]
+  },
+  {
+    "id": "clt-proof-moment-generating-function",
+    "topic": "Probability and statistics",
+    "subtopic": "Limit theorems",
+    "question": "How do you prove the central limit theorem for i.i.d. variables with mean $\\mu$, variance $\\sigma^2>0$ and a moment generating function that is finite near 0, and how does the skewness enter the error?",
+    "level": "Expert",
+    "length": "Long",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can prove the central limit theorem with moment generating functions, name the theorem that finishes the proof, and read the effect of skewness from the next term.",
+      "key_idea": "The logarithm of the MGF (moment generating function) turns the sum into $n K(t/\\sqrt n)$, and a Taylor expansion gives $\\frac{t^2}{2} + \\frac{\\gamma t^3}{6\\sqrt n} + O(\\frac1n)$, where $\\gamma$ is the skewness. The limit $\\frac{t^2}{2}$ belongs to $\\mathcal N(0,1)$, and the first error term is of size $\\gamma/\\sqrt n$.",
+      "steps": [
+        "Standardise the i.i.d. (independent and identically distributed) variables: let $Z_i = (X_i - \\mu)/\\sigma$, so that $\\mathbb E[Z_i] = 0$ and $\\text{Var}(Z_i) = 1$, and let $S_n = \\frac{1}{\\sqrt n}\\sum_{i=1}^n Z_i$. The claim is $S_n \\to \\mathcal N(0, 1)$ in distribution. The MGF of $Z_i$ is $M(t) = \\mathbb E[e^{tZ_i}] = e^{-\\mu t/\\sigma}\\,\\mathbb E[e^{(t/\\sigma)X_i}]$, so it is finite for $|t| < \\delta$ with some $\\delta > 0$.",
+        "Take logarithms: $K(t) = \\ln M(t)$ is infinitely often differentiable for $|t| < \\delta$, because a finite MGF has all derivatives there and is positive. Differentiating at $0$ gives $K(0) = 0$, $K'(0) = \\mathbb E[Z] = 0$, $K''(0) = \\text{Var}(Z) = 1$ and $K'''(0) = \\mathbb E[Z^3] = \\gamma$, the skewness.",
+        "Use independence: $$M_{S_n}(t) = \\mathbb E\\left[\\prod_{i=1}^n e^{(t/\\sqrt n)Z_i}\\right] = \\left[M\\!\\left(\\frac{t}{\\sqrt n}\\right)\\right]^n, \\qquad \\ln M_{S_n}(t) = n\\,K\\!\\left(\\frac{t}{\\sqrt n}\\right).$$ For a fixed $t$ this is defined as soon as $|t|/\\sqrt n < \\delta$, that is, for all large $n$.",
+        "Expand $K$ at $0$. On $|s| \\le \\delta/2$ the fourth derivative is bounded by some constant $C$, so $K(s) = \\frac{s^2}{2} + \\frac{\\gamma s^3}{6} + r(s)$ with $|r(s)| \\le \\frac{C s^4}{24}$. With $s = t/\\sqrt n$: $$n\\,K\\!\\left(\\frac{t}{\\sqrt n}\\right) = \\frac{t^2}{2} + \\frac{\\gamma t^3}{6\\sqrt n} + O\\!\\left(\\frac1n\\right) \\longrightarrow \\frac{t^2}{2}.$$ So $M_{S_n}(t) \\to e^{t^2/2}$ for every fixed $t$, and this is the MGF of $\\mathcal N(0, 1)$.",
+        "Finish with the continuity theorem, which you may quote: if MGFs converge, for all $t$ in an open interval around $0$, to the MGF of some distribution, then the CDFs (cumulative distribution functions) converge at every point where the limit CDF is continuous. $\\Phi$ is continuous everywhere, so $P(S_n \\le x) \\to \\Phi(x)$ for every $x$.",
+        "Read off the skewness: the first term that is not normal is $\\frac{\\gamma t^3}{6\\sqrt n}$. For distributions with a density it corresponds to $P(S_n \\le x) \\approx \\Phi(x) - \\frac{\\gamma}{6\\sqrt n}(x^2 - 1)\\phi(x)$ (the Edgeworth correction, quoted here). So the error shrinks like $\\gamma/\\sqrt n$, and faster when such a distribution is symmetric, because then $\\gamma = 0$.",
+        "Check with exponential data of mean $1$, where $\\gamma = 2$ and $K(t) = -t - \\ln(1 - t)$. For $n = 100$ and $t = 1$ the exact value is $100\\,K(0.1) = -10 - 100\\ln 0.9 = 0.5361$; two terms give $0.5 + \\frac{2}{60} = 0.5333$, and the limit is $0.5$. For the probability at $x = 0$ the correction gives $0.5 + \\frac{2 \\times 0.3989}{60} = 0.5133$, equal to the exact $P(S_{100} \\le 0)$ in four decimals.",
+        "State the limits: if only the variance is finite, replace $M$ by the characteristic function $\\mathbb E[e^{itZ}]$, which always exists; the expansion $1 - \\frac{t^2}{2n} + o(\\frac1n)$ and Lévy's continuity theorem give the same result. Without a finite variance it can fail: the mean of Cauchy variables is again Cauchy for every $n$. And for a fixed $n$ the theorem says little about probabilities far in the tails."
+      ],
+      "pitfalls": [
+        "Expanding $K(t)$ instead of $K(t/\\sqrt n)$, or dividing the sum by $n$ instead of $\\sqrt n$, which gives the limit $0$ (the law of large numbers).",
+        "Stopping at \"the MGFs converge\": the step to convergence in distribution needs the continuity theorem.",
+        "Claiming that zero skewness always makes the normal approximation very good: for coin tosses $\\gamma = 0$, but the sum takes only separate values, and with $100$ tosses $P(S_{100} \\le 0) \\approx 0.540$ instead of $0.5$."
+      ],
+      "answer_length_hint": "10 to 12 minutes; the expansion in full, the quoted continuity theorem and one check of the skewness term."
+    },
+    "links": [
+      {
+        "title": "Filmus: Two Proofs of the Central Limit Theorem (University of Toronto notes, 2010)",
+        "url": "https://www.cs.toronto.edu/~yuvalf/CLT.pdf",
+        "note": "Sections 3 to 6 give this proof with the logarithm of the moment generating function (cumulants) and then repeat it with characteristic functions."
+      },
+      {
+        "title": "StatLect: Central Limit Theorem",
+        "url": "https://www.statlect.com/asymptotic-theory/central-limit-theorem",
+        "note": "Sketches the proof with characteristic functions, which needs only a finite variance."
+      }
+    ]
+  },
+  {
+    "id": "rao-blackwell-proof-poisson-zero-probability",
+    "topic": "Probability and statistics",
+    "subtopic": "Sufficiency",
+    "question": "What does the Rao–Blackwell theorem say and how do you prove it? For i.i.d. $X_1,\\dots,X_n\\sim\\text{Poisson}(\\lambda)$, how does it turn the crude unbiased estimator $T=\\mathbf 1\\{X_1=0\\}$ of $e^{-\\lambda}$ into a much better one?",
+    "level": "Expert",
+    "length": "Long",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can state and prove the Rao–Blackwell theorem, say where sufficiency is used, and carry out the improvement for Poisson data.",
+      "key_idea": "Averaging an unbiased estimator $T$ over everything that a sufficient statistic $S$ leaves open, $T^* = \\mathbb E[T \\mid S]$, keeps it unbiased and never raises the variance. For the Poisson example $T^* = (1 - \\frac1n)^S$, and for $\\lambda = 1$, $n = 10$ the variance falls from $0.2325$ to $0.0142$.",
+      "steps": [
+        "State the theorem: let $T$ be an unbiased estimator of $\\tau(\\theta)$ with finite variance and let $S$ be sufficient for $\\theta$. Then $T^* = \\mathbb E[T \\mid S]$ (i) can be computed from the data alone, (ii) is unbiased, and (iii) has $\\text{Var}_\\theta(T^*) \\le \\text{Var}_\\theta(T)$ for every $\\theta$, with equality only if $T = T^*$ with probability $1$.",
+        "Prove (i), the step that is often forgotten: sufficiency means that the distribution of the data given $S$ does not depend on $\\theta$. So the conditional mean $\\mathbb E[T \\mid S]$ does not contain $\\theta$ either and is a genuine estimator.",
+        "Prove (ii) with the tower rule, $\\mathbb E_\\theta[T^*] = \\mathbb E_\\theta\\bigl[\\mathbb E[T \\mid S]\\bigr] = \\mathbb E_\\theta[T] = \\tau(\\theta)$, and (iii) with the law of total variance: $$\\text{Var}_\\theta(T) = \\text{Var}_\\theta\\bigl(\\mathbb E[T \\mid S]\\bigr) + \\mathbb E_\\theta\\bigl[\\text{Var}(T \\mid S)\\bigr] \\ge \\text{Var}_\\theta(T^*).$$ Equality needs $\\text{Var}(T \\mid S) = 0$ with probability $1$, that is, $T$ is already a function of $S$. (With the conditional Jensen inequality the same holds for every convex loss.)",
+        "Prepare the Poisson case. $T = \\mathbf 1\\{X_1 = 0\\}$ is unbiased, because $\\mathbb E[T] = P(X_1 = 0) = e^{-\\lambda}$, but it uses one observation only. The total $S = \\sum_i X_i \\sim \\text{Poisson}(n\\lambda)$ is sufficient, because the joint probability is $e^{-n\\lambda}\\lambda^S \\cdot \\frac{1}{\\prod_i x_i!}$ (factorisation theorem).",
+        "Find the law of $X_1$ given $S = s$. The rest $X_2 + \\dots + X_n$ is $\\text{Poisson}((n-1)\\lambda)$ and independent of $X_1$, so $$P(X_1 = k \\mid S = s) = \\frac{\\frac{e^{-\\lambda}\\lambda^k}{k!}\\cdot\\frac{e^{-(n-1)\\lambda}((n-1)\\lambda)^{s-k}}{(s-k)!}}{\\frac{e^{-n\\lambda}(n\\lambda)^s}{s!}} = \\binom{s}{k}\\left(\\frac1n\\right)^k\\left(1 - \\frac1n\\right)^{s-k}.$$ This is $\\text{Binomial}(s, \\frac1n)$, free of $\\lambda$. With $k = 0$: $T^* = P(X_1 = 0 \\mid S) = \\left(1 - \\frac1n\\right)^S$.",
+        "Check the mean and find the variance with $\\mathbb E[a^S] = e^{n\\lambda(a - 1)}$. For $a = 1 - \\frac1n$ this is $e^{-\\lambda}$, so $T^*$ is unbiased. For $a = (1 - \\frac1n)^2$ the exponent is $n\\lambda(-\\frac2n + \\frac1{n^2}) = -2\\lambda + \\frac{\\lambda}{n}$, so $$\\text{Var}(T^*) = e^{-2\\lambda + \\lambda/n} - e^{-2\\lambda} = e^{-2\\lambda}\\left(e^{\\lambda/n} - 1\\right).$$",
+        "Compare for $\\lambda = 1$, $n = 10$: $\\text{Var}(T) = e^{-1}(1 - e^{-1}) = 0.2325$; the average of all ten indicators $\\mathbf 1\\{X_i = 0\\}$ has $0.02325$; $T^*$ has $e^{-2}(e^{0.1} - 1) = 0.01423$. The Cramér–Rao lower bound for unbiased estimators, $\\lambda e^{-2\\lambda}/n = 0.01353$, is close but not reached.",
+        "Add an example and the limits. For $S = 8$, $n = 10$: $T^* = 0.9^8 = 0.430$, while the maximum likelihood estimate $e^{-0.8} = 0.449$ is slightly biased upwards. $S$ is also complete (the Poisson family is a full exponential family), so by the Lehmann–Scheffé theorem $T^*$ is the unique best unbiased estimator. For $n = 1$, $T^* = 0^S = T$ (with $0^0 = 1$): $T$ is already a function of $S$, so nothing is gained."
+      ],
+      "pitfalls": [
+        "Conditioning on a statistic that is not sufficient: the variance still does not rise, but the result may contain the unknown $\\lambda$ and is then no estimator.",
+        "Mixing up $T^* = (1 - \\frac1n)^S$ with the plug-in estimate $e^{-S/n}$: they are close for large $n$, but the second is biased by Jensen's inequality.",
+        "Expecting the best unbiased estimator to reach the Cramér–Rao bound: for Poisson data only linear functions of $S$, which estimate linear functions of $\\lambda$, reach it."
+      ],
+      "answer_length_hint": "10 to 12 minutes; the statement, the proof in three parts, the conditional law and the comparison of variances."
+    },
+    "links": [
+      {
+        "title": "Siegrist: Random, Sufficient, Complete, and Ancillary Statistics",
+        "url": "https://www.randomservices.org/random/point/Sufficient.html",
+        "note": "Proves the Rao–Blackwell and Lehmann–Scheffé theorems; the section on the Poisson distribution treats the same estimator of $P(X = 0)$."
+      },
+      {
+        "title": "Cambridge Part IB Statistics: Example Sheet 1",
+        "url": "https://www.dpmms.cam.ac.uk/study/IB/Statistics/2025-2026/Qu1.pdf",
+        "note": "Example sheet: question 4 practises the same skill, improving a crude unbiased estimator by conditioning, there for a uniform distribution."
+      }
+    ]
+  },
+  {
+    "id": "mle-asymptotic-normality-proof",
+    "topic": "Probability and statistics",
+    "subtopic": "Maximum likelihood",
+    "question": "Under which conditions is the maximum likelihood estimator of a scalar parameter asymptotically normal, $\\sqrt n(\\hat\\theta_n-\\theta_0)\\to\\mathcal N(0,1/I(\\theta_0))$ in distribution, how do you prove it, and what is a standard example where it fails?",
+    "level": "Expert",
+    "length": "Long",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can list the conditions, prove the asymptotic normality of the maximum likelihood estimator from an expansion of the score, and show what goes wrong without them.",
+      "key_idea": "At an interior maximum the derivative of the log-likelihood is $0$. Expanding it around $\\theta_0$ writes $\\sqrt n(\\hat\\theta_n - \\theta_0)$ as a fraction: a sum of scores over $\\sqrt n$, which tends to $\\mathcal N(0, I)$, divided by an average that tends to $I$. The result is $\\mathcal N(0, 1/I)$. It fails for $\\text{Uniform}(0, \\theta)$, where the range of the data depends on $\\theta$.",
+      "steps": [
+        "List the conditions. (1) $X_1, \\dots, X_n$ are i.i.d. (independent and identically distributed) from $p(x; \\theta_0)$, and different $\\theta$ give different distributions. (2) $\\theta_0$ is an interior point of the parameter set, and the set where $p(x;\\theta) > 0$ does not depend on $\\theta$. (3) $\\ln p(x;\\theta)$ has three derivatives in $\\theta$ near $\\theta_0$, and there the third one is at most $M(x)$ in absolute value, with $\\mathbb E_{\\theta_0}[M(X)] < \\infty$. (4) $\\int p(x;\\theta)\\,dx$ may be differentiated twice under the integral sign. (5) $0 < I(\\theta_0) < \\infty$. (6) $\\hat\\theta_n$ is consistent, $\\hat\\theta_n \\to \\theta_0$ in probability (assumed here, or shown first with Wald's theorem).",
+        "Expand the derivative of the log-likelihood $\\ell_n(\\theta) = \\sum_i \\ln p(X_i;\\theta)$. By (2) and (6), with probability tending to $1$, $\\hat\\theta_n$ is an interior maximum close to $\\theta_0$, so $\\ell_n'(\\hat\\theta_n) = 0$. Taylor's theorem gives a point $\\tilde\\theta_n$ between $\\theta_0$ and $\\hat\\theta_n$ with $$0 = \\ell_n'(\\theta_0) + (\\hat\\theta_n - \\theta_0)\\,\\ell_n''(\\theta_0) + \\tfrac12(\\hat\\theta_n - \\theta_0)^2\\,\\ell_n'''(\\tilde\\theta_n).$$",
+        "Solve for the error and multiply by $\\sqrt n$: $$\\sqrt n(\\hat\\theta_n - \\theta_0) = \\frac{\\ell_n'(\\theta_0)/\\sqrt n}{-\\ell_n''(\\theta_0)/n - \\tfrac12(\\hat\\theta_n - \\theta_0)\\,\\ell_n'''(\\tilde\\theta_n)/n}.$$ Now treat the numerator and the denominator separately.",
+        "Numerator: $\\ell_n'(\\theta_0)$ is a sum of i.i.d. scores $s(X_i) = \\partial_\\theta \\ln p(X_i;\\theta_0)$. Differentiating $\\int p\\,dx = 1$ gives $\\int \\partial_\\theta p\\,dx = \\int s\\,p\\,dx = 0$, so the scores have mean $0$, and their variance is $I(\\theta_0)$ by definition. By the central limit theorem, $\\ell_n'(\\theta_0)/\\sqrt n \\to \\mathcal N(0, I(\\theta_0))$ in distribution.",
+        "Denominator: differentiating $\\int p\\,dx = 1$ a second time gives $\\mathbb E[-\\partial_\\theta^2 \\ln p(X;\\theta_0)] = \\mathbb E[s(X)^2] = I(\\theta_0)$ (information identity), so by the law of large numbers $-\\ell_n''(\\theta_0)/n \\to I(\\theta_0)$ in probability. For the rest, $|\\ell_n'''(\\tilde\\theta_n)|/n \\le \\frac1n\\sum_i M(X_i) \\to \\mathbb E[M(X)] < \\infty$, and it is multiplied by $\\hat\\theta_n - \\theta_0 \\to 0$, so this term vanishes in probability.",
+        "Combine with Slutsky's theorem (a numerator that converges in distribution may be divided by a denominator that converges in probability to a non-zero constant): the limit is $\\mathcal N(0, I)/I$, which has variance $I/I^2$, so $$\\sqrt n(\\hat\\theta_n - \\theta_0) \\to \\mathcal N\\!\\left(0, \\frac{1}{I(\\theta_0)}\\right) \\text{ in distribution.}$$",
+        "Use it: if $I$ is continuous, the SE (standard error) is about $1/\\sqrt{n\\,I(\\hat\\theta_n)}$. Check with Poisson data: $I(\\lambda) = 1/\\lambda$, so for $\\lambda = 4$ and $n = 100$ the SE is $\\sqrt{4/100} = 0.2$, which is also the exact standard deviation of the estimator $\\bar X$.",
+        "Show a failure: for $\\text{Uniform}(0, \\theta)$ condition (2) is violated. The likelihood $\\theta^{-n}$ for $\\theta \\ge \\max_i X_i$ (and $0$ below) jumps at its maximum, so $\\hat\\theta_n = \\max_i X_i$ and no derivative is zero there. For $0 < t < n$: $$P\\!\\left(\\frac{n(\\theta - \\hat\\theta_n)}{\\theta} > t\\right) = \\left(1 - \\frac tn\\right)^n \\to e^{-t}.$$ The error is of order $1/n$ and not $1/\\sqrt n$, its limit is exponential, and the estimate always lies below $\\theta$. Normality also fails at the edge of the parameter set (a variance component that is really $0$) and when the parameter is not identifiable, as in a mixture with too many components or many neural networks."
+      ],
+      "pitfalls": [
+        "Proving only that the score is asymptotically normal: without the denominator and Slutsky's theorem nothing is said about $\\hat\\theta_n$.",
+        "Leaving out consistency: the expansion around $\\theta_0$ is useful only if $\\hat\\theta_n$ is already known to be close to $\\theta_0$.",
+        "Using the standard error $1/\\sqrt{n I(\\hat\\theta_n)}$ for a model like $\\text{Uniform}(0, \\theta)$, where the conditions do not hold."
+      ],
+      "answer_length_hint": "10 to 15 minutes; the conditions, the expansion, numerator and denominator, one check and one failure."
+    },
+    "links": [
+      {
+        "title": "StatLect: Maximum likelihood estimation",
+        "url": "https://www.statlect.com/fundamentals-of-statistics/maximum-likelihood",
+        "note": "Lists the assumptions and proves consistency and asymptotic normality with the mean value theorem, for a parameter vector."
+      },
+      {
+        "title": "Siegrist: Random, Maximum Likelihood",
+        "url": "https://www.randomservices.org/random/point/Likelihood.html",
+        "note": "The section on uniform distributions studies the maximum as an estimator, the standard example where the usual theory does not apply."
+      }
+    ]
   }
 ]

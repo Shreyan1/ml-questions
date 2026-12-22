@@ -3,8 +3,9 @@
 // Usage: npm run check-links                      (prints every link)
 //        node src/check-links.js --report out.md  (also writes a Markdown report of the problems)
 // "Broken" means the page is gone (404/410, 5xx, DNS or connection failure). Sites that refuse automated
-// requests (401/403/429) or time out are listed separately as "could not check", because they usually still work
-// in a browser. Exits 1 only when something is broken.
+// requests (401/403/429), hang up on them, time out, or have a certificate that browsers accept but Node does not
+// are listed separately as "could not check", because they usually still work in a browser. Exits 1 only when
+// something is broken.
 const fs = require('fs');
 const { loadQuestions } = require('./lib/load');
 
@@ -31,7 +32,7 @@ function classify(res) {
     if (res === 401 || res === 403 || res === 429) return 'blocked';
     return 'broken';
   }
-  return res === 'timeout' ? 'blocked' : 'broken';
+  return /^timeout$|TIMEOUT|CERT|UNABLE_TO_|SELF_SIGNED|UND_ERR_SOCKET|ECONNRESET/.test(res) ? 'blocked' : 'broken';
 }
 
 (async () => {

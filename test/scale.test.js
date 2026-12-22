@@ -26,5 +26,7 @@ test(`builds ${N} questions in under a minute`, (t) => {
   assert.ok(ms < 60000, `build took ${ms} ms`);
   const index = zlib.gzipSync(fs.readFileSync(path.join(dist, 'index.html'))).length;
   const bundles = fs.readdirSync(path.join(dist, 'answers')).map((f) => zlib.gzipSync(fs.readFileSync(path.join(dist, 'answers', f))).length);
-  t.diagnostic(`${N} questions: build ${(ms / 1000).toFixed(1)} s, index.html ${(index / 1024).toFixed(0)} KB gzipped, largest preload chunk ${(Math.max(...bundles) / 1024).toFixed(0)} KB gzipped`);
+  const search = zlib.gzipSync(fs.readFileSync(path.join(dist, 'search.json'))).length;
+  assert.ok(index <= 120 * 1024, `index.html would be ${(index / 1024).toFixed(0)} KB gzipped: the page must not grow with the bank`);
+  t.diagnostic(`${N} questions: build ${(ms / 1000).toFixed(1)} s, index.html ${(index / 1024).toFixed(0)} KB gzipped, search.json ${(search / 1024).toFixed(0)} KB, largest file of answers ${(Math.max(...bundles) / 1024).toFixed(0)} KB (all gzipped)`);
 });

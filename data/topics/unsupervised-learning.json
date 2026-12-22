@@ -3062,5 +3062,970 @@
         "note": "NPTEL machine learning course: the lectures on hierarchical clustering, covering agglomerative and divisive approaches."
       }
     ]
+  },
+  {
+    "id": "hard-vs-soft-clustering-assignments",
+    "topic": "Unsupervised learning",
+    "subtopic": "Clustering",
+    "question": "What is the difference between hard clustering and soft clustering, and which of k-means and a Gaussian mixture model does which?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know the difference between exclusive cluster labels and probabilistic cluster memberships, and how k-means and GMMs (Gaussian mixture models) behave.",
+      "key_idea": "Hard clustering puts every point into one single cluster, whereas soft clustering gives each point a degree of membership across all clusters (such as probabilities adding to 1). K-means is hard clustering, and a Gaussian mixture model is soft clustering.",
+      "steps": [
+        "Define hard clustering: each data point is assigned exclusively to one cluster, with no partial membership.",
+        "Define soft clustering: each data point gets a score or probability for every cluster, with probabilities adding up to 1, showing how strongly it belongs to each group.",
+        "Identify which algorithm does which: k-means performs hard clustering by assigning each point to the single cluster whose centre is closest, while a Gaussian mixture model performs soft clustering by modelling clusters as overlapping bell-shaped groups and giving each point a probability for every cluster.",
+        "Give a small example and explain why soft clustering helps: a point sitting between two clusters might receive probabilities $0.7$ for cluster 1 and $0.3$ for cluster 2 under a Gaussian mixture model, which expresses uncertainty on boundary points (and you can always turn a soft assignment into a hard one by picking the most probable cluster)."
+      ],
+      "pitfalls": [
+        "Assuming k-means outputs probabilities; standard k-means assigns each point to one integer cluster label.",
+        "Thinking a Gaussian mixture model can never give hard labels; you can always take the cluster with the highest probability when a single label is required.",
+        "Treating hard and soft clustering as producing different numbers of clusters, when the difference is in how points are assigned to the clusters."
+      ],
+      "answer_length_hint": "About 1–2 minutes; four clear sentences contrasting the two ideas with k-means and a GMM."
+    },
+    "links": [
+      {
+        "title": "scikit-learn user guide: Clustering",
+        "url": "https://scikit-learn.org/stable/modules/clustering.html",
+        "note": "The k-means section says each sample is assigned to its nearest centroid, which is a hard assignment."
+      },
+      {
+        "title": "scikit-learn user guide: Gaussian mixture models",
+        "url": "https://scikit-learn.org/stable/modules/mixture.html",
+        "note": "The Gaussian mixture section describes giving each point a probability of coming from each component."
+      }
+    ]
+  },
+  {
+    "id": "minhash-jaccard-similarity-lsh-bands",
+    "topic": "Unsupervised learning",
+    "subtopic": "Locality-sensitive hashing",
+    "question": "What is the Jaccard similarity of the sets $A=\\{1,2,3,4\\}$ and $B=\\{3,4,5,6\\}$? Why does a MinHash signature estimate it, and in locality-sensitive hashing with $b=20$ bands of $r=5$ rows each, what is the probability that two sets with Jaccard similarity $0.8$, and two sets with similarity $0.3$, become a candidate pair?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can connect Jaccard similarity, the MinHash probability identity, and the LSH (locality-sensitive hashing) banding S-curve calculation.",
+      "key_idea": "For $A=\\{1,2,3,4\\}$ and $B=\\{3,4,5,6\\}$, the Jaccard similarity is $2/6\\approx 0.333$. A single MinHash gives equal minima for $A$ and $B$ with probability $J(A,B)$, and banding $b=20$ bands of $r=5$ rows makes candidate probability $1-(1-s^5)^{20}$, giving $\\approx 0.9996$ for $s=0.8$ and $\\approx 0.0475$ for $s=0.3$.",
+      "steps": [
+        "Compute the Jaccard similarity of $A=\\{1,2,3,4\\}$ and $B=\\{3,4,5,6\\}$: the intersection $A\\cap B=\\{3,4\\}$ has size $2$ and the union $A\\cup B=\\{1,2,3,4,5,6\\}$ has size $6$, so $J(A,B)=\\frac{|A\\cap B|}{|A\\cup B|}=\\frac{2}{6}=\\frac{1}{3}\\approx 0.333$.",
+        "Explain why MinHash estimates $J(A,B)$: apply a random permutation (in practice a random hash function) to all elements and record the smallest hashed value inside each set. The two minima match if and only if the overall smallest element of $A\\cup B$ lies in $A\\cap B$, which happens with probability $\\frac{|A\\cap B|}{|A\\cup B|}=J(A,B)$; thus the fraction of matching rows across a signature of $k$ independent hashes estimates $J(A,B)$.",
+        "Set up LSH banding and derive the candidate-pair probability: split a signature of $b\\times r=20\\times 5=100$ rows into $b=20$ bands of $r=5$ rows, and mark two sets as a candidate pair if they match on all $r$ rows of at least one band. For similarity $s$, one band matches with probability $s^r$, fails with probability $1-s^r$, and all $b$ independent bands fail with probability $(1-s^r)^b$, so $P(\\text{candidate})=1-(1-s^r)^b$.",
+        "Evaluate $P(\\text{candidate})$ for $s=0.8$: $0.8^5=0.32768$, so $(1-0.32768)^{20}=0.67232^{20}\\approx 0.000356$, giving $P(\\text{candidate})=1-0.000356\\approx 0.9996$.",
+        "Evaluate $P(\\text{candidate})$ for $s=0.3$: $0.3^5=0.00243$, so $(1-0.00243)^{20}=0.99757^{20}\\approx 0.9525$, giving $P(\\text{candidate})=1-0.9525=0.0475$ (about $0.047$ to three decimal places).",
+        "Interpret the S-curve threshold: the transition sits near $(1/b)^{1/r}=(1/20)^{1/5}\\approx 0.549$ (about $0.55$), so near-duplicate pairs ($s=0.8$) are almost always proposed as candidates while dissimilar pairs ($s=0.3$) are rarely compared, avoiding an $O(N^2)$ all-pairs scan."
+      ],
+      "pitfalls": [
+        "Swapping $b$ and $r$ in $1-(1-s^r)^b$, which confuses needing all rows within a band to match ($s^r$) with needing at least one of the $b$ bands to match ($1-(1-p)^b$).",
+        "Forgetting to subtract $(1-s^r)^b$ from $1$, which gives the probability of missing a pair rather than finding it.",
+        "Confusing the MinHash signature size ($100$) with the size of the original sets ($4$)."
+      ],
+      "answer_length_hint": "About 4 minutes; compute $J(A,B)$, explain the MinHash identity, and evaluate $1-(1-s^5)^{20}$ for both similarities."
+    },
+    "links": [
+      {
+        "title": "Leskovec, Rajaraman and Ullman: Mining of Massive Datasets, Chapter 3",
+        "url": "http://www.mmds.org/",
+        "note": "Chapter 3, Finding similar items, covers Jaccard similarity, MinHash and the banding S-curve for locality-sensitive hashing."
+      },
+      {
+        "title": "datasketch documentation: MinHash LSH",
+        "url": "https://ekzhu.com/datasketch/lsh.html",
+        "note": "Shows how MinHash signatures and LSH banding turn a similarity threshold into candidate-pair retrieval."
+      }
+    ]
+  },
+  {
+    "id": "can-this-be-a-finished-kmeans-result",
+    "topic": "Unsupervised learning",
+    "subtopic": "Clustering",
+    "question": "Someone says that k-means with two groups has finished on the numbers 1, 2, 4, 5 and 9, and that the groups are A = {1, 2, 9} and B = {4, 5}. Without running the whole algorithm, how can you tell that this cannot be a finished result?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know the stopping rule of k-means (every point is nearest to the average of its own group) and can test it on a tiny example.",
+      "key_idea": "k-means has finished only when no point is closer to another group's average (its mean) than to its own. Here the point 4 breaks this rule, so the result is not finished.",
+      "steps": [
+        "Work out the average of each group. Group A = {1, 2, 9} has average $(1+2+9)/3 = 4$. Group B = {4, 5} has average $(4+5)/2 = 4.5$.",
+        "Check each point against both averages. The point 4 is in B, but it is $|4-4| = 0$ away from A's average and $|4-4.5| = 0.5$ away from B's average.",
+        "So 4 would move to A. One point that wants to move is enough to show that the algorithm has not stopped.",
+        "An eye test on a line: finished groups are unbroken stretches of the line. Here B = {4, 5} sits between the members 2 and 9 of A, so the groups are tangled, which cannot be a finished result.",
+        "If you carry on, the groups settle at {1, 2, 4} and {5, 9}, with averages 2.33 and 7. Now every point is nearest to its own group's average."
+      ],
+      "pitfalls": [
+        "Only checking that the averages were computed correctly, and not checking whether each point is nearest to its own group's average.",
+        "Measuring the distance to the nearest member of a group instead of the distance to the group's average.",
+        "Believing that a result that passes the test is the best possible one. {1, 2, 4, 5} and {9} also passes here, and its total squared distance is lower (10 against about 12.7)."
+      ],
+      "answer_length_hint": "About 1 to 2 minutes; two averages, one distance check and one sentence on the rule."
+    },
+    "links": [
+      {
+        "title": "scikit-learn user guide: Clustering",
+        "url": "https://scikit-learn.org/stable/modules/clustering.html",
+        "note": "Section 2.3.2 (K-means) describes Lloyd's algorithm, which repeats \"assign each point to its nearest centre, then move each centre to the average\" until nothing changes."
+      },
+      {
+        "title": "UC Berkeley CS 189: Final exam, Spring 2019",
+        "url": "https://people.eecs.berkeley.edu/~jrs/189/exam/finals19.pdf",
+        "note": "Past paper: Question 1, part (s) asks which clusterings Lloyd's algorithm could return, which practises the same skill."
+      }
+    ]
+  },
+  {
+    "id": "cluster-numbers-are-only-names",
+    "topic": "Unsupervised learning",
+    "subtopic": "Cluster evaluation",
+    "question": "You run k-means with three groups twice on the same 300 customers. In the first run the big spenders are called cluster 1, and in the second run they are called cluster 3. Has something gone wrong, and how should you check whether the two runs really agree?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand that cluster numbers are only labels, so two runs must be compared by who is grouped with whom.",
+      "key_idea": "Nothing has gone wrong. The number a cluster gets depends on the random starting centres, so only the grouping matters. Compare runs with a pair-counting score such as the Rand index, not by comparing the numbers.",
+      "steps": [
+        "Remember that k-means picks its starting centres at random, and the cluster numbers follow the order of those centres. The same big spenders can be called cluster 1 in one run and cluster 3 in another.",
+        "Try four people. Run 1 gives 1, 1, 2, 2 and run 2 gives 2, 2, 1, 1. Comparing the numbers gives 0 matches out of 4, yet the two groupings are identical.",
+        "Compare pairs instead. Take every pair of customers and ask: did both runs put them together, or did both runs keep them apart? The share of pairs on which the runs agree is the Rand index. It is 1 here.",
+        "Another check is to match each cluster of run 1 with the cluster of run 2 that it overlaps most, and then count agreements.",
+        "Then describe each cluster in words (for example \"big spenders\") before giving it a name. The name should come from what is in the cluster, not from its number."
+      ],
+      "pitfalls": [
+        "Computing an accuracy from the raw cluster numbers, which punishes a run for using different names.",
+        "Treating cluster 3 as bigger or better than cluster 1 just because the number is larger."
+      ],
+      "answer_length_hint": "About 1 to 2 minutes; the four-person example and the pair idea."
+    },
+    "links": [
+      {
+        "title": "scikit-learn user guide: Clustering",
+        "url": "https://scikit-learn.org/stable/modules/clustering.html",
+        "note": "Section 2.3.11.1 (Rand index) defines the Rand index and its adjusted version, and shows scores that do not depend on how the clusters are numbered."
+      }
+    ]
+  },
+  {
+    "id": "kmeans-finds-groups-in-random-dots",
+    "topic": "Unsupervised learning",
+    "subtopic": "Clustering",
+    "question": "You scatter 300 dots completely at random over a square and run k-means with three groups. It returns three tidy-looking groups. Do the dots really have three types, and what does this warn you about when you group real customers?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know that k-means returns the number of groups you ask for even when the data has no groups, and how to test whether groups are real.",
+      "key_idea": "No. k-means always returns as many groups as you ask for. On random dots it only cuts the square into three regions, like slicing a plain cake. Getting groups is not proof that groups exist.",
+      "steps": [
+        "Say what happened. The dots were placed completely at random, so there are no three types. k-means was told \"give me three groups\", so it divided the square into three pieces, and the pieces look tidy.",
+        "Check 1: run the same method on random dots spread over the same range, and see whether your real groups are clearly tighter than those.",
+        "Check 2: split the customers into two halves at random, group each half separately, and see whether the same groups come back.",
+        "Check 3: see whether the groups differ on something that was not used to make them, such as what the customers buy next month.",
+        "Be careful with a score. A silhouette score (how well each point fits its own group compared with the next nearest group) is about 0.4 for three groups on random dots in a square, so a positive score alone proves nothing."
+      ],
+      "pitfalls": [
+        "Trusting a colourful plot because the groups look separated.",
+        "Treating any positive silhouette score as proof that the groups are real.",
+        "Throwing the groups away at once: slices of a smooth cloud can still be useful for planning, as long as you do not call them natural types."
+      ],
+      "answer_length_hint": "About 2 minutes; one sentence on why, then the three checks."
+    },
+    "links": [
+      {
+        "title": "scikit-learn user guide: Clustering",
+        "url": "https://scikit-learn.org/stable/modules/clustering.html",
+        "note": "Section 2.3.11.5 (Silhouette Coefficient) defines the score from the distances within and between clusters, so you can see why a positive value does not prove real structure."
+      }
+    ]
+  },
+  {
+    "id": "read-a-dendrogram-cut-height",
+    "topic": "Unsupervised learning",
+    "subtopic": "Hierarchical clustering",
+    "question": "A dendrogram (a tree drawing that shows at what height groups were joined) lists these joins: orange with lemon at height 1, apple with pear at height 2, those two pairs together at height 5, and banana with all the others at height 8. How many groups do you get by cutting at height 3 and at height 6, and is pear similar to banana just because they are drawn side by side?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can read a dendrogram by cutting it at a height, and know that only the height of a join, not the left-to-right order, shows closeness.",
+      "key_idea": "Draw a horizontal line at the cutting height: joins below it have happened, joins above it have not. A cut at 3 gives 3 groups, a cut at 6 gives 2 groups, and pear is no closer to banana than orange is.",
+      "steps": [
+        "List the joins from low to high: orange with lemon (1), apple with pear (2), the two pairs together (5), banana with everything (8).",
+        "Cut at 3. Only the joins at 1 and 2 are below the line, so the groups are {orange, lemon}, {apple, pear} and {banana}: 3 groups.",
+        "Cut at 6. The join at 5 is now below the line too, so the groups are {orange, lemon, apple, pear} and {banana}: 2 groups. The long stretch with no joins, from 5 to 8, makes this a natural place to cut.",
+        "Pear and banana first meet at height 8, the highest join. So banana is no closer to pear than it is to orange, even if they are drawn side by side.",
+        "Only the height at which two things are joined shows how close they are. The left-to-right order does not, because any branch can be flipped, like a hanging mobile."
+      ],
+      "pitfalls": [
+        "Reading distance along the bottom of the picture, where neighbours are only a drawing choice.",
+        "Counting the joins below the line instead of counting the branches that the line crosses."
+      ],
+      "answer_length_hint": "About 1 to 2 minutes; two cuts and one sentence on the order of the leaves."
+    },
+    "links": [
+      {
+        "title": "scikit-learn user guide: Clustering",
+        "url": "https://scikit-learn.org/stable/modules/clustering.html",
+        "note": "Section 2.3.6 (Hierarchical clustering) explains how clusters are merged step by step, and 2.3.6.2 shows how to visualise the hierarchy."
+      }
+    ]
+  },
+  {
+    "id": "pca-component-flipped-signs-and-names",
+    "topic": "Unsupervised learning",
+    "subtopic": "Principal component analysis",
+    "question": "PCA (principal component analysis) on flats described by area, number of rooms and rent, all put on the same scale, gives a first component with weights $(\\tfrac23, \\tfrac23, \\tfrac13)$. A friend's program prints $(-\\tfrac23, -\\tfrac23, -\\tfrac13)$. Who is right, and may you rename this component \"area\"?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know that a principal component is a direction (a line), so its overall sign is arbitrary, and whether you can name a component honestly.",
+      "key_idea": "Both are right. A component is a line through the cloud of points, and walking along it forwards or backwards is the same line. Flipping every weight flips every score, but distances and variance stay the same. Do not call it \"area\", because it mixes all three features.",
+      "steps": [
+        "Think of a component as a line through the cloud of flats. You can describe the direction of the line by walking either way along it, so $(\\tfrac23,\\tfrac23,\\tfrac13)$ and $(-\\tfrac23,-\\tfrac23,-\\tfrac13)$ describe the same line.",
+        "Try one flat with standardised values $(1,1,1)$. Your score is $\\tfrac23+\\tfrac23+\\tfrac13 = \\tfrac53 \\approx 1.67$. Your friend's score is $-1.67$.",
+        "Every flat flips sign together, so the gaps between flats and the variance along the component do not change. Nothing about the data has changed.",
+        "Naming: the weights are $\\tfrac23, \\tfrac23, \\tfrac13$, so area and rooms count twice as much as rent (this is a mixture of all three features). \"Overall size and price\" is fairer than \"area\"."
+      ],
+      "pitfalls": [
+        "Calling the minus signs a bug. Programs can pick either sign, and the choice may even change between runs.",
+        "Reading one component as one of the original columns.",
+        "Thinking any sign change is harmless. Only flipping all the weights together is; changing the sign of one weight gives a different direction."
+      ],
+      "answer_length_hint": "About 1 to 2 minutes; one example score and one sentence on naming."
+    },
+    "links": [
+      {
+        "title": "scikit-learn user guide: Decomposing signals in components (PCA, NMF)",
+        "url": "https://scikit-learn.org/stable/modules/decomposition.html",
+        "note": "Section 2.5.1 (PCA) describes PCA as finding orthogonal components that explain the most variance, and notes that it centres but does not scale the data."
+      }
+    ]
+  },
+  {
+    "id": "pca-keeps-weight-loses-ripeness",
+    "topic": "Unsupervised learning",
+    "subtopic": "Principal component analysis",
+    "question": "Three ripe mangoes weigh 200 g, 300 g and 400 g and all have softness 6. Three unripe mangoes also weigh 200 g, 300 g and 400 g, but have softness 5. If PCA (principal component analysis) keeps only one component, can you still tell ripe from unripe, and why?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know that PCA keeps the directions of largest spread and never looks at labels, so it can throw away the direction that matters.",
+      "key_idea": "No. PCA keeps the direction in which the numbers spread most, which is weight (more than 99.99% of the variance). Ripe and unripe mangoes have the same three weights, so ripeness is lost with the small direction that PCA throws away.",
+      "steps": [
+        "PCA (principal component analysis) finds the direction in which the data varies most. It does not use the labels \"ripe\" and \"unripe\".",
+        "Compute the spread. Weights 200, 300, 400, 200, 300, 400 have average 300 and variance $(4\\times100^2+2\\times0^2)/6 = 6666.7$. Softness 6, 6, 6, 5, 5, 5 has average 5.5 and variance $0.5^2 = 0.25$.",
+        "Weight and softness are not related in this data, so the first component is weight itself. It holds $6666.7/(6666.7+0.25) \\approx 99.996\\%$ of the variance.",
+        "Keep only that component and look at the mangoes: ripe and unripe mangoes both sit at 200, 300 and 400. They cannot be told apart. The difference lived in softness, the small direction that was thrown away.",
+        "Lesson: \"most variance\" does not mean \"most useful for my question\". Compare a model with and without PCA on held-out data."
+      ],
+      "pitfalls": [
+        "Thinking that keeping 99% of the variance is always safe before a classifier.",
+        "Thinking that scaling the features always repairs this. Here it only makes the two directions tie, because both then have the same spread."
+      ],
+      "answer_length_hint": "About 2 minutes; the two variances and one sentence on why labels are ignored."
+    },
+    "links": [
+      {
+        "title": "scikit-learn user guide: Decomposing signals in components (PCA, NMF)",
+        "url": "https://scikit-learn.org/stable/modules/decomposition.html",
+        "note": "Section 2.5.1 (PCA) describes the components as the directions of maximum variance in the data."
+      },
+      {
+        "title": "IIT Delhi ELL409: Major test (past paper)",
+        "url": "https://web.iitd.ac.in/~sumeet/ell409_maj.pdf",
+        "note": "Past paper: question 7 of the short-answer section asks whether keeping the high-variance components is always safe for supervised learning."
+      }
+    ]
+  },
+  {
+    "id": "anomaly-top-one-percent-on-a-healthy-day",
+    "topic": "Unsupervised learning",
+    "subtopic": "Anomaly detection",
+    "question": "A monitoring tool marks the strangest 1% of 500 machines every day. On a day when every machine is healthy, how many does it mark, and what goes wrong on a day when 20 machines are faulty?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can tell a ranking with a fixed quota from a test with a threshold.",
+      "key_idea": "On a healthy day it still marks 1% of 500 = 5 machines, so every alarm is false. On a day with 20 faulty machines it marks only 5, so at least 15 faults are missed. \"Strangest 1%\" is a work list, not a test for being strange enough.",
+      "steps": [
+        "Healthy day: 1% of 500 is $0.01\\times500 = 5$ machines are marked although nothing is broken. Somebody is always the strangest, like the tallest pupil in any class.",
+        "Over 30 healthy days that is $30\\times5 = 150$ false alarms.",
+        "Faulty day: the tool still marks only 5 machines. Even if all 5 are faulty, at least $20-5 = 15$ faulty machines are missed.",
+        "Better: set a threshold on the strangeness score using past healthy days, for example a level that 99.9% of healthy readings stayed below. Then the number of alarms can be 0 one day and 20 another.",
+        "A quota is still sensible when the team can inspect only 5 machines a day. Then it is a work list, ordered by strangeness."
+      ],
+      "pitfalls": [
+        "Reading \"1% marked\" as \"1% faulty\".",
+        "Thinking that a strange machine must be a broken one."
+      ],
+      "answer_length_hint": "About 2 minutes; the three numbers 5, 150 and 15, and the threshold idea."
+    },
+    "links": [
+      {
+        "title": "scikit-learn user guide: Novelty and outlier detection",
+        "url": "https://scikit-learn.org/stable/modules/outlier_detection.html",
+        "note": "Explains the contamination setting, which sets the threshold as a percentile of the scores on the training data."
+      }
+    ]
+  },
+  {
+    "id": "kmeans-random-restarts-chance-all-fail",
+    "topic": "Unsupervised learning",
+    "subtopic": "Clustering",
+    "question": "k-means with $k = 2$ runs on the numbers 0, 2 and 5, starting from two different data points chosen at random as centres. Which of the three possible starts gives the worse final answer, measured by the total squared distance to the centres, and how many independent restarts make the chance of never seeing the best answer less than 1%?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can run k-means by hand from different starts, see that its answer depends on the start, and turn the chance of a bad start into a number of restarts.",
+      "key_idea": "Starting with centres 0 and 2 ends at cost 4.5, while the other two starts end at cost 2. A run is bad with probability 1/3, so $R$ runs are all bad with probability $(1/3)^R$, which is below 1% for $R = 5$.",
+      "steps": [
+        "The cost is the total squared distance from each point to its group's centre. Start with centres 0 and 2: the point 5 joins 2, so the groups are {0} and {2, 5} with centres 0 and 3.5.",
+        "Check whether anything moves. The point 2 is 1.5 from 3.5 but 2 from 0, so it stays. The run stops with cost $1.5^2+1.5^2 = 4.5$.",
+        "Start with centres 0 and 5: 2 is nearer to 0, so the groups are {0, 2} and {5}, with centres 1 and 5. Cost $1^2+1^2+0 = 2$. Start with centres 2 and 5: 0 is nearer to 2, so the groups and the cost are the same, 2.",
+        "Of the three possible starts, one is bad, so a run is bad with probability $1/3$. If you run $R$ independent restarts, all of them are bad with probability $(1/3)^R$.",
+        "Compute: $(1/3)^4 = 1.23\\%$ is still too high, and $(1/3)^5 = 0.41\\%$ is below 1%. So 5 restarts are enough.",
+        "Keep the run with the lowest cost. Better starting points (k-means++) also help."
+      ],
+      "pitfalls": [
+        "Thinking that a run that has stopped must have found the best answer. It has only found a stopping point.",
+        "Forgetting that luck gets rarer with more clusters. If there are $k$ equally large, well separated clusters and each needs one start, the chance is $k!/k^k$: 3.8% for $k=5$ and 0.036% for $k=10$."
+      ],
+      "answer_length_hint": "About 4 minutes; three small runs, then one line for the restarts."
+    },
+    "links": [
+      {
+        "title": "scikit-learn user guide: Clustering",
+        "url": "https://scikit-learn.org/stable/modules/clustering.html",
+        "note": "Section 2.3.2 (K-means) explains that k-means can end in a local minimum and that k-means++ and repeated starts are used to cope with this."
+      }
+    ]
+  },
+  {
+    "id": "rows-or-halves-kmeans-versus-single-linkage",
+    "topic": "Unsupervised learning",
+    "subtopic": "Clustering",
+    "question": "Twenty points form two parallel rows: $x = 0, 1, \\dots, 9$ at height $y = 0$, and the same $x$ values at height $y = 3$. One program returns the two rows as its two groups; another returns the left half ($x \\le 4$) and the right half. One is single linkage and the other is k-means with many restarts, so which is which, and how do the k-means costs of the two answers (sum of squared distances to the group mean) confirm it?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know how single linkage and k-means differ in the shapes they favour, and can confirm it with the k-means cost.",
+      "key_idea": "Single linkage returns the two rows and k-means returns the left and right halves. The costs are 165 for the rows and 85 for the halves, so k-means prefers the halves.",
+      "steps": [
+        "Single linkage joins the closest pair of groups. Neighbours in a row are 1 apart and the rows are 3 apart, so each row is complete before the two rows join. It returns the rows.",
+        "The cost of a grouping is the sum of squared distances to the group mean. For the rows, the mean of $x = 0,\\dots,9$ is 4.5 and $\\sum (x-4.5)^2 = 82.5$, so each row costs 82.5 and the total is 165.",
+        "For the halves, the left half has $x = 0,\\dots,4$ (mean 2) and $y$ values 0 and 3 (mean 1.5). The $x$ part is $4+1+0+1+4 = 10$ for each of the two rows, so $2\\times10 = 20$. The $y$ part is $10\\times1.5^2 = 22.5$. The cost is $42.5$ per half.",
+        "The total for the halves is $2\\times42.5 = 85$. Since $85 < 165$, k-means prefers the halves: it likes compact groups, not long thin ones. So the halves are the k-means answer.",
+        "The rows are also a stopping point of k-means, because each point is nearer to its own row's mean. It is a poor stopping point that random restarts beat."
+      ],
+      "pitfalls": [
+        "Saying that k-means can never return the rows. It can, from an unlucky start, but then its cost is higher.",
+        "Mixing up the two methods: single linkage cares about the closest pair across groups, k-means about distance to the mean."
+      ],
+      "answer_length_hint": "About 4 minutes; one sentence per method and the two costs."
+    },
+    "links": [
+      {
+        "title": "scikit-learn user guide: Clustering",
+        "url": "https://scikit-learn.org/stable/modules/clustering.html",
+        "note": "Sections 2.3.2 (K-means) and 2.3.6.1 (linkage types) describe the k-means objective (inertia) and the single linkage rule."
+      },
+      {
+        "title": "UC Berkeley CS 189: Final exam, Spring 2020",
+        "url": "https://people.eecs.berkeley.edu/~jrs/189/exam/finals20.pdf",
+        "note": "Past paper: Question 1, part (9) asks which clustering methods separate a circle from a line, which practises the same skill."
+      }
+    ]
+  },
+  {
+    "id": "dbscan-one-radius-two-densities",
+    "topic": "Unsupervised learning",
+    "subtopic": "DBSCAN",
+    "question": "Points on a line form three visible groups: 0, 1, 2, 3, then 6, 7, 8, 9, then 30, 35, 40, 45. DBSCAN joins points within radius $\\varepsilon$, and a point is \"core\" if at least 3 points (itself included) lie within $\\varepsilon$ of it. Why does no single value of $\\varepsilon$ find all three groups, and what can you do about it?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can work through DBSCAN by hand and explain why one radius means one density for all the data.",
+      "key_idea": "Two demands clash. To keep the first two groups apart, $\\varepsilon$ must be below 3. To make the wide group's points core points, $\\varepsilon$ must be at least 5. No value does both.",
+      "steps": [
+        "A point is core if at least 3 points, itself included, lie within $\\varepsilon$. For the dense groups (spacing 1) that needs $\\varepsilon\\ge1$. For the wide group (spacing 5) it needs $\\varepsilon\\ge5$.",
+        "To keep {0,...,3} apart from {6,...,9}, the gap from 3 to 6 must not be bridged, so $\\varepsilon<3$.",
+        "Now try ranges. For $1\\le\\varepsilon<3$: two dense groups, and the last four points are noise. For $3\\le\\varepsilon<5$: the two dense groups merge and the wide group is still noise.",
+        "For $5\\le\\varepsilon<21$: two groups, $\\{0,\\dots,9\\}$ and $\\{30,\\dots,45\\}$. At 21 everything merges. So no single value finds all three groups.",
+        "Cause: one $\\varepsilon$ means one density for all the data. Fix 1: run with $\\varepsilon=1$, then run again with $\\varepsilon=5$ only on the points left as noise. Fix 2: use OPTICS or HDBSCAN, which look at many radii."
+      ],
+      "pitfalls": [
+        "Blaming the minimum number of points. Changing it does not remove the clash between the two spacings.",
+        "Thinking that \"noise\" means data errors. It only means the points are not in a dense enough region for this radius.",
+        "Choosing the second radius without a reason, so that real noise becomes a group.",
+        "Calling 0 noise for $\\varepsilon=1$ because only two points lie within 1 of it. It is within 1 of the core point 1, so it joins that group as a border point."
+      ],
+      "answer_length_hint": "About 4 minutes; the two conditions, the table of ranges and the fix."
+    },
+    "links": [
+      {
+        "title": "scikit-learn user guide: Clustering",
+        "url": "https://scikit-learn.org/stable/modules/clustering.html",
+        "note": "Section 2.3.7 (DBSCAN) defines core samples with the eps and min_samples settings, and the following sections describe HDBSCAN and OPTICS."
+      }
+    ]
+  },
+  {
+    "id": "tsne-map-what-you-can-and-cannot-read",
+    "topic": "Unsupervised learning",
+    "subtopic": "t-SNE and UMAP",
+    "question": "A t-SNE map (a 2-D picture of high-dimensional data) of 5,000 news articles shows one large island and two small ones. One small island lies right beside the large one and the other is far away. Which of these statements may you trust: (a) articles close together inside an island are similar, (b) the large island has the most varied articles, (c) the far island is the topic least like the others?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know which parts of a t-SNE map carry meaning (close neighbours) and which do not (island size and gaps).",
+      "key_idea": "Trust (a) mostly. Do not trust (b) or (c): island size mainly shows how many articles there are, and gaps and positions between islands can change with settings and the random start.",
+      "steps": [
+        "(a) Articles close together inside an island are similar: mostly yes, because t-SNE is built to keep near neighbours near.",
+        "(b) The large island has the most varied articles: no. Each point gets its own distance scale, so that it has about the same number of neighbours. Tight groups are stretched and loose groups are squeezed, so size on the map mainly shows how many articles there are.",
+        "(c) The far island is the least similar topic: no. Large distances hardly matter to the method, so gaps and positions can change with the random start or the settings.",
+        "Checks: draw the map with several values of the perplexity setting (roughly, how many neighbours each point tries to keep), such as 5, 30 and 50, and with several random seeds. Keep only what survives, and measure variety and topic distance in the original features.",
+        "Use the map to explore and form ideas, not to prove them."
+      ],
+      "pitfalls": [
+        "Clustering or measuring distances on the picture instead of on the original features.",
+        "Believing every island is real. With a small perplexity, t-SNE can make islands from pure noise."
+      ],
+      "answer_length_hint": "About 3 minutes; one sentence for each of (a), (b) and (c), then the checks."
+    },
+    "links": [
+      {
+        "title": "Wattenberg, Viegas and Johnson: How to use t-SNE effectively (2016)",
+        "url": "https://distill.pub/2016/misread-tsne/",
+        "note": "Shows that cluster sizes and the distances between clusters in a t-SNE plot may be meaningless, and that random data can look structured at a small perplexity."
+      }
+    ]
+  },
+  {
+    "id": "user-based-rating-prediction-mean-centred",
+    "topic": "Unsupervised learning",
+    "subtopic": "Recommender systems",
+    "question": "Asha's average film rating is 3.0. Two similar users have rated a film she has not seen: Ben (average 4.0, similarity to Asha 0.9) gave it 5, and Chitra (average 2.5, similarity 0.6) gave it 2. The mean-centred prediction is Asha's average plus the similarity-weighted average of (rating minus that user's own average). What does it predict for Asha, and why is it better than averaging the raw ratings 5 and 2 with the same weights?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can compute a mean-centred, similarity-weighted rating prediction and explain why centring helps.",
+      "key_idea": "The prediction is $3.0 + 0.4 = 3.4$. The raw weighted average would be 3.8, which is too high because Ben rates generously.",
+      "steps": [
+        "Take each neighbour's rating minus that person's own average. Ben: $5-4.0 = +1.0$. Chitra: $2-2.5 = -0.5$.",
+        "Weighted average of these differences, weights being the similarities: $\\dfrac{0.9\\times1.0+0.6\\times(-0.5)}{0.9+0.6} = \\dfrac{0.6}{1.5} = 0.4$.",
+        "Add Asha's own average: $3.0+0.4 = 3.4$.",
+        "Compare with the raw version: $(0.9\\times5+0.6\\times2)/1.5 = 5.7/1.5 = 3.8$.",
+        "Why centre: people use the scale differently. Ben is generous, so his 5 only means \"one better than usual\". Copying it pushes the stricter Asha's prediction too high. Centring keeps the opinion and removes the habit."
+      ],
+      "pitfalls": [
+        "Dividing by the number of neighbours instead of by the sum of the similarities.",
+        "Forgetting to add Asha's own average back at the end.",
+        "Treating \"not rated\" as 0.",
+        "Dividing by the plain sum when some similarities are negative. Then divide by the sum of their absolute values."
+      ],
+      "answer_length_hint": "About 3 minutes; two differences, one weighted average and one sentence on why."
+    },
+    "links": [
+      {
+        "title": "Ekstrand, Riedl and Konstan: Collaborative filtering recommender systems (2011)",
+        "url": "https://md.ekstrandom.net/pubs/cf-survey.pdf",
+        "note": "Section 2.2.1 gives this mean-centred weighted average as equation 2.6 and explains that it corrects for people using the rating scale differently."
+      }
+    ]
+  },
+  {
+    "id": "pagerank-trap-page-and-random-jump",
+    "topic": "Unsupervised learning",
+    "subtopic": "Link analysis",
+    "question": "Three web pages have the links A to B, A to C, B to C and C to C (page C links only to itself). PageRank gives page $j$ the score $r_j = \\frac{1-\\beta}{3} + \\beta\\sum_{i \\to j} \\frac{r_i}{d_i}$, where the sum runs over the pages $i$ that link to $j$ and $d_i$ is the number of links leaving page $i$. What are the scores for $\\beta = 0.8$, and what would happen without the random jump, that is with $\\beta = 1$?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can set up and solve the PageRank equations for a small graph, and explain why the random jump is needed.",
+      "key_idea": "With $\\beta=0.8$ the scores are $r_A = 0.0667$, $r_B = 0.0933$ and $r_C = 0.84$, which add up to 1. With $\\beta=1$ the surfer ends up in C for ever and the scores are $0, 0, 1$.",
+      "steps": [
+        "Write the equations. Page A has 2 links out (to B and C), page B has 1 (to C) and page C has 1 (to itself). So $r_A = \\frac{0.2}{3} + 0.8\\times0$, $r_B = \\frac{0.2}{3} + 0.8\\times\\frac{r_A}{2}$, $r_C = \\frac{0.2}{3} + 0.8\\left(\\frac{r_A}{2}+r_B+r_C\\right)$.",
+        "Nobody links to A, so $r_A = 0.2/3 = 0.0667$. Then $r_B = 0.0667 + 0.8\\times0.0667/2 = 0.0933$.",
+        "For C, the constant is $0.0667$ and $0.8(r_A/2+r_B) = 0.8\\times(0.0333+0.0933) = 0.1013$, so $r_C = 0.168 + 0.8\\,r_C$. Then $0.2\\,r_C = 0.168$ and $r_C = 0.84$.",
+        "Check: $0.0667+0.0933+0.84 = 1.0$. The scores are shares of a surfer's time, so they must add up to 1.",
+        "Without the random jump ($\\beta=1$): from A the surfer reaches C after at most two clicks, and C only links to itself. The surfer never leaves, so the scores become $0, 0, 1$ and A and B cannot be compared. C is a spider trap.",
+        "The jump (20% of the time to a random page) lets the surfer escape the trap, so every page gets a positive score."
+      ],
+      "pitfalls": [
+        "Letting A pass its full score to both B and C, instead of half to each, because A has two outgoing links.",
+        "Leaving C's link to itself out of C's own sum.",
+        "Treating a page with no links at all in the same way. That is a different problem (its score leaks away), and the fix is to jump from it every time."
+      ],
+      "answer_length_hint": "About 5 minutes; three equations solved in order, the check, and one sentence on the trap."
+    },
+    "links": [
+      {
+        "title": "Stanford CS246: PageRank (lecture slides)",
+        "url": "https://web.stanford.edu/class/cs246/slides/09-pagerank.pdf",
+        "note": "Covers PageRank with random teleports and the problems caused by spider traps."
+      },
+      {
+        "title": "Stanford CS246: Final exam, Winter 2019",
+        "url": "https://snap.stanford.edu/class/cs246-2022/homework/cs246_exam_2019.pdf",
+        "note": "Past paper: question 12 practises working out PageRank scores with random jumps on small graphs."
+      }
+    ]
+  },
+  {
+    "id": "reservoir-sampling-one-winner-unknown-crowd",
+    "topic": "Unsupervised learning",
+    "subtopic": "Streaming algorithms",
+    "question": "People walk past a stall one at a time and nobody knows how many will come. You can remember only one name, and at the end everyone must have had the same chance of winning. The rule is: when person $i$ arrives, replace the remembered name by theirs with probability $1/i$. If 5 people come, what is the chance that person 2 wins, and why is it the same for everyone?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can compute the chance that a given person ends up remembered and see why it is the same for everyone.",
+      "key_idea": "Person 2 wins with probability $\\frac12\\times\\frac23\\times\\frac34\\times\\frac45 = \\frac15$. In general everything cancels to $1/n$, so everyone has the same chance.",
+      "steps": [
+        "Person 2 must be chosen when they arrive. The rule gives probability $1/2$.",
+        "Then person 2 must survive the next three arrivals. Person 3 does not replace them with probability $1-\\frac13=\\frac23$, person 4 with probability $\\frac34$, and person 5 with probability $\\frac45$.",
+        "Multiply: $\\frac12\\times\\frac23\\times\\frac34\\times\\frac45 = \\frac{24}{120} = \\frac15$.",
+        "For person $i$ out of $n$ the chance is $\\frac1i\\times\\frac i{i+1}\\times\\cdots\\times\\frac{n-1}n = \\frac1n$, because the top of each fraction cancels the bottom of the one before it.",
+        "Why it is fair: early people are often chosen but often replaced; late people are rarely chosen but rarely replaced, and the two effects balance exactly. The method is called reservoir sampling, and it is useful for logs that are too large to store."
+      ],
+      "pitfalls": [
+        "Using a fixed probability such as $1/2$ for each newcomer. Then person 5 would win half the time.",
+        "Thinking that the total number of people $n$ must be known first. The rule never uses $n$."
+      ],
+      "answer_length_hint": "About 2 minutes; the product of four fractions and the cancelling idea."
+    },
+    "links": [
+      {
+        "title": "Stanford CS246: Mining data streams (lecture slides)",
+        "url": "https://web.stanford.edu/class/cs246/slides/16-streams.pdf",
+        "note": "The slides on a fixed-size sample give the reservoir sampling algorithm and prove by induction that every item has the same chance. This question is the case of one stored item."
+      }
+    ]
+  },
+  {
+    "id": "adjusted-rand-index-chance-correction",
+    "topic": "Unsupervised learning",
+    "subtopic": "Cluster evaluation",
+    "question": "Ten items belong to two true classes of 5. A clustering also makes two groups of 5: the first holds 4 items of class 1 and 1 of class 2, the second holds 1 of class 1 and 4 of class 2. The Rand index is the share of item pairs on which the two groupings agree. What are the Rand index and the adjusted Rand index $\\frac{S - E}{M - E}$, where $S$ is the number of pairs together in both groupings, $E$ is its expected value for a random clustering with the same group sizes and $M$ is the average of the numbers of pairs together in each grouping?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can compute the Rand index and the adjusted Rand index from a small table and explain what the correction for chance does.",
+      "key_idea": "Rand index $=29/45 = 0.644$, but a random clustering with these group sizes already expects about 0.506. The adjusted Rand index is $(12-8.89)/(20-8.89) = 0.28$, which is weak agreement.",
+      "steps": [
+        "Count pairs of items: $\\binom{10}{2} = \\frac{10\\times 9}{2} = 45$. Pairs together in both groupings: $S = \\binom42+\\binom42 = 6+6 = 12$ (4 class-1 items in the first cluster, 4 class-2 items in the second).",
+        "Pairs together in the classes: $2\\binom52 = 20$. Pairs together in the clusters: also 20. Pairs apart in both: $45-20-20+12 = 17$, adding back the 12 pairs that were subtracted twice.",
+        "Rand index $=(12+17)/45 = 0.644$: the share of pairs on which the groupings agree.",
+        "Expected $S$ under chance: keep the group sizes and shuffle the members. Each of the 20 same-class pairs lands together in a cluster with probability $20/45$, so $E = 20\\times20/45 = 8.89$. The average of the two pair counts is $M = 20$.",
+        "$\\text{ARI} = \\dfrac{S-E}{M-E} = \\dfrac{12-8.89}{20-8.89} = 0.28$.",
+        "Why the correction matters: the number of agreeing pairs is $S + (45-20-20+S) = 5+2S$. For a random clustering of these sizes we expect $5+2\\times8.89 = 22.8$, a Rand index of $22.8/45 = 0.506$. So 0.644 looks good but is only a little above chance. ARI is 0 on average for chance and 1 for a perfect match."
+      ],
+      "pitfalls": [
+        "Taking 0.5 as the chance level of the Rand index in general. It depends on the group sizes and rises towards 1 with many small clusters.",
+        "Thinking that ARI cannot be negative. It can be, when agreement is worse than chance.",
+        "Forgetting that it needs a second grouping to compare with, such as true labels or another run. If both groupings are one single group, the formula is 0/0 and the value is set to 1 by convention."
+      ],
+      "answer_length_hint": "About 5 minutes; pair counts, the Rand index, then the expected value and the ARI."
+    },
+    "links": [
+      {
+        "title": "scikit-learn user guide: Clustering",
+        "url": "https://scikit-learn.org/stable/modules/clustering.html",
+        "note": "Section 2.3.11.1 (Rand index) defines the Rand index and the adjusted Rand index, and says the adjusted score corrects for chance."
+      }
+    ]
+  },
+  {
+    "id": "lsh-choose-bands-and-rows-24-hashes",
+    "topic": "Unsupervised learning",
+    "subtopic": "Locality-sensitive hashing",
+    "question": "Each document has a signature of 24 MinHash values, and two documents with Jaccard similarity $s$ agree on any one value with probability $s$, independently. The 24 values are split into $b$ bands of $r$ values ($br = 24$), and a pair is checked further if all $r$ values agree in at least one band. How do you derive the probability that a pair is checked, and which $(b, r)$ catches at least 90% of pairs with $s = 0.8$ but passes at most 10% of pairs with $s = 0.3$?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can derive the banding probability $1-(1-s^r)^b$ and use it to choose the number of bands.",
+      "key_idea": "A pair is checked with probability $1-(1-s^r)^b$. Only $(b,r) = (6,4)$ gives at least 90% at $s=0.8$ (0.958) and at most 10% at $s=0.3$ (0.048).",
+      "steps": [
+        "Derive. One band of $r$ values agrees completely with probability $s^r$ (the values are independent, each agrees with probability $s$). It fails with probability $1-s^r$. All $b$ independent bands fail with probability $(1-s^r)^b$. So $P = 1-(1-s^r)^b$.",
+        "Try each split of 24 values. Writing $(b,r)$ with the probabilities at $s=0.8$ and $s=0.3$: $(24,1)$: 1.000 and 1.000. $(12,2)$: 1.000 and 0.678. $(8,3)$: 0.997 and 0.197. $(6,4)$: 0.958 and 0.048. $(4,6)$: 0.704 and 0.003. $(3,8)$: 0.424 and 0.000. $(2,12)$ and $(1,24)$ catch even fewer similar pairs, 0.133 and 0.005.",
+        "Only $(6,4)$ meets both conditions. Detail: $0.8^4 = 0.4096$, so a band fails with $0.5904$ and all six fail with $0.5904^6 = 0.0424$, giving $P = 0.958$. For $s=0.3$: $0.3^4 = 0.0081$, $0.9919^6 = 0.952$, giving $P = 0.048$.",
+        "Reasoning: more bands with fewer rows give more chances to match, so fewer missed pairs but more useless checks. More rows per band do the opposite.",
+        "The curve of $P$ against $s$ is S-shaped, and its steep part is near $(1/b)^{1/r} = (1/6)^{1/4} = 0.64$, which lies between 0.3 and 0.8 as wanted."
+      ],
+      "pitfalls": [
+        "Swapping $b$ and $r$ in the formula.",
+        "Thinking that a pair that passes is accepted as similar. It is only checked exactly afterwards.",
+        "Ignoring the number of dissimilar pairs. If most pairs are dissimilar, even 4.8% can be a huge number of checks. A longer signature gives a steeper curve at more cost."
+      ],
+      "answer_length_hint": "About 5 minutes; the derivation, the table and the choice."
+    },
+    "links": [
+      {
+        "title": "Stanford CS246: Locality-sensitive hashing, theory (lecture slides)",
+        "url": "https://web.stanford.edu/class/cs246/slides/04-lsh_theory.pdf",
+        "note": "Covers banding of signatures and the S-curve of the probability of becoming a candidate pair."
+      },
+      {
+        "title": "UMass CS 514: Midterm review (Fall 2024)",
+        "url": "https://people.cs.umass.edu/~cmusco/CS514F24/midtermStudyGuide.pdf",
+        "note": "Practice questions: number 4(d) under locality-sensitive hashing practises a related choice, the signature length and the number of tables for a plagiarism search."
+      }
+    ]
+  },
+  {
+    "id": "count-min-sketch-width-and-depth",
+    "topic": "Unsupervised learning",
+    "subtopic": "Streaming algorithms",
+    "question": "A count-min sketch counts how often items occur in a stream of $N$ events. It has $d$ rows of $w$ counters; each event adds 1 to one counter per row, chosen by that row's own hash function, and the estimate for an item is the smallest of its $d$ counters. Why is the estimate never too low, and how do you choose $w$ and $d$ so that for $N = 1{,}000{,}000$ the estimate of a given item is too high by 1,000 or more with probability at most 0.001?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can prove the one-sided error of a count-min sketch and choose its width and depth from an error and failure target.",
+      "key_idea": "The estimate is never too low because collisions only add. With $w=2000$ the expected overcount in one row is at most 500, so one row is bad with probability at most $1/2$ (Markov's inequality), and $d=10$ rows give $(1/2)^{10}<0.001$, which is 20,000 counters.",
+      "steps": [
+        "Never too low: an item's own events always hit its $d$ counters, and nothing is subtracted. Other items can only add to them. The smallest of the $d$ counters is therefore at least the true count.",
+        "Overcount in one row: $X = \\sum_{y\\ne x} f_y\\,\\mathbf 1[\\text{y shares x's counter}]$, where $f_y$ is the count of item $y$. A pairwise independent hash makes two items collide with probability at most $1/w$, so $\\mathbb E[X]\\le N/w$.",
+        "Choose $w = 2/\\varepsilon$ with $\\varepsilon = 1000/1{,}000{,}000 = 0.001$. Then $w=2000$ and $\\mathbb E[X]\\le 500$. Markov's inequality gives $\\Pr[X\\ge1000]\\le 500/1000 = 1/2$.",
+        "The minimum is bad only if all $d$ independent rows are bad: $(1/2)^d\\le0.001$ gives $d=10$ (because $2^{-10}=0.00098$). The sketch has $2000\\times10 = 20{,}000$ counters.",
+        "A slightly better choice is $w=\\lceil e/\\varepsilon\\rceil = 2719$. Then $\\mathbb E[X]\\le 368$, so one row is bad with probability at most $368/1000 \\approx 1/e$, and $d = \\lceil\\ln1000\\rceil = 7$ rows give $e^{-7} = 0.0009$. That is $19{,}033$ counters. The memory does not grow with the number of different items."
+      ],
+      "pitfalls": [
+        "Averaging the rows instead of taking the smallest. The minimum is the one that keeps the error one-sided.",
+        "Reading the promise as a relative error. The error is measured against $N$, so frequent items are estimated well and rare ones badly (a true count of 5 may read as hundreds).",
+        "Forgetting that the guarantee holds for one given item. For many items use a union bound and more rows. Negative counts break the argument."
+      ],
+      "answer_length_hint": "About 5 minutes; the one-sided proof, then the choice of $w$ and $d$."
+    },
+    "links": [
+      {
+        "title": "Roughgarden and Valiant: CS168 lecture 2, approximate heavy hitters and the count-min sketch (2024)",
+        "url": "https://web.stanford.edu/class/cs168/l/l2.pdf",
+        "note": "Section 2 describes the sketch, and section 2.5 proves the error bound with Markov's inequality and independent rows."
+      },
+      {
+        "title": "UMass CS 514: Midterm review (Fall 2024)",
+        "url": "https://people.cs.umass.edu/~cmusco/CS514F24/midtermStudyGuide.pdf",
+        "note": "Practice questions: number 4 under random hashing and streaming practises how many repetitions the guarantee needs for all items at once."
+      }
+    ]
+  },
+  {
+    "id": "local-outlier-factor-two-densities",
+    "topic": "Unsupervised learning",
+    "subtopic": "Anomaly detection",
+    "question": "Points on a line are 0, 1, 2, 6, 100, 110 and 120. The local outlier factor with $k = 2$ uses the $k$-distance $D(o)$ (distance from $o$ to its 2nd nearest other point), the reachability distance $\\max\\{D(o), |p - o|\\}$ of $p$ from a neighbour $o$, the local density $\\rho(p) = 1/(\\text{average reachability distance of } p \\text{ from its 2 nearest neighbours})$, and the score: average of $\\rho(o)$ over those neighbours divided by $\\rho(p)$. What are the scores of 6 and 110, and why would a single distance threshold fail here?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can compute local outlier factor scores by hand and explain why a single distance threshold fails when densities differ.",
+      "key_idea": "Score(6) $=2.63$ and score(110) $=1.33$. Point 6 is clearly isolated for its neighbourhood, while 110 is about as dense as its neighbours. A single distance threshold cannot tell these apart.",
+      "steps": [
+        "$k$-distances (distance to the 2nd nearest other point): $D(0)=2$, $D(1)=1$, $D(2)=2$, $D(6)=5$, $D(100)=20$, $D(110)=10$, $D(120)=20$.",
+        "Point 6 has neighbours 2 and 1. Reachability: $\\max(2,4)=4$ and $\\max(1,5)=5$, average $4.5$, density $\\rho(6)=1/4.5=0.222$.",
+        "Neighbour densities. For 2: neighbours 1 and 0, reachabilities 1 and 2, average 1.5, density $0.667$. For 1: neighbours 0 and 2, both reachabilities 2, density $0.5$.",
+        "$\\text{score}(6) = \\dfrac{(0.667+0.5)/2}{0.222} = 2.63$.",
+        "Point 110 has neighbours 100 and 120, both with reachability $\\max(20,10)=20$, so $\\rho(110)=0.05$. For 100 and 120: reachabilities 10 and 20 (average 15), density $0.0667$. So $\\text{score}(110)=0.0667/0.05=1.33$. Point 1, in the middle of the dense group, also gets $0.667/0.5=1.33$, so this is a normal score here.",
+        "Reading: about 1 means as dense as the neighbours; clearly above 1 means isolated for the neighbourhood. A single threshold fails because the nearest-neighbour distance is 4 for point 6 but 10 for the normal points 100, 110 and 120. Any cut that flags 6 also flags all of them."
+      ],
+      "pitfalls": [
+        "Forgetting the $\\max$ in the reachability distance.",
+        "Inverting the ratio, so that dense points look like outliers.",
+        "Using $k=2$ in practice. It is only for hand work; with real data people often start near 20 and check several values. There is no universal cut-off, and exact duplicates can make a density infinite."
+      ],
+      "answer_length_hint": "About 5 minutes; the two scores with their densities, and the reason a single threshold fails."
+    },
+    "links": [
+      {
+        "title": "scikit-learn user guide: Novelty and outlier detection",
+        "url": "https://scikit-learn.org/stable/modules/outlier_detection.html",
+        "note": "Section 2.7.3.3 (Local Outlier Factor) describes the score as the local density of a sample compared with the density of its k nearest neighbours."
+      }
+    ]
+  },
+  {
+    "id": "rank-one-ratings-table-which-gaps-can-be-filled",
+    "topic": "Unsupervised learning",
+    "subtopic": "Matrix factorisation",
+    "question": "A $3\\times3$ ratings table (rows are users, columns are films) is known to have rank 1 with no zeros, so $M_{ij} = u_i v_j$. Pattern 1 shows $M_{11}=2$, $M_{12}=4$, $M_{22}=6$, $M_{23}=9$, $M_{33}=3$. Pattern 2 shows $M_{11}=2$, $M_{12}=4$, $M_{21}=3$, $M_{22}=6$, $M_{33}=3$. In which pattern can every missing rating be recovered, and what general rule decides this?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can recover a rank-one table from some entries and decide, using a graph, when the entries are enough.",
+      "key_idea": "Pattern 1 can be completed uniquely. Pattern 2 cannot, because user 3 and film 3 are connected to the rest of the table by no known rating. The rule: the known entries must form a connected graph of users and films.",
+      "steps": [
+        "Pattern 1. The scale is free ($cu$ and $v/c$ give the same table), so set $u_1=1$. Then $v_1 = 2$, $v_2=4$. From $M_{22}=6$: $u_2 = 6/4 = 1.5$. From $M_{23}=9$: $v_3 = 9/1.5 = 6$. From $M_{33}=3$: $u_3 = 3/6 = 0.5$.",
+        "Missing entries are $M_{13}=6$, $M_{21}=3$, $M_{31}=1$, $M_{32}=2$, all unique. So Pattern 1 can be completed.",
+        "Pattern 2 also has 5 entries, but user 3 and film 3 touch only each other ($M_{33}=3$). One choice is $v_3=6$, $u_3=0.5$, which gives $M_{13}=6$. Another is $v_3=3$, $u_3=1$, which gives $M_{13}=3$. Both fit every known entry, so $M_{13}$ is not determined.",
+        "Rule: draw a graph with users on one side, films on the other and one edge for each known rating. The table is determined exactly when the graph is connected. On a connected graph each edge fixes the next factor along a path.",
+        "If the graph is not connected, multiply all $u$ in one part by $c$ and divide its $v$ by $c$. The known ratings stay the same, but ratings between the parts change.",
+        "So at least $m+n-1 = 5$ entries are needed (for a $3\\times3$ table), but the number alone is not enough."
+      ],
+      "pitfalls": [
+        "Counting entries only, and not checking how they are connected.",
+        "Filling the gaps with 0 before an SVD (singular value decomposition), which treats unknown ratings as real zeros.",
+        "Applying this to real data directly. Real ratings are noisy and of higher rank, so more entries and regularisation are needed, and a user with no ratings is an isolated node (cold start)."
+      ],
+      "answer_length_hint": "About 5 minutes; solve Pattern 1, show the two fillings of Pattern 2, then state the graph rule."
+    },
+    "links": [
+      {
+        "title": "Candes and Recht: Exact matrix completion via convex optimization (2008)",
+        "url": "https://arxiv.org/abs/0805.4471",
+        "note": "The abstract shows that a low-rank matrix can be recovered from a subset of its entries when enough are sampled."
+      },
+      {
+        "title": "Kiraly and Theran: Obtaining error-minimizing estimates and universal entry-wise error bounds for low-rank matrix completion (2013)",
+        "url": "https://arxiv.org/abs/1302.5337",
+        "note": "Section 2 of the paper treats rank one: the known entries are edges between rows and columns, and all entries can be reconstructed exactly when this graph is connected."
+      }
+    ]
+  },
+  {
+    "id": "modularity-resolution-limit-ring-of-cliques",
+    "topic": "Unsupervised learning",
+    "subtopic": "Community detection",
+    "question": "In a graph with $m$ edges, the modularity of a division into communities is $Q = \\sum_c\\left[\\frac{L_c}{m} - \\left(\\frac{d_c}{2m}\\right)^2\\right]$, where $L_c$ is the number of edges inside community $c$ and $d_c$ is the sum of its node degrees. Consider $n$ groups of 4 nodes, each fully connected inside (6 edges), placed in a ring with a single edge between neighbouring groups. For which $n$ does joining neighbouring groups in pairs give a higher $Q$ than keeping all groups separate, and what does this say about methods that maximise modularity?",
+    "level": "Advanced",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can use the change in modularity from merging two communities to show the resolution limit.",
+      "key_idea": "Merging two communities joined by $l$ edges changes $Q$ by $l/m - d_1d_2/(2m^2)$. Here this is positive when $n>14$. So with many groups, modularity prefers to merge neighbouring groups, even though they are obvious separate cliques.",
+      "steps": [
+        "Merge two communities with $l$ edges between them. The new inside-edge count is $L_1+L_2+l$ and the new degree sum is $d_1+d_2$, so $\\Delta Q = \\frac lm - \\frac{(d_1+d_2)^2-d_1^2-d_2^2}{4m^2} = \\frac lm - \\frac{d_1d_2}{2m^2}$.",
+        "Count for the ring: each group has 6 inner edges plus one ring edge, so $m=7n$. Each group has degree sum $d = 2\\times6+2 = 14$. Two neighbouring groups share $l=1$ edge.",
+        "Merging gains when $1/m > 14\\times14/(2m^2)$, that is $1 > 196/(14n) = 14/n$, so $n>14$. At $n=14$ it is a tie. Pairing everyone needs an even $n$, so the first ring where pairs win is $n=16$.",
+        "Check $n=20$, $m=140$. All separate: $Q = 20\\times\\left(\\frac6{140}-\\left(\\frac{14}{280}\\right)^2\\right) = 0.807$. In pairs: $Q = 10\\times\\left(\\frac{13}{140}-\\left(\\frac{28}{280}\\right)^2\\right) = 0.829$. Pairs win.",
+        "Meaning: the maximum misses the obvious groups although nothing inside them changed; only the rest of the graph grew. The number of edges expected by chance between two groups, $d_1d_2/(2m)$, falls below 1 as $m$ grows, so a single edge looks like a surprise.",
+        "This is the resolution limit: groups with fewer than about $\\sqrt{m/2}$ inner edges can be hidden. Remedies: a resolution parameter on the second term, re-running inside large communities, or a stochastic block model."
+      ],
+      "pitfalls": [
+        "Using $d=12$ and forgetting the ring edges.",
+        "Treating a high $Q$ as proof of structure. Random graphs can score high too.",
+        "Forgetting that pairing needs an even $n$."
+      ],
+      "answer_length_hint": "About 5 minutes; the merge formula, the break-even $n>14$ and the check at $n=20$."
+    },
+    "links": [
+      {
+        "title": "Fortunato and Barthelemy: Resolution limit in community detection (2007)",
+        "url": "https://arxiv.org/abs/physics/0607100",
+        "note": "The abstract states that modularity optimisation can miss small modules, depending on the total number of links in the network."
+      },
+      {
+        "title": "Stanford CS246: Final exam, Winter 2019",
+        "url": "https://snap.stanford.edu/class/cs246-2022/homework/cs246_exam_2019.pdf",
+        "note": "Past paper: question 14 practises deciding whether a node should change community with the modularity-based Louvain method."
+      }
+    ]
+  },
+  {
+    "id": "hyperloglog-small-overlap-by-subtraction",
+    "topic": "Unsupervised learning",
+    "subtopic": "Streaming algorithms",
+    "question": "A HyperLogLog sketch with $m = 2^{14}$ small registers estimates the number of distinct users with relative standard error about $1.04/\\sqrt m$. Audience A has 10 million distinct users, audience B has 8 million, and 50,000 users are in both. Why can the two sketches be merged to estimate the union without further loss, and why is the overlap $|A| + |B| - |A \\cup B|$ useless here?",
+    "level": "Advanced",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand why sketches merge exactly and why subtracting two large noisy estimates cannot give a small overlap.",
+      "key_idea": "The register-wise maximum of two sketches is exactly the sketch of the union. But the standard error of the union is about 146,000, three times the overlap of 50,000, so $|A|+|B|-|A\\cup B|$ is mostly noise.",
+      "steps": [
+        "Merge: each register keeps the maximum, over its users, of a rank read from the user's hash. The maximum over a union is the larger of the two maxima, so the register-wise maximum is exactly the sketch of the combined stream (the same $m$ and hash function are needed). Repeated users do not matter.",
+        "Error: $1.04/\\sqrt{2^{14}} = 1.04/128 = 0.8125\\%$. The true union is $10+8-0.05 = 17.95$ million, so its standard error is about $0.008125\\times17.95\\text{ million}\\approx146{,}000$ (A alone about 81,000, B alone about 65,000).",
+        "The wanted overlap is 50,000, so the noise is about three times the signal and the estimate can even be negative. This is an order-of-magnitude argument, because the errors of the three estimates are correlated.",
+        "Lesson: the error of each estimate is a fixed share of a big total, and that absolute error stays when we subtract. A union error of 5,000 needs $m = (1.04\\times17.95\\text{ million}/5000)^2\\approx14$ million registers, about 10 MB with 6-bit registers, against 12 KB for $2^{14}$.",
+        "Better: estimate the Jaccard similarity $J$ (overlap divided by union) from the $k$ smallest hash values of the union, by counting how many of them occur in both audiences. Here $J = 50{,}000/17.95\\text{ million} = 0.00279$ and the relative error is about $\\sqrt{(1-J)/(Jk)}\\approx15\\%$ for $k=16{,}384$, or 7,400 users. The price is memory: $16{,}384$ stored 64-bit hashes take about 130 KB per audience."
+      ],
+      "pitfalls": [
+        "Adding the sketches instead of merging them with the register-wise maximum.",
+        "Taking register-wise minima as the sketch of the overlap. That is not a valid sketch of the intersection.",
+        "Concluding that subtraction never works. A large overlap (say 5 million) is far above the noise, so there it is fine."
+      ],
+      "answer_length_hint": "About 5 minutes; the merge argument, the error numbers and the better estimate."
+    },
+    "links": [
+      {
+        "title": "Flajolet, Fusy, Gandouet and Meunier: HyperLogLog, the analysis of a near-optimal cardinality estimation algorithm (2007)",
+        "url": "http://algo.inria.fr/flajolet/Publications/FlFuGaMe07.pdf",
+        "note": "The paper presents the algorithm and its analysis, and states the standard error as $1.04/\\sqrt m$."
+      },
+      {
+        "title": "Stanford CS246: Mining data streams (lecture slides)",
+        "url": "https://web.stanford.edu/class/cs246/slides/16-streams.pdf",
+        "note": "Covers counting distinct elements in a stream."
+      }
+    ]
+  },
+  {
+    "id": "case-study-twelve-segments-from-a-umap-map",
+    "topic": "Unsupervised learning",
+    "subtopic": "t-SNE and UMAP",
+    "question": "A team squeezes 60 survey answers of 5,000 customers into 2-D with UMAP, runs k-means with $k = 12$ on the 2-D map and announces 12 customer types. With another random seed for UMAP, the adjusted Rand index (1 = same grouping, 0 = chance level) between the two groupings is only 0.41. What could have gone wrong, and which checks would you run, in what order, before anyone uses the segments?",
+    "level": "Advanced",
+    "length": "Long",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can audit a clustering pipeline for imposed structure, instability and circular testing, and put the checks in a sensible order.",
+      "key_idea": "The 12 segments may be an artefact: $k$ was imposed, UMAP (uniform manifold approximation and projection) can create islands from smooth data, and an adjusted Rand index of 0.41 across seeds means much of the grouping depends on the seed. Run a null test and a stability test first, and an outside-validity test before anyone uses the segments.",
+      "steps": [
+        "Requirements and risk. The aim is segments that a team can act on. The risk is a pretty picture with no real structure. Success means stable segments that differ on something not used to build them.",
+        "Diagnose. (1) $k=12$ was imposed, and k-means always returns 12. (2) UMAP keeps neighbours, not gaps, sizes or densities, and can make islands from smooth data, and k-means then trusts distances on that picture. (3) An adjusted Rand index (ARI) of 0.41 between seeds means the grouping depends strongly on the seed. (4) Check inputs: unscaled answers, near-duplicate questions, people who agree with everything.",
+        "Checks in order. (a) Clean and scale the 60 answers. (b) Null test: shuffle each column separately, which keeps each answer's spread but destroys the links between answers, and rerun everything. If the shuffled data gives similar islands and a similar ARI between seeds, stop.",
+        "(c) Cluster in the original space or after PCA (principal component analysis), or fit a mixture model. Choose $k$ by the gap statistic (how much tighter the clusters are than on structureless data) or by BIC (Bayesian information criterion). (d) Stability: refit on bootstrap samples and seeds, and keep a $k$ where the average ARI is high (say above 0.8) and far above the null.",
+        "(e) Outside validity: do the segments differ on data not used, such as the later spending of held-out customers? (f) Use: size of each segment, a possible action for it, and a simple rule that assigns new customers.",
+        "Honest outcomes: perhaps 4 stable segments, or no clusters at all. Use UMAP only to display clusters found by other means. Thresholds such as 0.8 are rules of thumb. UMAP before density clustering can work if it is validated like this."
+      ],
+      "pitfalls": [
+        "Changing the seed until the map looks good.",
+        "Testing differences between segments on the very answers used to cluster, which is circular.",
+        "Reading the sizes and gaps of islands on a UMAP picture as real."
+      ],
+      "answer_length_hint": "About 10 minutes; the diagnosis, then the ordered checks and the possible outcomes."
+    },
+    "links": [
+      {
+        "title": "McInnes, Healy and Melville: UMAP, uniform manifold approximation and projection for dimension reduction (2018)",
+        "url": "https://arxiv.org/abs/1802.03426",
+        "note": "The paper introduces UMAP as a dimension-reduction method for visualisation and general use."
+      },
+      {
+        "title": "Wattenberg, Viegas and Johnson: How to use t-SNE effectively (2016)",
+        "url": "https://distill.pub/2016/misread-tsne/",
+        "note": "Shows that cluster sizes and distances in such maps can mislead, and that random data can look structured."
+      },
+      {
+        "title": "scikit-learn user guide: Clustering",
+        "url": "https://scikit-learn.org/stable/modules/clustering.html",
+        "note": "Section 2.3.11 (Clustering performance evaluation) defines the adjusted Rand index used to compare two groupings."
+      }
+    ]
+  },
+  {
+    "id": "kleinberg-impossibility-three-clustering-axioms",
+    "topic": "Unsupervised learning",
+    "subtopic": "Clustering",
+    "question": "A clustering function $f$ takes any distance function $d$ on a fixed set of $n \\ge 3$ points (symmetric, positive for distinct points) and returns a partition. Three wishes are: scale-invariance, $f(\\alpha d) = f(d)$ for all $\\alpha > 0$; richness, every partition is $f(d)$ for some $d$; and consistency, $f(d') = f(d)$ whenever $d'$ makes no distance within a cluster of $f(d)$ larger and no distance between clusters smaller. How do you prove that no $f$ has all three, and which stopping rules for single linkage satisfy any two of them?",
+    "level": "Expert",
+    "length": "Long",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can prove Kleinberg's impossibility theorem from the three conditions and show which two conditions each stopping rule of single linkage satisfies.",
+      "key_idea": "Richness gives one distance function whose answer is all singletons and one whose answer is a single cluster. Consistency then forces every \"all distances large\" input to give singletons and every \"all distances small\" input to give one cluster, and scale-invariance says these two must agree: a contradiction. Each of three single-linkage stopping rules satisfies exactly two of the wishes.",
+      "steps": [
+        "By richness choose $d_0$ with $f(d_0)$ = all singletons and $d_1$ with $f(d_1)$ = one cluster. Let $b=\\max d_0$ and $a=\\min d_1$. Both are positive.",
+        "If every distance is at least $b$, the output is singletons: relative to $d_0$ all pairs are between clusters and none shrank, so consistency applies. If every distance is at most $a$, the output is one cluster: relative to $d_1$ all pairs are within the cluster and none grew.",
+        "Take $d$ constant $=a$: it gives one cluster. Scale by $b/a$: constant $b$, which gives singletons. Scale-invariance says $f(d) = f((b/a)d)$. These differ, a contradiction. So no $f$ has all three.",
+        "Rule (i), stop at $k$ clusters. Scale-invariant: multiplying all distances by $\\alpha$ keeps the order of the joins. Consistent: each cluster of $f(d)$ is held together by links that come before every between-cluster distance in that order (ties broken by a fixed order of the pairs), and shrinking within and stretching between keeps this true. Not rich: it never returns any other number of clusters.",
+        "Rule (ii), join while the distance is at most $r$. Consistent: links used are at most $r$ and can only shrink, between-cluster distances are above $r$ and can only grow. Rich: for any partition, put distance $r$ within groups and $2r$ between groups. Not scale-invariant: doubling all these distances leaves only singletons.",
+        "Rule (iii), join while the distance is at most $c\\times\\max d$ with $0<c<1$. Scale-invariant: the threshold scales with the distances. Rich for $n\\ge3$: for two or more groups, put distance $c$ within groups and 1 between them. For a single cluster, put $c$ along a path through all the points and 1 for every other pair; the threshold is $c$, so the path joins everything. For $c<\\tfrac12$ this path breaks the triangle inequality, which is allowed here because $d$ only has to be symmetric and positive.",
+        "Rule (iii) is not consistent. Take $c=0.3$ and points $0,3,5$ on a line: the largest distance is 5, the threshold is $1.5$, and the answer is three singletons. Move 0 to $-2$: only between-cluster distances grew, but now the threshold is $0.3\\times7=2.1$, so 3 and 5 join."
+      ],
+      "pitfalls": [
+        "Concluding that clustering is impossible. The theorem says which property you give up.",
+        "Testing consistency against the wrong partition. It is always judged relative to the clustering $f(d)$ you started with.",
+        "Believing k-means escapes the theorem. With fixed $k\\ge2$ it fails even consistency for large enough $n$. With $k$ as an input, or consistency weakened, sensible functions exist.",
+        "Assuming that rule (iii) stays rich for true metric distances. If the triangle inequality is required, joining all $n$ points with links of at most $c\\max d$ needs $\\max d\\le(n-1)\\,c\\max d$, so it is impossible for $c<1/(n-1)$."
+      ],
+      "answer_length_hint": "About 12 to 15 minutes; the proof in four lines, then the three rules with one reason or example for each claim."
+    },
+    "links": [
+      {
+        "title": "Kleinberg: An impossibility theorem for clustering (2002)",
+        "url": "https://www.cs.cornell.edu/home/kleinber/nips15.pdf",
+        "note": "Section 2 states the three properties and the single-linkage stopping rules (theorem 2.2), section 3 proves the impossibility, and section 4 covers k-means."
+      }
+    ]
+  },
+  {
+    "id": "nmf-multiplicative-update-never-increases-error",
+    "topic": "Unsupervised learning",
+    "subtopic": "Matrix factorisation",
+    "question": "Non-negative matrix factorisation approximates a non-negative table by $V \\approx WH$ with $W, H \\ge 0$. For one column $v$ of $V$ and the matching column $h$ of $H$, with $W$ fixed, the multiplicative update is $h_a \\leftarrow h_a\\,\\frac{(W^\\top v)_a}{(W^\\top W h)_a}$. Assuming all entries of $h$ and $W^\\top W h$ are positive, how do you prove that this step never increases $F(h) = \\tfrac12\\lVert v - Wh\\rVert^2$, and what does the proof not promise?",
+    "level": "Expert",
+    "length": "Long",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can prove monotone decrease of the multiplicative update with an auxiliary function, and say what this does not promise.",
+      "key_idea": "Build $G(h,h')\\ge F(h)$ with $G(h',h')=F(h')$. The multiplicative update is exactly the minimiser of $G$ in $h$, so $F$ never increases. This does not give a global minimum.",
+      "steps": [
+        "Set $A=W^\\top W$, $g=Ah'-W^\\top v$ (the gradient of $F$ at the current vector $h'$) and $K=\\operatorname{diag}\\big((Ah')_a/h'_a\\big)$. Define $G(h,h')=F(h')+(h-h')^\\top g+\\tfrac12(h-h')^\\top K(h-h')$.",
+        "Property 1: $G(h',h')=F(h')$, because the last two terms vanish when $h=h'$.",
+        "Property 2: $G(h,h')\\ge F(h)$. $F$ is quadratic with second-derivative matrix $A$, so $F(h)=F(h')+(h-h')^\\top g+\\tfrac12(h-h')^\\top A(h-h')$ exactly, and $G-F=\\tfrac12(h-h')^\\top(K-A)(h-h')$. It remains to show that $K-A$ is positive semi-definite. Since every $h'_a>0$, this is the same as showing it for $M_{ab}=h'_a(K-A)_{ab}h'_b$.",
+        "For any vector $z$, the $K$ part gives $\\sum_a h'_a(Ah')_a z_a^2=\\sum_{a,b}A_{ab}h'_ah'_bz_a^2$. So $z^\\top Mz=\\sum_{a,b}A_{ab}h'_ah'_b(z_a^2-z_az_b)$. Swapping the names $a$ and $b$ (as $A$ is symmetric) and averaging the two forms gives $\\tfrac12\\sum_{a,b}A_{ab}h'_ah'_b(z_a-z_b)^2\\ge0$. The sign holds because $W\\ge0$ makes every $A_{ab}\\ge0$.",
+        "Minimise $G$ over $h$. $K$ is diagonal with positive entries, so $G$ has one minimiser, where $g+K(h-h')=0$. This gives $h=h'-K^{-1}g$, that is $h_a = h'_a-\\frac{h'_a}{(Ah')_a}\\big((Ah')_a-(W^\\top v)_a\\big)=h'_a\\,\\frac{(W^\\top v)_a}{(Ah')_a}$, the stated rule.",
+        "Chain: $F(h_{\\text{new}})\\le G(h_{\\text{new}},h')\\le G(h',h')=F(h')$. Adding up the columns gives the same for the whole table, and the update for $W$ follows by transposing. In other words, the rule is gradient descent with its own step size $h'_a/(Ah')_a$ for each coordinate.",
+        "Check by hand: $W=(1,1)^\\top$, $v=(1,3)$, $h'=1$. Then $h=1\\times4/2 = 2$, and $F$ falls from $\\tfrac12(0+4)=2$ to $\\tfrac12(1+1)=1$.",
+        "Not promised: a global minimum (the problem is not jointly convex in $W$ and $H$), convergence to a stationary point, or speed. An entry at exactly 0 stays 0, so start positive. $W$ and $H$ are not unique, because columns can be rescaled or reordered."
+      ],
+      "pitfalls": [
+        "Claiming that the update finds the global best factorisation.",
+        "Starting with a zero entry, which can never change.",
+        "Forgetting that the proof is for one block at a time, with the other factor fixed."
+      ],
+      "answer_length_hint": "About 12 minutes; the auxiliary function, the two properties, the minimiser and the check."
+    },
+    "links": [
+      {
+        "title": "Lee and Seung: Algorithms for non-negative matrix factorization (2000)",
+        "url": "https://papers.nips.cc/paper/2000/hash/f9d1152547c0bde01830b7e8bd60024c-Abstract.html",
+        "note": "The abstract states that the multiplicative updates converge monotonically, proved with an auxiliary function argument."
+      },
+      {
+        "title": "MPI for Informatics, Data mining and matrices: Homework 4 on NMF (2017)",
+        "url": "https://www.mpi-inf.mpg.de/fileadmin/inf/d5/teaching/ss17_dmm/math_assignments/2017-06-12-nmf-questions.pdf",
+        "note": "Practice: problem 3 asks you to show that the multiplicative rule is gradient descent with a separate step size for every element."
+      },
+      {
+        "title": "scikit-learn user guide: Decomposing signals in components (PCA, NMF)",
+        "url": "https://scikit-learn.org/stable/modules/decomposition.html",
+        "note": "Section 2.5.7 describes NMF solvers, including the multiplicative update solver, and warns that solvers may reach different minima."
+      }
+    ]
   }
 ]

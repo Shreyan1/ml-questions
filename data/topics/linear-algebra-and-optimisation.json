@@ -3370,5 +3370,1174 @@
         "note": "Opening sections state that a matrix is invertible exactly when its determinant is non-zero."
       }
     ]
+  },
+  {
+    "id": "taylor-second-order-approximation-numeric",
+    "topic": "Linear algebra and optimisation",
+    "subtopic": "Taylor approximation",
+    "question": "The second-order Taylor approximation of a function near $x_0$ is $f(x)\\approx f(x_0)+f'(x_0)(x-x_0)+\\tfrac12 f''(x_0)(x-x_0)^2$. For $f(x)=e^{x}$ around $x_0=0$, what are the first-order and second-order approximations of $f(0.2)$, how close are they to the true value $1.2214$, and why do gradient descent and Newton's method care about these approximations?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can evaluate first-order and second-order Taylor approximations numerically and connect them to how gradient descent and Newton's method choose steps.",
+      "key_idea": "At $x_0 = 0$, $e^x$ has value, slope and curvature all equal to $1$, giving a first-order estimate of $1.2$ (error $0.0214$) and a second-order estimate of $1.22$ (error $0.0014$, about $15$ times smaller). Gradient descent follows the first-order straight-line model with small steps, whereas Newton's method minimises the second-order parabola.",
+      "steps": [
+        "Evaluate derivatives at $x_0 = 0$: for $f(x) = e^x$, every derivative is $e^x$, so $f(0) = e^0 = 1$, $f'(0) = 1$ and $f''(0) = 1$. The step from $x_0$ is $x - x_0 = 0.2 - 0 = 0.2$.",
+        "Compute the first-order (linear) approximation and its error: $f_1(0.2) = f(0) + f'(0)(0.2) = 1 + 1 \\times 0.2 = 1.2$. Against the true value $1.2214$, the absolute error is $|1.2214 - 1.2| = 0.0214$.",
+        "Compute the second-order (quadratic) approximation and its error: $f_2(0.2) = 1 + 0.2 + \\frac{1}{2}(1)(0.2)^2 = 1.2 + 0.5 \\times 0.04 = 1.22$. The absolute error drops to $|1.2214 - 1.22| = 0.0014$, which is $\\frac{0.0214}{0.0014} \\approx 15.3$ times smaller.",
+        "Connect to gradient descent: gradient descent replaces the loss with its first-order straight-line model; because a straight line drops forever in the downhill direction, the approximation is only reliable close to $x_0$, forcing a small learning rate.",
+        "Connect to Newton's method: Newton's method uses the second-order parabola (which captures local curvature $f''$) and jumps straight to that parabola's minimum in one step."
+      ],
+      "pitfalls": [
+        "Forgetting the $\\frac{1}{2}$ factor in front of $f''(x_0)(x - x_0)^2$, which gives $1.24$ instead of $1.22$.",
+        "Evaluating the derivatives at $x = 0.2$ instead of at the expansion point $x_0 = 0$.",
+        "Thinking a first-order tangent approximation knows where to stop: a linear model has no minimum, which is why gradient descent needs a learning rate."
+      ],
+      "answer_length_hint": "About 2 minutes; three short lines of arithmetic and two sentences linking to gradient descent and Newton's method."
+    },
+    "links": [
+      {
+        "title": "Dive into Deep Learning: Gradient Descent",
+        "url": "https://d2l.ai/chapter_optimization/gd.html",
+        "note": "The gradient descent section derives the update from a first-order Taylor expansion, and the Newton's method section uses a second-order Taylor expansion."
+      }
+    ]
+  },
+  {
+    "id": "coordinate-descent-quadratic-two-sweeps",
+    "topic": "Linear algebra and optimisation",
+    "subtopic": "Coordinate descent",
+    "question": "How does coordinate descent minimise a function? For $f(x,y)=x^2+y^2+xy-3x$ starting at $(0,0)$, what are the iterates after two full sweeps (update $x$ by exact minimisation, then $y$), and what is the true minimiser?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can improve one variable at a time by hand, and say when this method works well or slowly.",
+      "key_idea": "Coordinate descent changes one variable at a time, choosing its best value while the others stay fixed, and repeats. From $(0,0)$, one sweep gives $(1.5,-0.75)$ and two sweeps give $(1.875,-0.9375)$. The true minimiser is $(2,-1)$, and each sweep cuts the distance to it by a factor of $4$.",
+      "steps": [
+        "Idea: freeze all variables but one and set its derivative to zero. For $f(x,y)=x^2+y^2+xy-3x$, $\\frac{\\partial f}{\\partial x}=2x+y-3=0$ gives $x=\\frac{3-y}{2}$, and $\\frac{\\partial f}{\\partial y}=2y+x=0$ gives $y=-\\frac{x}{2}$. Each is a minimum, because the second derivative is $2>0$.",
+        "Run sweep 1 from $(0, 0)$ (where $f(0, 0) = 0$): first update $x_1 = \\frac{3 - 0}{2} = 1.5$, then update $y_1 = -\\frac{1.5}{2} = -0.75$. At $(1.5, -0.75)$, $f(1.5, -0.75) = 2.25 + 0.5625 - 1.125 - 4.5 = -2.8125$.",
+        "Run sweep 2 from $(1.5, -0.75)$: first update $x_2 = \\frac{3 - (-0.75)}{2} = 1.875$, then update $y_2 = -\\frac{1.875}{2} = -0.9375$. At $(1.875, -0.9375)$, $f(1.875, -0.9375) = 3.515625 + 0.87890625 - 1.7578125 - 5.625 = -2.98828125 \\approx -2.9883$.",
+        "Find the true minimiser by setting both derivatives to zero at once: $2x+y=3$ and $x+2y=0$ give $x=-2y$, so $-3y=3$, $y^*=-1$ and $x^*=2$, with $f(2,-1)=4+1-2-6=-3$. The error in $x$ goes $2 \\to 0.5 \\to 0.125$, so it shrinks by a factor of $4$ per sweep.",
+        "Why it is used: each one-variable step is cheap and needs no learning rate. It works well on smooth bowl-shaped functions like this one, but it can be slow when the variables are strongly tied together."
+      ],
+      "pitfalls": [
+        "Using the stale value $x_0 = 0$ instead of the newly updated $x_1 = 1.5$ when computing $y_1$ inside sweep 1.",
+        "Forgetting to drop the $-3x$ term when differentiating with respect to $y$, or keeping it as a constant inside $\\partial f / \\partial y$.",
+        "Assuming it always converges to the minimum: on some non-smooth functions it can stall at a point that is not the minimiser."
+      ],
+      "answer_length_hint": "About 4 minutes; derive the two update formulas, compute two sweeps and the true minimiser."
+    },
+    "links": [
+      {
+        "title": "Stephen J. Wright: Coordinate Descent Algorithms (2015)",
+        "url": "https://arxiv.org/abs/1502.04759",
+        "note": "Survey of cyclic coordinate descent, its convergence results (mainly for convex objectives) and its use in machine learning."
+      },
+      {
+        "title": "scikit-learn user guide: Lasso",
+        "url": "https://scikit-learn.org/stable/modules/linear_model.html#lasso",
+        "note": "The Lasso section states that the solver fits the coefficients by coordinate descent and gives the soft-thresholding update."
+      }
+    ]
+  },
+  {
+    "id": "matrix-columns-show-where-the-axes-go",
+    "topic": "Linear algebra and optimisation",
+    "subtopic": "Matrices",
+    "question": "A $2 \\times 2$ matrix sends the arrow $(1, 0)$ to $(2, 1)$ and the arrow $(0, 1)$ to $(-1, 3)$. What is the matrix, and where does it send $(3, 2)$?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know that the columns of a matrix tell you where the basic coordinate arrows land, and can use that to map any point.",
+      "key_idea": "The columns of the matrix $A$ are the landing points of $(1, 0)$ and $(0, 1)$, so $A = \\begin{pmatrix} 2 & -1 \\\\ 1 & 3 \\end{pmatrix}$. Because $(3, 2)$ is $3$ steps of $(1, 0)$ plus $2$ steps of $(0, 1)$, it lands at $(4, 9)$.",
+      "steps": [
+        "Write the two landing points as the columns of the matrix: $A = \\begin{pmatrix} 2 & -1 \\\\ 1 & 3 \\end{pmatrix}$. This works because multiplying a matrix by $(1, 0)$ picks out its first column, and multiplying by $(0, 1)$ picks out its second column.",
+        "Break $(3, 2)$ into the two basic arrows: $(3, 2) = 3(1, 0) + 2(0, 1)$, that is, 3 steps along the first arrow and 2 steps along the second.",
+        "Take the same number of steps along the landed arrows, because a matrix keeps such mixes intact: $3(2, 1) + 2(-1, 3) = (6, 3) + (-2, 6) = (4, 9)$.",
+        "Check with the usual row-times-column rule: the first entry is $2 \\times 3 + (-1) \\times 2 = 4$ and the second is $1 \\times 3 + 3 \\times 2 = 9$, so the answer is $(4, 9)$ again.",
+        "Link to machine learning: a neural network layer without a bias (an added constant) does exactly this. Its output is a mix of the columns of its weight matrix, with the inputs as the amounts."
+      ],
+      "pitfalls": [
+        "Writing the landing points $(2, 1)$ and $(-1, 3)$ as rows instead of columns, which would send $(3, 2)$ to $(8, 3)$.",
+        "Thinking that a matrix can bend lines or move the origin $(0, 0)$: it keeps straight lines straight and always leaves the origin where it is.",
+        "Adding the two landing points without the amounts 3 and 2, which gives $(1, 4)$, the landing point of $(1, 1)$."
+      ],
+      "answer_length_hint": "About 1 to 2 minutes; write down the matrix and three short lines of arithmetic."
+    },
+    "links": [
+      {
+        "title": "Georgia Tech Interactive Linear Algebra: Section 3.3, Linear Transformations",
+        "url": "https://textbooks.math.gatech.edu/ila/linear-transformations.html",
+        "note": "The subsection \"The Matrix of a Linear Transformation\" shows that the columns of the matrix are the places where the standard coordinate arrows land."
+      },
+      {
+        "title": "Dive into Deep Learning: Matrices as Linear Maps",
+        "url": "https://d2l.ai/chapter_mdl-linear-algebra/mdl-linear-maps.html",
+        "note": "The part \"Columns as Images of the Axes\" explains the same idea with a picture and a worked $2 \\times 2$ example."
+      }
+    ]
+  },
+  {
+    "id": "matrix-order-stretch-then-turn",
+    "topic": "Linear algebra and optimisation",
+    "subtopic": "Matrices",
+    "question": "One matrix stretches the plane to twice its width, and another turns it by a quarter turn anticlockwise. Does the order in which you apply them matter for the point $(1, 0)$, and what does that tell you about $AB$ and $BA$?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand geometrically why the order of matrix transformations matters, and what that implies for matrix multiplication.",
+      "key_idea": "Stretching and then turning sends $(1, 0)$ to $(0, 2)$, but turning and then stretching sends it to $(0, 1)$, because a sideways stretch does not change an upright arrow. The order matters, so in general $AB \\neq BA$.",
+      "steps": [
+        "Stretch first, then turn. Doubling the width doubles the sideways number, so $(1, 0)$ becomes $(2, 0)$; a quarter turn anticlockwise then points it straight up, to $(0, 2)$.",
+        "Turn first, then stretch. The quarter turn sends $(1, 0)$ to $(0, 1)$; the stretch only acts sideways and the sideways number is now 0, so the arrow stays at $(0, 1)$.",
+        "Compare: $(0, 2)$ and $(0, 1)$ are different, so the order matters, just as socks then shoes is not the same as shoes then socks.",
+        "Translate this into matrices. In $ABx$ the matrix next to the point $x$ acts first, so $AB$ means \"first $B$, then $A$\", and $BA$ means the opposite order. Our two matrices give different results for one point, so here $AB \\neq BA$, and in general you must not swap the order."
+      ],
+      "pitfalls": [
+        "Reading $ABx$ from left to right and thinking that $A$ acts first, when $B$ is next to $x$ and acts first.",
+        "Believing that $AB = BA$ always holds because the order does not matter when you multiply ordinary numbers.",
+        "Going too far and saying that the order always matters: two turns about the origin can be swapped, and so can any matrix and the identity matrix (the matrix that changes nothing)."
+      ],
+      "answer_length_hint": "About 1 to 2 minutes; trace the point $(1, 0)$ in both orders and state why $AB \\neq BA$."
+    },
+    "links": [
+      {
+        "title": "Georgia Tech Interactive Linear Algebra: Section 3.4, Matrix Multiplication",
+        "url": "https://textbooks.math.gatech.edu/ila/matrix-multiplication.html",
+        "note": "Treats a matrix product as doing one transformation after another, and shows with examples that swapping the order changes the result."
+      },
+      {
+        "title": "Dive into Deep Learning: Matrices as Linear Maps",
+        "url": "https://d2l.ai/chapter_mdl-linear-algebra/mdl-linear-maps.html",
+        "note": "The part \"Composition\" explains why the product of two matrices means one map followed by the other, and which pairs can be swapped."
+      }
+    ]
+  },
+  {
+    "id": "does-every-convex-function-have-a-minimum",
+    "topic": "Linear algebra and optimisation",
+    "subtopic": "Convexity",
+    "question": "Is it true that every convex function (one that curves upwards, like a bowl) has a lowest point, and what do $f(x) = x^2$ and $g(x) = e^x$ tell you?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can tell apart two statements: \"a convex function has no false lowest points\" and \"a convex function has a lowest point\".",
+      "key_idea": "False: curving upwards does not guarantee that a lowest point exists. $f(x) = x^2$ has one at $x = 0$, but $g(x) = e^x$ gets closer and closer to $0$ as $x$ goes far to the left and never reaches it.",
+      "steps": [
+        "State the answer: it is false. One convex function without a lowest point is enough to show this.",
+        "Look at $f(x) = x^2$: it curves upwards everywhere and its lowest value is $0$, at $x = 0$, because the square of any other number is positive.",
+        "Look at $g(x) = e^x$: it also curves upwards everywhere. Going left it keeps getting smaller, for example $e^{-10} \\approx 0.000045$, but it is always above $0$, and a point further left is always lower, so no point is the lowest.",
+        "Say what convexity does promise: if a point is the lowest in its small neighbourhood, then it is the lowest everywhere. So you can never be trapped in a false valley, but there may be no valley floor at all.",
+        "Link to machine learning: a yes/no classifier called logistic regression has a convex loss. If a straight line separates the two classes perfectly, this loss behaves like $e^x$: it has no lowest point, and the weights keep growing during training."
+      ],
+      "pitfalls": [
+        "Saying that the minimum of $e^x$ is $0$: the value $0$ is approached but never reached.",
+        "Mixing up \"every lowest point nearby is the lowest overall\" with \"a lowest point must exist\".",
+        "Forgetting that a sloping straight line such as $h(x) = 2x$ also counts as convex, and that it goes down for ever."
+      ],
+      "answer_length_hint": "About 1 to 2 minutes; give the false verdict and contrast $x^2$ with $e^x$."
+    },
+    "links": [
+      {
+        "title": "Dive into Deep Learning: Convexity",
+        "url": "https://d2l.ai/chapter_mdl-optimization/mdl-convexity.html",
+        "note": "Shows that every local minimum of a convex function is global, and warns that a minimum need not exist, with $e^x$ as the example."
+      },
+      {
+        "title": "EPFL Optimization for Machine Learning: 2023 exam with solutions",
+        "url": "https://github.com/epfml/OptML_course/blob/master/exams/exam2023solutions.pdf",
+        "note": "Past paper: true/false questions 18 and 19 practise the same skill, for convex and for strongly convex functions."
+      },
+      {
+        "title": "NPTEL Convex Optimization (IIT Kanpur): assignment",
+        "url": "https://archive.nptel.ac.in/content/storage2/courses/downloads_new/111104068/Assignment.pdf",
+        "note": "Practice sheet: question 3 asks which functions are convex, including an exponential and a straight line, and question 7 has true/false items on how many minimisers a function can have."
+      }
+    ]
+  },
+  {
+    "id": "count-multiplications-matrix-times-vector",
+    "topic": "Linear algebra and optimisation",
+    "subtopic": "Computational cost",
+    "question": "How many multiplications does it take to multiply a matrix with 100 rows and 50 columns by a list of 50 numbers, and what happens to that count if both the rows and the columns double?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can count the multiplications in a matrix-vector product and see how the cost scales when both dimensions double.",
+      "key_idea": "Every entry of the matrix is used in exactly one multiplication, so the count is rows times columns: $100 \\times 50 = 5{,}000$. Doubling both sizes gives $200 \\times 100 = 20{,}000$, which is 4 times as many.",
+      "steps": [
+        "Count the work for one output number: it is one row times the list. The row has 50 entries, so this takes 50 multiplications (the 50 products are then added up).",
+        "Do this for all 100 rows: $100 \\times 50 = 5{,}000$ multiplications.",
+        "Double both sizes: now there are 200 rows with 100 entries each, so $200 \\times 100 = 20{,}000$ multiplications.",
+        "Compare: $20{,}000 / 5{,}000 = 4$. The rows give a factor of 2 and the columns give another factor of 2, so the work is 4 times as large.",
+        "Link to machine learning: this product is the main work of one neural network layer with 50 inputs and 100 outputs. If every layer is made twice as wide, both its inputs and its outputs double, so the work per layer grows about 4 times."
+      ],
+      "pitfalls": [
+        "Adding the rows and the columns ($100 + 50 = 150$) instead of multiplying them.",
+        "Expecting twice the work after doubling, and forgetting that both the rows and the columns doubled.",
+        "Mixing the additions into the count without saying so: there are about as many of them ($49$ per row, $4{,}900$ in total), but the question asks only for multiplications."
+      ],
+      "answer_length_hint": "About 1 minute; two multiplications and one sentence on the $4\\times$ scaling."
+    },
+    "links": [
+      {
+        "title": "Dive into Deep Learning: Linear Algebra",
+        "url": "https://d2l.ai/chapter_preliminaries/linear-algebra.html",
+        "note": "The part \"Matrix-Vector Products\" shows that each output number is one row of the matrix times the vector."
+      },
+      {
+        "title": "Stanford CS229: Linear Algebra Review and Reference",
+        "url": "https://cs229.stanford.edu/section/cs229-linalg.pdf",
+        "note": "Section 2.2 writes out matrix-vector multiplication row by row and column by column."
+      }
+    ]
+  },
+  {
+    "id": "why-computer-says-0-1-plus-0-2-is-not-0-3",
+    "topic": "Linear algebra and optimisation",
+    "subtopic": "Numerical precision",
+    "question": "Why does a computer say that `0.1 + 0.2 == 0.3` is false, and how should you compare two decimal numbers in code?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know that a computer rounds most decimal numbers when it stores them, and how to compare such numbers safely.",
+      "key_idea": "A computer stores decimals in base 2 (only the digits 0 and 1) with a fixed number of digits, so $0.1$, $0.2$ and $0.3$ are all stored slightly rounded, and the sum comes out as 0.30000000000000004. Check that two numbers are very close instead of exactly equal.",
+      "steps": [
+        "Start with a familiar case: in base 10, $1/3 = 0.333\\dots$ never ends, so on paper you must cut it off and make a tiny error. Computers have the same problem in base 2, the number system with only the digits 0 and 1.",
+        "Apply this to our numbers: $0.1$, $0.2$ and $0.3$ never end in base 2, so each is rounded a tiny bit when it is stored. Adding the stored $0.1$ and $0.2$ gives 0.30000000000000004, which is not the stored version of $0.3$.",
+        "Notice that some decimals are exact: $0.5$ is a half and $0.25$ is a quarter, and these end in base 2. So `0.5 + 0.25 == 0.75` is true.",
+        "Compare with a tolerance (a small allowed difference) instead of `==`: for numbers of about size 1, use `abs(a - b) < 1e-9`, where `1e-9` means $0.000000001$.",
+        "For numbers of any size, use the \"is close\" function of your maths library, because its tolerance grows with the size of the numbers."
+      ],
+      "pitfalls": [
+        "Calling this a bug in the programming language: it follows from storing numbers in base 2 with a fixed number of digits.",
+        "Using the same fixed tolerance for all sizes: `1e-9` is far too loose for numbers near `1e-12` and too strict for numbers near `1e12`.",
+        "Comparing with exactly 0 using only a tolerance that grows with the numbers: near 0 that tolerance is almost 0 too, so also give a small fixed one."
+      ],
+      "answer_length_hint": "About 1 to 2 minutes; explain base-2 rounding briefly and give the tolerance check."
+    },
+    "links": [
+      {
+        "title": "Python documentation: Floating-Point Arithmetic, Issues and Limitations",
+        "url": "https://docs.python.org/3/tutorial/floatingpoint.html",
+        "note": "Explains why $0.1$ has no exact form in base 2, shows the 0.1 + 0.2 example and suggests comparing with an \"is close\" function."
+      },
+      {
+        "title": "Python documentation: math.isclose",
+        "url": "https://docs.python.org/3/library/math.html#math.isclose",
+        "note": "Explains the relative tolerance, the absolute tolerance, and why comparing with zero needs the absolute one."
+      }
+    ]
+  },
+  {
+    "id": "snack-stall-check-the-corners",
+    "topic": "Linear algebra and optimisation",
+    "subtopic": "Linear programming",
+    "question": "A snack stall sells $x$ plates of samosas and $y$ plates of pakoras (in hundreds). Its limits on oil and time allow every point inside the four-sided shape with corners $(0,0)$, $(4,0)$, $(2,2)$ and $(0,3)$, and the profit is $3x + 4y$. Why is it enough to check the corners, and which corner is best?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand why the best point of a straight-line profit over a shape with straight sides is found at a corner, and can compare the corners.",
+      "key_idea": "This is a linear programme: a straight-line profit with straight-line limits. Sliding a line of equal profit towards more profit, the last point of the shape that it touches is a corner (or a whole side, which includes two corners), and here the best corner is $(2, 2)$ with profit 14.",
+      "steps": [
+        "Picture all points with the same profit, for example $3x + 4y = 6$: they lie on a straight line. Lines for larger profits are parallel to it, further up and to the right.",
+        "Slide the line towards more profit until it is about to leave the shape. Because the shape has straight sides, the last point it touches is a corner, or a whole side, and a side includes two corners. So checking the corners is enough.",
+        "Work out $3x + 4y$ at each corner: $(0, 0)$ gives $0$; $(4, 0)$ gives $3 \\times 4 = 12$; $(2, 2)$ gives $6 + 8 = 14$; $(0, 3)$ gives $4 \\times 3 = 12$.",
+        "Choose the largest: 14 at $(2, 2)$. The amounts are in hundreds, so the stall should sell 200 plates of samosas and 200 plates of pakoras.",
+        "Add the condition: this works because the shape is closed in on all sides. If it were open towards more profit, the profit could grow without limit and there would be no best point."
+      ],
+      "pitfalls": [
+        "Making only the snack with the larger profit per plate (pakoras): $(0, 3)$ gives 12, less than the 14 from a mix.",
+        "Looking for the best point in the middle of the shape: that can happen with a curved profit, but not with a straight-line one.",
+        "Reading $(2, 2)$ as two plates of each: $x$ and $y$ are counted in hundreds."
+      ],
+      "answer_length_hint": "About 1 to 2 minutes; explain the sliding profit line and compute the four corner values."
+    },
+    "links": [
+      {
+        "title": "Cherney, Denton and Waldron, Linear Algebra: Section 3.2, Graphical Solutions",
+        "url": "https://math.libretexts.org/Bookshelves/Linear_Algebra/Map%3A_Linear_Algebra_(Waldron_Cherney_and_Denton)/03%3A_The_Simplex_Method/3.02%3A_Graphical_Solutions",
+        "note": "Draws the allowed region for a two-variable problem and explains why the best answer lies at a corner."
+      },
+      {
+        "title": "MIT 15.053, Applied Mathematical Programming: Chapter 1",
+        "url": "https://web.mit.edu/15.053/www/AMP-Chapter-01.pdf",
+        "note": "Section 1.4, \"A Geometrical Preview\", solves a two-product problem by drawing the region and sliding the profit line."
+      }
+    ]
+  },
+  {
+    "id": "projection-as-a-shadow-nearest-point",
+    "topic": "Linear algebra and optimisation",
+    "subtopic": "Orthogonality",
+    "question": "What is the projection of a point onto a line, and what is the projection of $(3, 4)$ onto the horizontal axis?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know that a projection is the nearest point on a line, and can find it for a simple line.",
+      "key_idea": "The projection of a point onto a line is the point on that line nearest to it, like a shadow cast straight down onto the floor. For $(3, 4)$ onto the horizontal axis, the projection is $(3, 0)$, at distance $4$.",
+      "steps": [
+        "Define it: the projection of a point onto a line is the point of the line that is nearest to it. Think of the shadow on the floor when the light is straight above.",
+        "Find it for $(3, 4)$: dropping straight down to the horizontal axis keeps the sideways number 3 and makes the height 0, so the projection is $(3, 0)$. The drop $(0, 4)$ meets the axis at a right angle and has length 4.",
+        "Check that nothing on the axis is nearer. By Pythagoras's theorem, any point $(t, 0)$ on the axis is at distance $\\sqrt{(t - 3)^2 + 4^2} = \\sqrt{(t - 3)^2 + 16}$. This is 4 when $t = 3$ and more than 4 for every other $t$.",
+        "Link to machine learning: linear regression does the same thing. Among all predictions the model can make, it finds the one nearest to the data."
+      ],
+      "pitfalls": [
+        "Giving the distance 4 instead of the point $(3, 0)$.",
+        "Thinking that a slanted path to the line could be shorter than the one at a right angle.",
+        "Giving $(0, 4)$, which is the projection onto the vertical axis."
+      ],
+      "answer_length_hint": "About 1 minute; state the definition, give $(3, 0)$, and verify distance $4$."
+    },
+    "links": [
+      {
+        "title": "Georgia Tech Interactive Linear Algebra: Section 6.3, Orthogonal Projection",
+        "url": "https://textbooks.math.gatech.edu/ila/projections.html",
+        "note": "Defines the orthogonal projection as the closest point on a line or plane, with pictures and worked examples."
+      },
+      {
+        "title": "Dive into Deep Learning: Vectors, Angles, and Projections",
+        "url": "https://d2l.ai/chapter_mdl-linear-algebra/mdl-geometry-linear-algebraic-ops.html",
+        "note": "The part \"Projection onto a Line\" calls it the shadow of one arrow on another and shows why it is the closest point."
+      }
+    ]
+  },
+  {
+    "id": "rows-with-equal-sum-give-an-eigenvector",
+    "topic": "Linear algebra and optimisation",
+    "subtopic": "Eigenvalues and eigenvectors",
+    "question": "Every row of a square matrix $A$ adds up to 3. Which eigenvector and eigenvalue can you read off without any other information, and what does each row of $A^2 - A$ add up to?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can see that equal row sums give an eigenvector for free, and use it to find the row sums of $A^2 - A$.",
+      "key_idea": "Multiplying $A$ by the all-ones vector $\\mathbf{1}$ adds up each row, so $A\\mathbf{1} = 3\\,\\mathbf{1}$: the vector $\\mathbf{1}$ is an eigenvector with eigenvalue 3. In the same way $(A^2 - A)\\mathbf{1} = (9 - 3)\\mathbf{1} = 6\\,\\mathbf{1}$, so each row of $A^2 - A$ adds up to 6.",
+      "steps": [
+        "Recall the definition: an eigenvector of $A$ is a non-zero vector $v$ that $A$ only stretches, $Av = \\lambda v$, and the number $\\lambda$ is its eigenvalue.",
+        "Multiply $A$ by $\\mathbf{1} = (1, 1, \\dots, 1)^\\top$, the column of ones. Each entry of the result is the sum of one row, which is 3, so $A\\mathbf{1} = 3\\,\\mathbf{1}$. So $\\mathbf{1}$ is an eigenvector with eigenvalue 3.",
+        "Apply $A$ once more: $A^2\\mathbf{1} = A(3\\,\\mathbf{1}) = 3A\\mathbf{1} = 9\\,\\mathbf{1}$, so each row of $A^2$ adds up to 9.",
+        "Subtract: $(A^2 - A)\\mathbf{1} = 9\\,\\mathbf{1} - 3\\,\\mathbf{1} = 6\\,\\mathbf{1}$, so each row of $A^2 - A$ adds up to 6.",
+        "Check with $A = \\begin{pmatrix} 1 & 2 \\\\ 0 & 3 \\end{pmatrix}$: $A^2 = \\begin{pmatrix} 1 & 8 \\\\ 0 & 9 \\end{pmatrix}$ has row sums 9, and $A^2 - A = \\begin{pmatrix} 0 & 6 \\\\ 0 & 6 \\end{pmatrix}$ has row sums 6. The same trick shows that if two matrices both have row sums 1, like the attention weights in a language model, so does their product."
+      ],
+      "pitfalls": [
+        "Using column sums: if every column adds up to 3, then $\\mathbf{1}$ is an eigenvector of the transpose $A^\\top$ (rows and columns swapped), not in general of $A$.",
+        "Assuming that 3 must be the largest eigenvalue: $\\begin{pmatrix} 5 & -2 \\\\ -2 & 5 \\end{pmatrix}$ has row sums 3 but also has the eigenvalue 7. (If no entry is negative, 3 is indeed the largest.)",
+        "Trying to work out $A^2 - A$ entry by entry, which is impossible here because the entries of $A$ are not given."
+      ],
+      "answer_length_hint": "About 1 to 2 minutes; compute $A\\mathbf{1}$ and $(A^2 - A)\\mathbf{1}$ plus a quick $2 \\times 2$ check."
+    },
+    "links": [
+      {
+        "title": "Georgia Tech Interactive Linear Algebra: Section 5.1, Eigenvalues and Eigenvectors",
+        "url": "https://textbooks.math.gatech.edu/ila/eigenvectors.html",
+        "note": "Defines eigenvectors and eigenvalues and shows how to check whether a given vector is an eigenvector."
+      },
+      {
+        "title": "GATE 2025, Data Science and Artificial Intelligence: question paper",
+        "url": "https://gate2025.iitr.ac.in/doc/2025/2025_QP/DA.pdf",
+        "note": "Past paper: question 13 practises the same skill, reading off what equal row sums say about a combination of powers of a matrix."
+      }
+    ]
+  },
+  {
+    "id": "highest-point-of-a-convex-function-on-a-box",
+    "topic": "Linear algebra and optimisation",
+    "subtopic": "Convexity",
+    "question": "On a rectangle, a convex function always reaches its largest value at a corner. What are the largest and the smallest values of $f(x, y) = (x-1)^2 + (y-2)^2$ on the rectangle $0 \\le x \\le 4$, $0 \\le y \\le 3$, and where are they?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can find the largest value of a convex function on a rectangle at a corner, and its smallest value by looking inside as well.",
+      "key_idea": "The largest value is at a corner, so compare the four corners: 13 at $(4, 0)$. The function is the squared distance to $(1, 2)$, which lies inside the rectangle, so the smallest value is 0 at $(1, 2)$.",
+      "steps": [
+        "Find the largest value by checking the four corners: $f(0, 0) = 1 + 4 = 5$, $f(4, 0) = 9 + 4 = 13$, $f(0, 3) = 1 + 1 = 2$ and $f(4, 3) = 9 + 1 = 10$. The largest is 13 at $(4, 0)$.",
+        "Check that this makes sense: $f$ is the squared distance from $(x, y)$ to $(1, 2)$, and $(4, 0)$ is the corner furthest from $(1, 2)$.",
+        "Find the smallest value: squares are never negative, so $f \\ge 0$, and $f = 0$ only at $(1, 2)$. This point is allowed because $0 \\le 1 \\le 4$ and $0 \\le 2 \\le 3$, so the smallest value is 0 at $(1, 2)$.",
+        "See why the corner rule holds: along any straight segment, a convex function lies on or below the straight line joining its two end values. So the larger end is at least as high as every point between, and moving to it never lowers $f$. First move to a side, then along the side to a corner."
+      ],
+      "pitfalls": [
+        "Checking only the corners for the smallest value too, which gives 2 at $(0, 3)$ instead of 0 at $(1, 2)$.",
+        "Setting the slopes to zero, finding $(1, 2)$ and calling it the largest value: for a convex function such a flat point is the smallest value.",
+        "Forgetting to check that $(1, 2)$ lies inside the rectangle before using it.",
+        "Thinking that checking corners is always cheap: a box in $d$ dimensions has $2^d$ corners, more than a million for $d = 20$."
+      ],
+      "answer_length_hint": "About 2 minutes; evaluate the four corners for the maximum and inspect the squared terms for the minimum."
+    },
+    "links": [
+      {
+        "title": "Dive into Deep Learning: Convexity",
+        "url": "https://d2l.ai/chapter_mdl-optimization/mdl-convexity.html",
+        "note": "The part \"The Chord Condition\" explains the straight-line property that is behind the corner rule."
+      },
+      {
+        "title": "Boyd and Vandenberghe: Convex Optimization (2004)",
+        "url": "https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf",
+        "note": "Section 3.1 defines convex functions through the chord between two points, with many examples."
+      }
+    ]
+  },
+  {
+    "id": "low-rank-product-bracket-order-cost",
+    "topic": "Linear algebra and optimisation",
+    "subtopic": "Computational cost",
+    "question": "A weight matrix is stored as $W = UV^\\top$ with $U$ of size $1000 \\times 10$ and $V$ of size $2000 \\times 10$. How many multiplications are needed to compute $(UV^\\top)x$ and $U(V^\\top x)$ for a vector $x$ with 2000 entries, given that an $m \\times n$ matrix times an $n \\times p$ matrix costs $mnp$ multiplications?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can use the $mnp$ cost rule to see that the position of the brackets changes the work but not the answer.",
+      "key_idea": "Both ways give the same vector, but $(UV^\\top)x$ needs 22,000,000 multiplications and $U(V^\\top x)$ needs only 30,000, about 733 times fewer. The second way is cheap because the result in the middle is a list of only 10 numbers.",
+      "steps": [
+        "Write down the sizes: $U$ is $1000 \\times 10$, $V^\\top$ ($V$ with rows and columns swapped) is $10 \\times 2000$, and $x$ is $2000 \\times 1$. Brackets in a matrix product can be moved without changing the result, so only the cost differs.",
+        "Cost of $(UV^\\top)x$: building $UV^\\top$ takes $1000 \\times 10 \\times 2000 = 20{,}000{,}000$ multiplications, and multiplying this $1000 \\times 2000$ matrix by $x$ takes $1000 \\times 2000 = 2{,}000{,}000$ more. Total: $22{,}000{,}000$.",
+        "Cost of $U(V^\\top x)$: $V^\\top x$ takes $10 \\times 2000 = 20{,}000$ multiplications and gives only 10 numbers. Multiplying $U$ by these takes $1000 \\times 10 = 10{,}000$ more. Total: $30{,}000$.",
+        "Compare: $22{,}000{,}000 / 30{,}000 \\approx 733$ times fewer multiplications. Storage also shrinks: $U$ and $V$ hold $10{,}000 + 20{,}000 = 30{,}000$ numbers, while the full $W$ would hold $2{,}000{,}000$.",
+        "Keep the general rule: multiply towards the vector, so that the results in the middle stay small. This is why low-rank adapters (small add-on matrices for fine-tuning a large model) are cheap."
+      ],
+      "pitfalls": [
+        "Building the full $1000 \\times 2000$ matrix $UV^\\top$ first, which throws away the saving in both work and memory.",
+        "Thinking that moving the brackets changes the answer: only changing the order of the matrices (such as $AB$ against $BA$) can do that.",
+        "Forgetting that $V$ is swapped to $V^\\top$, which has size $10 \\times 2000$."
+      ],
+      "answer_length_hint": "About 2 minutes; compute both totals with $mnp$ and compare them."
+    },
+    "links": [
+      {
+        "title": "Dive into Deep Learning: Matrices as Linear Maps",
+        "url": "https://d2l.ai/chapter_mdl-linear-algebra/mdl-linear-maps.html",
+        "note": "The part \"Composition\" explains why the brackets in a matrix product can be moved."
+      },
+      {
+        "title": "Hu et al.: LoRA, Low-Rank Adaptation of Large Language Models (2021)",
+        "url": "https://arxiv.org/abs/2106.09685",
+        "note": "Section 4.1 stores a weight update as a product of two thin matrices, the same structure as $UV^\\top$ here."
+      }
+    ]
+  },
+  {
+    "id": "read-condition-number-from-an-ellipse",
+    "topic": "Linear algebra and optimisation",
+    "subtopic": "Matrix norms and condition number",
+    "question": "For $f(x, y) = \\tfrac12(\\lambda_1 x^2 + \\lambda_2 y^2)$, the curve $f = 18$ is an ellipse that crosses the $x$-axis at $\\pm 6$ and the $y$-axis at $\\pm 2$. What are $\\lambda_1$ and $\\lambda_2$, what is the condition number $\\lambda_{\\max}/\\lambda_{\\min}$, and in which direction is the bowl steeper?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can read the eigenvalues and condition number of a quadratic bowl directly from the axes of one of its elliptical level curves.",
+      "key_idea": "Putting the crossing points into $f(x, y) = 18$ gives $\\lambda_1 = 1$ and $\\lambda_2 = 9$, so the condition number is $9/1 = 9$, the square of the axis ratio $6/2 = 3$. The bowl is steeper along $y$, the short axis, because you climb the same height 18 in only 2 units instead of 6.",
+      "steps": [
+        "Use the crossing $(6, 0)$ on the $x$-axis: $\\tfrac12 \\lambda_1 \\times 36 = 18$, so $\\lambda_1 = 1$. This number says how strongly the bowl curves along $x$ (it is an eigenvalue of the bowl's matrix of second derivatives).",
+        "Use the crossing $(0, 2)$ on the $y$-axis in the same way: $\\tfrac12 \\lambda_2 \\times 4 = 18$, so $\\lambda_2 = 9$.",
+        "Divide the larger by the smaller: the condition number is $9/1 = 9$. It is the square of the axis ratio $6/2 = 3$, because the half-axis length at height $c$ is $\\sqrt{2c/\\lambda}$, so a 3 times shorter axis means a 9 times larger $\\lambda$.",
+        "Name the steeper direction: $y$, the short axis, because moving only 2 units climbs to height 18, while along $x$ you need 6 units.",
+        "See why this matters for gradient descent (repeated steps downhill with step size $\\eta$): the steep direction limits the safe step to $\\eta < 2/9 \\approx 0.22$. With such small steps, progress along the flat $x$ direction is slow, and larger steps make the path zigzag along $y$."
+      ],
+      "pitfalls": [
+        "Answering 3, the ratio of the axes, instead of its square, 9.",
+        "Thinking that the long axis has the large eigenvalue: a long axis means a flat direction and a small eigenvalue.",
+        "Forgetting that a perfectly round contour means condition number 1, the best case, not 0."
+      ],
+      "answer_length_hint": "About 2 minutes; four short steps with the two substitutions, the ratio $9$, and one sentence on steepness."
+    },
+    "links": [
+      {
+        "title": "Goh, Distill: Why Momentum Really Works (2017)",
+        "url": "https://distill.pub/2017/momentum/",
+        "note": "The section \"Decomposing the Error\" defines the condition number as the largest eigenvalue divided by the smallest and links it to the speed of gradient descent."
+      },
+      {
+        "title": "Dive into Deep Learning: Gradient Descent",
+        "url": "https://d2l.ai/chapter_optimization/gd.html",
+        "note": "Starts with a two-dimensional valley and shows how the steep direction limits the step size while the flat direction is slow."
+      }
+    ]
+  },
+  {
+    "id": "build-a-matrix-from-its-column-and-null-space",
+    "topic": "Linear algebra and optimisation",
+    "subtopic": "Null space and rank",
+    "question": "Can you build a $2 \\times 3$ matrix whose columns all lie on the line through $(1, 2)$ and which sends both $(1, -1, 0)$ and $(2, 0, -1)$ to zero? Could such a non-zero matrix also send $(1, 1, 1)$ to zero?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can build a matrix from what its columns look like and which vectors it sends to zero, and tell when only the zero matrix is left.",
+      "key_idea": "Every column is a multiple of $(1, 2)^\\top$, so the matrix is that column times one row $(a, b, c)$. The row must be perpendicular to both given vectors, which gives $A = \\begin{pmatrix} 1 & 1 & 2 \\\\ 2 & 2 & 4 \\end{pmatrix}$ or any non-zero multiple; no non-zero matrix can also send $(1, 1, 1)$ to zero.",
+      "steps": [
+        "Use the columns. Each one is a number times $\\begin{pmatrix} 1 \\\\ 2 \\end{pmatrix}$, so $A = \\begin{pmatrix} 1 \\\\ 2 \\end{pmatrix} \\begin{pmatrix} a & b & c \\end{pmatrix} = \\begin{pmatrix} a & b & c \\\\ 2a & 2b & 2c \\end{pmatrix}$ for some numbers $a, b, c$.",
+        "Use the vectors that go to zero. The row $(a, b, c)$ times $(1, -1, 0)$ must be 0, so $a - b = 0$. The row times $(2, 0, -1)$ must be 0, so $2a - c = 0$. Hence $b = a$ and $c = 2a$.",
+        "Choose $a = 1$: $A = \\begin{pmatrix} 1 & 1 & 2 \\\\ 2 & 2 & 4 \\end{pmatrix}$. Check: for $(1, -1, 0)$ the rows give $1 - 1 = 0$ and $2 - 2 = 0$; for $(2, 0, -1)$ they give $2 - 2 = 0$ and $4 - 4 = 0$.",
+        "Check the dimensions. The rank (number of independent columns) is 1, and the vectors sent to zero, called the null space, have dimension 2. Rank plus null space dimension is $1 + 2 = 3$, the number of columns, as it must be.",
+        "Test $(1, 1, 1)$: the rows give $1 + 1 + 2 = 4$ and $2 + 2 + 4 = 8$, so it goes to $(4, 8)$, not to zero. Any other choice of $a \\ne 0$ gives $(4a, 8a)$, which is not zero either.",
+        "See the general reason: the three vectors, written as columns, have determinant 4, which is not 0. So they are independent, and every vector in three dimensions is a mix of them. A matrix that sends all three to zero sends every vector to zero, so it is the zero matrix."
+      ],
+      "pitfalls": [
+        "Putting $(1, 2)$ into the rows: a row has three entries here, and the condition is about the columns.",
+        "Forgetting the check \"rank plus null space dimension equals number of columns\", which already shows that a null space of dimension 3 leaves rank 0.",
+        "Thinking that the answer is unique: every non-zero multiple of $A$ works too."
+      ],
+      "answer_length_hint": "About 3 to 4 minutes; build the outer product, solve two equations, check the products and explain independence."
+    },
+    "links": [
+      {
+        "title": "MIT OpenCourseWare 18.06SC: final exam with solutions",
+        "url": "https://www.ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/03fa86c672cab6cce168955824c92f6e_MIT18_06SCF11_final_exs.pdf",
+        "note": "Past paper with solutions: question 1 practises the same skill, working back from vectors that are sent to zero to the matrix and its dimensions."
+      },
+      {
+        "title": "Deisenroth, Faisal and Ong: Mathematics for Machine Learning",
+        "url": "https://mml-book.github.io/book/mml-book.pdf",
+        "note": "Section 2.6 explains basis and rank, and Section 2.7.3 explains the image (column space), the kernel (null space) and the dimension rule."
+      }
+    ]
+  },
+  {
+    "id": "bike-share-two-stations-long-run",
+    "topic": "Linear algebra and optimisation",
+    "subtopic": "Eigenvalues and eigenvectors",
+    "question": "A city has 400 shared bikes at stations A and B. Every day 15% of the bikes at A end up at B, and 25% of the bikes at B end up at A. How do you write one day as a matrix, how many bikes are at each station in the long run, and how far from that is station A after 5 days if all bikes start at B?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can write a daily change as a matrix, find the state that no longer changes, and say how fast it is reached.",
+      "key_idea": "With columns as \"from\" and rows as \"to\", one day is $P = \\begin{pmatrix} 0.85 & 0.25 \\\\ 0.15 & 0.75 \\end{pmatrix}$. In the long run there are 250 bikes at A and 150 at B, and the gap shrinks by the factor $0.6$ every day, so after 5 days A has about 231 bikes, about 19 short.",
+      "steps": [
+        "Write one day as a matrix. Let $a_t$ and $b_t$ be the bikes at A and B on day $t$. A keeps 85% and receives 25% of B: $a_{t+1} = 0.85a_t + 0.25b_t$ and $b_{t+1} = 0.15a_t + 0.75b_t$, so $P = \\begin{pmatrix} 0.85 & 0.25 \\\\ 0.15 & 0.75 \\end{pmatrix}$. Each column adds up to 1 because no bike disappears.",
+        "Find the long-run numbers: nothing changes when as many bikes leave A as arrive, $0.15a = 0.25b$, so $3a = 5b$. With $a + b = 400$ this gives $a = 250$ and $b = 150$. This state is an eigenvector of $P$ with eigenvalue 1, because $P$ leaves it unchanged.",
+        "Find how the gap changes. Put $b_t = 400 - a_t$ into the first equation: $a_{t+1} = 0.85a_t + 0.25(400 - a_t) = 0.6a_t + 100$. Subtract 250: $a_{t+1} - 250 = 0.6(a_t - 250)$. So the gap is multiplied by $0.6$ every day, and it dies out because $0.6 < 1$.",
+        "Notice that $0.6$ is the other eigenvalue: the eigenvalues add up to the sum of the diagonal, $0.85 + 0.75 = 1.6$, and one of them is 1, so the other is $0.6$.",
+        "Start with all bikes at B, so $a_0 = 0$ and the gap is 250: $a_t = 250 - 250(0.6)^t$. Day 1 gives $250 - 150 = 100$, which matches $25\\%$ of 400.",
+        "Day 5: $0.6^5 = 0.07776$, so $a_5 = 250 - 19.4 = 230.6$. Station A is about 19 bikes below its long-run number. (The model gives averages, so parts of a bike can appear.)"
+      ],
+      "pitfalls": [
+        "Assuming a 200/200 split: a bike at B is more likely to move than a bike at A, so A must end up with more bikes.",
+        "Swapping rows and columns: with \"from\" as columns, it is the columns that must add up to 1.",
+        "Multiplying the number of bikes by $0.6$ each day: it is the gap to 250 that shrinks by this factor."
+      ],
+      "answer_length_hint": "About 4 minutes; build the matrix, solve $0.15a = 0.25b$, find $\\lambda_2 = 0.6$, and evaluate $250(0.6)^5$."
+    },
+    "links": [
+      {
+        "title": "MIT OpenCourseWare 18.06: final exam, spring 2010",
+        "url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/b799045edd80df18879088bcf872b214_MIT18_06S10_Final_Exam.pdf",
+        "note": "Past paper: question 4(a) practises the same skill, writing a yearly change between two groups as a matrix and finding its limit."
+      },
+      {
+        "title": "Georgia Tech Interactive Linear Algebra: Section 5.6, Stochastic Matrices",
+        "url": "https://textbooks.math.gatech.edu/ila/stochastic-matrices.html",
+        "note": "Follows items that move between three locations and shows that the long-run state is the eigenvector with eigenvalue 1."
+      }
+    ]
+  },
+  {
+    "id": "workshop-value-of-one-more-hour",
+    "topic": "Linear algebra and optimisation",
+    "subtopic": "Linear programming",
+    "question": "A workshop earns 5 per chair and 4 per table. A chair needs 2 hours of sawing and 1 hour of painting, a table needs 1 hour of sawing and 2 hours of painting, and there are 10 sawing hours and 8 painting hours. Knowing that the best plan is at a corner of the allowed region, what is it, and how much extra profit would one more hour of sawing bring?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can solve a small planning problem by comparing corners, and find what one more hour of a limited resource is worth.",
+      "key_idea": "The best of the four corners is 4 chairs and 2 tables with profit 28. With 11 sawing hours the best corner moves to $x = 14/3$, $y = 5/3$ with profit 30, so one more sawing hour is worth 2; this value is called the shadow price of sawing.",
+      "steps": [
+        "Write the problem down with $x$ chairs and $y$ tables: make $5x + 4y$ as large as possible, with sawing $2x + y \\le 10$, painting $x + 2y \\le 8$, and $x, y \\ge 0$. This is a linear programme: everything in it is a straight line.",
+        "Find the corners and their profits. $(0, 0)$ gives 0. Only chairs: sawing allows $x = 5$, profit 25. Only tables: painting allows $y = 4$, profit 16. Both limits used up: $2x + y = 10$ and $x + 2y = 8$ give $x = 4$, $y = 2$, profit $20 + 8 = 28$.",
+        "Pick the best plan: 4 chairs and 2 tables, profit 28.",
+        "Add one sawing hour and solve $2x + y = 11$ and $x + 2y = 8$. From the first, $y = 11 - 2x$; then $x + 22 - 4x = 8$, so $x = 14/3$ and $y = 5/3$. The profit is $70/3 + 20/3 = 30$, so the extra hour brings $30 - 28 = 2$.",
+        "Say what this means: 2 is the shadow price of sawing, the most the workshop should pay for one more hour. The same calculation with 9 painting hours gives profit 29, so painting has shadow price 1. A neat check: $10 \\times 2 + 8 \\times 1 = 28$, the whole profit.",
+        "Know the limits. The price 2 holds only while both kinds of hours are fully used at the best corner, here from 4 to 16 sawing hours. Below 4 it is best to make only tables; above 16 only chairs, and painting alone sets the limit."
+      ],
+      "pitfalls": [
+        "Valuing the hour at $5/2 = 2.5$ by giving it all to chairs: painting is already used up, so more chairs means fewer tables.",
+        "Using the price 2 for any number of extra hours: after 16 sawing hours in total, another one is worth nothing.",
+        "Being surprised by $14/3$ chairs: this method allows parts of a chair, as an average over many days. Plans with whole numbers only need another method."
+      ],
+      "answer_length_hint": "About 3 to 4 minutes; evaluate the four corners, re-solve at $11$ sawing hours, and explain the shadow price."
+    },
+    "links": [
+      {
+        "title": "MIT 15.053, Applied Mathematical Programming: Chapter 3, Sensitivity Analysis",
+        "url": "https://web.mit.edu/15.053/www/AMP-Chapter-03.pdf",
+        "note": "Section 3.2 defines the shadow price of a limit and works one out for a small production plan; the chapter also explains over which range it stays valid."
+      },
+      {
+        "title": "Boyd and Vandenberghe: Convex Optimization (2004)",
+        "url": "https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf",
+        "note": "For later: Section 5.6.3, \"Shadow price interpretation\", explains why the price tells a firm whether to buy or sell a resource."
+      }
+    ]
+  },
+  {
+    "id": "newton-diverges-on-a-convex-logistic-loss",
+    "topic": "Linear algebra and optimisation",
+    "subtopic": "Second-order methods",
+    "question": "Two training records have the same feature $x = 1$ but opposite labels, so the average logistic loss is $f(w) = \\log(1 + e^w) - w/2$. What does Newton's method do from $w_0 = 2$ and from $w_0 = 3$, although $f$ is convex with minimum at $w = 0$, and how do you repair it?",
+    "level": "Advanced",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand why Newton's method without a step-size check can diverge even on a smooth, strictly convex function, and how a shorter step repairs it.",
+      "key_idea": "Here the Newton update becomes $w_{t+1} = w_t - \\sinh(w_t)$. From $w_0 = 2$ it reaches the minimum within a few steps, but from $w_0 = 3$ it jumps to $-7.018$, then to $551$, and diverges, because the curvature at $w = 3$ is only about $0.045$ and the local quadratic model is far too flat. Checking the loss and halving the step repairs it.",
+      "steps": [
+        "Compute the derivatives. With the sigmoid $\\sigma(w) = \\frac{e^w}{1 + e^w}$: $f'(w) = \\sigma(w) - \\tfrac12$ and $f''(w) = \\sigma(w)(1 - \\sigma(w)) = \\frac{e^w}{(1 + e^w)^2} > 0$. So $f$ is strictly convex, and $f'(0) = 0$ makes $w = 0$ the only minimum.",
+        "Form the Newton step $f'/f''$, which jumps to the minimum of the local quadratic model. Since $f'(w) = \\frac{e^w - 1}{2(1 + e^w)}$, we get $\\frac{f'(w)}{f''(w)} = \\frac{(e^w - 1)(e^w + 1)}{2e^w} = \\frac{e^w - e^{-w}}{2} = \\sinh(w)$, so $w_{t+1} = w_t - \\sinh(w_t)$.",
+        "Follow $w_0 = 2$: $2 - \\sinh 2 = -1.627$, then $0.819$, $-0.0946$, $0.00014$. Near 0, $\\sinh w \\approx w + w^3/6$, so $w_{t+1} \\approx -w_t^3/6$: the error is roughly cubed. Newton usually only squares it; here it does better because $f$ is symmetric about 0, so its third derivative there is 0.",
+        "Follow $w_0 = 3$: $3 - \\sinh 3 = 3 - 10.018 = -7.018$, then $551$, then about $-10^{239}$, and after that the computer overflows. The slope at 3 is moderate ($0.453$) but the curvature is only $0.0452$, so the quadratic model is far too flat and its minimum lies 10 units away, in an even flatter region.",
+        "Find the border: the iterates bounce for ever between $w$ and $-w$ when $w - \\sinh w = -w$, that is $\\sinh w = 2w$, so $|w| \\approx 2.177$. For smaller $|w|$ we have $\\sinh|w| < 2|w|$ and each step brings $w$ closer to 0; for larger $|w|$ each step takes it further away.",
+        "Repair it with damped Newton: halve the step until the loss drops enough. From 3, where $f = 1.55$, the full step lands where $f = 3.51$ and is rejected. The half step lands at $3 - 5.009 = -2.01$, where $f = 1.13$, and is accepted. From there full steps are accepted: $1.65$, $-0.86$, $0.11$, $-0.0002$.",
+        "Name alternatives: a trust region (a limit on the step length), or adding a large enough $\\lambda$ to the second derivative ($\\lambda I$ to the Hessian in many dimensions). A ridge penalty $\\tfrac{\\lambda}{2}w^2$ also adds curvature, but alone it is no guarantee: with $\\lambda = 0.01$, undamped Newton from 3 ends up bouncing between about $-50$ and $50$."
+      ],
+      "pitfalls": [
+        "Assuming that convexity makes undamped Newton converge from every starting point.",
+        "Blaming non-convexity: here $f'' > 0$ everywhere, and the trouble is that $f''$ almost vanishes far from the minimum.",
+        "Repairing the method without looking at the loss: it is the rise from $1.55$ to $3.51$ that reveals the overshoot."
+      ],
+      "answer_length_hint": "About 5 minutes; derive the update, follow both starting points, explain the flat curvature and show the half step."
+    },
+    "links": [
+      {
+        "title": "Boyd and Vandenberghe: Convex Optimization (2004)",
+        "url": "https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf",
+        "note": "Section 9.5 presents Newton's method with backtracking line search and separates the damped phase from the fast final phase."
+      },
+      {
+        "title": "Dive into Deep Learning: Curvature Methods",
+        "url": "https://d2l.ai/chapter_mdl-optimization/mdl-curvature-methods.html",
+        "note": "Section 23.2.1 derives the Newton step, notes that the pure step can overshoot far from the minimum even with positive curvature, and gives backtracking as the safeguard."
+      }
+    ]
+  },
+  {
+    "id": "zero-sum-game-as-linear-programme",
+    "topic": "Linear algebra and optimisation",
+    "subtopic": "Linear programming",
+    "question": "A spam filter chooses rule 1 or 2 and a spammer chooses style 1 or 2; the number of caught messages is $\\begin{pmatrix}4&1\\\\2&3\\end{pmatrix}$ (rows for the filter, columns for the spammer). The filter wants a large value and the spammer a small one. Why is a fixed rule not the best choice, which random mixture is, and how is this a linear programme?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can show that fixed choices leave a gap in a zero-sum game, find the best random mixtures, and write the game as a pair of linear programmes.",
+      "key_idea": "With a fixed rule the filter can be sure of only 2 caught messages, while the spammer with a fixed style can only keep the number down to 3. Random mixtures close this gap: the filter uses rule 1 with probability $1/4$, the spammer uses style 1 with probability $1/2$, and both then guarantee an average of $2.5$. The two problems are linear programmes that are dual to each other.",
+      "steps": [
+        "Look at fixed choices. If the filter always uses rule 1, the spammer answers with style 2 and only 1 message is caught; with rule 2, style 1 gives 2. So the filter can be sure of $\\max(1, 2) = 2$. If the spammer fixes style 1, the filter catches 4; with style 2, it catches 3. So the spammer can hold the number to $\\min(4, 3) = 3$.",
+        "Read the gap: $2 < 3$, so no pair of fixed choices is stable. In each of the four cells one side would gain by switching. A predictable rule can be exploited, so the filter should choose at random.",
+        "Find the filter's mixture: rule 1 with probability $p$. Against style 1 the average is $4p + 2(1 - p) = 2 + 2p$; against style 2 it is $p + 3(1 - p) = 3 - 2p$. The worst case is the smaller of the two; one line rises and the other falls, so it is largest where they meet: $2 + 2p = 3 - 2p$, $p = \\tfrac14$, value $2.5$.",
+        "Find the spammer's mixture: style 1 with probability $q$. Against rule 1 the average is $4q + (1 - q) = 1 + 3q$; against rule 2 it is $2q + 3(1 - q) = 3 - q$. The larger of the two is smallest where they meet: $q = \\tfrac12$, again $2.5$. Both $p$ and $q$ lie in $[0, 1]$, as probabilities must.",
+        "Write the filter's problem as a linear programme with variables $p_1, p_2, v$: maximise $v$ subject to $4p_1 + 2p_2 \\ge v$, $p_1 + 3p_2 \\ge v$, $p_1 + p_2 = 1$ and $p_1, p_2 \\ge 0$. The two inequalities say that $v$ is guaranteed against both styles, which turns the \"worst case\" into straight-line limits.",
+        "Write its dual, which is the spammer's problem: minimise $u$ subject to $4q_1 + q_2 \\le u$, $2q_1 + 3q_2 \\le u$, $q_1 + q_2 = 1$ and $q_1, q_2 \\ge 0$. Strong duality of linear programmes says that the two best values are equal, here $2.5$: this is the minimax theorem. For fixed choices only $\\max\\min \\le \\min\\max$ is guaranteed, as $2 \\le 3$ shows."
+      ],
+      "pitfalls": [
+        "Averaging the four entries: this also gives $2.5$, but by coincidence. A filter that uses each rule half of the time is sure of only $\\min(3, 2) = 2$.",
+        "Setting the two lines equal without checking that one rises and the other falls: if one rule is better against every style, both lines move the same way as $p$ grows, and the best choice is that fixed rule, not the crossing point.",
+        "Expecting $\\max\\min = \\min\\max$ in every game: adversarial training of neural networks has the same form, but it is not convex in the weights, so equality may fail."
+      ],
+      "answer_length_hint": "About 5 minutes; show the gap between 2 and 3, solve for both mixtures and write the two linear programmes."
+    },
+    "links": [
+      {
+        "title": "Boyd and Vandenberghe: Convex Optimization (2004)",
+        "url": "https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf",
+        "note": "Section 5.2.5, \"Mixed strategies for matrix games\", writes both players' problems as linear programmes and gets equality from strong duality."
+      },
+      {
+        "title": "MIT 15.053, Applied Mathematical Programming: Chapter 4, Duality in Linear Programming",
+        "url": "https://web.mit.edu/15.053/www/AMP-Chapter-04.pdf",
+        "note": "Section 4.9, \"Game Theory\", works through a small two-person zero-sum game and shows that the two linear programmes are dual."
+      }
+    ]
+  },
+  {
+    "id": "frank-wolfe-mixture-weights-two-steps",
+    "topic": "Linear algebra and optimisation",
+    "subtopic": "Constrained optimisation",
+    "question": "The Frank–Wolfe method minimises $f$ over a convex set by moving towards the point $s$ of the set that minimises $\\nabla f(x)^\\top s$. For mixture weights $x \\ge 0$, $x_1 + x_2 + x_3 = 1$ and $f(x) = \\tfrac12\\lVert x - b\\rVert^2$ with $b = (0.6, 0.5, 0.1)$, what are the first two steps from $x = (1, 0, 0)$ with exact line search, and why is no projection needed?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can run Frank-Wolfe with exact line search on mixture weights, and explain why the points stay allowed without projection.",
+      "key_idea": "On the set of mixture weights (the simplex) a linear function is smallest at a corner, namely the coordinate with the smallest entry of $\\nabla f(x) = x - b$. From $(1, 0, 0)$ the first step goes towards $e_2$ with $\\gamma = 0.45$ to $(0.55, 0.45, 0)$, and the second towards $e_3$ with $\\gamma \\approx 0.0332$ to about $(0.532, 0.435, 0.033)$. Each new point is a mixture of two allowed points, so it is allowed too.",
+      "steps": [
+        "Set up the two rules. Corner: $\\nabla f(x)^\\top s$ is a weighted average of the gradient entries, so it is smallest when all weight is on the smallest entry, that is at a corner $e_i$ (1 in place $i$, 0 elsewhere). Line search: with $d = s - x$, setting the derivative of $\\tfrac12\\lVert x - b + \\gamma d \\rVert^2$ in $\\gamma$ to zero gives $\\gamma = -\\nabla f(x)^\\top d / \\lVert d \\rVert^2$, capped at 1.",
+        "Step 1 from $(1, 0, 0)$: $\\nabla f = (0.4, -0.5, -0.1)$. The smallest entry is the second, so $s = e_2$ and $d = (-1, 1, 0)$. Then $-\\nabla f^\\top d = 0.4 + 0.5 = 0.9$ and $\\lVert d \\rVert^2 = 2$, so $\\gamma = 0.45$ and $x = (0.55, 0.45, 0)$.",
+        "Step 2 from $(0.55, 0.45, 0)$: $\\nabla f = (-0.05, -0.05, -0.1)$. The smallest entry is the third, so $s = e_3$ and $d = (-0.55, -0.45, 1)$. Then $-\\nabla f^\\top d = -0.0275 - 0.0225 + 0.1 = 0.05$ and $\\lVert d \\rVert^2 = 0.3025 + 0.2025 + 1 = 1.505$, so $\\gamma = 0.05/1.505 \\approx 0.0332$ and $x \\approx (0.532, 0.435, 0.033)$.",
+        "Compare with the exact answer. The entries of $b$ add up to $1.2$, so take $0.2/3$ from each: $x^* = (0.533, 0.433, 0.033)$. All entries are positive, so this is the projection of $b$ onto the simplex. Two steps already come close.",
+        "Explain why no projection is needed: $x + \\gamma(s - x) = (1 - \\gamma)x + \\gamma s$ with $0 \\le \\gamma \\le 1$ is a mixture of two points of a convex set, so it stays in the set.",
+        "Use the free stopping test. Convexity gives $f(x) - f^* \\le \\nabla f(x)^\\top (x - s)$, the number already computed in the line search. It is $0.9$ before step 1 and $0.05$ before step 2, while the true errors are $0.203$ and $0.0008$.",
+        "Weigh it up. After $k$ steps from a corner at most $k + 1$ weights are non-zero. Finding the corner costs $O(d)$ for $d$ weights, against $O(d \\log d)$ for the usual projection by sorting; the gain is much larger for sets such as nuclear-norm balls of matrices. The weakness is slow $O(1/t)$ progress in general, with zigzags when the solution lies on a face of the set."
+      ],
+      "pitfalls": [
+        "Choosing the gradient entry with the largest size instead of the smallest value with its sign: an entry of $+0.9$ would be the worst corner, not the best.",
+        "Forgetting to cap $\\gamma$ at 1: without the cap the step could leave the set. Here $0.45$ and $0.0332$ are both below 1.",
+        "Expecting fast convergence near the end: the points can only move towards corners, so close to a solution that is not a corner the direction is often poor."
+      ],
+      "answer_length_hint": "About 5 minutes; compute the two steps, compare with the exact answer and explain the mixture argument and the gap."
+    },
+    "links": [
+      {
+        "title": "EPFL Optimization for Machine Learning: 2023 exam with solutions",
+        "url": "https://github.com/epfml/OptML_course/blob/master/exams/exam2023solutions.pdf",
+        "note": "Past paper: question 9 practises the ideas behind the method, the corner-finding step, its cost against projection, and when a step stays in the set."
+      },
+      {
+        "title": "Jaggi: Convex Optimization without Projection Steps (2011)",
+        "url": "https://arxiv.org/abs/1108.1170",
+        "note": "Analyses the method in general and on the simplex: the duality gap as a stopping test, the $O(1/t)$ rate and the sparsity of the points."
+      }
+    ]
+  },
+  {
+    "id": "proximal-gradient-two-steps-exact-zeros",
+    "topic": "Linear algebra and optimisation",
+    "subtopic": "Proximal methods",
+    "question": "How does the proximal gradient method (ISTA) minimise $\\tfrac12 w^\\top H w - c^\\top w + \\lVert w\\rVert_1$ for $H = \\begin{pmatrix}2&1\\\\1&2\\end{pmatrix}$ and $c = (3, 1)^\\top$, starting from $w = 0$ with step $1/3$? Why does it give an exact zero while a subgradient step does not?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can carry out ISTA (the iterative shrinkage-thresholding algorithm) by hand and explain why its shrinking step produces exact zeros.",
+      "key_idea": "Take a gradient step on the smooth part only, then shrink every entry towards zero by $\\eta = 1/3$ and set it to 0 if it was smaller than that. From $w = 0$ this gives $(2/3, 0)$ and $(8/9, 0)$, on the way to $(1, 0)$. The second entry is exactly 0 because the whole interval $[-1/3, 1/3]$ is mapped to 0, which a subgradient step cannot do.",
+      "steps": [
+        "Split the objective into the smooth part $g(w) = \\tfrac12 w^\\top H w - c^\\top w$, with gradient $Hw - c$, and the penalty $\\lVert w \\rVert_1 = |w_1| + |w_2|$, which has a kink at 0. The step $1/3$ is $1/L$, where $L = 3$ is the largest eigenvalue of $H$ (the eigenvalues are 3 and 1).",
+        "Write one iteration: $z = w - \\eta(Hw - c)$, then $w^+ = \\operatorname{prox}(z) = \\arg\\min_u \\lVert u \\rVert_1 + \\tfrac{1}{2\\eta}\\lVert u - z \\rVert^2$, that is, make the penalty small but stay near $z$. Solving this for each entry gives soft-thresholding: $w_i^+ = \\operatorname{sign}(z_i)\\max(|z_i| - \\eta, 0)$.",
+        "Step 1 from $(0, 0)$: $Hw - c = (-3, -1)$, so $z = (1, \\tfrac13)$. Shrinking by $\\tfrac13$ gives $w = (\\tfrac23, 0)$.",
+        "Step 2 from $(\\tfrac23, 0)$: $Hw - c = (\\tfrac43 - 3, \\tfrac23 - 1) = (-\\tfrac53, -\\tfrac13)$, so $z = (\\tfrac23 + \\tfrac59, \\tfrac19) = (\\tfrac{11}{9}, \\tfrac19)$. Shrinking by $\\tfrac13$ gives $w = (\\tfrac89, 0)$, because $\\tfrac19 < \\tfrac13$.",
+        "Find the limit. As long as $w_2 = 0$, one step gives $w_1^+ = \\tfrac13 w_1 + \\tfrac23$, so the distance to 1 is divided by 3 each time, and $z_2 = \\tfrac13(1 - w_1)$ stays between 0 and $\\tfrac13$, so $w_2$ stays 0. The objective falls: $0$, $-0.889$, $-0.988$, towards $-1$.",
+        "Check that $(1, 0)$ is optimal. Since the objective is convex, it is enough that $-(Hw - c)$ is a subgradient of $\\lVert w \\rVert_1$. Here $Hw - c = (-1, 0)$, so we need $1 = \\operatorname{sign}(1)$ for the first entry and $0 \\in [-1, 1]$ for the second. Both hold.",
+        "Compare with a subgradient step, which replaces the penalty by one slope at the current point. From $0$ (taking slope 0 at the kink) it gives $(1, \\tfrac13)$, not zero. Continuing with step $\\tfrac13$, the second entry jumps between about $+0.27$ and $-0.27$ for ever, so the step must decay. For convex problems in general the rates are $O(1/\\sqrt t)$ for subgradient steps and $O(1/t)$ for ISTA."
+      ],
+      "pitfalls": [
+        "Shrinking by the penalty weight $\\lambda$ instead of $\\eta\\lambda$: here $\\lambda = 1$, so the right amount is $\\tfrac13$, not 1.",
+        "Shrinking the old point $w$ instead of $z$, the point after the gradient step.",
+        "Assuming that the proximal step is cheap for every penalty: it has a simple formula for $\\lVert w \\rVert_1$, but for some penalties it is an optimisation problem of its own."
+      ],
+      "answer_length_hint": "About 5 minutes; write the rule, compute both steps, check the limit and contrast with a subgradient step."
+    },
+    "links": [
+      {
+        "title": "Parikh and Boyd: Proximal Algorithms (2014)",
+        "url": "https://web.stanford.edu/~boyd/papers/pdf/prox_algs.pdf",
+        "note": "Section 4.2 derives the proximal gradient method, and Section 6.5.2 works out soft-thresholding for the $\\ell_1$ norm."
+      },
+      {
+        "title": "Dive into Deep Learning: Constrained Optimization",
+        "url": "https://d2l.ai/chapter_mdl-optimization/mdl-constrained-optimization-duality.html",
+        "note": "Section 23.6.4 derives soft-thresholding and compares proximal and subgradient steps in code, counting the exact zeros."
+      }
+    ]
+  },
+  {
+    "id": "sgd-constant-step-noise-floor-two-records",
+    "topic": "Linear algebra and optimisation",
+    "subtopic": "Stochastic optimisation",
+    "question": "You fit one number $w$ to two targets, 1 and 5, with the loss $(w - a)^2$ on one randomly chosen target $a$ per step. With a constant step $\\eta$ ($0<\\eta<1$), what is the long-run variance of $w$ around the optimum $w^* = 3$, what is it for $\\eta = 0.1$ and $\\eta = 0.01$, and when would the noise disappear completely?",
+    "level": "Advanced",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can derive the long-run variance of SGD (stochastic gradient descent) with a constant step, explain the trade-off between speed and noise, and say when the noise disappears.",
+      "key_idea": "The error $e = w - 3$ follows $e^+ = (1 - 2\\eta)e + 2\\eta\\xi$ with $\\xi = \\pm 2$, and balancing the variance gives $V = \\frac{4\\eta}{1 - \\eta}$: about $0.444$ for $\\eta = 0.1$ and $0.0404$ for $\\eta = 0.01$. The noise floor is roughly proportional to $\\eta$ and disappears completely only if both targets are equal.",
+      "steps": [
+        "Write the update for the error $e = w - 3$. The gradient on target $a$ is $2(w - a)$. Write $a = 3 + \\xi$, where $\\xi = -2$ or $+2$ with equal probability, so $\\xi$ has mean 0 and variance 4. Then $e^+ = e - 2\\eta(e - \\xi) = (1 - 2\\eta)e + 2\\eta\\xi$.",
+        "Look at the mean: $\\mathbb{E}[e^+] = (1 - 2\\eta)\\mathbb{E}[e]$, because $\\xi$ has mean 0. For $0 < \\eta < 1$ we have $|1 - 2\\eta| < 1$, so the mean error goes to 0 and $w$ is centred on 3.",
+        "Look at the variance. The new draw $\\xi$ is independent of $e$, so variances add, with squared factors: $\\operatorname{Var}(e^+) = (1 - 2\\eta)^2\\operatorname{Var}(e) + 4\\eta^2 \\times 4$. In the long run both sides equal $V$: $V = (1 - 2\\eta)^2 V + 16\\eta^2$.",
+        "Solve it: $1 - (1 - 2\\eta)^2 = 4\\eta - 4\\eta^2$, so $V = \\frac{16\\eta^2}{4\\eta(1 - \\eta)} = \\frac{4\\eta}{1 - \\eta}$. The average loss is $\\tfrac12\\left[(w - 1)^2 + (w - 5)^2\\right] = (w - 3)^2 + 4$, so $V$ is also the expected extra loss in the long run.",
+        "Put in the numbers. $\\eta = 0.1$: $V = 0.4/0.9 \\approx 0.444$, standard deviation $0.67$. $\\eta = 0.01$: $V = 0.04/0.99 \\approx 0.0404$, standard deviation $0.20$.",
+        "Read the trade-off. A 10 times smaller step gives a roughly 10 times lower floor, but the mean error shrinks by $0.98$ per step instead of $0.8$: about 114 steps instead of about 10 for each factor of 10. So one starts with a large step and lets it decay. Averaging the points over many steps also reduces the noise.",
+        "Say when the noise vanishes: only if both targets are equal, so that $\\xi = 0$ and every record has zero gradient at $w^*$. This is called interpolation, and then SGD with a constant step converges geometrically to the optimum. Models with enough parameters to fit every training record are close to this case."
+      ],
+      "pitfalls": [
+        "Calling the permanent jitter around 3 a bug: with a constant step and records that disagree it cannot go away.",
+        "Forgetting the square on $1 - 2\\eta$ when taking the variance.",
+        "Saying that the constant step makes $w$ biased here: the mean error goes to 0, and only the spread remains. (For losses that are not quadratic there can be a small bias as well.)"
+      ],
+      "answer_length_hint": "About 5 minutes; write the recursion, solve for the variance, put in both step sizes and explain interpolation."
+    },
+    "links": [
+      {
+        "title": "Dive into Deep Learning: Stochastic and Minibatch Gradient Descent",
+        "url": "https://d2l.ai/chapter_optimization/sgd.html",
+        "note": "The part \"The Noise Ball\" derives the long-run variance for a constant step in the same way and shows the trade-off with speed."
+      },
+      {
+        "title": "Bottou, Curtis and Nocedal: Optimization Methods for Large-Scale Machine Learning (2016)",
+        "url": "https://arxiv.org/abs/1606.04838",
+        "note": "Section 4.2 proves that a fixed step reaches only a neighbourhood of the optimum whose size is proportional to the step (Theorem 4.6), while decaying steps converge (Theorem 4.7)."
+      }
+    ]
+  },
+  {
+    "id": "derivative-of-ridge-solution-with-respect-to-lambda",
+    "topic": "Linear algebra and optimisation",
+    "subtopic": "Matrix calculus",
+    "question": "How do you derive the derivative of a matrix inverse, $\\frac{d}{dt}A(t)^{-1} = -A^{-1}\\frac{dA}{dt}A^{-1}$, and use it to find how the ridge solution $w(\\lambda) = (X^\\top X + \\lambda I)^{-1}X^\\top y$ changes with $\\lambda$? What are $w$ and $dw/d\\lambda$ at $\\lambda = 1$ for $X^\\top X = \\operatorname{diag}(4, 1)$ and $X^\\top y = (8, 3)^\\top$?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can differentiate a matrix inverse without swapping the order of the factors, apply the rule to ridge regression, and check the result with numbers.",
+      "key_idea": "Differentiating $A A^{-1} = I$ gives $\\frac{d}{dt}A^{-1} = -A^{-1}\\frac{dA}{dt}A^{-1}$. For ridge regression $A = X^\\top X + \\lambda I$ and $\\frac{dA}{d\\lambda} = I$, so $\\frac{dw}{d\\lambda} = -(X^\\top X + \\lambda I)^{-1}w$. At $\\lambda = 1$ this gives $w = (1.6, 1.5)^\\top$ and $\\frac{dw}{d\\lambda} = (-0.32, -0.75)^\\top$.",
+      "steps": [
+        "Differentiate $A(t)A(t)^{-1} = I$, where $A(t)$ is an invertible matrix that changes smoothly with the number $t$ (its inverse is then smooth too). The product rule holds for matrices if the order of the factors is kept, and $I$ does not change: $\\frac{dA}{dt}A^{-1} + A\\,\\frac{d}{dt}(A^{-1}) = 0$.",
+        "Move the first term to the other side and multiply on the left by $A^{-1}$: $\\frac{d}{dt}(A^{-1}) = -A^{-1}\\frac{dA}{dt}A^{-1}$. For a $1 \\times 1$ matrix $a(t)$ this is the school rule $(1/a)' = -a'/a^2$.",
+        "Apply it to ridge regression, where $\\lambda > 0$ is the penalty weight: $w = A^{-1}X^\\top y$ with $A = X^\\top X + \\lambda I$. Only $A$ depends on $\\lambda$, and $\\frac{dA}{d\\lambda} = I$, so $\\frac{dw}{d\\lambda} = -A^{-1}A^{-1}X^\\top y = -A^{-1}w$.",
+        "Put in the numbers at $\\lambda = 1$: $A = \\operatorname{diag}(5, 2)$, so $w = (8/5, 3/2)^\\top = (1.6, 1.5)^\\top$ and $\\frac{dw}{d\\lambda} = -(1.6/5, 1.5/2)^\\top = (-0.32, -0.75)^\\top$.",
+        "Check with a small step, $\\lambda = 1.1$: $w = (8/5.1, 3/2.1)^\\top = (1.569, 1.429)^\\top$. The change divided by $0.1$ is $(-0.314, -0.714)^\\top$, close to the derivative. The second direction, where the data are weak (eigenvalue 1 against 4), shrinks faster.",
+        "Note what holds in general: $\\frac{d}{d\\lambda}\\lVert w \\rVert^2 = 2w^\\top\\frac{dw}{d\\lambda} = -2w^\\top A^{-1}w < 0$ for $w \\ne 0$, because $A^{-1}$ is positive definite. So the length of $w$ always falls as $\\lambda$ grows, although a single coefficient can grow when features are correlated.",
+        "Say what it is good for: by the chain rule the validation loss $L_{\\text{val}}$ changes with $\\lambda$ at the rate $\\nabla_w L_{\\text{val}}^\\top \\frac{dw}{d\\lambda}$, so $\\lambda$ can be tuned by gradient descent. In code, solve the linear system $Av = w$ and use $-v$; do not form the inverse."
+      ],
+      "pitfalls": [
+        "Writing $-A^{-2}\\frac{dA}{dt}$, which is wrong in general because $A^{-1}$ and $\\frac{dA}{dt}$ need not commute. It works for ridge only because $\\frac{dA}{d\\lambda} = I$.",
+        "Losing the minus sign, which would say that the weights grow when the penalty grows.",
+        "Concluding that every coefficient must shrink: only the length $\\lVert w \\rVert$ is sure to fall."
+      ],
+      "answer_length_hint": "Half a page; about 4 minutes."
+    },
+    "links": [
+      {
+        "title": "Petersen and Pedersen: The Matrix Cookbook (2012)",
+        "url": "https://www.math.uwaterloo.ca/~hwolkowi/matrixcookbook.pdf",
+        "note": "Section 2.2, \"Derivatives of an Inverse\", states the rule derived here as its first formula, useful for checking your result."
+      },
+      {
+        "title": "Stanford CS229: Linear Algebra Review and Reference",
+        "url": "https://cs229.stanford.edu/section/cs229-linalg.pdf",
+        "note": "Section 3.7 lists the properties of the inverse and Section 4.4 derives the least-squares solution that ridge regression changes."
+      }
+    ]
+  },
+  {
+    "id": "normal-equations-qr-or-svd-in-floating-point",
+    "topic": "Linear algebra and optimisation",
+    "subtopic": "Numerical precision",
+    "question": "You must solve $\\min_w\\lVert Xw - y\\rVert_2$ for a matrix $X$ with 1,000,000 rows, 100 columns and condition number $\\kappa(X) = 10^6$. How do the normal equations, QR and the SVD compare in cost and in accuracy, in double precision (rounding unit about $1.1\\times10^{-16}$) and in single precision (about $6\\times10^{-8}$), and which would you choose?",
+    "level": "Advanced",
+    "length": "Long",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can compare least-squares solvers by cost and by rounding error, see why forming $X^\\top X$ destroys information, and choose a solver.",
+      "key_idea": "QR costs only about twice as much as the normal equations here ($2 \\times 10^{10}$ against $1 \\times 10^{10}$ operations), but its error grows like $\\kappa(X)u$ instead of $\\kappa(X)^2u$ when the residual is small ($u$ is the rounding unit). As rules of thumb for $\\kappa = 10^6$: in double precision about 10 correct digits against 4; in single precision about 1 digit against none. So scale the columns and use QR in double precision by default.",
+      "steps": [
+        "Compare the costs for $m = 10^6$ rows and $n = 100$ columns, counting additions and multiplications. Normal equations: form $X^\\top X$ (using its symmetry) and factorise it with Cholesky, $mn^2 + \\tfrac13 n^3 \\approx 1.0 \\times 10^{10}$. Householder QR ($X = QR$ with orthonormal columns in $Q$ and triangular $R$): $2mn^2 - \\tfrac23 n^3 \\approx 2.0 \\times 10^{10}$. SVD (singular value decomposition): do QR first, then the SVD of the $100 \\times 100$ factor $R$, only slightly more than QR. So cost differs by a factor of about 2.",
+        "Compare the accuracy. The normal equations work with $X^\\top X$, whose condition number is $\\kappa(X)^2 = 10^{12}$. A common guide to the relative error of $w$ is $\\kappa(X)^2u$ for the normal equations and, when the residual $Xw - y$ is small, $\\kappa(X)u$ for QR and the SVD. These are rough worst-case sizes, not exact errors.",
+        "Double precision, $u \\approx 1.1 \\times 10^{-16}$: normal equations $10^{12} \\times 1.1 \\times 10^{-16} \\approx 10^{-4}$, about 4 correct digits; QR and SVD $10^6 \\times 1.1 \\times 10^{-16} \\approx 10^{-10}$, about 10 digits.",
+        "Single precision, $u \\approx 6 \\times 10^{-8}$: normal equations $10^{12} \\times 6 \\times 10^{-8} = 6 \\times 10^4$, so the answer is meaningless, and Cholesky may even fail because rounding can make the computed $X^\\top X$ no longer positive definite. QR and SVD: $10^6 \\times 6 \\times 10^{-8} = 0.06$, about one digit.",
+        "See where the information goes. Take $X = \\begin{pmatrix} 1 & 1 \\\\ \\epsilon & 0 \\\\ 0 & \\epsilon \\end{pmatrix}$ with $\\epsilon = 10^{-8}$. Its columns are independent, with $\\kappa(X) \\approx \\sqrt2/\\epsilon \\approx 1.4 \\times 10^8$. But the diagonal of $X^\\top X$ is $1 + \\epsilon^2 = 1 + 10^{-16}$, which rounds to 1 in double precision, so the computed matrix is all ones and exactly singular. The damage is done while forming the product, and no later solver can undo it.",
+        "Choose. First scale the columns to similar size, which often lowers $\\kappa$ a lot. Then use QR in double precision by default. The normal equations are fine when $\\kappa^2u$ is small enough for your purpose (this needs $\\kappa$ far below $10^8$ in double precision), or when the data arrive as a stream, because $X^\\top X$ has only $100 \\times 100$ entries. Use the SVD or QR with column pivoting if some columns may be dependent, and ridge regression if the weak directions carry only noise.",
+        "Add the caveat about the residual: when $\\lVert Xw - y \\rVert$ is large, the least-squares problem itself becomes sensitive, and a term of size $\\kappa(X)^2u$ appears for QR and the SVD too. Their lead over the normal equations then shrinks."
+      ],
+      "pitfalls": [
+        "Computing `inv(X.T @ X)` and multiplying: this squares the condition number, and it costs more and is usually less accurate than solving the system from a factorisation.",
+        "Judging the weights by a small residual only: along weak directions a large error in $w$ hardly changes $Xw$.",
+        "Moving a problem with $\\kappa = 10^6$ to single precision for speed and still trusting the individual coefficients."
+      ],
+      "answer_length_hint": "One page; 6 to 8 minutes."
+    },
+    "links": [
+      {
+        "title": "MIT 18.335J Introduction to Numerical Methods: midterm solutions",
+        "url": "https://ocw.mit.edu/courses/18-335j-introduction-to-numerical-methods-spring-2019/a3ff57be1aa30fddeed5830282ca74ca_MIT18_335JS19_exam08sol.pdf",
+        "note": "Past paper with solutions: problem 6 solves a weighted least-squares problem by QR and says why the normal equations lose accuracy."
+      },
+      {
+        "title": "Dive into Deep Learning: Numerical Stability and Conditioning",
+        "url": "https://d2l.ai/chapter_mdl-optimization/mdl-numerical-stability-conditioning.html",
+        "note": "Section 23.8.4.4 compares the correct digits left by the normal equations and by QR as the condition number grows, with code."
+      }
+    ]
+  },
+  {
+    "id": "randomised-svd-cost-and-power-iterations",
+    "topic": "Linear algebra and optimisation",
+    "subtopic": "SVD and low-rank approximation",
+    "question": "How does the randomised SVD find the top $k = 50$ singular directions of a dense $200{,}000 \\times 10{,}000$ matrix $A$, roughly how much work does it save compared with a full SVD, and why do extra columns (oversampling) and power iterations matter when the singular values decay slowly?",
+    "level": "Advanced",
+    "length": "Long",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand the steps of the randomised SVD (singular value decomposition), can count its work, and know what oversampling and power iterations repair.",
+      "key_idea": "Multiply $A$ by a random matrix with $\\ell = k + p = 60$ columns, turn the result into an orthonormal basis $Q$, and take the exact SVD of the small $60 \\times 10{,}000$ matrix $Q^\\top A$. This needs about 83 times fewer operations than a full SVD, or 42 times fewer with one power iteration. Oversampling makes it unlikely that a top direction is missed; $q$ power iterations replace each $\\sigma_i$ by $\\sigma_i^{2q+1}$, which suppresses a slowly decaying tail.",
+      "steps": [
+        "Find the main directions. Draw a $10{,}000 \\times 60$ matrix $\\Omega$ of independent standard Gaussian numbers (60 = 50 wanted directions plus $p = 10$ extra) and form $Y = A\\Omega$. Each column of $Y$ is a random mix of the columns of $A$ in which directions with large singular values dominate. A QR factorisation of $Y$ gives $Q$ ($200{,}000 \\times 60$) with orthonormal columns, and $A \\approx QQ^\\top A$.",
+        "Solve the small problem. Form $B = Q^\\top A$ ($60 \\times 10{,}000$) and its exact SVD $B = \\tilde U \\Sigma V^\\top$. Then $A \\approx QB = (Q\\tilde U)\\Sigma V^\\top$, so the left singular vectors are $U = Q\\tilde U$. Keep the first 50 directions.",
+        "Count the work for $m = 200{,}000$, $n = 10{,}000$, $\\ell = 60$, leaving out small constant factors. Full SVD: about $mn^2 = 2 \\times 10^{13}$. One product of $A$ or $A^\\top$ with 60 vectors: $mn\\ell = 1.2 \\times 10^{11}$. QR of $Y$: about $m\\ell^2 = 7 \\times 10^8$. SVD of $B$: about $n\\ell^2 = 4 \\times 10^7$. The products with $A$ decide the cost.",
+        "Compute the saving. Without power iterations there are two products ($A\\Omega$ and $Q^\\top A$), $2.4 \\times 10^{11}$, about 83 times less than the full SVD. With one power iteration there are four, $4.8 \\times 10^{11}$, about 42 times less. These are operation counts; the gain in running time depends on the hardware.",
+        "Explain oversampling. With exactly 50 random columns, one of the top 50 directions may be almost missed by bad luck. Halko, Martinsson and Tropp prove for Gaussian $\\Omega$ without power iterations, with $k \\ge 2$ and $p \\ge 2$: $\\mathbb{E}\\lVert A - QQ^\\top A \\rVert_F \\le \\sqrt{1 + \\frac{k}{p - 1}}\\;\\lVert A - A_k \\rVert_F$, where $A_k$ is the best rank-$k$ approximation. Here the factor is $\\sqrt{1 + 50/9} \\approx 2.56$; with $p = 2$ it would be $7.14$. (The bound is for $QQ^\\top A$ with all 60 directions, before cutting down to 50.)",
+        "Explain power iterations. If the singular values decay slowly, the 9,950 unwanted ones together put a lot of noise into $Y$. Use $(AA^\\top)^qA\\Omega$ instead: this matrix has the same singular vectors, but singular values $\\sigma_i^{2q+1}$. A ratio $\\sigma_{51}/\\sigma_{50} = 0.9$ becomes $0.9^3 \\approx 0.73$ for $q = 1$ and $0.9^5 \\approx 0.59$ for $q = 2$. In floating point, orthonormalise again between the products, or the smaller directions are lost in rounding.",
+        "State the trade-off and the limits. Each power iteration costs two more passes over $A$, which matters when $A$ is on disk. Do not use the method if you need all singular values, very high accuracy, or if the matrix is small. For a sparse $A$ each product costs about (number of non-zeros) $\\times\\ \\ell$ instead of $mn\\ell$."
+      ],
+      "pitfalls": [
+        "Forgetting to multiply $\\tilde U$ by $Q$ at the end, which leaves left vectors of length 60 instead of 200,000.",
+        "Running several power iterations without orthonormalising in between: all columns then lean towards the largest singular direction.",
+        "Judging the quality only by $\\sigma_1, \\dots, \\sigma_{50}$: the error depends on the tail $\\sigma_{51}, \\sigma_{52}, \\dots$, which can add up to a lot even if each value is small."
+      ],
+      "answer_length_hint": "One page; 7 to 8 minutes."
+    },
+    "links": [
+      {
+        "title": "Halko, Martinsson and Tropp: Finding Structure with Randomness (2009)",
+        "url": "https://arxiv.org/abs/0909.4061",
+        "note": "Section 1.6 gives the two-stage algorithm with power iterations, Section 4.5 the version that is stable in floating point, and Theorem 10.5 the expected Frobenius error bound used here."
+      }
+    ]
+  },
+  {
+    "id": "read-optimisers-from-a-table-of-loss-gaps",
+    "topic": "Linear algebra and optimisation",
+    "subtopic": "Convergence analysis",
+    "question": "Four runs train the same strongly convex model. Their gaps (loss minus best loss) after 10, 20 and 40 passes over the data are: A 0.40, 0.16, 0.026; B 0.030, 0.029, 0.031; C 0.020, 0.010, 0.005; D 0.0076, 0.0074, 0.0075. One run is full-batch gradient descent, one is SGD with a step proportional to $1/t$, and two are SGD with the same small constant step but batch sizes 8 and 32. Which is which, what gap do you expect for each after 80 passes, and how would you push B lower?",
+    "level": "Advanced",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can recognise an optimiser from how its loss gap changes when the training time doubles, use this to predict further progress, and choose the right repair.",
+      "key_idea": "Ask what a doubling of the passes does to the gap. Gradient descent shrinks it by a fixed factor per pass, so a doubling squares the shrinking: A. A $1/t$ step halves the gap: C. A constant step leaves it at a noise floor proportional to step size over batch size: B (batch 8) and D (batch 32), whose floors differ by the factor $4$. After 80 passes expect about $0.0007$, $0.030$, $0.0025$ and $0.0075$ for A, B, C and D.",
+      "steps": [
+        "Write down the three patterns. Fixed factor per pass: gap $\\approx c\\,\\rho^t$ with $\\rho < 1$. Decaying step: gap $\\approx c/t$. Constant step with noisy gradients: the gap falls to a floor and stays there. Doubling $t$ separates them without a plot.",
+        "Match A. From 10 to 20 passes the gap is multiplied by $\\frac{0.16}{0.40} = 0.4$, and from 20 to 40 passes, twice as long, by $\\frac{0.026}{0.16} \\approx 0.16 = 0.4^2$. That is a fixed factor per pass, $0.4^{1/10} \\approx 0.91$, and no jitter: full-batch gradient descent, which makes one step per pass.",
+        "Match C. The gap halves each time the passes double, $0.020 \\to 0.010 \\to 0.005$, which is the $1/t$ law: SGD (stochastic gradient descent) with a step proportional to $1/t$.",
+        "Match B and D. Both stay flat with small jitter, so both sit on a noise floor. For small steps the height of the floor is about proportional to $\\frac{\\text{step size}}{\\text{batch size}}$, because averaging over more examples makes the gradient less noisy. The step is the same and $\\frac{0.030}{0.0075} = 4 = \\frac{32}{8}$, so B has batch size 8 and D has 32.",
+        "Predict 80 passes. A: 40 more passes multiply the gap by $0.4^4 = 0.0256$, so $0.026 \\times 0.0256 \\approx 0.0007$. C: half of $0.005$, so $0.0025$. B and D: still about $0.030$ and $0.0075$. The slowest run at the start, A, ends up as the best.",
+        "Push B lower by attacking the floor: half the step gives about half the floor, a batch size of 32 gives the floor of D, and a decaying step or the average of the last iterates lowers it further. A good plan is to keep the fast constant step first and to lower it once the gap stops falling.",
+        "Mention the limits. Real logs are noisy, so compare several seeds; the best loss must be known or well estimated, or every converging run looks flat; and the $1/t$ law needs a strongly convex loss and a large enough constant in the step."
+      ],
+      "pitfalls": [
+        "Calling B and D converged because they are flat: both are stuck above the best loss, at a height set by the step size and the batch size.",
+        "Ranking the runs by the first column: A is the worst after 10 passes and the best after 80.",
+        "Training B for longer: more passes do not lower a noise floor."
+      ],
+      "answer_length_hint": "Half a page; about 5 minutes."
+    },
+    "links": [
+      {
+        "title": "EPFL Optimization for Machine Learning: 2020 exam with solutions",
+        "url": "https://github.com/epfml/OptML_course/blob/master/exams/exam2020solutions.pdf",
+        "note": "Past paper with solutions: questions 14 to 17 practise the same skill, telling gradient descent and SGD apart by their convergence, there from a plot of five curves."
+      },
+      {
+        "title": "Dive into Deep Learning: Gradient Descent and Curvature",
+        "url": "https://d2l.ai/chapter_mdl-optimization/mdl-gradient-based-optimization.html",
+        "note": "Section 23.1.2 derives the fixed shrinking factor per step of gradient descent on a quadratic and the limit on the step size."
+      },
+      {
+        "title": "Dive into Deep Learning: Stochastic Gradient Methods",
+        "url": "https://d2l.ai/chapter_mdl-optimization/mdl-stochastic-gradient-methods.html",
+        "note": "Sections 23.4.1 and 23.4.2 derive how batch size changes the gradient noise, the noise floor of a constant step and what decaying steps do to it."
+      }
+    ]
+  },
+  {
+    "id": "importance-sampling-for-sgd-best-probabilities",
+    "topic": "Linear algebra and optimisation",
+    "subtopic": "Stochastic optimisation",
+    "question": "Suppose SGD picks example $i$ with probability $p_i$ and uses the gradient $g_i/(np_i)$, where the full gradient is $\\frac1n\\sum_i g_i$. Why is this still unbiased, which $p_i$ gives the smallest variance, and how much is gained over uniform sampling for the three one-dimensional gradients $g = (1, 2, -5)$? Why is this rarely done exactly in practice?",
+    "level": "Advanced",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can show that weighted sampling keeps SGD (stochastic gradient descent) unbiased, derive the probabilities with the smallest variance, and say why they are rarely used exactly.",
+      "key_idea": "Dividing by $np_i$ cancels the sampling probability in the average, so the estimate is unbiased for any $p_i > 0$. The variance is smallest for $p_i \\propto \\lVert g_i \\rVert$. For $g = (1, 2, -5)$ this means $p = (1/8, 2/8, 5/8)$ and variance $6.67$ instead of $9.56$, about 30% lower. In practice the exact norms cost as much as a full gradient.",
+      "steps": [
+        "Show that it is unbiased. Example $i$ is picked with probability $p_i > 0$ and gives $\\hat g = g_i/(np_i)$, so $\\mathbb{E}[\\hat g] = \\sum_i p_i\\,\\frac{g_i}{np_i} = \\frac1n\\sum_i g_i = \\bar g$, the full gradient.",
+        "Write the variance: $\\mathbb{E}\\lVert \\hat g - \\bar g \\rVert^2 = \\mathbb{E}\\lVert \\hat g \\rVert^2 - \\lVert \\bar g \\rVert^2 = \\frac{1}{n^2}\\sum_i \\frac{\\lVert g_i \\rVert^2}{p_i} - \\lVert \\bar g \\rVert^2$. Only the first term, the second moment, depends on $p$.",
+        "Minimise it with the Cauchy-Schwarz inequality: $\\left(\\sum_i \\lVert g_i \\rVert\\right)^2 = \\left(\\sum_i \\frac{\\lVert g_i \\rVert}{\\sqrt{p_i}}\\sqrt{p_i}\\right)^2 \\le \\sum_i \\frac{\\lVert g_i \\rVert^2}{p_i} \\cdot \\sum_i p_i$, and $\\sum_i p_i = 1$. Equality holds when $\\lVert g_i \\rVert/\\sqrt{p_i}$ is proportional to $\\sqrt{p_i}$, that is $p_i = \\lVert g_i \\rVert / \\sum_j \\lVert g_j \\rVert$. The smallest second moment is $\\left(\\frac1n\\sum_i \\lVert g_i \\rVert\\right)^2$.",
+        "Uniform sampling for $g = (1, 2, -5)$: $\\bar g = -2/3$, the second moment is $(1 + 4 + 25)/3 = 10$, and the variance is $10 - 4/9 \\approx 9.56$.",
+        "Best sampling: the sizes add up to 8, so $p = (1/8, 2/8, 5/8)$. The second moment is $(8/3)^2 = 64/9 \\approx 7.11$ and the variance $64/9 - 4/9 = 60/9 \\approx 6.67$, about 30% lower. It is not zero because the signs differ: $\\hat g$ is $+8/3$ or $-8/3$.",
+        "Check why the weight is needed. Without $1/(np_i)$ the average step is $\\frac18 \\times 1 + \\frac28 \\times 2 + \\frac58 \\times (-5) = -2.5$ instead of $-0.67$, so you would minimise a different, re-weighted loss.",
+        "Explain the practice. The exact norms need the gradient of every example, as much work as a full gradient step, and they change after each step. Cheaper substitutes are $p_i$ proportional to a smoothness constant (for least squares $\\lVert x_i \\rVert^2$) or to old loss values, mixed with uniform sampling so that $1/(np_i)$ cannot become huge. If the norms are similar, or batches are already large, there is little to gain."
+      ],
+      "pitfalls": [
+        "Choosing $p_i \\propto \\lVert g_i \\rVert^2$: the second moment is then exactly the same as for uniform sampling (10 here), so nothing is gained.",
+        "Claiming that picking hard examples more often without the weight $1/(np_i)$ is still unbiased.",
+        "Using old norms without a minimum probability: an example with $p_i$ near 0 and a gradient that has grown gives a huge step."
+      ],
+      "answer_length_hint": "Half a page; about 5 minutes."
+    },
+    "links": [
+      {
+        "title": "Alain et al.: Variance Reduction in SGD by Distributed Importance Sampling (2015)",
+        "url": "https://arxiv.org/abs/1511.06481",
+        "note": "Proves that sampling in proportion to the gradient norm is optimal and tests it with slightly outdated norms."
+      },
+      {
+        "title": "Needell, Srebro and Ward: Stochastic Gradient Descent, Weighted Sampling, and the Randomized Kaczmarz Algorithm (2013)",
+        "url": "https://arxiv.org/abs/1310.5715",
+        "note": "Analyses fixed sampling probabilities based on the smoothness constants of the examples, a cheap substitute for gradient norms."
+      }
+    ]
+  },
+  {
+    "id": "pl-inequality-linear-rate-without-convexity",
+    "topic": "Linear algebra and optimisation",
+    "subtopic": "Convergence analysis",
+    "question": "Let $f$ be $L$-smooth with minimum value $f^*$ and satisfy the Polyak–Łojasiewicz inequality $\\tfrac12\\lVert\\nabla f(w)\\rVert^2 \\ge \\mu\\,(f(w) - f^*)$ for all $w$, with $\\mu>0$. How do you prove that gradient descent with step $1/L$ satisfies $f(w_t) - f^* \\le (1 - \\mu/L)^t(f(w_0) - f^*)$ without convexity, and that $f(w) = \\tfrac12\\lVert Xw - y\\rVert^2$ satisfies the inequality even when $X^\\top X$ is singular?",
+    "level": "Expert",
+    "length": "Long",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can prove a geometric rate for gradient descent from smoothness and the Polyak-Łojasiewicz (PL) inequality alone, and show that least squares satisfies PL even without full rank.",
+      "key_idea": "Smoothness says that one step lowers $f$ by at least $\\frac{1}{2L}\\lVert \\nabla f \\rVert^2$, and PL says that this is at least $\\frac{\\mu}{L}(f - f^*)$, so the gap shrinks by $1 - \\mu/L$ per step without any convexity. For least squares only the part of the residual inside the range of $X$ matters, and this gives PL with $\\mu = \\sigma_r^2$, the square of the smallest non-zero singular value of $X$.",
+      "steps": [
+        "Use smoothness for one step. $L$-smoothness gives $f(v) \\le f(w) + \\nabla f(w)^\\top(v - w) + \\frac L2\\lVert v - w \\rVert^2$ for all $v, w$. Put in $v = w_{t+1} = w_t - \\frac1L\\nabla f(w_t)$: $f(w_{t+1}) \\le f(w_t) - \\frac1L\\lVert \\nabla f(w_t) \\rVert^2 + \\frac{1}{2L}\\lVert \\nabla f(w_t) \\rVert^2 = f(w_t) - \\frac{1}{2L}\\lVert \\nabla f(w_t) \\rVert^2$.",
+        "Insert PL, $\\frac12\\lVert \\nabla f(w_t) \\rVert^2 \\ge \\mu(f(w_t) - f^*)$: $f(w_{t+1}) \\le f(w_t) - \\frac{\\mu}{L}(f(w_t) - f^*)$. Subtract $f^*$ from both sides: $f(w_{t+1}) - f^* \\le (1 - \\frac{\\mu}{L})(f(w_t) - f^*)$. Applying this $t$ times gives the claim. Convexity was never used.",
+        "Check that the factor makes sense. Step 1 and $f(w_{t+1}) \\ge f^*$ give $\\frac12\\lVert \\nabla f(w) \\rVert^2 \\le L(f(w) - f^*)$ for every $w$. Together with PL, $\\mu \\le L$ (unless $f$ is constant), so $0 \\le 1 - \\mu/L < 1$. PL also says that $\\nabla f(w) = 0$ forces $f(w) = f^*$: every stationary point is a global minimum.",
+        "Prepare least squares, $X \\ne 0$. Let $\\sigma_1 \\ge \\dots \\ge \\sigma_r > 0$ be the non-zero singular values of $X$ and $u_1, \\dots, u_r$ the left singular vectors, which span the range of $X$. Split the residual $Xw - y = r_1 + r_2$ with $r_1$ in the range and $r_2$ orthogonal to it. Since $Xw$ lies in the range, $r_2$ is minus the part of $y$ outside the range, so it does not depend on $w$.",
+        "Find the gap and the gradient. By Pythagoras, $f(w) = \\frac12\\lVert r_1 \\rVert^2 + \\frac12\\lVert r_2 \\rVert^2$. The point $y + r_2$ is the part of $y$ inside the range, so some $w$ solves $Xw = y + r_2$ and makes $r_1 = 0$. Hence $f^* = \\frac12\\lVert r_2 \\rVert^2$ and $f(w) - f^* = \\frac12\\lVert r_1 \\rVert^2$. The gradient is $\\nabla f(w) = X^\\top(r_1 + r_2) = X^\\top r_1$, because $X^\\top r_2 = 0$.",
+        "Bound the gradient from below. Write $r_1 = \\sum_{j=1}^r c_ju_j$. Then $\\lVert X^\\top r_1 \\rVert^2 = \\sum_j \\sigma_j^2c_j^2 \\ge \\sigma_r^2\\sum_j c_j^2 = \\sigma_r^2\\lVert r_1 \\rVert^2$, so $\\frac12\\lVert \\nabla f(w) \\rVert^2 \\ge \\sigma_r^2(f(w) - f^*)$. This is PL with $\\mu = \\sigma_r^2$. The smoothness constant is $L = \\sigma_1^2$, the largest eigenvalue of $X^\\top X$.",
+        "Test it on $X = \\begin{pmatrix} 1 & 0 & 0 \\\\ 0 & 2 & 0 \\end{pmatrix}$, $y = (1, 2)^\\top$: $\\mu = 1$, $L = 4$, factor $\\frac34$. From $w_0 = 0$ the losses are $2.5$, $0.281$, $0.158$, below the bounds $2.5$, $1.875$, $1.406$. The third coordinate never matters, so $X^\\top X$ is singular.",
+        "State the scope. $f$ is not strongly convex here: all points $(1, 1, c)$ are minimisers. Gradient descent never changes the part of $w$ in the null space of $X$, so it ends at the minimiser nearest to $w_0$. Neural networks do not satisfy PL everywhere in general; for very wide networks a local version has been proved near suitable starting points."
+      ],
+      "pitfalls": [
+        "Using the smallest eigenvalue of $X^\\top X$, which is 0 here, instead of the smallest non-zero one: this wrongly gives $\\mu = 0$ and no rate.",
+        "Assuming that PL implies convexity or a unique minimiser: it implies neither.",
+        "Forgetting the fixed part $r_2$ when $y$ is outside the range of $X$: then $f^* > 0$, and it is $f - f^*$, not $f$, that goes to zero."
+      ],
+      "answer_length_hint": "One page; 8 to 10 minutes."
+    },
+    "links": [
+      {
+        "title": "Karimi, Nutini and Schmidt: Linear Convergence of Gradient and Proximal-Gradient Methods Under the Polyak-Łojasiewicz Condition (2016)",
+        "url": "https://arxiv.org/abs/1608.04636",
+        "note": "Theorem 1 is the short proof used in the first part, and Section 2.3 explains why least squares satisfies the inequality."
+      },
+      {
+        "title": "EPFL Optimization for Machine Learning: 2024 exam with solutions",
+        "url": "https://github.com/epfml/OptML_course/blob/master/exams/exam2024solutions.pdf",
+        "note": "Past paper with solutions: questions 31, 34 and 35 practise the same skill, the rate under PL, the PL constant of a function of $Ax$, and whether PL implies strong convexity."
+      },
+      {
+        "title": "Liu, Zhu and Belkin: Loss landscapes and optimization in over-parameterized non-linear systems and neural networks (2020)",
+        "url": "https://arxiv.org/abs/2003.00307",
+        "note": "Introduces a local variant of the PL condition and shows that wide neural networks satisfy it on most of the parameter space."
+      }
+    ]
+  },
+  {
+    "id": "eigenvalue-interlacing-after-adding-one-data-point",
+    "topic": "Linear algebra and optimisation",
+    "subtopic": "Quadratic forms and eigenvalues",
+    "question": "Let $S$ be a real symmetric $n \\times n$ matrix with eigenvalues $\\lambda_1(S) \\ge \\dots \\ge \\lambda_n(S)$, and let $u \\in \\mathbb{R}^n$. How do you prove with the Courant–Fischer theorem that $\\lambda_i(S) \\le \\lambda_i(S + uu^\\top)$ for every $i$ and $\\lambda_{i+1}(S + uu^\\top) \\le \\lambda_i(S)$ for $i<n$, and what does this say about $X^\\top X$ when one more row is added to the data?",
+    "level": "Expert",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can use the Courant-Fischer theorem to trap the eigenvalues of $S + uu^\\top$ between those of $S$, and read off what one more data row does to $X^\\top X$.",
+      "key_idea": "Adding $uu^\\top$ adds $(u^\\top x)^2 \\ge 0$ to the quadratic form, so no eigenvalue falls. On the subspace orthogonal to $u$ nothing changes, and restricting to it costs at most one dimension, so the new $\\lambda_{i+1}$ cannot pass the old $\\lambda_i$. For data, one more row never lowers a singular value and raises the rank by at most 1, but the condition number can get worse.",
+      "steps": [
+        "State the theorem. For a real symmetric $S$, $\\lambda_i(S) = \\max_{\\dim V = i}\\ \\min_{x \\in V,\\ \\lVert x \\rVert = 1} x^\\top Sx$: over all $i$-dimensional subspaces $V$, make the smallest value of the quadratic form as large as possible.",
+        "Lower bound. For every unit vector $x$, $x^\\top(S + uu^\\top)x = x^\\top Sx + (u^\\top x)^2 \\ge x^\\top Sx$. So for each fixed $V$ the minimum does not fall, and therefore neither does the maximum over all $V$: $\\lambda_i(S) \\le \\lambda_i(S + uu^\\top)$.",
+        "Upper bound, choose the subspace. Let $V$ have dimension $i + 1$ and reach the maximum for $\\lambda_{i+1}(S + uu^\\top)$. Let $W$ be the set of all $x \\in V$ with $u^\\top x = 0$. This is one linear equation, so it removes at most one dimension: $\\dim W \\ge i$. Pick a subspace $W_0 \\subseteq W$ of dimension exactly $i$.",
+        "Upper bound, compare. On $W_0$ the two quadratic forms agree, because $u^\\top x = 0$. With all minima over unit vectors: $\\lambda_i(S) \\ge \\min_{W_0} x^\\top Sx = \\min_{W_0} x^\\top(S + uu^\\top)x \\ge \\min_V x^\\top(S + uu^\\top)x = \\lambda_{i+1}(S + uu^\\top)$. The first step is the theorem for $S$; the last inequality holds because $W_0 \\subseteq V$.",
+        "Combine: $\\lambda_1^{\\text{new}} \\ge \\lambda_1 \\ge \\lambda_2^{\\text{new}} \\ge \\lambda_2 \\ge \\dots \\ge \\lambda_n^{\\text{new}} \\ge \\lambda_n$. The trace grows by $\\operatorname{tr}(uu^\\top) = \\lVert u \\rVert^2$, so the upward shifts add up to $\\lVert u \\rVert^2$, and no single eigenvalue rises by more than that.",
+        "Test it: $S = \\operatorname{diag}(3, 1)$ and $u = (1, 1)^\\top$ give $\\begin{pmatrix} 4 & 1 \\\\ 1 & 2 \\end{pmatrix}$ with trace 6 and determinant 7, so the eigenvalues are $3 \\pm \\sqrt2 = 4.414$ and $1.586$. Indeed $4.414 \\ge 3 \\ge 1.586 \\ge 1$, and the shifts $1.414 + 0.586 = 2 = \\lVert u \\rVert^2$.",
+        "Read it for data. A new row $a^\\top$ changes $X^\\top X$ to $X^\\top X + aa^\\top$. So no eigenvalue falls, no singular value of $X$ falls, and the rank grows by at most 1. Repeating it for $k$ new rows gives $\\lambda_{i+k}^{\\text{new}} \\le \\lambda_i$. The condition number can still get worse: for $X^\\top X = \\operatorname{diag}(3, 1)$ the row $a = (3, 0)^\\top$ gives $\\operatorname{diag}(12, 1)$, so it rises from 3 to 12."
+      ],
+      "pitfalls": [
+        "Using the eigenvectors of $S$ for $S + uu^\\top$: they change in general, and this is why the proof works with subspaces.",
+        "Forgetting to justify $\\dim W \\ge i$: one linear equation removes at most one dimension.",
+        "Claiming that more data always improves the conditioning: the smallest eigenvalue cannot fall, but the largest can grow much more."
+      ],
+      "answer_length_hint": "Half a page to a page; about 5 minutes."
+    },
+    "links": [
+      {
+        "title": "Tao: 254A, Notes 3a, Eigenvalues and sums of Hermitian matrices (2010)",
+        "url": "https://terrytao.wordpress.com/2010/01/12/254a-notes-3a-eigenvalues-and-sums-of-hermitian-matrices/",
+        "note": "Proves the Courant-Fischer theorem and uses the same subspace argument for the Weyl inequalities, which contain the result here as a special case."
+      },
+      {
+        "title": "Leite and Tomei: The geometry of spectral interlacing (2021)",
+        "url": "https://arxiv.org/abs/2108.06285",
+        "note": "A research paper that describes in detail which eigenvalues can appear after a rank-one change of a symmetric matrix."
+      }
+    ]
+  },
+  {
+    "id": "conjugate-of-strongly-convex-function-is-smooth",
+    "topic": "Linear algebra and optimisation",
+    "subtopic": "Duality",
+    "question": "For a closed function $f$ on $\\mathbb{R}^d$ (values in $\\mathbb{R}\\cup\\{+\\infty\\}$, not everywhere $+\\infty$) that is $\\mu$-strongly convex, the convex conjugate is $f^*(y) = \\sup_x\\{y^\\top x - f(x)\\}$. How do you prove that $f^*$ is finite and differentiable everywhere with $\\nabla f^*(y) = \\arg\\max_x\\{y^\\top x - f(x)\\}$, and that this gradient is $1/\\mu$-Lipschitz? What does this say about softmax?",
+    "level": "Expert",
+    "length": "Long",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can prove that strong convexity of $f$ makes its conjugate $f^*$ smooth, without assuming that $f$ is differentiable, and apply this to softmax.",
+      "key_idea": "Strong convexity gives exactly one maximiser $x_y$ of $y^\\top x - f(x)$ for every $y$, and it makes $x_y$ move at most $\\frac1\\mu\\lVert y - z \\rVert$ when $y$ moves to $z$. The definition of $f^*$ then traps $f^*(z) - f^*(y) - (z - y)^\\top x_y$ between 0 and $\\frac1\\mu\\lVert z - y \\rVert^2$, so $\\nabla f^*(y) = x_y$. Softmax is such a gradient, with $\\mu = 1$, so it is 1-Lipschitz.",
+      "steps": [
+        "Show that there is exactly one maximiser. Let $h_y(x) = y^\\top x - f(x)$. Since $f - \\frac\\mu2\\lVert x \\rVert^2$ is closed, convex and not everywhere $+\\infty$, it lies above some affine function $a^\\top x + b$. So $h_y(x) \\le (y - a)^\\top x - b - \\frac\\mu2\\lVert x \\rVert^2$, which tends to $-\\infty$ as $\\lVert x \\rVert \\to \\infty$. Because $f$ is closed, $h_y$ is upper semicontinuous, so it attains its maximum, and strict concavity makes the maximiser $x_y$ unique. Hence $f^*(y) = h_y(x_y)$ is finite.",
+        "Show that $h_y$ falls at least quadratically away from $x_y$. For $0 < t < 1$, strong concavity gives $h_y(x_y) \\ge h_y((1 - t)x_y + tx) \\ge (1 - t)h_y(x_y) + th_y(x) + \\frac\\mu2t(1 - t)\\lVert x - x_y \\rVert^2$. Subtract $(1 - t)h_y(x_y)$, divide by $t$ and let $t \\to 0$: $f^*(y) \\ge y^\\top x - f(x) + \\frac\\mu2\\lVert x - x_y \\rVert^2$ for all $x$.",
+        "Use this twice. With $x = x_z$, and $f^*(z) = z^\\top x_z - f(x_z)$: $f^*(y) \\ge f^*(z) + (y - z)^\\top x_z + \\frac\\mu2\\lVert x_z - x_y \\rVert^2$. With $y$ and $z$ swapped: $f^*(z) \\ge f^*(y) + (z - y)^\\top x_y + \\frac\\mu2\\lVert x_y - x_z \\rVert^2$. Add them: $(y - z)^\\top(x_y - x_z) \\ge \\mu\\lVert x_y - x_z \\rVert^2$. By Cauchy-Schwarz, $\\lVert x_y - x_z \\rVert \\le \\frac1\\mu\\lVert y - z \\rVert$.",
+        "Prove differentiability. The two inequalities of step 3, without their squared terms, say $f^*(z) - f^*(y) \\ge (z - y)^\\top x_y$ and $f^*(z) - f^*(y) \\le (z - y)^\\top x_z$. So $0 \\le f^*(z) - f^*(y) - (z - y)^\\top x_y \\le (z - y)^\\top(x_z - x_y) \\le \\frac1\\mu\\lVert z - y \\rVert^2$. The error is $o(\\lVert z - y \\rVert)$, which is the definition of $\\nabla f^*(y) = x_y$. By step 3 this gradient is $\\frac1\\mu$-Lipschitz.",
+        "Check with $f(x) = \\frac a2x^2$, $a > 0$, so $\\mu = a$. The maximiser of $yx - \\frac a2x^2$ is $x_y = y/a$, and $f^*(y) = \\frac{y^2}{2a}$ has derivative $y/a$ and curvature $1/a = 1/\\mu$. The constant cannot be improved in general.",
+        "Apply it to softmax. Let $f(p) = \\sum_i p_i\\log p_i$ on the probability simplex (with $0\\log 0 = 0$) and $+\\infty$ elsewhere. It is closed, and 1-strongly convex because $p\\log p - \\frac12p^2$ has second derivative $\\frac1p - 1 \\ge 0$ for $0 < p \\le 1$. Maximising $y^\\top p - f(p)$ with a multiplier for $\\sum_i p_i = 1$ gives $p_i = e^{y_i}/\\sum_j e^{y_j}$ and $f^*(y) = \\log\\sum_i e^{y_i}$. So softmax is $\\nabla f^*$ and is 1-Lipschitz.",
+        "Sharpen it. The Jacobian of softmax is $\\operatorname{diag}(p) - pp^\\top$, and $v^\\top(\\operatorname{diag}(p) - pp^\\top)v$ is the variance of $v_i$ under $p$, at most $\\frac14(\\max_i v_i - \\min_i v_i)^2 \\le \\frac12\\lVert v \\rVert^2$. So the best constant is $\\frac12$, reached for two classes with equal scores. With scores multiplied by $\\beta > 0$ (inverse temperature), use $f/\\beta$, which is $\\frac1\\beta$-strongly convex: $y \\mapsto \\operatorname{softmax}(\\beta y)$ is $\\beta$-Lipschitz.",
+        "Say why it is useful: if a strongly convex function is minimised under linear equality constraints, the dual function is smooth, so gradient ascent on the dual works. The same idea smooths a maximum: $\\max_i y_i$ is the conjugate of the function that is 0 on the simplex, and adding $\\frac1\\beta\\sum_i p_i\\log p_i$ to that function gives the smooth version $\\frac1\\beta\\log\\sum_i e^{\\beta y_i}$."
+      ],
+      "pitfalls": [
+        "Assuming that $f$ is differentiable, for example by writing $y = \\nabla f(x_y)$: the proof does not need it, and the entropy on the simplex shows why it matters.",
+        "Dropping the word \"closed\": without it the supremum may not be attained, and then there is no maximiser $x_y$ to work with.",
+        "Thinking that every convex function has a smooth conjugate: $f = 0$ on $[-1, 1]$ and $+\\infty$ outside is not strongly convex, and $f^*(y) = |y|$ has a kink."
+      ],
+      "answer_length_hint": "One page or a little more; 10 to 12 minutes."
+    },
+    "links": [
+      {
+        "title": "Kakade, Shalev-Shwartz and Tewari: Regularization Techniques for Learning with Matrices (2009)",
+        "url": "https://arxiv.org/abs/0910.0610",
+        "note": "Theorem 3 states the duality between strong convexity and smoothness of the conjugate, for general norms and in both directions."
+      },
+      {
+        "title": "Boyd and Vandenberghe: Convex Optimization (2004)",
+        "url": "https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf",
+        "note": "Section 3.3 defines the conjugate and works out examples, including the pair of log-sum-exp and negative entropy."
+      },
+      {
+        "title": "Dive into Deep Learning: Duality",
+        "url": "https://d2l.ai/chapter_mdl-optimization/mdl-lagrangian-duality.html",
+        "note": "Section 23.7.4.3 shows that log-sum-exp and entropy are conjugate and that the maximiser is softmax."
+      }
+    ]
   }
 ]

@@ -2033,5 +2033,982 @@
       "date": "2026-12-04",
       "by": "Shreyan"
     }
+  },
+  {
+    "id": "union-bound-in-learning-theory",
+    "topic": "Learning theory",
+    "subtopic": "Concentration inequalities",
+    "question": "What is the union bound, and why does learning theory use it? If each of 10 hypotheses has at most a 1% chance of giving a misleading result on the test data, what is the largest possible chance that at least one of them is misleading?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know what the union bound says, can apply it in a simple calculation, and understand why learning theory needs it to cover an entire set of candidate models.",
+      "key_idea": "The union bound states that the chance of at least one event happening is at most the sum of their individual probabilities, without needing independence. With 10 hypotheses each having at most a 1% failure chance, the chance that at least one misleads is at most $10 \\times 1\\% = 10\\%$, which is how learning theory scales a single-model guarantee to a whole hypothesis class.",
+      "steps": [
+        "State the union bound: for any $k$ events $A_1, A_2, \\dots, A_k$, the probability that at least one of them occurs is at most the sum of their separate probabilities: $$P(A_1 \\text{ or } A_2 \\text{ or } \\dots \\text{ or } A_k) \\le P(A_1) + P(A_2) + \\dots + P(A_k).$$ Crucially, the events do not have to be independent.",
+        "Compute the example: let $A_i$ be the event that hypothesis $i$ gives a misleading result, with $P(A_i) \\le 0.01$ ($1\\%$) for each of the $k = 10$ hypotheses. By the union bound, the chance that at least one misleads is at most $10 \\times 1\\% = 10\\%$ ($0.10$).",
+        "Explain why learning theory uses it: basic probability bounds apply to one fixed hypothesis chosen before seeing the data. Because a learning algorithm inspects the data and picks the best candidate out of a class $\\mathcal{H}$ of $|\\mathcal{H}|$ hypotheses (candidate models), we need the guarantee to hold simultaneously for every hypothesis in $\\mathcal{H}$.",
+        "Connect to sample size: multiplying the single-hypothesis failure probability by $|\\mathcal{H}|$ ensures the combined failure chance stays small, which is where the $\\ln |\\mathcal{H}|$ complexity term in sample-size bounds comes from."
+      ],
+      "pitfalls": [
+        "Treating the answer as $1 - 0.99^{10} \\approx 9.56\\%$, which assumes the ten events are independent; the union bound needs no such assumption and its worst-case ceiling is $10\\%$.",
+        "Forgetting that the $10\\%$ figure is a worst-case ceiling, reached only when the misleading events never overlap.",
+        "Applying a single-hypothesis test bound directly to the winning model selected after trying many models, which ignores the multiple-testing risk."
+      ],
+      "answer_length_hint": "About 2 minutes; state the inequality, multiply $10 \\times 1\\% = 10\\%$, and explain why searching over $|\\mathcal{H}|$ models requires a simultaneous bound."
+    },
+    "links": [
+      {
+        "title": "Shalev-Shwartz and Ben-David: Understanding Machine Learning: From Theory to Algorithms (2014)",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
+        "note": "Chapter 2 (Section 2.3.1, 'Finite Hypothesis Classes', with the union bound as Lemma 2.2) applies the union bound over all hypotheses in $\\mathcal{H}$ to get the $\\ln |\\mathcal{H}|$ sample-size bound."
+      }
+    ]
+  },
+  {
+    "id": "fundamental-theorem-of-statistical-learning",
+    "topic": "Learning theory",
+    "subtopic": "PAC learning",
+    "question": "What does the fundamental theorem of statistical learning say about the link between finite VC dimension, uniform convergence and PAC learnability for binary classification, and how does the sample complexity depend on the VC dimension $d$, the accuracy $\\epsilon$ and the confidence $\\delta$?",
+    "level": "Advanced",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know the qualitative equivalences and quantitative sample-complexity rates of the fundamental theorem of statistical learning, along with the proof structure and scope.",
+      "key_idea": "For binary classification under 0-1 loss, finite VC (Vapnik–Chervonenkis) dimension, uniform convergence, PAC (probably approximately correct) learnability, agnostic PAC learnability, and success of ERM (empirical risk minimisation) are all equivalent. With $d = \\text{VCdim}(\\mathcal{H})$, accuracy $\\epsilon$, and failure probability $\\delta$, agnostic sample complexity is $\\Theta\\left(\\frac{d + \\ln(1/\\delta)}{\\epsilon^2}\\right)$, while realisable ERM needs between $\\Omega\\left(\\frac{d + \\ln(1/\\delta)}{\\epsilon}\\right)$ and $O\\left(\\frac{d \\ln(1/\\epsilon) + \\ln(1/\\delta)}{\\epsilon}\\right)$ samples.",
+      "steps": [
+        "State the qualitative theorem (for a binary hypothesis class $\\mathcal{H}$ with 0-1 loss): the following six properties are equivalent: (a) $\\mathcal{H}$ has the uniform convergence property; (b) any ERM rule is a successful agnostic PAC learner for $\\mathcal{H}$; (c) $\\mathcal{H}$ is agnostic PAC learnable; (d) $\\mathcal{H}$ is PAC learnable in the realisable case (where a zero-error hypothesis exists in $\\mathcal{H}$); (e) any ERM rule is a successful PAC learner in the realisable case; (f) $\\mathcal{H}$ has finite VC dimension ($d = \\text{VCdim}(\\mathcal{H}) < \\infty$).",
+        "Give the quantitative sample complexity in the agnostic setting: to guarantee excess error at most $\\epsilon$ with probability at least $1 - \\delta$, the sample complexity is $$m_{\\mathcal{H}}(\\epsilon, \\delta) = \\Theta\\left(\\frac{d + \\ln(1/\\delta)}{\\epsilon^2}\\right),$$ which holds both as a lower bound for any learner and as an upper bound for ERM.",
+        "Give the quantitative sample complexity in the realisable setting: any PAC learner requires at least $\\Omega\\left(\\frac{d + \\ln(1/\\delta)}{\\epsilon}\\right)$ examples, while ERM achieves error at most $\\epsilon$ with $O\\left(\\frac{d \\ln(1/\\epsilon) + \\ln(1/\\delta)}{\\epsilon}\\right)$ examples.",
+        "Sketch why the equivalence holds: if $\\text{VCdim}(\\mathcal{H}) = d < \\infty$, Sauer's lemma bounds the growth function (maximum number of labellings on $m$ points) polynomially rather than exponentially ($2^m$), which yields uniform convergence between empirical and true errors, which guarantees ERM succeeds in both agnostic and realisable settings. Conversely, if $\\text{VCdim}(\\mathcal{H}) = \\infty$, arbitrarily large sets can be shattered, and the no-free-lunch theorem rules out PAC learnability.",
+        "Explain the takeaway and scope caveat: a single combinatorial number $d$ completely governs distribution-free learnability, with rates $1/\\epsilon^2$ (agnostic) versus roughly $1/\\epsilon$ (realisable), and ERM suffices whenever a class is learnable. This equivalence is specific to binary classification under 0-1 loss; it does not hold for all learning problems (the book's Remark 6.3 notes that some tasks are learnable without uniform convergence, or by rules other than ERM)."
+      ],
+      "pitfalls": [
+        "Mixing up the agnostic $1/\\epsilon^2$ rate and the realisable $1/\\epsilon$ rate, or omitting the $\\ln(1/\\epsilon)$ factor in the standard ERM upper bound.",
+        "Claiming the theorem guarantees learning is computationally fast; PAC sample complexity only bounds data size, while solving ERM can still be NP-hard.",
+        "Applying the binary 0-1 equivalences directly to other learning problems, when the book notes that similar results hold only for some of them, such as regression with absolute or squared loss."
+      ],
+      "answer_length_hint": "About 4 minutes; list the six equivalent conditions, state both sample-complexity bounds, sketch Sauer's lemma plus no-free-lunch, and note the binary 0-1 scope."
+    },
+    "links": [
+      {
+        "title": "Shalev-Shwartz and Ben-David: Understanding Machine Learning: From Theory to Algorithms (2014)",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
+        "note": "Section 6.4 states Theorems 6.7 (the six equivalences) and 6.8 (the sample-complexity rates); Section 6.5 proves Theorem 6.7 and the proof of Theorem 6.8 is in Chapter 28."
+      }
+    ]
+  },
+  {
+    "id": "lucky-guesser-among-1024-students",
+    "topic": "Learning theory",
+    "subtopic": "Generalisation",
+    "question": "1,024 students each guess the results of 10 fair coin tosses, and one of them gets all 10 right. Should you expect this student to guess the 11th toss correctly, and what does this teach us about picking the best of many models?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you see that the best score among many tries on a small test can be pure luck, and know how to check it.",
+      "key_idea": "No: the chance on the 11th toss is still $\\frac{1}{2}$. Each student has a $\\frac{1}{1024}$ chance of a perfect score, so among 1,024 students we expect about one perfect score by luck alone. In the same way, the best of many models on a small data set may only be lucky, so test it on fresh data.",
+      "steps": [
+        "Answer the first part: no. The tosses are fair and one toss does not affect another, so any guess for toss 11 is right with chance $\\frac{1}{2}$, whoever makes it.",
+        "Explain the perfect score. One student gets all 10 tosses right by luck with chance $\\left(\\frac{1}{2}\\right)^{10}=\\frac{1}{1024}$, so among 1,024 students we expect $1024\\times\\frac{1}{1024}=1$ perfect score with no skill at all.",
+        "Carry this over to models. If you try many models on the same small data set and keep the one with the best score, that score may be high because of luck, not because the model has learnt something.",
+        "Give the remedy: test the winner on fresh data that was not used to choose it. Real skill shows up again on fresh data, while luck usually does not, and a larger test set makes lucky winners rarer."
+      ],
+      "pitfalls": [
+        "Judging the 10 out of 10 as if this student had been picked before the tosses. The student was picked because of the score, after looking at 1,024 people.",
+        "Reporting the winner's score on the data used to choose it as its future accuracy. That score is usually too good.",
+        "Concluding that the best model must be bad. It may be good, but you cannot tell until you test it on fresh data."
+      ],
+      "answer_length_hint": "About 1 to 2 minutes; one short calculation and the lesson for choosing models."
+    },
+    "links": [
+      {
+        "title": "Google Machine Learning Crash Course: Dividing the original dataset",
+        "url": "https://developers.google.com/machine-learning/crash-course/overfitting/dividing-datasets",
+        "note": "Shows how training, validation and test sets are used, and why a test set \"wears out\" when you use it again and again to make choices."
+      },
+      {
+        "title": "Dive into Deep Learning: Section 3.5 Generalization in Classification",
+        "url": "https://d2l.ai/chapter_linear-classification/generalization-classification.html",
+        "note": "A little more advanced: the part on test set reuse shows how the best of many random guessers looks better than chance on one test set."
+      }
+    ]
+  },
+  {
+    "id": "counting-secret-rules-on-four-cards",
+    "topic": "Learning theory",
+    "subtopic": "No free lunch",
+    "question": "Four different cards are each marked yes or no by a secret rule. How many rules are possible, and once you have seen the marks on three cards, what can you say about the fourth if every rule is equally likely?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you understand why examples alone, without any assumption about the rule, say nothing about unseen cases.",
+      "key_idea": "There are $2^4=16$ possible rules. After three cards only 2 rules are left, and they disagree about the fourth card, so it is a 50-50 guess. Without an assumption that links the cards, seen examples say nothing about unseen ones.",
+      "steps": [
+        "Count the rules. Each of the 4 cards can be marked in 2 ways, so there are $2\\times2\\times2\\times2=16$ possible rules.",
+        "Count what is left after three cards. Each mark you see rules out the half of the remaining rules that has the other mark on that card: $16\\to8\\to4\\to2$.",
+        "Look at the fourth card. The 2 remaining rules agree on the three seen cards, but one says yes and the other says no on the fourth, and both are equally likely. So it is a 50-50 guess.",
+        "State the lesson. If every rule is equally likely, the examples you have seen tell you nothing about the ones you have not. Learning works because we assume something, for example that similar cards get similar marks."
+      ],
+      "pitfalls": [
+        "Thinking that yes, yes, yes on three cards makes a fourth yes more likely. That is already an assumption about the rule, and here all 16 rules are equally likely.",
+        "Mixing up cards and rules. There are 4 cards, but a rule is a full list of four marks, so there are 16 rules.",
+        "Concluding that learning never works. It works when our assumption about the rule fits the real problem."
+      ],
+      "answer_length_hint": "About 1 to 2 minutes; count the rules, halve three times, and say why an assumption is needed."
+    },
+    "links": [
+      {
+        "title": "Shalev-Shwartz and Ben-David, Understanding Machine Learning: Section 5.1 The No-Free-Lunch Theorem (2014)",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
+        "note": "For later, as it is more advanced: Section 5.1 proves that every learner fails on some task when nothing is assumed about the task. The start of Chapter 5 explains the idea in words."
+      }
+    ]
+  },
+  {
+    "id": "true-error-below-training-error-possible",
+    "topic": "Learning theory",
+    "subtopic": "Generalisation",
+    "question": "A classifier's true error is the share of mistakes it would make on all future examples. Can the true error be smaller than the error measured on the training set?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can tell the luck of a small sample apart from the effect of fitting a model to its training set.",
+      "key_idea": "Yes. A small training set can be unlucky and contain more hard examples than usual, and then the measured error is larger than the true error. Usually the gap goes the other way, because a trained model was chosen to fit exactly its training examples.",
+      "steps": [
+        "Answer directly: yes, it can. The training set is only a sample of all examples, and a sample can by chance contain more hard cases than normal.",
+        "Give an example. A fixed rule is wrong on 20% of all examples, and you measure it on only 5 examples. It gets 2 or more of them wrong about 26% of the time, and 2 wrong out of 5 is a measured error of $\\frac{2}{5}=40\\%$, twice the true error.",
+        "Explain why we usually worry about the opposite gap. A trained model was chosen because it fits its training set well, so its training error is usually lower than its error on new examples.",
+        "Say what theory promises: with enough data, and not too many rules to choose from, the two errors are very likely to be close. It does not say which one is larger, so measure the error on a separate test set for a fair estimate."
+      ],
+      "pitfalls": [
+        "Believing that the true error is always at least as large as the training error. That is common for trained models, but it is not a law.",
+        "Forgetting how much a small sample can vary. With 5 examples, one extra mistake moves the measured error by 20 percentage points.",
+        "Using the training error as the final estimate of future performance instead of the error on a separate test set."
+      ],
+      "answer_length_hint": "About 1 to 2 minutes; yes, the 2-out-of-5 example, and one sentence on why the usual gap goes the other way."
+    },
+    "links": [
+      {
+        "title": "Dive into Deep Learning: Section 2.6 Generalization",
+        "url": "https://d2l.ai/chapter_linear-regression/generalization.html",
+        "note": "The first part compares training error and generalisation error: for a fixed model the two differ only by chance, for a trained model the training error is usually too low."
+      },
+      {
+        "title": "Google Machine Learning Crash Course: Dividing the original dataset",
+        "url": "https://developers.google.com/machine-learning/crash-course/overfitting/dividing-datasets",
+        "note": "Shows how to set aside a separate test set, so that the error you report is a fair estimate for new examples."
+      }
+    ]
+  },
+  {
+    "id": "vc-dimension-some-set-or-every-set",
+    "topic": "Learning theory",
+    "subtopic": "VC dimension",
+    "question": "A set of points is shattered if the classifiers in a class can produce every possible yes/no labelling of it. To show that the VC dimension is at least 3, must every set of 3 points be shattered, or is one set enough?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you know when 'some set of points' is enough and when 'every set of points' is needed in the definition of the VC (Vapnik-Chervonenkis) dimension.",
+      "key_idea": "One set of 3 points is enough. The VC (Vapnik-Chervonenkis) dimension is the size of the largest set that can be shattered, and you may place the points as well as you can. Only for the opposite claim, that it is less than 4, must you look at every set of 4 points.",
+      "steps": [
+        "Answer: one set is enough. The VC (Vapnik-Chervonenkis) dimension is the size of the largest set of points that can be shattered, so one shattered set of 3 points already shows that it is at least 3.",
+        "Give an example: straight lines in the plane, with yes on one side and no on the other. If 3 points form a triangle, a line can produce all $2\\times2\\times2=8$ labellings.",
+        "Compare with a bad placement. If the 3 points lie in a row, no line gives yes, no, yes. This does not matter, because the triangle already works.",
+        "Turn it round for the other direction. To show that the VC dimension is less than 4, you must show that no set of 4 points can be shattered, wherever the points lie.",
+        "Remember it as a game. For 'at least 3', you place the points and an opponent picks the labels. For 'less than 4', the opponent places the points and you pick labels that no classifier in the class can produce."
+      ],
+      "pitfalls": [
+        "Rejecting 3 because one bad arrangement, such as three points in a row, cannot be shattered.",
+        "Showing that one set of 4 points cannot be shattered and concluding that the VC dimension is less than 4. All sets of 4 points must fail.",
+        "Checking only some of the labellings. Shattered means that all 8 labellings of the 3 points are possible, including all yes and all no."
+      ],
+      "answer_length_hint": "About 1 to 2 minutes; say that one set is enough, give the triangle, and explain how the other direction differs."
+    },
+    "links": [
+      {
+        "title": "CMU 10-301/601: Final exam practice solutions",
+        "url": "https://www.cs.cmu.edu/~hchai2/courses/10601/lectures/Final_Practice_Solns.pdf",
+        "note": "Practice paper with solutions: question 1.3 practises the same 'some set or any set' choice, and question 1.4 applies it to intervals on a line."
+      },
+      {
+        "title": "Shalev-Shwartz and Ben-David, Understanding Machine Learning: Sections 6.2 and 6.3 (2014)",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
+        "note": "Section 6.2 defines shattering and the VC dimension, and Section 6.3 shows both directions of the argument on simple classes such as thresholds and intervals."
+      }
+    ]
+  },
+  {
+    "id": "sample-size-when-epsilon-delta-or-class-changes",
+    "topic": "Learning theory",
+    "subtopic": "PAC learning",
+    "question": "A learning guarantee says: with $m$ examples, the error is at most $\\epsilon$ with probability at least $1-\\delta$. Do you need more or fewer examples if you make $\\epsilon$ smaller, make $\\delta$ smaller, or choose from a smaller set of rules?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Theoretical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can say in words how accuracy, certainty and the number of rules change the number of examples you need.",
+      "key_idea": "Smaller $\\epsilon$ (stricter accuracy): more examples. Smaller $\\delta$ (more certainty): more examples. Smaller set of rules: fewer examples. Of the three, asking for a smaller $\\epsilon$ is by far the most expensive.",
+      "steps": [
+        "Smaller $\\epsilon$: more examples. Here $\\epsilon$ is the largest error you accept. It is like asking people whether they like tea: an answer that is accurate to 1% needs many more people than one accurate to 10%.",
+        "Smaller $\\delta$: more examples. Here $\\delta$ is the chance that the promise fails because of an unlucky sample. If you want to be surer, you must ask more people.",
+        "Smaller set of rules: fewer examples. With fewer rules to choose from, it is less likely that a bad rule fits the data by luck.",
+        "Compare the costs. The number of examples grows quickly as $\\epsilon$ shrinks (like $\\frac{1}{\\epsilon}$ or $\\frac{1}{\\epsilon^2}$), but only slowly with $\\frac{1}{\\delta}$ and with the number of rules (like a logarithm).",
+        "Add one warning: a small set of rules needs fewer examples, but it may not contain any good rule."
+      ],
+      "pitfalls": [
+        "Mixing up $\\epsilon$ and $\\delta$. The first says how wrong the chosen rule may be, the second says how often the whole promise may fail.",
+        "Thinking that a smaller set of rules needs more data because it is weaker. Fewer rules mean fewer chances to be fooled by luck.",
+        "Choosing the smallest possible set of rules only to save examples. If no rule in it is good, more data will not help."
+      ],
+      "answer_length_hint": "About 1 to 2 minutes; more, more, fewer, with one sentence of reason for each."
+    },
+    "links": [
+      {
+        "title": "CMU 10-301/601: Final exam practice solutions",
+        "url": "https://www.cs.cmu.edu/~hchai2/courses/10601/lectures/Final_Practice_Solns.pdf",
+        "note": "Practice paper with solutions: question 1.5 practises the same skill, asking whether the number of examples goes up or down after each change."
+      },
+      {
+        "title": "Shalev-Shwartz and Ben-David, Understanding Machine Learning: Sections 2.3 and 3.1 (2014)",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
+        "note": "For later, with formulas: Section 2.3 proves how many examples a finite set of rules needs, and Section 3.1 explains the roles of epsilon and delta."
+      }
+    ]
+  },
+  {
+    "id": "forecaster-wrong-ninety-per-cent",
+    "topic": "Learning theory",
+    "subtopic": "Boosting theory",
+    "question": "Rain falls on half of all days. Forecaster A is wrong on 90% of days and forecaster B is wrong on 50% of days. Which one is more useful?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you see that a yes/no rule that is almost always wrong is as useful as one that is almost always right.",
+      "key_idea": "Forecaster A. Do the opposite of what A says and you are right on 90% of days. B is no better than tossing a coin. For a yes/no rule, what counts is how far its error is from 50%.",
+      "steps": [
+        "Choose A. There are only two answers, rain or no rain, so whenever A is wrong the opposite is right. Doing the opposite of A is right on 90% of days and wrong on 10%.",
+        "Check B. It is wrong on 50% of days, and the opposite of B is also wrong on 50%. As rain falls on half of all days, B is no better than tossing a coin.",
+        "Measure the usefulness by the distance of the error from 50%: A has $0.9-0.5=0.4$ and B has $0.5-0.5=0$. This distance is called the edge.",
+        "Connect it to boosting, a method that combines many weak rules into one strong rule. Each weak rule needs only a small edge, for example 45% error, but a rule with exactly 50% error adds nothing.",
+        "Name two limits. The trick needs exactly two possible answers, and A must stay wrong this reliably on new days."
+      ],
+      "pitfalls": [
+        "Thinking that a higher error always means a less useful rule. With two answers, an error above 50% can be turned round.",
+        "Using the same trick with three or more answers. Knowing that one answer is wrong does not tell you which of the others is right.",
+        "Trusting A after only a few days. A's 90% may be chance, so check it on new days before you rely on the opposite."
+      ],
+      "answer_length_hint": "About 1 to 2 minutes; choose A, show the 10% error after turning it round, and name the edge."
+    },
+    "links": [
+      {
+        "title": "scikit-learn User Guide: AdaBoost",
+        "url": "https://scikit-learn.org/stable/modules/ensemble.html#adaboost",
+        "note": "The first paragraphs explain in words how boosting combines weak learners that are only slightly better than random guessing."
+      },
+      {
+        "title": "Shalev-Shwartz and Ben-David, Understanding Machine Learning: Chapter 10 Boosting (2014)",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
+        "note": "For later: Section 10.1 defines a weak learner, whose error is at most 1/2 minus a small edge, and Section 10.2 builds a strong rule from such learners."
+      }
+    ]
+  },
+  {
+    "id": "shop-opening-hours-two-windows-shattered",
+    "topic": "Learning theory",
+    "subtopic": "VC dimension",
+    "question": "A shop is open in at most two time windows between midnight and midnight. You pick some times of the day and look at whether the shop could be open or closed at each. What is the largest number of times for which every open/closed pattern is possible?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can show both that every pattern is possible for 4 times and that some pattern is impossible for any 5 times.",
+      "key_idea": "The answer is 4. Among 4 times, the open ones form at most 2 groups of neighbours, and 2 windows cover 2 groups. Among 5 times, the pattern open, closed, open, closed, open needs 3 windows. This largest number is called the VC (Vapnik-Chervonenkis) dimension.",
+      "steps": [
+        "Take any 4 different times in order. There are $2^4=16$ open/closed patterns to check.",
+        "Count groups of neighbouring open times. With 4 times there are at most 2 groups, for example open, closed, open, closed. Each group fits into one window, so all 16 patterns are possible.",
+        "Now take any 5 times and the pattern open, closed, open, closed, open. A window that covers two of the open times also covers the closed time between them, so this pattern needs 3 windows.",
+        "Conclude: 4 times always work and 5 times never work, so the largest number is 4. This is the VC (Vapnik-Chervonenkis) dimension of the class of rules \"open in at most two windows\".",
+        "Generalise: with at most $k$ windows the answer is $2k$, here $2\\times2=4$. This is for a day with a start and an end. If a window could run past midnight, the day would be a circle and the answer would be 5."
+      ],
+      "pitfalls": [
+        "Finding some patterns of 5 times that work and stopping there. All 32 patterns must work, and this one fails.",
+        "Forgetting that the shop may also use one window or none. This is needed for patterns such as all open or all closed.",
+        "Checking only one special choice of 5 times. The argument must work for every choice of 5 times, and it does, because it uses only their order."
+      ],
+      "answer_length_hint": "About 2 minutes; show that 4 works, give the alternating pattern for 5, and state 2k."
+    },
+    "links": [
+      {
+        "title": "UC Berkeley CS 189: Spring 2017 final exam with solutions",
+        "url": "https://people.eecs.berkeley.edu/~jrs/189/exam/finals17.pdf",
+        "note": "Past paper with solutions: question 8 practises the same skill, parts (a) and (b) for one interval and part (d) for a union of two intervals."
+      },
+      {
+        "title": "CMU 10-301/601: Final exam practice solutions",
+        "url": "https://www.cs.cmu.edu/~hchai2/courses/10601/lectures/Final_Practice_Solns.pdf",
+        "note": "Practice paper with solutions: question 1.4 finds the VC dimension of one interval and then of k intervals."
+      }
+    ]
+  },
+  {
+    "id": "exactly-four-of-six-pass-vc-dimension",
+    "topic": "Learning theory",
+    "subtopic": "VC dimension",
+    "question": "In a class of 6 students, exactly 4 pass an exam. Each possible result is treated as one rule that says pass or fail for every student. What is the largest group of students for which every pass/fail pattern can occur?",
+    "level": "Elementary",
+    "length": "Short",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can find the largest group with all patterns possible by checking the two extreme patterns, all pass and all fail.",
+      "key_idea": "The answer is 2. For any 2 students every pattern can be completed to exactly 4 passes. For any 3 students the pattern fail, fail, fail leaves only 3 others, so 4 passes are impossible. This largest size is called the VC (Vapnik-Chervonenkis) dimension.",
+      "steps": [
+        "Check any group of 2 students; 4 others remain. If both pass, 2 of the others must pass. If one passes, 3 others must pass. If both fail, all 4 others must pass. Every pattern is possible.",
+        "Check any group of 3 students with the pattern fail, fail, fail. Only $6-3=3$ students remain, so 4 passes are impossible.",
+        "Conclude: the largest group is 2. This is the VC (Vapnik-Chervonenkis) dimension of this set of rules.",
+        "State the general rule: if exactly $k$ of $n$ students pass, the answer is the smaller of $k$ and $n-k$. The group may not be larger than the number of passes or the number of fails. Here this is $\\min(4,\\,6-4)=2$.",
+        "Compare with counting. There are $\\binom{6}{4}=15$ rules. A group of 3 needs $2^3=8$ patterns and a group of 4 needs $2^4=16$, so counting alone would still allow 3. The true value, 2, is smaller."
+      ],
+      "pitfalls": [
+        "Checking only the all-pass pattern. It works for up to 4 students, but the all-fail pattern already breaks at 3.",
+        "Taking the counting limit as the answer. It says that the value is at most 3, not that 3 is reached.",
+        "Forgetting that the rest of the class must make the total exactly 4. The pattern of the group decides how many of the others have to pass."
+      ],
+      "answer_length_hint": "About 2 minutes; check 2 students, break 3 students with one pattern, and compare with counting."
+    },
+    "links": [
+      {
+        "title": "IIT Kharagpur CS60018: Statistical Learning Theory end-semester exam",
+        "url": "https://cse.iitkgp.ac.in/~pabitra/course/aml/SLT-ES-25.pdf",
+        "note": "Past paper: question 1.A practises the same skill for the general case of rules that say 1 for exactly k elements."
+      },
+      {
+        "title": "Shalev-Shwartz and Ben-David, Understanding Machine Learning: Chapter 6 The VC-Dimension (2014)",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
+        "note": "Section 6.3.4 explains why the number of rules gives an upper limit on the VC dimension and why the true value can be much smaller."
+      }
+    ]
+  },
+  {
+    "id": "prize-under-100-cups-one-mistake",
+    "topic": "Learning theory",
+    "subtopic": "Mistake-bound model",
+    "question": "A prize lies under one of 100 cups. In each round someone points at a cup, you guess whether the prize is there, and then you are told the truth. If you always go with the majority of the cups that are still possible, how many wrong guesses can you make at most?",
+    "level": "Beginner",
+    "length": "Short",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can follow the majority vote round by round and see how much one mistake tells you.",
+      "key_idea": "At most 1. While more than 2 cups are possible, the majority always says no, so a wrong guess means that the prize has just been found. With 2 cups left, one answer settles everything.",
+      "steps": [
+        "See each cup as one rule: \"the prize is under this cup\". At the start 100 rules are possible, and you go with the majority of those that are still possible.",
+        "Follow the vote while more than 2 cups are possible. For the cup pointed at, at most 1 rule says yes and all the others say no, so you guess no.",
+        "Look at the truth. If no was right, you made no mistake and that cup is out. If no was wrong, you made 1 mistake, but you have found the prize and never err again.",
+        "Check the end. With 2 cups left the vote is a tie, 1 against 1. Whatever you guess, the answer tells you where the prize is, so there is at most 1 mistake in total.",
+        "Compare with the general limit. Going with the majority is called the halving algorithm, because each mistake removes at least half of the rules. This gives at most $\\log_2100\\approx6.6$, so 6 mistakes. Here one mistake removes all rules but one, so the true number is 1."
+      ],
+      "pitfalls": [
+        "Confusing rounds with mistakes. It can take 99 rounds or more to find the prize, but at most 1 guess is wrong.",
+        "Giving 6 as the answer. The general limit uses only the number of rules and does not see how much one mistake tells you here.",
+        "Thinking that a wrong guess removes only the cup pointed at. When no is wrong, the prize is under that cup, and all the other cups are out."
+      ],
+      "answer_length_hint": "About 2 minutes; follow the majority vote to get 1 and compare it with the limit of 6."
+    },
+    "links": [
+      {
+        "title": "IIT Kharagpur CS60018: Statistical Learning Theory end-semester exam",
+        "url": "https://cse.iitkgp.ac.in/~pabitra/course/aml/SLT-ES-25.pdf",
+        "note": "Past paper: questions 3.C and 3.D practise the same skill, describing the halving algorithm and bounding its mistakes when each rule says 1 on a single element."
+      },
+      {
+        "title": "Shalev-Shwartz and Ben-David, Understanding Machine Learning: Section 21.1 Online Classification in the Realizable Case (2014)",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
+        "note": "Presents the halving algorithm and proves in a few lines that it makes at most log2 of the number of rules mistakes."
+      }
+    ]
+  },
+  {
+    "id": "lamp-and-ten-switches-parity-learning",
+    "topic": "Learning theory",
+    "subtopic": "Parity functions",
+    "question": "A lamp has 10 switches. Some unknown subset of them is connected, and the lamp is on exactly when an odd number of connected switches are up. How many wirings are possible, how many tests do you need if you may choose the switch settings, and what is the VC dimension if each wiring is seen as a rule from switch settings to on or off?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can count the wirings, find the smallest number of tests, and use the same tests to find the VC (Vapnik-Chervonenkis) dimension.",
+      "key_idea": "There are $2^{10}=1024$ wirings, 10 tests are enough and also needed, and the VC (Vapnik-Chervonenkis) dimension is 10. The helpful tests are the ten settings with only one switch up, because each of them shows one connection directly.",
+      "steps": [
+        "Count the wirings. Each of the 10 switches is connected or not, so there are $2^{10}=1024$ possibilities.",
+        "Show that 10 tests are enough. In test 1 put only switch 1 up, in test 2 only switch 2, and so on. The lamp is on exactly when that switch is connected.",
+        "Show that 9 tests are not enough. Nine on/off answers give at most $2^9=512$ different results, too few to tell 1,024 wirings apart.",
+        "Find the VC dimension: the largest number of settings you can choose so that every on/off pattern is produced by some wiring. The ten \"one switch up\" settings work, because you connect exactly the switches that should give on. So it is at least 10.",
+        "Show that it is not larger. For 11 settings we would need $2^{11}=2048$ patterns, but there are only 1,024 wirings. So the VC dimension is exactly 10.",
+        "Add a remark. These rules are called parity functions, because only odd or even matters. If the settings are random instead of chosen, some tests repeat what you already know, and about 12 tests are needed on average."
+      ],
+      "pitfalls": [
+        "Thinking that 1,024 wirings need 1,024 tests. A good test halves the number of possible wirings.",
+        "Putting all switches up at once. This only tells you whether the number of connected switches is odd or even, not which ones they are.",
+        "Forgetting the assumption that the lamp never flickers. With wrong answers in tests at random settings, no fast method is known once there are many switches."
+      ],
+      "answer_length_hint": "About 3 to 4 minutes; 1,024 wirings, 10 tests in both directions, and VC dimension 10 in both directions."
+    },
+    "links": [
+      {
+        "title": "Shalev-Shwartz and Ben-David, Understanding Machine Learning: Chapter 6 The VC-Dimension (2014)",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
+        "note": "Section 6.3.4 gives the counting limit used here, and exercise 3 in Section 6.8 asks for the VC dimension of all parity functions on n bits."
+      },
+      {
+        "title": "Blum, Kalai and Wasserman: Noise-Tolerant Learning, the Parity Problem, and the Statistical Query Model (2000)",
+        "url": "https://arxiv.org/abs/cs/0010022",
+        "note": "For later: the introduction explains why parity functions are easy to learn without wrong answers and why random wrong answers make the problem so much harder."
+      }
+    ]
+  },
+  {
+    "id": "leave-one-out-on-coin-flip-labels",
+    "topic": "Learning theory",
+    "subtopic": "Cross-validation",
+    "question": "The labels of 20 examples are fair coin flips: 10 yes and 10 no. A learner ignores the inputs and always predicts the more common label in its training data. What error does leave-one-out cross-validation report, and what is the true error?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can carry out leave-one-out cross-validation by hand and see why its result can swing so much.",
+      "key_idea": "Leave-one-out reports 100% error, but the true error is 50%. Taking one example out of a 10 to 10 tie makes the other label the majority, so every single prediction is wrong. The estimate is right on average over many data sets, but it can be far off on one.",
+      "steps": [
+        "Recall the method: leave out one example, train on the other 19, predict the one left out, and repeat this for all 20 examples.",
+        "Leave out a yes: 9 yes and 10 no remain, so the learner predicts no, which is wrong. Leave out a no: 10 yes and 9 no remain, so it predicts yes, which is wrong too.",
+        "Add up: all 20 predictions are wrong, so leave-one-out reports $\\frac{20}{20}=100\\%$ error. The true error is 50%, because no rule can predict a fair coin better or worse than that.",
+        "Change one label, so that there are 11 yes and 9 no. After leaving out one example, yes is still the majority (10 to 9 or 11 to 8), so only the 9 no examples are predicted wrongly: $\\frac{9}{20}=45\\%$.",
+        "State the lesson. One changed label moved the estimate from 100% to 45%, because this learner is unstable when the vote is close. Leave-one-out can be trusted more when removing one example hardly changes what the learner predicts."
+      ],
+      "pitfalls": [
+        "Concluding that leave-one-out is biased, that is, wrong on average. Each left-out label is a fair coin that the other 19 labels say nothing about, so the average over all data sets is exactly 50%.",
+        "Thinking that the vote stays a tie. Taking one example out of 10 and 10 always leaves 9 against 10.",
+        "Reading 100% error as useful information, so that you could do the opposite. On new coin flips the opposite prediction is also wrong half of the time."
+      ],
+      "answer_length_hint": "About 3 to 4 minutes; both kinds of left-out example, 100% against 50%, and the 11 to 9 case."
+    },
+    "links": [
+      {
+        "title": "scikit-learn User Guide: Cross-validation, Leave One Out",
+        "url": "https://scikit-learn.org/stable/modules/cross_validation.html#leave-one-out-loo",
+        "note": "Describes leave-one-out and explains why its estimate often varies a lot: the training sets are almost identical."
+      },
+      {
+        "title": "Shalev-Shwartz and Ben-David, Understanding Machine Learning: Chapter 11 Model Selection and Validation (2014)",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
+        "note": "Section 11.2.4 explains k-fold cross-validation, and exercise 1 in Section 11.5 is a similar coin-flip example in which leave-one-out is always off by one half."
+      }
+    ]
+  },
+  {
+    "id": "mobile-mast-radius-smallest-circle-learner",
+    "topic": "Learning theory",
+    "subtopic": "PAC learning",
+    "question": "A mobile mast reaches every house within an unknown distance $r$. You test random houses for a signal and guess the largest distance at which you found one. The chance that $m$ tests all miss a ring holding 5% of the houses is $0.95^m$. How many tests make this chance at most 5%, and why does it matter?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can find the number of tests from a simple inequality and explain what those tests guarantee.",
+      "key_idea": "You need 59 tests. Your guess $\\hat r$ is never larger than $r$, so mistakes happen only for houses between $\\hat r$ and $r$. One test inside the outer 5% ring keeps these to at most 5% of all houses, and with 59 tests the chance of missing the ring is below 5%.",
+      "steps": [
+        "Solve $0.95^m\\le0.05$. Taking logarithms gives $m\\ge\\frac{\\ln0.05}{\\ln0.95}=\\frac{-2.996}{-0.0513}\\approx58.4$, so $m=59$. The inequality turns round because $\\ln0.95$ is negative.",
+        "See where mistakes can happen. The guess $\\hat r$ is the largest distance at which you found a signal, so $\\hat r\\le r$. You are wrong only for houses between $\\hat r$ and $r$: you say no signal, but there is one. (If no test finds a signal, guess $\\hat r=0$.)",
+        "Use the ring. Draw the ring just inside $r$ that holds 5% of all houses. If at least one tested house lies in it, $\\hat r$ reaches into the ring, and at most 5% of the houses lie between $\\hat r$ and $r$.",
+        "Put it together. You can fail only if all tests miss the ring. With 59 tests this has a chance of at most 5%, so you are at least 95% sure that your guess is wrong for at most 5% of the houses.",
+        "Say why it matters: 59 does not depend on $r$ or on where the houses are. A handy general rule is $m\\ge\\frac{1}{\\epsilon}\\ln\\frac{1}{\\delta}$, with allowed error $\\epsilon$ and chance of failure $\\delta$. Here it gives $20\\times2.996\\approx59.9$, so 60.",
+        "Name the assumptions: the tested houses are picked at random like the future ones, the reach is a true circle, and no reading is wrong."
+      ],
+      "pitfalls": [
+        "Thinking that 20 tests are enough because the ring holds 1 in 20 houses. The chance of missing it is then still $0.95^{20}\\approx36\\%$.",
+        "Forgetting to turn the inequality round when dividing by the negative number.",
+        "Mixing up the two values of 5%. One is the share of houses you may get wrong, the other is the chance that the tests were unlucky.",
+        "Getting stuck when the whole circle holds under 5% of the houses. Then even saying no everywhere is wrong for under 5% of them, so there is nothing left to prove."
+      ],
+      "answer_length_hint": "About 3 to 4 minutes; solve for 59, then explain the ring in three sentences."
+    },
+    "links": [
+      {
+        "title": "Princeton COS 511 (Roi Livni): Homework 1",
+        "url": "https://www.cs.princeton.edu/~rlivni/cos511/hw/hw1.pdf",
+        "note": "Homework sheet: exercise 1 practises the same skill, bounding the number of examples needed to learn a circle around a fixed centre."
+      },
+      {
+        "title": "Shalev-Shwartz and Ben-David, Understanding Machine Learning: Chapter 3 A Formal Learning Model (2014)",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
+        "note": "Section 3.1 explains what epsilon and delta mean, and exercise 3 in Section 3.5 states the same (1/epsilon) times ln(1/delta) bound for circles around one centre."
+      }
+    ]
+  },
+  {
+    "id": "best-of-two-constant-guessers-rademacher",
+    "topic": "Learning theory",
+    "subtopic": "Rademacher complexity",
+    "question": "Four fair coins are tossed. One player always says heads, another always says tails, and a player's score is (right minus wrong) divided by 4. What is the average score of the better player, and how does this measure how rich a set of rules is?",
+    "level": "Elementary",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can average the best score over all coin results and explain what this number says about a set of rules.",
+      "key_idea": "The average score of the better player is $\\frac{6}{16}=0.375$. It tells how well the best rule in the set fits pure noise. It is called the empirical Rademacher complexity of the set: the larger it is, the less a good training score means.",
+      "steps": [
+        "List the results. Among the $2^4=16$ equally likely results of four tosses, 0, 1, 2, 3 and 4 heads occur 1, 4, 6, 4 and 1 times.",
+        "Find the better score in each case. With 3 heads, for example, the heads player has $\\frac{3-1}{4}=\\frac12$ and the tails player $-\\frac12$, so the better score is $\\frac12$. For 0, 1, 2, 3, 4 heads it is $1,\\frac12,0,\\frac12,1$.",
+        "Take the average: $\\frac{1\\times1+4\\times\\frac12+6\\times0+4\\times\\frac12+1\\times1}{16}=\\frac{6}{16}=0.375$.",
+        "Explain the meaning. The coin results are pure noise, so there is nothing to learn. A positive average shows only that you may pick the luckier of two rules. It is called the empirical Rademacher complexity.",
+        "Compare sets of rules. A single rule scores 0 on average, because there is nothing to pick. The set of all 16 possible rules scores 1, because some rule always fits perfectly. So a richer set gets a higher value.",
+        "Add the effect of more data: with 100 tosses the two players reach only about 0.08. A small set of rules cannot fit a lot of noise."
+      ],
+      "pitfalls": [
+        "Averaging each player's score first and then taking the better one. Both averages are 0. You must take the better score for each result and average afterwards.",
+        "Averaging the five values 1, 1/2, 0, 1/2, 1 with equal weight. Two heads occur 6 times in 16, but four heads only once.",
+        "Thinking that a high value means good predictions. It means that the set of rules can fit noise, so a good training score says less."
+      ],
+      "answer_length_hint": "About 3 to 4 minutes; the table of five cases, the average 0.375, and two sentences on the meaning."
+    },
+    "links": [
+      {
+        "title": "Shalev-Shwartz and Ben-David, Understanding Machine Learning: Section 26.1 The Rademacher Complexity (2014)",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
+        "note": "More advanced: the start of Section 26.1 defines the same quantity, the average of the best match between a set of rules and random plus or minus signs."
+      }
+    ]
+  },
+  {
+    "id": "online-to-batch-random-round-hypothesis",
+    "topic": "Learning theory",
+    "subtopic": "Online learning and regret",
+    "question": "An online learner makes at most $M$ mistakes on any sequence labelled by some rule in the class. You run it once over $T$ independent random examples and keep the hypothesis it had before a randomly chosen round. Why is the expected true error at most $M/T$, and what does this give for $M=100$ and $T=5{,}000$?",
+    "level": "Advanced",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can turn a worst-case bound on the number of mistakes into a bound on the expected true error for independent random data.",
+      "key_idea": "Before round $t$ the hypothesis $h_t$ depends only on examples $1,\\dots,t-1$, so example $t$ is a fresh test for it and is misclassified with probability equal to the true error $L(h_t)$. The expected errors of all $T$ rounds therefore add up to at most $M$, and a random round has expected error at most $\\frac{M}{T}=\\frac{100}{5{,}000}=2\\%$.",
+      "steps": [
+        "Set up the notation: $h_t$ is the hypothesis held before round $t$, and $L(h_t)$ is its true error, the chance that it misclassifies a new random example. As $h_t$ is computed from examples $1,\\dots,t-1$ only and the examples are independent, example $t$ is a fresh test example for $h_t$.",
+        "So the chance of a mistake in round $t$, given $h_t$, is exactly the true error: $\\mathbb P(\\text{mistake in round }t\\mid h_t)=L(h_t)$.",
+        "Sum over the rounds. By linearity of expectation, $\\mathbb E\\Big[\\sum_{t=1}^{T}L(h_t)\\Big]=\\mathbb E[\\text{number of mistakes}]\\le M$, because the learner makes at most $M$ mistakes on every sequence labelled by a rule in the class.",
+        "Choose the round uniformly at random, independently of the data. The expected true error is then the average, $\\frac1T\\,\\mathbb E\\Big[\\sum_tL(h_t)\\Big]\\le\\frac MT=\\frac{100}{5{,}000}=0.02=2\\%$. Example: a perceptron on data with radius $R$ and margin $\\gamma$ makes at most $(R/\\gamma)^2$ mistakes, so $R/\\gamma=10$ gives $M=100$.",
+        "Say what the bound does not give. It is a bound on an average: by Markov's inequality the error exceeds $20\\%$ with probability at most $\\frac{0.02}{0.20}=10\\%$. For higher confidence, keep several of the hypotheses and choose the best one on a held-out set."
+      ],
+      "pitfalls": [
+        "Returning the hypothesis after the last round and quoting $M/T$ for it. The learner may make some of its mistakes late, so the bound holds for a random round. A learner that changes only on mistakes may instead return a hypothesis that has survived a long run without a mistake.",
+        "Testing a hypothesis on an example that was already used to update it. The example is then no longer fresh, and step 2 fails.",
+        "Using the bound when the examples depend on each other or when no rule in the class labels all of them correctly. In the second case one works with the regret $R_T$ (extra loss compared with the best fixed rule): for a convex loss, the averaged hypothesis has expected excess risk at most $R_T/T$ if the expected regret is at most $R_T$."
+      ],
+      "answer_length_hint": "About 3 minutes; three lines of derivation, the 2% calculation, and one sentence on what an expectation does not promise."
+    },
+    "links": [
+      {
+        "title": "Shalev-Shwartz: Online Learning and Online Convex Optimization (2012)",
+        "url": "https://www.cs.huji.ac.il/~shais/papers/OLsurvey.pdf",
+        "note": "Section 5, Online-to-Batch Conversions: Theorem 5.1 proves the result for a random round and, with a convex loss, for the averaged hypothesis."
+      },
+      {
+        "title": "Cesa-Bianchi, Conconi and Gentile: On the Generalization Ability of On-Line Learning Algorithms (2001)",
+        "url": "https://proceedings.neurips.cc/paper/2001/hash/01931a6925d3de09e5f87419d9d55055-Abstract.html",
+        "note": "Goes beyond expectations: shows how to get bounds that hold with high probability from any online algorithm."
+      }
+    ]
+  },
+  {
+    "id": "winnow-or-of-few-features-mistake-bound",
+    "topic": "Learning theory",
+    "subtopic": "Mistake-bound model",
+    "question": "Winnow learns an OR of $r$ out of $n$ yes/no features. It starts with all weights 1 and predicts yes when the weights of the active features sum to at least $n$. After a missed yes it doubles the active weights, after a false yes it halves them. Why does it make at most $3r\\lceil\\log_2n\\rceil+2$ mistakes, and what is this for $r=3$, $n=1000$?",
+    "level": "Advanced",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can prove a mistake bound by following two quantities: the weights of the relevant features and the total weight.",
+      "key_idea": "Every missed yes doubles at least one of the $r$ relevant weights, and such a weight can double at most $\\lceil\\log_2n\\rceil$ times, so there are at most $r\\lceil\\log_2n\\rceil$ missed yes mistakes. The total weight must stay positive, which limits the false yes mistakes to fewer than twice that number plus 2. For $r=3$, $n=1000$ the bound is 92.",
+      "steps": [
+        "Name the counts. Let $P$ be the number of missed yes mistakes (truth yes, prediction no) and $N$ the number of false yes mistakes (truth no, prediction yes). The relevant features are the $r$ features in the true OR.",
+        "Show that relevant weights never shrink. Weights are halved only after a false yes. Then the truth is no, so no relevant feature is active, and only irrelevant weights are halved.",
+        "Bound $P$. After a missed yes the truth is yes, so at least one relevant feature is active and its weight doubles. Just before, the active weights summed to less than $n$, so this weight was below $n$. A weight that starts at 1 and is doubled only while it is below $n$ can double at most $\\lceil\\log_2n\\rceil$ times. With $r$ relevant weights, $P\\le r\\lceil\\log_2n\\rceil$.",
+        "Follow the total weight $W$, which starts at $n$ and always stays positive. A missed yes adds the active sum, which is less than $n$. A false yes removes half of the active sum, which is at least $\\frac n2$.",
+        "Combine: $0<W\\le n+nP-\\frac n2N$. Dividing by $\\frac n2$ gives $N<2+2P$. The total is therefore $P+N<3P+2\\le3r\\lceil\\log_2n\\rceil+2$.",
+        "Insert the numbers: $2^9=512<1000\\le1024=2^{10}$, so $\\lceil\\log_2 1000\\rceil=10$ and the bound is $3\\times3\\times10+2=92$ mistakes.",
+        "Compare: the plain method that starts with the OR of all $n$ features and deletes every active feature after a false yes can make up to $n-r=997$ mistakes. Multiplying weights makes irrelevant features cost only $\\log n$, while the usual perceptron bound for this problem grows in proportion to $n$."
+      ],
+      "pitfalls": [
+        "Using the bound when some labels are wrong. One wrong no label can halve a relevant weight, and then step 2 fails.",
+        "Saying that a relevant weight can double without limit. Once it is at least $n$, its feature alone makes the prediction yes, so it is never doubled again.",
+        "Bounding only the missed yes mistakes. The false yes mistakes need the second argument with the total weight."
+      ],
+      "answer_length_hint": "About 4 to 5 minutes; bound P, bound N with the total weight, then insert the numbers to get 92."
+    },
+    "links": [
+      {
+        "title": "CMU 15-859(B) Machine Learning Theory (Avrim Blum): Homework 2",
+        "url": "https://www.cs.cmu.edu/~avrim/ML14/hwk2.pdf",
+        "note": "Homework sheet: exercise 1 practises the same skill, a mistake bound of order r log n for a variant called Balanced Winnow."
+      },
+      {
+        "title": "Avrim Blum: On-Line Algorithms in Machine Learning (survey, 1998)",
+        "url": "https://www.cs.cmu.edu/~avrim/Papers/survey.pdf",
+        "note": "Section 3.2 states this version of Winnow and proves its mistake bound (Theorem 5) with the same two-part argument."
+      }
+    ]
+  },
+  {
+    "id": "decision-stumps-thousand-features-vc-bound",
+    "topic": "Learning theory",
+    "subtopic": "VC dimension",
+    "question": "A decision stump looks at one of $d$ features and compares it with a cut-off, in either direction. By counting how many labellings stumps can give to $m$ points, how do you bound the VC dimension for $d=1000$ features, and how does this compare with a linear classifier on the same features?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can bound a VC (Vapnik-Chervonenkis) dimension by counting labellings, and see why choosing one of many features costs only a logarithm.",
+      "key_idea": "On $m$ points all stumps together give at most $d(2m-2)+2$ labellings, but shattering $m$ points needs all $2^m$. For $d=1000$ this fails from $m=15$ on, so the VC (Vapnik-Chervonenkis) dimension is at most 14, and at least 10. A linear classifier on the same features has $d+1=1001$.",
+      "steps": [
+        "Count for one feature. Sort the $m$ points by this feature. A cut-off between two neighbours can lie in at most $m-1$ gaps, and there are two directions, so one feature gives at most $2(m-1)$ labellings that are not constant.",
+        "Add up over the $d$ features. The two constant labellings (all yes, all no) are the same for every feature, so count them once. The total is at most $d(2m-2)+2$.",
+        "Use the definition. If $m$ points are shattered, all $2^m$ labellings occur, so $2^m\\le d(2m-2)+2$. For $d=1000$: $m=14$ gives $16{,}384\\le26{,}002$, which is allowed; $m=15$ gives $32{,}768>28{,}002$, which is impossible. A larger shattered set would contain a shattered set of 15 points, so the VC dimension is at most 14.",
+        "Give a lower bound by shattering 10 points. Leave out the 2 constant labellings; the other $1024-2=1022$ form 511 pairs of opposite labellings. Give each pair its own feature, equal to 1 on the points labelled yes and 0 on the others. A cut-off at $\\frac12$ then gives one labelling of the pair, and the other direction gives its opposite. As $511\\le1000$, there are enough features.",
+        "So the VC dimension lies between 10 and 14, of order $\\log_2d$. Small checks of the counting bound: $d=1$ gives $m\\le2$ and $d=2$ gives $m\\le3$.",
+        "Compare: a linear classifier with a bias term on $d$ features has VC dimension $d+1=1001$, because it combines all features instead of choosing one.",
+        "State the consequence. A thousand candidate features cost a stump only about $\\log_2d$ in capacity, which is one reason why boosting stumps is feasible with many features. A vote of $T$ stumps is richer: its capacity is of order $T\\log d$, up to further logarithmic factors."
+      ],
+      "pitfalls": [
+        "Guessing $d+1$ because there are $d$ features. A stump looks at one feature only.",
+        "Reading the counting bound as the exact value. $m=14$ is only not excluded by this count; it is not shown to be possible.",
+        "Worrying about equal feature values. Ties remove gaps, so they can only lower the count."
+      ],
+      "answer_length_hint": "About 4 to 5 minutes; count the labellings, test m = 14 and m = 15, shatter 10 points, and compare with d + 1."
+    },
+    "links": [
+      {
+        "title": "Shalev-Shwartz and Ben-David, Understanding Machine Learning: Chapters 6 and 10 (2014)",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
+        "note": "Section 6.5.1 explains the growth function (the count of labellings), and exercise 4, part 2, in Section 10.7 asks for upper and lower bounds of order log d for decision stumps."
+      }
+    ]
+  },
+  {
+    "id": "fridge-alarm-stumps-as-weak-learner",
+    "topic": "Learning theory",
+    "subtopic": "Boosting theory",
+    "question": "A fridge alarm should ring when the temperature is below $a$ or above $b$. A weak learner may use only one cut-off and ring on one side of it, or ring always. Why can it always reach weighted training error at most $1/3$, and what does this give for boosting?",
+    "level": "Intermediate",
+    "length": "Medium",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can prove that very simple rules always have an edge over guessing, and turn this edge into a number of boosting rounds.",
+      "key_idea": "The true rule splits the temperatures into three regions, and three simple rules each fail on only one of them. The best of them has weighted error at most $\\frac13$, an edge of $\\gamma=\\frac12-\\frac13=\\frac16$. AdaBoost's training error is then at most $e^{-2\\gamma^2T}=e^{-T/18}$, which makes it 0 on 100 examples after 83 rounds.",
+      "steps": [
+        "Split the temperatures by the true rule, with $a<b$: region 1 is below $a$ (ring), region 2 is from $a$ to $b$ (silent), region 3 is above $b$ (ring).",
+        "Boosting gives every training example a weight, and the weights sum to 1. Let $w_1,w_2,w_3$ be the total weights of the examples in the three regions, so $w_1+w_2+w_3=1$.",
+        "Look at three rules the weak learner may use. \"Ring only below $a$\" is wrong only in region 3, error $w_3$. \"Ring only above $b$\" is wrong only in region 1, error $w_1$. \"Always ring\" is wrong only in region 2, error $w_2$.",
+        "Three numbers that sum to 1 cannot all be larger than $\\frac13$, so $\\min(w_1,w_2,w_3)\\le\\frac13$. This holds for every weighting, so in every round the best rule has error at most $\\frac13$. The edge over guessing is $\\gamma=\\frac12-\\frac13=\\frac16$.",
+        "Use the training error bound of AdaBoost, the standard boosting algorithm. After $T$ rounds it is at most $e^{-2\\gamma^2T}=e^{-2T/36}=e^{-T/18}$. With 100 examples the error is a multiple of $\\frac1{100}$, so it is 0 as soon as the bound is below $\\frac1{100}$: $T>18\\ln100\\approx82.9$, so 83 rounds are enough.",
+        "Check with a direct construction: an equal vote of the three rules is already always right. Below $a$ and above $b$ two of the three ring, and between $a$ and $b$ only one does. So the bound is safe, but not tight."
+      ],
+      "pitfalls": [
+        "Allowing only one direction, such as \"ring above a cut-off\". With $w_1=w_2=\\frac12$ every such rule, and also \"always ring\", has error at least $\\frac12$, so there is no edge.",
+        "Checking only equal weights. Boosting changes the weights in every round, so the bound $\\frac13$ must hold for every weighting.",
+        "Using the result when some labels are wrong or the true rule has another form. Then the three regions no longer describe the labels, and the edge can disappear."
+      ],
+      "answer_length_hint": "About 3 to 4 minutes; the three regions, the three rules, the edge 1/6, and 83 rounds."
+    },
+    "links": [
+      {
+        "title": "Shalev-Shwartz and Ben-David, Understanding Machine Learning: Chapter 10 Boosting (2014)",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
+        "note": "Example 10.1 uses the same three-region argument for decision stumps, and Theorem 10.2 proves the AdaBoost training error bound."
+      },
+      {
+        "title": "IIT Kharagpur CS60018: Statistical Learning Theory end-semester exam",
+        "url": "https://cse.iitkgp.ac.in/~pabitra/course/aml/SLT-ES-25.pdf",
+        "note": "Past paper: question 2.B practises the same skill, building a weak learner from one-threshold rules. When you try it, check which directions of the threshold are needed."
+      }
+    ]
+  },
+  {
+    "id": "three-term-dnf-hard-to-learn-properly",
+    "topic": "Learning theory",
+    "subtopic": "Computational complexity of learning",
+    "question": "A 3-term DNF is an OR of three ANDs over $n$ Boolean variables. Finding a consistent 3-term DNF is computationally hard, yet the class can be learned in polynomial time with a richer hypothesis class. How does this work, and what is the price in examples for $n=20$, $\\epsilon=\\delta=0.05$?",
+    "level": "Advanced",
+    "length": "Long",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can separate the number of examples from the computing time, and explain how a richer output class makes a hard learning problem easy to compute.",
+      "key_idea": "About 1,379 examples are enough to learn a 3-term DNF (disjunctive normal form), but finding a consistent one is NP-hard. Every 3-term DNF can be rewritten as a 3-CNF (conjunctive normal form: an AND of ORs of three literals), and a 3-CNF is learned in polynomial time by deleting clauses. The price is a much larger class and a bound of about 887,000 examples.",
+      "steps": [
+        "Count the examples needed. In one AND each of the $n$ variables appears plain, negated or not at all, so there are about $3^n$ ANDs and $|H|\\le3^{3n}$. For $n=20$: $\\ln|H|\\le60\\ln3\\approx65.917$. If some rule in the class is always right, a consistent rule is good enough with $m\\ge\\frac1\\epsilon\\left(\\ln|H|+\\ln\\frac1\\delta\\right)=20\\,(65.917+2.996)\\approx1{,}378.3$, so 1,379 examples.",
+        "Say why computing is hard. For any graph one can write down labelled examples that have a consistent 3-term DNF exactly when the graph can be coloured with 3 colours, an NP-complete problem. A fast proper learner (one that must output a 3-term DNF), run on random draws from these examples with $\\epsilon$ below one over their number, would find the consistent formula. So no polynomial-time proper learner exists unless RP = NP, that is, unless fast randomised algorithms solve all NP problems (Pitt and Valiant, 1988).",
+        "Change the representation. Let the three ANDs be $T_1,T_2,T_3$. A literal is a variable or its negation. By the distributive law, $$T_1\\lor T_2\\lor T_3=\\bigwedge_{u\\in T_1,\\,v\\in T_2,\\,w\\in T_3}(u\\lor v\\lor w),$$ an AND of clauses with three literals each: a 3-CNF.",
+        "Treat every possible clause as a new yes/no feature. There are $2n$ literals, so at most $(2n)^3=40^3=64{,}000$ clauses. The target is now an AND of some of these features. Learn it by deletion: start with the AND of all clauses, and for each positive example delete the clauses that are false on it.",
+        "Check that the result is consistent. It is true on every positive example, because every clause that was false there is gone. A clause of the target is true on all positive examples, so it is never deleted; on a negative example at least one target clause is false, so the result is false there too. The time is $O(mn^3)$, which is polynomial.",
+        "Compute the price. The new class $H'$ contains all ANDs of the 64,000 clauses, so $\\ln|H'|=64{,}000\\ln2\\approx44{,}361$ and $m\\ge20\\,(44{,}361+3.00)\\approx887{,}000$, about 640 times more. Counting only different clauses, $\\binom{40}{3}+\\binom{40}{2}+40=10{,}700$, lowers this to about 148,000. These are sufficient numbers from the bound, not exact needs.",
+        "State the lesson. The hardness belongs to the form in which the answer must be written, not to the concept itself. A larger class makes the computation easy and costs more examples, a trade-off between computing time and data."
+      ],
+      "pitfalls": [
+        "Saying that 3-term DNF cannot be learned efficiently. Only proper learning is hard; learning it with a 3-CNF as output takes polynomial time.",
+        "Forgetting that the output is a 3-CNF. It need not be equal to any 3-term DNF, and turning it back into one is again the hard problem.",
+        "Deleting clauses on negative examples. A negative example only says that at least one target clause is false, not which one.",
+        "Using the method with noisy labels. One wrong positive label can delete a clause that belongs to the target."
+      ],
+      "answer_length_hint": "About 8 to 10 minutes; 1,379 examples, the hardness argument, the rewriting, the deletion algorithm with its check, and the price of about 887,000."
+    },
+    "links": [
+      {
+        "title": "Varun Kanade, University of Oxford: Computational Learning Theory, Lecture 1 (2018)",
+        "url": "https://www.cs.ox.ac.uk/people/varun.kanade/teaching/CLT-MT2018/lectures/lecture01.pdf",
+        "note": "Section 5 proves the hardness of proper learning by a reduction from graph 3-colouring, and Section 6 learns the class with 3-CNF formulae."
+      },
+      {
+        "title": "Shalev-Shwartz and Ben-David, Understanding Machine Learning: Chapter 8 The Runtime of Learning (2014)",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
+        "note": "Section 8.2.4 states the hardness result for 3-term DNF, and Section 8.3 gives the efficient method with the larger class."
+      }
+    ]
+  },
+  {
+    "id": "sample-compression-bound-proof",
+    "topic": "Learning theory",
+    "subtopic": "Sample compression",
+    "question": "A learner's output is fixed by at most $k$ of its $m$ training examples and is correct on all the others. How do you prove that, with probability at least $1-\\delta$, its error is at most $\\frac{k\\ln m+\\ln(1/\\delta)}{m-k}$, and what is this for learning an interval from $m=1000$ examples with $\\delta=0.05$?",
+    "level": "Expert",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can prove an error bound for an infinite class by a union bound over the small set of examples that fixes the output.",
+      "key_idea": "Fix which $k$ examples build the hypothesis. The other examples, at least $m-k$, are then an independent test, and a hypothesis with error above $\\epsilon$ passes it with probability at most $e^{-\\epsilon(m-k)}$. A union bound over the at most $m^k$ choices gives the result. For intervals, $k=2$ and the bound is about 1.7%.",
+      "steps": [
+        "Describe the output by indices. For an ordered list $I=(i_1,\\dots,i_k)$ of positions between 1 and $m$, let $h_I$ be the hypothesis built from the examples at these positions. Repeats are allowed, which covers outputs built from fewer than $k$ examples. There are $m^k$ lists.",
+        "Fix one list $I$ before seeing the data. Then $h_I$ depends only on the examples in the list. The other examples, at least $m-k$ of them, are independent of $h_I$, so they act as a test set.",
+        "Bound one bad event. Let $L(h_I)$ be the true error. If $L(h_I)>\\epsilon$, each other example is classified correctly with probability less than $1-\\epsilon$, so all of them are correct with probability at most $(1-\\epsilon)^{m-k}\\le e^{-\\epsilon(m-k)}$.",
+        "Take a union bound, because the learner chooses its list after seeing the data. The probability that some list gives a hypothesis with error above $\\epsilon$ that is right on all other examples is at most $m^ke^{-\\epsilon(m-k)}$. The learner's output is right on all other examples, so it is covered.",
+        "Set $m^ke^{-\\epsilon(m-k)}=\\delta$ and solve: $\\epsilon(m-k)=k\\ln m+\\ln\\frac1\\delta$. So with probability at least $1-\\delta$ the error is at most $\\frac{k\\ln m+\\ln(1/\\delta)}{m-k}$.",
+        "Apply it to intervals. The smallest interval that contains all positive points is fixed by the leftmost and the rightmost positive point, so $k=2$. It is right on all other examples if the labels come from an interval. The bound is $\\frac{2\\ln1000+\\ln20}{998}=\\frac{13.82+3.00}{998}\\approx0.0168$, about 1.7%.",
+        "Say why this helps. There are infinitely many intervals, so the bound with $\\ln|H|$ for finite classes is useless. Compression replaces $\\ln|H|$ by $k\\ln m$, without any VC (Vapnik-Chervonenkis) theory."
+      ],
+      "pitfalls": [
+        "Testing $h_I$ on all $m$ examples. It was built from up to $k$ of them, so only the other examples are an independent test.",
+        "Leaving out the union bound. The list $I$ is chosen after seeing the data, so a bound for one fixed list is not enough.",
+        "Forgetting the case with no positive point. Let the learner then predict no everywhere; this is one extra hypothesis that uses no examples, so $m^k$ becomes $m^k+1$, and the result hardly changes.",
+        "Using the bound when the output makes mistakes on the other examples. This proof needs an output that is right on all of them."
+      ],
+      "answer_length_hint": "About 4 to 5 minutes; the index lists, one bad list, the union bound, solving for the error, and 1.7%."
+    },
+    "links": [
+      {
+        "title": "Princeton COS 511 Foundations of Machine Learning: Homework 2 (2006)",
+        "url": "https://www.cs.princeton.edu/courses/archive/spr06/cos511/assignments/hw2.pdf",
+        "note": "Homework sheet: problem 1 practises the same skill, the general proof and a compression method for axis-aligned boxes."
+      },
+      {
+        "title": "Shalev-Shwartz and Ben-David, Understanding Machine Learning: Chapter 30 Compression Bounds (2014)",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
+        "note": "Section 30.1 proves a more general version that also allows mistakes (with other constants), and Section 30.2 gives examples such as rectangles and halfspaces."
+      }
+    ]
+  },
+  {
+    "id": "one-parameter-sine-class-infinite-vc",
+    "topic": "Learning theory",
+    "subtopic": "VC dimension",
+    "question": "The classifiers $h_\\omega(x)=\\mathbb 1[\\sin(\\omega x)>0]$ on the real line have a single parameter $\\omega$. How do you show that their VC dimension is infinite, and what does this say about counting parameters?",
+    "level": "Expert",
+    "length": "Medium",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can shatter a set of any size with a one-parameter class, and explain why the number of parameters does not measure capacity.",
+      "key_idea": "Take the points $x_i=2^{-i}$. One number $\\omega$ can store all $m$ labels in its binary digits, so that $\\omega x_i$ lands where the sine is positive if label $i$ is 1 and where it is negative if label $i$ is 0. This works for every $m$, so the VC (Vapnik-Chervonenkis) dimension is infinite although there is only one parameter.",
+      "steps": [
+        "State the goal: for every $m$, find $m$ points for which every labelling is produced by some $\\omega$. Take $x_i=2^{-i}$ for $i=1,\\dots,m$, and let $y_1,\\dots,y_m\\in\\{0,1\\}$ be any labels.",
+        "Store the labels in $\\omega$: $$\\omega=\\pi\\Big(1+\\sum_{j=1}^m(1-y_j)2^j\\Big),\\qquad\\text{so}\\qquad\\omega x_i=\\pi\\Big(2^{-i}+\\sum_{j=1}^m(1-y_j)2^{j-i}\\Big).$$",
+        "Split the sum at $j=i$. For $j>i$ the number $2^{j-i}$ is even, so these terms add multiples of $2\\pi$ and do not change the sine. The term $j=i$ adds $\\pi(1-y_i)$: nothing if $y_i=1$, and $\\pi$ if $y_i=0$.",
+        "Bound the rest, $\\alpha_i=2^{-i}+\\sum_{j<i}(1-y_j)2^{j-i}$. It is at least $2^{-i}>0$. It is at most $2^{-i}+\\sum_{j<i}2^{j-i}=2^{-i}+1-2^{1-i}=1-2^{-i}<1$. So $\\pi\\alpha_i$ lies strictly between 0 and $\\pi$.",
+        "Read off the sign. Up to multiples of $2\\pi$ the angle is $\\pi(1-y_i)+\\pi\\alpha_i$. It lies in $(0,\\pi)$ if $y_i=1$, where the sine is positive, and in $(\\pi,2\\pi)$ if $y_i=0$, where it is negative. So $h_\\omega(x_i)=y_i$ for all $i$, and all $2^m$ labellings are possible.",
+        "Check with labels $1,0,1$: $\\omega=\\pi(1+2^2)=5\\pi$. At $\\frac12,\\frac14,\\frac18$ the sines are $\\sin\\frac{5\\pi}2=1$, $\\sin\\frac{5\\pi}4\\approx-0.71$ and $\\sin\\frac{5\\pi}8\\approx0.92$, as wanted.",
+        "Draw the conclusion. As $m$ was arbitrary, the VC dimension is infinite, so no guarantee that holds for every data distribution is possible: the class is not PAC (probably approximately correct) learnable. Capacity depends on how many labellings a class can produce, not on how many parameters it has."
+      ],
+      "pitfalls": [
+        "Believing that a class with $p$ real parameters has VC dimension about $p$. This is true for linear classifiers, but not in general.",
+        "Thinking that infinite VC dimension means that every set is shattered. The points $x,2x,3x,4x$ never get the labels $1,1,0,1$: the first, second and fourth label force the angle $\\omega x$, up to multiples of $2\\pi$, into $(0,\\frac\\pi4)$, and then $\\sin(3\\omega x)>0$, so the third label is 1.",
+        "Forgetting that very large $\\omega$ is essential. If $|\\omega|$ is bounded and the points lie in a bounded interval, the sine changes sign only a limited number of times, and the VC dimension is finite."
+      ],
+      "answer_length_hint": "About 4 to 5 minutes; the points, the formula for the parameter, the three parts of the sum, and one sentence on parameters."
+    },
+    "links": [
+      {
+        "title": "Princeton COS 511 (Roi Livni): Homework 1",
+        "url": "https://www.cs.princeton.edu/~rlivni/cos511/hw/hw1.pdf",
+        "note": "Homework sheet: exercise 6 practises the same skill, both the infinite VC dimension and the four points that cannot be shattered."
+      },
+      {
+        "title": "Shalev-Shwartz and Ben-David, Understanding Machine Learning: Chapter 6 The VC-Dimension (2014)",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
+        "note": "Section 6.3.5 explains that the VC dimension can differ from the number of parameters, and exercise 8 in Section 6.8 gives a hint for the sine class."
+      }
+    ]
+  },
+  {
+    "id": "benign-overfitting-many-weak-features",
+    "topic": "Learning theory",
+    "subtopic": "Generalisation",
+    "question": "Labels follow $y=z+\\text{noise}$, with a strong feature $z$ of variance 1 and noise of variance 1. A linear model also gets $p$ irrelevant weak features of variance $1/p$ each, and fits $n=100$ noisy examples exactly with the smallest-norm weights. Why does it predict well for $p=10{,}000$ but badly for $p=150$?",
+    "level": "Advanced",
+    "length": "Long",
+    "nature": "Both",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can explain when fitting noisy labels exactly does little harm, and compute the cost of the stored noise in both cases.",
+      "key_idea": "An exact fit must store the noise somewhere. With 10,000 weak features it is spread so thinly that it almost cancels on new points and adds only about $\\frac{100}{9899}\\approx0.01$ to the error. With 150 weak features there is little room, and it adds about $\\frac{100}{49}\\approx2.0$, twice the noise variance. The strong feature is learned well in both cases.",
+      "steps": [
+        "Say what an exact fit forces. There are more weights than examples, so many weight vectors fit all 100 labels, and we take the one with the smallest norm. The labels contain noise that $z$ cannot explain, so the noise must be stored in the weights of the weak features.",
+        "Explain the picture for a new point. Its weak features are independent of those of the training points. If $p\\gg n$, the noise is stored in thousands of tiny weights, and the new point is nearly orthogonal to all training points in the weak directions, so the stored noise almost cancels. If $p$ is close to $n$, the exact fit is only possible with much larger weights, and the stored noise no longer cancels.",
+        "Compute this cost. For $p>n+1$ independent Gaussian weak features of equal variance, the expected extra error from the stored noise is about $\\sigma^2\\frac{n}{p-n-1}$, with noise variance $\\sigma^2=1$. For $p=10{,}000$ it is $\\frac{100}{9899}\\approx0.01$. For $p=150$ it is $\\frac{100}{49}\\approx2.0$.",
+        "Check that the signal survives. The weak features have total variance $p\\cdot\\frac1p=1$, and they act like a ridge penalty of about 1 on the weight of $z$. The data for $z$ have strength $n\\cdot1=100$, so its weight shrinks by only about $\\frac1{101}\\approx1\\%$. Estimating this one weight ($k=1$) costs about $\\sigma^2\\frac kn=0.01$.",
+        "Add up: the extra error (above the unavoidable noise variance 1) is about $0.01+0.01=0.02$ for $p=10{,}000$ and about 2.0 for $p=150$. Always predicting 0 has extra error 1, the variance of $z$, so the model with $p=150$ is even worse than that.",
+        "Give the general rule (Bartlett et al., 2020). Let $\\lambda_1\\ge\\lambda_2\\ge\\dots$ be the variances along the principal directions. Up to constants, the noise costs $\\sigma^2\\Big(\\frac kn+\\frac n{R_k}\\Big)$ with effective rank $R_k=\\frac{(\\sum_{i>k}\\lambda_i)^2}{\\sum_{i>k}\\lambda_i^2}$. Here $k$ is the smallest number of strong directions such that $\\sum_{i>k}\\lambda_i$ is at least a constant times $n\\lambda_{k+1}$. In our example with $p=10{,}000$, $k=1$ and $R_1=\\frac{1^2}{p\\cdot(1/p)^2}=p$. So overfitting is benign if there are few strong directions ($k\\ll n$) and very many weak ones ($R_k\\gg n$).",
+        "Name the limits. The signal must lie in the strong directions. If all 10,000 features were equally weak and the signal sat in them, the fit would recover only about $\\frac np=1\\%$ of it and would be about as bad as predicting 0. The theorem is about linear regression; for deep networks it is only an analogy."
+      ],
+      "pitfalls": [
+        "Saying that overfitting is harmless whenever there are more parameters than examples. The case $p=150$ also has more parameters than examples, and it is very bad.",
+        "Blaming the zero training error. Both models have zero training error; the difference lies in the variances of the features.",
+        "Expecting a standard uniform convergence bound to explain it. The training error is 0 while no model can have error below 1, so a bound that says that both errors are close cannot hold here.",
+        "Treating 0.02 and 2.0 as exact values. They are averages from approximate formulas, and a single data set will differ a little."
+      ],
+      "answer_length_hint": "About 7 to 9 minutes; the picture, the two noise costs, why the signal survives, the general rule, and one case that is not benign."
+    },
+    "links": [
+      {
+        "title": "Bartlett, Long, Lugosi and Tsigler: Benign Overfitting in Linear Regression (2020)",
+        "url": "https://arxiv.org/abs/1906.11300",
+        "note": "Definition 3 introduces the effective ranks, and Theorem 4 gives the upper and lower bounds with the terms k/n and n/R_k."
+      }
+    ]
+  },
+  {
+    "id": "littlestone-dimension-equals-optimal-mistakes",
+    "topic": "Learning theory",
+    "subtopic": "Mistake-bound model",
+    "question": "The Littlestone dimension $\\operatorname{Ldim}(H)$ is the largest depth $d$ of a complete binary tree of inputs in which every root-to-leaf path of yes/no labels is realised by some $h\\in H$. How do you prove that the best deterministic online learner makes exactly $\\operatorname{Ldim}(H)$ mistakes in the worst case when some $h\\in H$ is always right?",
+    "level": "Expert",
+    "length": "Long",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can prove both directions: an opponent who forces that many mistakes, and an algorithm that never makes more.",
+      "key_idea": "Lower bound: an opponent walks down a shattered tree of depth $d=\\operatorname{Ldim}(H)$ and declares every prediction wrong. Upper bound: the standard optimal algorithm (SOA) predicts the label whose remaining rules have the larger Littlestone dimension. Both sides cannot keep the full dimension, so every mistake lowers it by at least 1, and at most $d$ mistakes are possible.",
+      "steps": [
+        "Fix conventions. A tree of depth $d$ asks $d$ inputs on every path, and the next input may depend on the earlier labels. A non-empty class has $\\operatorname{Ldim}\\ge0$, and we set $\\operatorname{Ldim}(\\emptyset)=-1$.",
+        "Lower bound. Take a shattered tree of depth $d$. In each round the opponent presents the input at the current node, waits for the prediction (the learner is deterministic, so it is fixed), declares the other label to be true, and moves to that child. After $d$ rounds the learner has made $d$ mistakes. Some $h\\in H$ realises this path, so the promise that some rule is always right was kept. If $\\operatorname{Ldim}(H)=\\infty$, this works for every $d$, so no finite bound exists.",
+        "Define the SOA. Keep the version space $V$, the set of all rules in $H$ that agree with all labels so far. For an input $x$ let $V_y=\\{h\\in V:h(x)=y\\}$ for $y=0,1$. Predict the $y$ with the larger $\\operatorname{Ldim}(V_y)$, and after the truth $y$ is shown, replace $V$ by $V_y$.",
+        "Key claim: with $D=\\operatorname{Ldim}(V)$, the sets $V_0$ and $V_1$ cannot both have dimension $D$ or more. Neither can exceed $D$, because both are subsets of $V$. If both were equal to $D$, put $x$ at the root and below it, on each side, a tree of depth $D$ shattered by $V_0$ or by $V_1$. This gives a tree of depth $D+1$ shattered by $V$, a contradiction.",
+        "Count the mistakes. After a mistake the true label is the one with the smaller (or equal) dimension, so by the claim the new $V$ has dimension at most $D-1$. In rounds without a mistake $V$ only shrinks, so its dimension does not grow. The rule that is always right stays in $V$, so the dimension never falls below 0. Starting from $d$, at most $d$ mistakes are possible.",
+        "Conclude: no deterministic learner can guarantee fewer than $d$ mistakes, and the SOA guarantees at most $d$, so the best value is exactly $\\operatorname{Ldim}(H)$.",
+        "Check with examples. Rules that say yes on a single point: 1. Thresholds on 7 ordered points (8 rules): 3, by binary search. Thresholds on $[0,1]$: infinite, because the search never has to end, although their VC (Vapnik-Chervonenkis) dimension is 1. In general $\\operatorname{VCdim}(H)\\le\\operatorname{Ldim}(H)\\le\\log_2|H|$: a shattered set gives a tree with the same input on a whole level, and the $2^d$ paths of a shattered tree need $2^d$ different rules."
+      ],
+      "pitfalls": [
+        "Using the same input for all nodes on one level. That describes the VC dimension; here the next input may depend on the labels so far.",
+        "Predicting by the majority of the remaining rules (halving) and calling it optimal. Example: 4 rules that shatter two points, and 5 rules that each say yes on one point of their own; one extra input tells the two groups apart. This class has $\\operatorname{Ldim}=2$, but halving can make 3 mistakes, because it first bets on the group of 5.",
+        "Applying the result to randomised learners. When the opponent cannot foresee the prediction, the expected number of mistakes can be smaller, but by at most a factor of 2.",
+        "Thinking that the SOA is a practical algorithm. It needs the Littlestone dimension of the remaining rules in every round, which is hard to compute in general."
+      ],
+      "answer_length_hint": "About 8 to 10 minutes; the walk down the tree, the algorithm, the key claim, the count, and two examples."
+    },
+    "links": [
+      {
+        "title": "Shalev-Shwartz and Ben-David, Understanding Machine Learning: Section 21.1.1 Online Learnability (2014)",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
+        "note": "Defines shattered trees and the Littlestone dimension, proves both directions (Lemmas 21.6 and 21.7), and compares it with the VC dimension."
+      },
+      {
+        "title": "Sutherland and Hu, University of British Columbia: CPSC 532D notes, Online learning: realizable binary classification (2025)",
+        "url": "https://www.cs.ubc.ca/~dsuth/532D/25w1/notes/10-online-realizable.pdf",
+        "note": "Short lecture notes with the same two proofs, the halving algorithm, and the example of thresholds on [0, 1]."
+      },
+      {
+        "title": "Filmus, Hanneke, Mehalel and Moran: Optimal Prediction Using Expert Advice and Randomized Littlestone Dimension (2023)",
+        "url": "https://arxiv.org/abs/2302.13849",
+        "note": "For the randomised case: shows that the best expected number of mistakes is given by a randomised version of the Littlestone dimension."
+      }
+    ]
+  },
+  {
+    "id": "agnostic-lower-bound-two-biased-coins",
+    "topic": "Learning theory",
+    "subtopic": "PAC learning",
+    "question": "Two rules in a class disagree at a point $x$, and the label there is $1$ with probability $\\frac12+\\epsilon$ or $\\frac12-\\epsilon$, with $0<\\epsilon\\le\\frac14$. How do you prove that every learner needs at least $\\frac{\\ln(1/(4\\delta))}{16\\epsilon^2}$ examples to have excess error below $2\\epsilon$ with probability at least $1-\\delta$ in both cases?",
+    "level": "Expert",
+    "length": "Long",
+    "nature": "Mathematical",
+    "status": "done",
+    "approach": {
+      "asked": "Whether you can prove a lower bound for every possible learner by turning learning into the task of telling two biased coins apart.",
+      "key_idea": "Put all probability on the point $x$. Then learning means deciding which of two coins, with bias $\\frac12+\\epsilon$ or $\\frac12-\\epsilon$, made the labels, and a wrong decision costs exactly $2\\epsilon$. One label carries at most $16\\epsilon^2$ of information (Kullback-Leibler divergence), so for one of the coins every learner fails with probability at least $\\frac14e^{-16m\\epsilon^2}$.",
+      "steps": [
+        "Reduce to two coins. Let $D_+$ and $D_-$ put all mass on $x$, with $P(y=1)=\\frac12+\\epsilon$ under $D_+$ and $\\frac12-\\epsilon$ under $D_-$. Under $D_+$, predicting 1 has error $\\frac12-\\epsilon$ and predicting 0 has error $\\frac12+\\epsilon$, so the wrong choice has excess error exactly $2\\epsilon$. Under $D_-$ the roles are swapped.",
+        "Describe any learner by one event. Let $A$ be the event that its output predicts 0 at $x$; the learner may use extra randomness. Let $P_+$ and $P_-$ be the distributions of the $m$ examples (and this randomness) in the two cases. The learner fails with probability $P_+(A)$ in the first case and $P_-(A^c)$ in the second, where $A^c$ is the opposite event.",
+        "Use the Bretagnolle-Huber inequality, which holds for every event $A$: $$P_+(A)+P_-(A^c)\\ge\\tfrac12\\,e^{-\\mathrm{KL}(P_+\\,\\|\\,P_-)}.$$ KL is the Kullback-Leibler divergence, a measure of how easily two distributions can be told apart.",
+        "Compute the KL divergence. It adds up over independent examples, and the extra randomness is the same in both cases and adds nothing. One example gives $$\\left(\\tfrac12+\\epsilon\\right)\\ln\\tfrac{1/2+\\epsilon}{1/2-\\epsilon}+\\left(\\tfrac12-\\epsilon\\right)\\ln\\tfrac{1/2-\\epsilon}{1/2+\\epsilon}=2\\epsilon\\ln\\tfrac{1+2\\epsilon}{1-2\\epsilon}.$$",
+        "Bound it. With $u=2\\epsilon\\le\\frac12$ and $\\ln(1+t)\\le t$: $\\ln\\frac{1+u}{1-u}=\\ln\\left(1+\\frac{2u}{1-u}\\right)\\le\\frac{2u}{1-u}\\le4u=8\\epsilon$, because $1-u\\ge\\frac12$. So one example gives at most $2\\epsilon\\cdot8\\epsilon=16\\epsilon^2$, and $m$ examples at most $16m\\epsilon^2$.",
+        "Finish. The larger of the two failure probabilities is at least half of their sum, so at least $\\frac14e^{-16m\\epsilon^2}$. If the learner succeeds with probability at least $1-\\delta$ in both cases, then $\\frac14e^{-16m\\epsilon^2}\\le\\delta$, which gives $m\\ge\\frac{\\ln(1/(4\\delta))}{16\\epsilon^2}$. This says something only for $\\delta<\\frac14$.",
+        "Check the size with $\\epsilon=\\delta=0.05$: $\\frac{\\ln5}{16\\times0.0025}=\\frac{1.609}{0.04}\\approx40.2$, so at least 41 examples. A majority vote fails with probability at most $e^{-2m\\epsilon^2}$ (Hoeffding's inequality), so $\\frac{\\ln20}{0.005}\\approx599.1$, that is 600 examples, are enough. The order $\\frac1{\\epsilon^2}\\ln\\frac1\\delta$ is therefore right, the constants are not.",
+        "Compare with the case in which some rule is always right. There one contradicting example removes a wrong rule, and order $\\frac1\\epsilon$ is enough. Here one label carries only order $\\epsilon^2$ of information, hence $\\frac1{\\epsilon^2}$. For a class that shatters $d$ points, the same idea at every point (Assouad's lemma) gives order $\\frac{d+\\ln(1/\\delta)}{\\epsilon^2}$."
+      ],
+      "pitfalls": [
+        "Proving the bound only for the majority vote. The statement is about every learner, so the proof may use nothing except the event that the output predicts 0.",
+        "Looking at one coin only. A learner that always predicts 1 never fails under $D_+$, so the bound must be about the larger of the two failure probabilities.",
+        "Using Pinsker's inequality instead. It says nothing once the KL divergence reaches 2, so it cannot give the factor $\\ln\\frac1\\delta$ for small $\\delta$."
+      ],
+      "answer_length_hint": "About 8 to 10 minutes; the two coins, the inequality, the bound on the divergence, solving for m, and a check with numbers."
+    },
+    "links": [
+      {
+        "title": "Canonne: A short note on an inequality between KL and TV (2022)",
+        "url": "https://arxiv.org/abs/2202.07198",
+        "note": "Proves the Bretagnolle-Huber inequality, compares it with the inequality of Pinsker, and shows how it gives lower bounds for telling distributions apart."
+      },
+      {
+        "title": "Shalev-Shwartz and Ben-David, Understanding Machine Learning: Section 28.2 The Lower Bound for the Agnostic Case (2014)",
+        "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
+        "note": "Section 28.2.1 proves a bound of the same form with the same two distributions on one point, and Section 28.2.2 adds the dependence on the VC dimension."
+      },
+      {
+        "title": "Lattimore and Szepesvari: Bandit Algorithms, Chapter 14 (2020)",
+        "url": "https://tor-lattimore.com/downloads/book/book.pdf",
+        "note": "Theorem 14.2 states and proves the Bretagnolle-Huber inequality after an introduction to the KL divergence (called relative entropy there)."
+      }
+    ]
   }
 ]
