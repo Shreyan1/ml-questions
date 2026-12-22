@@ -146,10 +146,12 @@ input[type=checkbox]:focus{outline:1px dotted #000;outline-offset:1px}
 /* Windows 95 text fields show only the caret when focused, never a modern focus ring */
 #f input[type=search]:focus,#goto:focus{outline:none;box-shadow:none;border-color:var(--shadow) var(--light) var(--light) var(--shadow)}
 
-/* Fixed table layout with set column widths: the browser lays out the 693-row table from the first rows
+/* Fixed table layout with set column widths: the browser lays out the table from the first rows
    instead of measuring every cell first (the same trick 1990s pages used so Netscape could draw long tables
    as they arrived). */
-#qs{table-layout:fixed}
+#qs{table-layout:fixed;overflow-anchor:none}
+/* stands in for a group of rows until the reader comes near it (see app.js) */
+#qs .wait td{color:var(--shadow);text-align:center}
 #qs col.w-x{width:46px}
 #qs col.w-n{width:40px}
 #qs col.w-t{width:150px}

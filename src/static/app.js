@@ -1,46 +1,77 @@
-/* Core ML Questions: sort, filter, search, URL state and "mark as done". Vanilla JS, no dependencies.
-   The page works without this file; it only adds interactivity. */
+/* Core ML Questions: loading, sort, filter, search, URL state and "mark as done". Vanilla JS, no dependencies.
+
+   How the page loads, in this order:
+   1. index.html brings the first CHUNK questions as ordinary HTML, and a short list of facts about all of them
+      (id, topic, level ...), which is enough to filter, sort, count and jump.
+   2. Once the page is up, the text of the other questions arrives in the background, one small file at a time
+      (rows/<topic>-<n>.json).
+   3. The table is cut into groups of rows. A group becomes real rows only when the reader comes near it; until then
+      one empty row of about the right height stands in for it, so the page stays small however long the list is.
+   4. Answers (answers/<topic>-<n>.json) are fetched when a reader stays near their questions, and put into the page
+      when a question is opened. A question opened sooner fetches its own answer (a/<id>.html).
+   5. The search file (search.json) is fetched when someone goes to the search box. */
 (function () {
   var d = document;
   var B = d.documentElement.getAttribute('data-base') || ''; // site path prefix on a GitHub project page
   var table = d.getElementById('qs');
   var form = d.getElementById('f');
   if (!table || !form) return;
-  var tbody = table.tBodies[0];
   var FILTERS = ['topic', 'level', 'length', 'nature'];
-  var SORTS = { num: 'o', question: 'q', topic: 't', level: 'lv', length: 'ln', nature: 'na' };
+  var SORTS = { num: 'o', question: 'al', topic: 't', level: 'lv', length: 'ln', nature: 'na' };
   var STORE = 'mlqs-done';
+  var CHUNK = /*CHUNK*/40;
+  var LIST = JSON.parse(d.getElementById('list').textContent);
+  /*SHARED*/
 
   // ---- done (localStorage; ignored if unavailable) ----
   var done = {};
   try { (JSON.parse(localStorage.getItem(STORE)) || []).forEach(function (id) { done[id] = 1; }); } catch (e) {}
   function saveDone() { try { localStorage.setItem(STORE, JSON.stringify(Object.keys(done))); } catch (e) {} }
 
-  // ---- rows ----
-  // Search starts with the question and subtopic (in the page); the key idea and steps join the search
-  // text as the answers arrive in the background.
-  function text(el) { return el ? el.textContent : ''; }
-  var names = {};   // the filter names, in index order: data-t="3" on a row is the fourth of data-topics on the table
-  FILTERS.forEach(function (k) { names[k] = (table.getAttribute('data-' + k + 's') || '').split(' '); });
-  var rows = [].map.call(tbody.rows, function (tr, i) {
-    var ds = tr.dataset, q = text(tr.querySelector('summary'));
-    return {
-      el: tr, id: tr.id.slice(2), topic: names.topic[+ds.t], level: names.level[+ds.lv], length: names.length[+ds.ln], nature: names.nature[+ds.na],
-      o: i + 1, t: +ds.t, lv: +ds.lv, ln: +ds.ln, na: +ds.na,
-      q: q.toLowerCase(),
-      s: (q + ' ' + ds.sub).toLowerCase().replace(/\s+/g, ' '),
-      box: tr.querySelector('input[type=checkbox]')
-    };
-  });
-  rows.forEach(function (r) { if (r.box) r.box.checked = !!done[r.id]; });
+  // ---- all the questions, from the list in the page ----
+  // o: number in the default order, al: place in alphabetical order, chunk: name of the file its text and answer are in,
+  // html: the question (once its file has arrived), el: its row (once it has been near the screen).
+  var rows = [], byId = {}, chunks = {};
+  (function () {
+    var ids = LIST.ids.split(' '), i = 0;
+    LIST.topics.forEach(function (topic, t) {
+      for (var n = 0; n < topic[2]; n++, i++) {
+        var r = {
+          id: ids[i], o: i + 1, t: t, lv: +LIST.level[i], ln: +LIST.length[i], na: +LIST.nature[i], size: parseInt(LIST.size[i], 36),
+          chunk: topic[0] + '-' + Math.floor(n / CHUNK), draft: LIST.drafts.indexOf(i) > -1
+        };
+        r.topic = topic[0]; r.level = LIST.levels[r.lv][0]; r.length = LIST.lengths[r.ln][0]; r.nature = LIST.natures[r.na][0];
+        rows.push(r); byId[r.id] = r;
+        (chunks[r.chunk] = chunks[r.chunk] || []).push(r);
+      }
+    });
+    LIST.alpha.forEach(function (k, place) { rows[k].al = place; });
+  })();
+  var firstBody = table.tBodies[0];      // the rows that came with the page
+  [].forEach.call(firstBody.rows, function (tr) { adopt(byId[tr.id.slice(2)], tr); });
+  function adopt(r, tr) {
+    r.el = tr;
+    r.box = tr.querySelector('input[type=checkbox]');
+    r.box.checked = !!done[r.id];
+  }
+  function makeRows(list) {              // builds the rows of these questions that do not exist yet
+    list = list.filter(function (r) { return !r.el; });
+    var tb = d.createElement('tbody');
+    tb.innerHTML = list.map(function (r) {
+      return rowHtml({ id: r.id, num: r.o, html: r.html, topic: LIST.topics[r.t][1], level: LIST.levels[r.lv].slice(1), length: LIST.lengths[r.ln].slice(1), nature: LIST.natures[r.na].slice(1) }, B);
+    }).join('');
+    [].slice.call(tb.rows).forEach(function (tr, i) { adopt(list[i], tr); });
+  }
 
   // ---- state <-> URL ----
+  // (Not form.elements[k]: form.elements.length is the number of fields, not the Length filter.)
+  function field(k) { return form.elements.namedItem(k); }
   function defaults() { return { topic: '', level: '', length: '', nature: '', q: '', sort: 'num', dir: 'asc', hidedone: false }; }
   function fromUrl() {
     var p = new URLSearchParams(location.search), s = defaults();
     FILTERS.forEach(function (k) {
       var v = p.get(k) || '';
-      if (v && form.elements[k].querySelector('option[value="' + v.replace(/"/g, '') + '"]')) s[k] = v;
+      if (v && field(k).querySelector('option[value="' + v.replace(/["\\]/g, '') + '"]')) s[k] = v;
     });
     s.q = p.get('q') || '';
     if (SORTS[p.get('sort')]) s.sort = p.get('sort');
@@ -59,42 +90,165 @@
     try { history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash); } catch (e) {}
   }
   function fromForm() {
-    FILTERS.forEach(function (k) { state[k] = form.elements[k].value; });
+    FILTERS.forEach(function (k) { state[k] = field(k).value; });
     state.q = form.elements.q.value;
     state.hidedone = form.elements.hidedone.checked;
   }
   function toForm() {
-    FILTERS.forEach(function (k) { form.elements[k].value = state[k]; });
+    FILTERS.forEach(function (k) { field(k).value = state[k]; });
     if (form.elements.q.value !== state.q) form.elements.q.value = state.q;
     form.elements.hidedone.checked = state.hidedone;
   }
 
-  // ---- render ----
-  var state = fromUrl();
-  var lastSort = 'num:asc';
-  function apply() {
-    var words = state.q.toLowerCase().split(/\s+/).filter(Boolean);
-    var shown = 0, ndone = 0;
-    rows.forEach(function (r) {
-      var ok = FILTERS.every(function (k) { return !state[k] || r[k] === state[k]; }) &&
-        words.every(function (w) { return r.s.indexOf(w) > -1; }) &&
-        !(state.hidedone && done[r.id]);
-      r.el.hidden = !ok;
-      if (ok) shown++;
-      if (done[r.id]) ndone++;
-    });
-    var key = state.sort + ':' + state.dir;
-    if (key !== lastSort) {
-      var f = SORTS[state.sort], m = state.dir === 'desc' ? -1 : 1;
-      var sorted = rows.slice().sort(function (a, b) {
-        var x = a[f], y = b[f];
-        var c = x < y ? -1 : x > y ? 1 : 0;
-        return c * m || a.o - b.o;
+  // ---- fetching: each file once, and again after a failure ----
+  var files = {};
+  function getFile(name, use) {          // use(content) runs once, before the promise resolves; resolves to true or false
+    if (!files[name]) {
+      files[name] = fetch(B + '/' + name + '?v=' + LIST.v, { priority: 'low' }).then(function (r) {
+        if (!r.ok) throw new Error(r.status);
+        return r.json();
+      }).then(function (data) { use(data); return true; }).catch(function () { delete files[name]; return false; });
+    }
+    return files[name];
+  }
+  function getText(chunk) {
+    return getFile('rows/' + chunk + '.json', function (all) {
+      chunks[chunk].forEach(function (r) {
+        // A question can be missing only if the site was updated while this page was open: show its id, linked to its page.
+        r.html = all[r.id] || '<a href="' + B + '/q/' + r.id + '/">' + r.id.replace(/-/g, ' ') + '</a>';
       });
-      var frag = d.createDocumentFragment();
-      sorted.forEach(function (r) { frag.appendChild(r.el); });
-      tbody.appendChild(frag);
-      lastSort = key;
+    });
+  }
+  var answers = {};
+  function getAnswers(chunk) {
+    return getFile('answers/' + chunk + '.json', function (all) { for (var id in all) answers[id] = all[id]; });
+  }
+  function hasText(r) { return !!(r.el || r.html); }
+  function chunksOf(list, least) {       // the files these questions are in; least: only files with at least that many of them
+    var n = {};
+    list.forEach(function (r) { n[r.chunk] = (n[r.chunk] || 0) + 1; });
+    return Object.keys(n).filter(function (c) { return n[c] >= (least || 1); });
+  }
+
+  // ---- groups of rows ----
+  // Changes el without moving what the reader is looking at: if el is above the screen, scrolls by the difference.
+  // (Browsers call this scroll anchoring; it is switched off for the table in the CSS, because Safari lacks it.)
+  function still(el, change) {
+    var before = el.getBoundingClientRect();
+    change();
+    if (before.bottom <= 1) window.scrollBy(0, el.getBoundingClientRect().height - before.height);
+  }
+  var view = rows, groups = [], expanded = false;
+  function setGroups() {                 // cuts the current view into groups, each a <tbody>
+    var frag = d.createDocumentFragment(), width = table.tHead.querySelector('th[data-k=question]').clientWidth - 8;
+    groups.forEach(function (g) { nearby.unobserve(g.el); close.unobserve(g.el); g.near = false; });
+    var old = [].slice.call(table.tBodies);
+    groups = [];
+    for (var i = 0; i < view.length; i += CHUNK) {
+      var g = { rows: view.slice(i, i + CHUNK) };
+      if (i === 0 && firstBody && g.rows.length === firstBody.rows.length && g.rows.every(function (r, k) { return r.el === firstBody.rows[k]; })) {
+        g.el = firstBody; g.ready = true;  // the page has just opened: keep its rows where they are
+      } else {
+        g.el = d.createElement('tbody');
+        // About 7 pixels a letter and 18 a line, plus the padding and the lines around a cell.
+        var h = g.rows.reduce(function (sum, r) { return sum + Math.max(1, Math.ceil((r.size * 20 + 4) * 7 / width), LIST.topics[r.t][1].length > 21 ? 2 : 1) * 18 + 12; }, 0);
+        g.what = 'questions ' + (i + 1) + ' to ' + (i + g.rows.length);
+        g.el.innerHTML = '<tr class="wait"><td colspan="7" style="height:' + h + 'px">Loading ' + g.what + '...</td></tr>';
+        frag.appendChild(g.el);
+      }
+      groups.push(g);
+    }
+    old.forEach(function (tb) { if (!groups[0] || tb !== groups[0].el) table.removeChild(tb); });
+    firstBody = null;
+    table.appendChild(frag);
+    if (groups[0]) fill(groups[0]);
+    groups.forEach(function (g) { nearby.observe(g.el); close.observe(g.el); });
+  }
+  function fill(g, then) {               // puts a group's rows in place, as soon as their text is here
+    if (g.ready) { if (then) then(); return; }
+    var missing = chunksOf(g.rows.filter(function (r) { return !hasText(r); }));
+    if (missing.length) {
+      Promise.all(missing.map(getText)).then(function (ok) {
+        if (groups.indexOf(g) < 0) return;                       // filtered or sorted again in the meantime
+        if (ok.every(Boolean)) fill(g, then); else failed(g);
+      });
+      return;
+    }
+    g.ready = true;
+    makeRows(g.rows);
+    still(g.el, function () {
+      g.el.textContent = '';
+      g.rows.forEach(function (r) { g.el.appendChild(r.el); });
+    });
+    if (g === groups[0]) measure();
+    if (expanded) openGroup(g);
+    if (then) then();
+  }
+  function failed(g) {
+    var td = g.el.querySelector('.wait td');
+    if (td) td.innerHTML = 'Could not load ' + g.what + '. Check your connection, then <a href="#" class="again">try again</a>.';
+  }
+  function retry() { groups.forEach(function (g) { if (g.near) fill(g); }); }
+  window.addEventListener('online', retry);
+
+  // Rows are built about two screens before they are reached. Answers are fetched only for a reader who stays near
+  // them for a moment, so that scrolling quickly past hundreds of questions does not download all their answers.
+  var saveData = navigator.connection && (navigator.connection.saveData || /2g/.test(navigator.connection.effectiveType));
+  function watch(margin, seen) {
+    if (!('IntersectionObserver' in window)) return { observe: function (el) { seen(group(el), true); }, unobserve: function () {} };
+    return new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { var g = group(e.target); if (g) seen(g, e.isIntersecting); });
+    }, { rootMargin: margin + 'px 0px' });
+  }
+  function group(el) { return groups.filter(function (g) { return g.el === el; })[0]; }
+  var nearby = watch(1500, function (g, near) { g.near = near; if (near) fill(g); });
+  var close = watch(500, function (g, near) {
+    clearTimeout(g.timer);
+    // A file of answers is worth fetching for a group with many of its questions. In a mixed view, where every
+    // question is from another file, an answer is fetched when it is opened.
+    if (near && !saveData) g.timer = setTimeout(function () { whenLoaded(function () { chunksOf(g.rows, 8).forEach(getAnswers); }); }, 300);
+  });
+  function whenLoaded(fn) { if (d.readyState === 'complete') fn(); else window.addEventListener('load', fn); }
+
+  // The text of all the other questions, in the background, three files at a time. With Data Saver on or on a very slow
+  // connection it is fetched only for the part of the list the reader comes to.
+  whenLoaded(function () {
+    if (saveData) return;
+    var queue = Object.keys(chunks);
+    function next() {
+      var c = queue.shift();
+      if (!c) return;
+      if (chunks[c].every(hasText)) next(); else getText(c).then(next);
+    }
+    setTimeout(function () { next(); next(); next(); }, 200);
+  });
+
+  // ---- filter, sort, count ----
+  var state = fromUrl();
+  var index = null;                      // the search file, once it is here
+  var note = d.getElementById('note');
+  function getIndex() {
+    getFile('search.json', function (x) { index = x; }).then(function (ok) {
+      note.textContent = ok || !state.q ? '' : 'The search could not load. Check your connection, then type again.';
+      if (ok && state.q) apply();
+    });
+  }
+  function count() {
+    d.getElementById('shown').textContent = view.length;
+    d.getElementById('ndone').textContent = rows.filter(function (r) { return done[r.id]; }).length;
+  }
+  function apply() {
+    var found = state.q && index ? searchFind(index, state.q, rows.length) : null;
+    if (state.q && !index) { note.textContent = 'Searching...'; getIndex(); } else note.textContent = '';
+    var f = SORTS[state.sort], m = state.dir === 'desc' ? -1 : 1;
+    var now = rows.filter(function (r, i) {
+      return FILTERS.every(function (k) { return !state[k] || r[k] === state[k]; }) && (!found || found[i]) && !(state.hidedone && done[r.id]);
+    });
+    now.sort(function (a, b) { return (a[f] - b[f]) * m || a.o - b.o; });
+    if (!groups.length || now.length !== view.length || now.some(function (r, i) { return r !== view[i]; })) {
+      if (now.length !== view.length) expanded = false;
+      view = now;
+      setGroups();
     }
     [].forEach.call(table.tHead.querySelectorAll('th[data-k]'), function (th) {
       var on = th.getAttribute('data-k') === state.sort;
@@ -102,10 +256,9 @@
       var shown = on && !(state.sort === 'num' && state.dir === 'asc'); // no arrow for the default order
       th.querySelector('span').textContent = shown ? (state.dir === 'asc' ? ' ▲' : ' ▼') : '';
     });
-    d.getElementById('shown').textContent = shown;
-    d.getElementById('ndone').textContent = ndone;
+    count();
     retro.forEach(function (r) { r.sync(); });
-    if (typeof measure === 'function') { measure(); onScroll(); }
+    measure(); onScroll();
     toUrl(state);
   }
 
@@ -198,21 +351,19 @@
   });
 
   // ---- events ----
-  form.addEventListener('input', function () { fromForm(); if (state.q) preloadAnswers(); apply(); });
+  form.addEventListener('input', function () { fromForm(); apply(); });
   form.addEventListener('change', function () { fromForm(); apply(); });
   form.addEventListener('submit', function (e) { e.preventDefault(); });
+  form.elements.q.addEventListener('focus', getIndex);   // so that it is usually here by the first letter
   var hd = form.elements.hidedone;
   if (hd && !form.contains(hd)) hd.addEventListener('change', function () { fromForm(); apply(); });
 
   // ---- "Go to #": jump to a question by its number. Digits only; Go stays greyed out until the number exists. ----
-  function target(box) {
-    var n = /^\d+$/.test(box.value) ? parseInt(box.value, 10) : 0;
-    return n >= 1 && n <= rows.length ? rows.filter(function (x) { return x.o === n; })[0] : null;
-  }
+  function target(box) { return (/^\d+$/.test(box.value) && rows[parseInt(box.value, 10) - 1]) || null; }
   function goTo(box) {
     var r = target(box);
     if (!r) return;
-    if (location.hash === '#' + r.el.id) openHash(); else location.hash = r.el.id;
+    if (location.hash === '#q-' + r.id) openHash(); else location.hash = 'q-' + r.id;
   }
   function wireGo(box, btn) {
     if (!box || !btn) return;
@@ -233,8 +384,8 @@
   // ---- floating "Go to" box: appears once the reader has scrolled past the first 20 questions ----
   var fl = d.getElementById('float'), fin = d.getElementById('fgoto'), threshold = Infinity, ticking = false;
   function measure() {
-    var vis = rows.filter(function (r) { return !r.el.hidden; });
-    threshold = vis.length > 20 ? vis[20].el.getBoundingClientRect().top + window.scrollY : Infinity;
+    var r = view[20];
+    threshold = r && r.el && table.contains(r.el) ? r.el.getBoundingClientRect().top + window.scrollY : Infinity;
   }
   function onScroll() {
     if (ticking) return;
@@ -258,22 +409,72 @@
     apply();
   });
 
-  tbody.addEventListener('change', function (e) {
-    var t = e.target;
-    if (t.type !== 'checkbox') return;
-    var id = t.closest('tr').id.slice(2);
-    if (t.checked) done[id] = 1; else delete done[id];
+  function rowOf(el) { var tr = el.closest('tr'); return tr && byId[tr.id.slice(2)]; }
+  table.addEventListener('change', function (e) {
+    var r = e.target.type === 'checkbox' && rowOf(e.target);
+    if (!r) return;
+    if (e.target.checked) done[r.id] = 1; else delete done[r.id];
     saveDone();
-    apply();
+    if (state.hidedone && done[r.id]) {  // takes out just this row, so the rest of the list stays where it is
+      r.el.parentNode.removeChild(r.el);
+      view = view.filter(function (x) { return x !== r; });
+      groups.forEach(function (g) { g.rows = g.rows.filter(function (x) { return x !== r; }); });
+      measure();
+    }
+    count();
+  });
+  table.addEventListener('click', function (e) {
+    if (e.target.className === 'again') { e.preventDefault(); retry(); }
   });
 
-  function each(fn) { rows.forEach(function (r) { if (!r.el.hidden) { var dt = r.el.querySelector('details'); if (dt) fn(dt); } }); }
+  // ---- answers ----
+  function setAnswer(r, html) {
+    r.answered = true;
+    still(r.el, function () { r.el.querySelector('.ans').innerHTML = html; });
+  }
+  function loadAnswer(r, then) {
+    if (!r.answered && answers[r.id]) setAnswer(r, answers[r.id]);
+    if (r.answered) { if (then) then(); return; }
+    if (r.asking) { if (then) r.asking.push(then); return; }
+    var waiting = r.asking = then ? [then] : [];   // if this fails, the row keeps its link to the question's own page
+    fetch(B + '/a/' + r.id + '.html?v=' + LIST.v).then(function (x) { return x.ok ? x.text() : null; }).catch(function () { return null; }).then(function (html) {
+      r.asking = null;
+      if (html && !r.answered) setAnswer(r, html);
+      waiting.forEach(function (fn) { fn(); });
+    });
+  }
+  function setOpen(r, open) {
+    if (open) loadAnswer(r);
+    r.el.querySelector('details').open = open;
+  }
+
+  // "Expand all" opens every question in the view. In a long view the questions open as the reader reaches them:
+  // hundreds of open answers at once would be more than a phone can hold.
+  function openGroup(g) {
+    Promise.all(chunksOf(g.rows, 8).map(getAnswers)).then(function () {
+      if (!expanded || !g.ready) return;
+      still(g.el, function () { g.rows.forEach(function (r) { setOpen(r, true); }); });
+    });
+  }
   d.getElementById('expand').addEventListener('click', function (e) {
     e.preventDefault();
-    each(function (dt) { dt.open = true; });
+    expanded = true;
+    groups.forEach(function (g) {
+      if (g.ready) openGroup(g); else if (g.near || view.length <= 5 * CHUNK) fill(g);
+    });
   });
-  d.getElementById('collapse').addEventListener('click', function (e) { e.preventDefault(); each(function (dt) { dt.open = false; }); });
+  d.getElementById('collapse').addEventListener('click', function (e) {
+    e.preventDefault();
+    expanded = false;
+    view.forEach(function (r) { if (r.el) setOpen(r, false); });
+  });
   d.getElementById('reset').addEventListener('click', function (e) { e.preventDefault(); state = defaults(); toForm(); apply(); });
+
+  // The browser's own "Find in page" and printing see only rows that are in the page, so put them all in first
+  // (every row whose text has arrived, which is all of them a few seconds after the page opens).
+  function fillAll() { groups.forEach(function (g) { fill(g); }); }
+  d.addEventListener('keydown', function (e) { if ((e.ctrlKey || e.metaKey) && !e.altKey && /^[fp]$/i.test(e.key)) fillAll(); });
+  window.addEventListener('beforeprint', fillAll);
 
   // Topic index links filter in place instead of reloading.
   [].forEach.call(d.querySelectorAll('a[data-topic]'), function (a) {
@@ -287,40 +488,57 @@
     });
   });
 
-  // ---- answers: fetched from /a/<id>.html the first time a question is opened ----
-  function loadAnswer(dt, then) {
-    var box = dt.querySelector('.ans'), tr = dt.closest('tr');
-    if (!box || box.getAttribute('data-loaded')) { if (then) then(); return; }
-    box.setAttribute('data-loaded', '1');
-    fetch(B + '/a/' + tr.id.slice(2) + '.html').then(function (r) { return r.ok ? r.text() : null; }).then(function (html) {
-      if (html) box.innerHTML = html; else box.removeAttribute('data-loaded');
-      if (then) then();
-    }).catch(function () { box.removeAttribute('data-loaded'); });
+  function groupOf(r) { return groups.filter(function (g) { return g.rows.indexOf(r) > -1; })[0]; }
+
+  // ---- reload and Back: return to the same question ----
+  // The browser remembers a distance in pixels, but the rows above have only about their right height until they are
+  // filled in. So the page remembers which question was at the top of the screen.
+  window.addEventListener('pagehide', function () {
+    var top = function (el) { return el.getBoundingClientRect(); };
+    var g = groups.filter(function (x) { return x.ready && top(x.el).bottom > 0; })[0];
+    var r = g && g.rows.filter(function (x) { return top(x.el).bottom > 0; })[0];
+    try { sessionStorage.setItem('mlqs-at', JSON.stringify(r ? [location.href, r.id, top(r.el).top] : [])); } catch (e) {}
+  });
+  function comeBack() {
+    var at = [], how = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    try { at = JSON.parse(sessionStorage.getItem('mlqs-at')) || []; } catch (e) {}
+    if (!how || !/reload|back_forward/.test(how.type) || at[0] !== location.href || location.hash.indexOf('#q-') === 0) return;
+    var r = byId[at[1]], g = r && groupOf(r);
+    if (!g) return;
+    history.scrollRestoration = 'manual';
+    whenLoaded(function () { setTimeout(function () { history.scrollRestoration = 'auto'; }, 0); });
+    if (!g.ready) g.el.scrollIntoView();
+    fill(g, function () { window.scrollBy(0, r.el.getBoundingClientRect().top - at[2]); });
   }
 
   // ---- single-page navigation: /#q-<id> opens and scrolls to that question ----
   var REDIRECTS = /*REDIRECTS*/{}; // retired id -> new id, from data/redirects.json (filled in at build time)
   function openHash() {
     if (location.hash.indexOf('#q-') !== 0) return;
-    var moved = REDIRECTS[location.hash.slice(3)];
+    var id = location.hash.slice(3), moved = REDIRECTS[id];
     if (moved) { try { history.replaceState(null, '', '#q-' + moved); } catch (x) { location.hash = 'q-' + moved; return; } }
-    var tr = d.getElementById(location.hash.slice(1));
-    if (!tr) return;
-    if (tr.hidden) { state = defaults(); toForm(); apply(); }   // make sure it is visible
-    var dt = tr.querySelector('details');
-    if (dt) { dt.open = true; loadAnswer(dt, function () { tr.scrollIntoView(); }); }
-    tr.scrollIntoView();
+    var r = byId[moved || id];
+    if (!r) return;
+    if (view.indexOf(r) < 0) { state = defaults(); toForm(); apply(); }   // make sure it is in the list
+    var g = groupOf(r);
+    var here = function () { if (location.hash === '#q-' + r.id) r.el.scrollIntoView(); };
+    if (!g.ready) g.el.scrollIntoView();
+    fill(g, function () {
+      setOpen(r, true);
+      here();
+      loadAnswer(r, here);
+    });
   }
   window.addEventListener('hashchange', openHash);
 
   // Opening a question loads its answer. It does not change the address bar (otherwise a refresh
   // would reopen it); links come from the "#" number and "Link to this question". Closing the
   // question that a shared link opened clears that link, so a refresh doesn't reopen it.
-  tbody.addEventListener('toggle', function (e) {
-    var dt = e.target;
-    if (dt.tagName !== 'DETAILS') return;
-    if (dt.open) { loadAnswer(dt); return; }
-    if (location.hash === '#' + dt.closest('tr').id) {
+  table.addEventListener('toggle', function (e) {
+    var r = e.target.tagName === 'DETAILS' && rowOf(e.target);
+    if (!r) return;
+    if (e.target.open) { loadAnswer(r); return; }
+    if (location.hash === '#q-' + r.id) {
       try { history.replaceState(null, '', location.pathname + location.search); } catch (x) {}
     }
   }, true);
@@ -330,8 +548,8 @@
   // view has had its turn. The deck is shared with /random/ through sessionStorage.
   var rnd = d.getElementById('random'), lastRandom = null;
   if (rnd) rnd.addEventListener('click', function (e) {
-    var answered = function (r) { return r.el.dataset.st !== 'draft'; };
-    var pool = rows.filter(function (r) { return !r.el.hidden && answered(r); });
+    var answered = function (r) { return !r.draft; };
+    var pool = view.filter(answered);
     if (!pool.length) pool = rows.filter(answered);
     if (!pool.length) return;
     e.preventDefault();
@@ -342,7 +560,7 @@
     var r = fresh[Math.floor(Math.random() * fresh.length)];
     seen[r.id] = 1;
     try { sessionStorage.setItem('mlqs-seen', JSON.stringify(Object.keys(seen))); } catch (x) {}
-    if (lastRandom && lastRandom !== r) { var od = lastRandom.el.querySelector('details'); if (od) od.open = false; }
+    if (lastRandom && lastRandom !== r) { if (lastRandom.el) setOpen(lastRandom, false); }
     lastRandom = r;
     if (location.hash === '#q-' + r.id) openHash(); else location.hash = 'q-' + r.id;
   });
@@ -354,58 +572,6 @@
       form.elements.q.focus();
     }
   });
-
-  // ---- background preload: answers also come in chunks of CHUNK questions per topic, in list order
-  // (answers/<topic>-<n>.json). A chunk is fetched once one of its questions comes near the screen, and
-  // fitted into the closed questions in small batches during idle time, so clicking a question is instant.
-  // Typing a search fetches every chunk, because the search also looks inside answers. With Data Saver on,
-  // nothing is preloaded until a search; a clicked question still loads on its own from /a/<id>.html. ----
-  var CHUNK = /*CHUNK*/40;
-  var idle = window.requestIdleCallback || function (fn) { return setTimeout(function () { fn({ timeRemaining: function () { return 8; } }); }, 30); };
-  var chunkRows = {}, chunkState = {}, perTopic = {};   // chunk name -> rows; chunk name -> 'loading' | 'done'
-  rows.slice().sort(function (a, b) { return a.o - b.o; }).forEach(function (r) {
-    var n = perTopic[r.topic] = (perTopic[r.topic] || 0) + 1;
-    r.chunk = r.topic + '-' + Math.floor((n - 1) / CHUNK);
-    (chunkRows[r.chunk] = chunkRows[r.chunk] || []).push(r);
-  });
-  function searchText(r, box) {
-    var k = box.querySelector('.k'), st = box.querySelector('.st');
-    r.s = (r.q + ' ' + r.el.dataset.sub + ' ' + (k ? k.textContent : '') + ' ' + (st ? st.textContent : '')).toLowerCase().replace(/\s+/g, ' ');
-  }
-  function loadChunk(name) {
-    if (chunkState[name] || !chunkRows[name]) return;
-    chunkState[name] = 'loading';
-    fetch(B + '/answers/' + name + '.json', { priority: 'low' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (all) {
-      if (!all) { delete chunkState[name]; return; }
-      var queue = chunkRows[name].slice();
-      (function step(deadline) {
-        while (queue.length && deadline.timeRemaining() > 2) {
-          var r = queue.shift(), box = r.el.querySelector('.ans');
-          if (box && !box.getAttribute('data-loaded') && all[r.id]) { box.innerHTML = all[r.id]; box.setAttribute('data-loaded', '1'); }
-          if (box && box.getAttribute('data-loaded')) searchText(r, box);
-        }
-        if (queue.length) idle(step); else { chunkState[name] = 'done'; if (state.q) apply(); }
-      })({ timeRemaining: function () { return 8; } });
-    }).catch(function () { delete chunkState[name]; });
-  }
-  function preloadAnswers() { Object.keys(chunkRows).forEach(loadChunk); }   // used by the search box
-  var saveData = navigator.connection && navigator.connection.saveData;
-  function startPreload() {
-    if (saveData) return;
-    if (!('IntersectionObserver' in window)) { idle(preloadAnswers, { timeout: 1500 }); return; }
-    var byEl = new Map();
-    rows.forEach(function (r) { byEl.set(r.el, r); });
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (!e.isIntersecting) return;
-        var name = byEl.get(e.target).chunk;
-        chunkRows[name].forEach(function (r) { io.unobserve(r.el); });
-        idle(function () { loadChunk(name); }, { timeout: 1500 });
-      });
-    }, { rootMargin: '800px 0px' });
-    rows.forEach(function (r) { io.observe(r.el); });
-  }
-  if (d.readyState === 'complete') startPreload(); else window.addEventListener('load', startPreload);
 
   // ---- "Copy" beside study-with-ai.txt: put the instructions for AI assistants on the clipboard ----
   (function () {
@@ -437,6 +603,6 @@
 
   toForm();
   apply();
-  if (state.q) preloadAnswers();   // a search that came in the link also looks inside answers
+  comeBack();
   openHash();
 })();

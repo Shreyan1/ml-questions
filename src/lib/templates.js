@@ -1,5 +1,6 @@
 // HTML templates. Plain template strings, no framework.
 const { esc, renderMath: md, plain } = require('./math');
+const { rowHtml } = require('./shared');
 
 function clip(s, n) {
   s = String(s || '');
@@ -201,7 +202,7 @@ function footer(cfg, date, o = {}) {
 // ---------------- main page ----------------
 function indexPage(ctx, data) {
   const { cfg } = ctx;
-  const { qs, topics, E, date, anyMath } = data;
+  const { qs, topics, E, date } = data;
   const total = qs.length;
   const opt = (list) => list.map((x) => `<option value="${x.slug}">${esc(x.label)}</option>`).join('');
   const levels = E.LEVELS.map((x) => ({ slug: x.slug, label: label(x) }));
@@ -210,24 +211,14 @@ function indexPage(ctx, data) {
   const used = topics.filter((t) => t.count > 0);
 
   const th = (k, label) => `<th data-k="${k}"><a href="?sort=${k}">${label}</a><span></span></th>`;
-  const rows = qs.map((q) => {
-    const c = (h, x) => `<td class="c">${x.name === x.code ? esc(x.code) : `<abbr title="${esc(x.name)}">${esc(x.code)}</abbr>`}</td>`;
-    // Kept as short as possible, because it is repeated for every question: app.js takes the id from the row's id, the
-    // number from its position and the filter names from the lists on the <table>.
-    return `<tr id="q-${q.id}" ${q.status === 'draft' ? 'data-st="draft" ' : ''}data-t="${q._topic.index}" data-lv="${q._level.index}" data-ln="${q._length.index}" data-na="${q._nature.index}" data-sub="${esc(q.subtopic)}">
-<td class="x js"><input type="checkbox" aria-label="Mark as done"></td>
-<td class="n"><a href="#q-${q.id}">${q._num}</a></td>
-<td class="q"><details><summary>${md(q.question)}${marker(q)}</summary>
-<blockquote class="ans"><p><a href="/q/${q.id}/">Read the answer</a></p></blockquote></details></td>
-<td class="t">${esc(q.topic)}</td>
-${c('Level', q._level)}
-${c('Length', q._length)}
-${c('Nature', q._nature)}
-</tr>`;
-  }).join('\n');
+  // Only the first questions are in the page; app.js adds the others (see "How it stays fast" in the README).
+  const code = (x) => [esc(x.code), esc(x.name)];
+  const rows = qs.slice(0, data.first).map((q) => rowHtml({
+    id: q.id, num: q._num, html: questionHtml(q), topic: esc(q.topic), level: code(q._level), length: code(q._length), nature: code(q._nature),
+  }, '')).join('\n');
 
   const half = Math.ceil(used.length / 2);
-  const topicList = (list) => `<ul>\n${list.map((t) => `<li><a href="/?topic=${t.slug}#questions" data-topic="${t.slug}">${esc(t.name)}</a> (${t.count})</li>`).join('\n')}\n</ul>`;
+  const topicList = (list) => `<ul>\n${list.map((t) => `<li><a href="/topic/${t.slug}/" data-topic="${t.slug}">${esc(t.name)}</a> (${t.count})</li>`).join('\n')}\n</ul>`;
   const body = `<table class="banner" id="top" width="100%" border="0" cellspacing="0" cellpadding="8" bgcolor="#000080"><tr><td>
 <p class="center small noprint">${xShare(`${cfg.title}: ${cfg.description}`, cfg.baseUrl, 'Share this page on X')} | ${xFollow(cfg)}</p>
 <h1 class="title">${smallCaps(cfg.title)}</h1>
@@ -270,19 +261,20 @@ ${cfg.promo && cfg.promo.enabled ? `<td valign="top" class="mu-cell">\n${promo(c
 <button type="button" class="w95-btn" id="go" disabled>Go</button>
 </div>
 </form>
-<p>Showing <span id="shown">${total}</span> of ${total} questions.<span class="js noprint"> You have marked <span id="ndone">0</span> of ${total} done.
+<p>Showing <span id="shown">${total}</span> of ${total} questions. <span id="note" role="status"></span><span class="js noprint"> You have marked <span id="ndone">0</span> of ${total} done.
 <a href="#" id="expand">Expand all</a> | <a href="#" id="collapse">Collapse all</a> | <a href="#" id="reset">Reset</a></span></p>
 <p class="small">${legendText(E)}</p>
 
 <p class="tablebar js"><label><input type="checkbox" name="hidedone" form="f"> Hide done</label></p>
-<table id="qs" data-topics="${topics.map((t) => t.slug).join(' ')}" data-levels="${levels.map((x) => x.slug).join(' ')}" data-lengths="${lengths.map((x) => x.slug).join(' ')}" data-natures="${natures.map((x) => x.slug).join(' ')}" border="1" cellpadding="4" cellspacing="2">
+<table id="qs" border="1" cellpadding="4" cellspacing="2">
 <colgroup><col class="w-x"><col class="w-n"><col><col class="w-t"><col class="w-c"><col class="w-len"><col class="w-c"></colgroup>
 <thead><tr><th class="x js">Done</th>${th('num', '#')}${th('question', 'Question')}${th('topic', 'Topic')}${th('level', 'Level')}${th('length', 'Length')}${th('nature', 'Nature')}</tr></thead>
 <tbody>
 ${rows}
 </tbody>
 </table>
-<noscript><p class="small">JavaScript is off, so sorting, filtering and search are unavailable. Every question and answer is still readable above.</p></noscript>
+<noscript><p>JavaScript is off, so only the first ${Math.min(total, data.first)} questions are shown here, and sorting, filtering and search are unavailable. Every question is on the page of its topic, with a link to its answer: ${used.map((t) => `<a href="/topic/${t.slug}/">${esc(t.name)}</a>`).join(', ')}.</p></noscript>
+<script type="application/json" id="list">${JSON.stringify(data.list).replace(/</g, '\\u003c')}</script>
 <div id="float" class="w95-float js noprint" hidden>
 <button type="button" class="w95-btn" id="ftop">Top</button>
 <label>Go to # <input type="text" id="fgoto" size="4" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Go to question number"></label>
@@ -300,7 +292,7 @@ ${footer(cfg, date)}`;
         { '@type': 'CollectionPage', url: `${cfg.baseUrl.replace(/\/$/, '')}/`, name: cfg.title, description: cfg.description, inLanguage: 'en-IN', isAccessibleForFree: true,
           about: used.map((t) => ({ '@type': 'Thing', name: t.name })),
           mainEntity: { '@type': 'ItemList', numberOfItems: total, itemListOrder: 'https://schema.org/ItemListOrderAscending',
-            itemListElement: used.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: `${t.name} (${t.count} questions)`, url: `${cfg.baseUrl.replace(/\/$/, '')}/?topic=${t.slug}` })) } },
+            itemListElement: used.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: `${t.name} (${t.count} questions)`, url: `${cfg.baseUrl.replace(/\/$/, '')}/topic/${t.slug}/` })) } },
       ],
     },
     og: { type: 'website', title: cfg.title }, body,
@@ -308,6 +300,48 @@ ${footer(cfg, date)}`;
 }
 
 // ---------------- answer fragment: /a/<id>.html, fetched when a question is opened ----------------
+// The question as it stands in the table.
+function questionHtml(q) {
+  return md(q.question) + marker(q);
+}
+
+// ---------------- per-topic page ----------------
+// Every question of one topic as plain HTML, with links to the answers. The list on the home page is filled in by
+// JavaScript, so these pages are how search engines and readers without JavaScript reach every question.
+function topicPage(ctx, data, t) {
+  const { cfg } = ctx;
+  const base = cfg.baseUrl.replace(/\/$/, '');
+  const list = data.qs.filter((q) => q._topic === t);
+  const used = data.topics.filter((x) => x.count > 0);
+  const c = (x) => `<td class="c">${x.name === x.code ? esc(x.code) : `<abbr title="${esc(x.name)}">${esc(x.code)}</abbr>`}</td>`;
+  const description = `${t.count} machine learning questions on ${t.name}, from L1 Beginner to L5 Expert, each with a worked answer guide.`;
+  const body = `<table class="banner noprint" id="top" width="100%" border="0" cellspacing="0" cellpadding="6" bgcolor="#000080"><tr><td>
+<p class="center"><a href="/" class="home">${esc(cfg.title)}</a><br>
+<span class="small"><a href="/?topic=${t.slug}#questions">Search and filter these questions</a> | <a href="/random/">A random question</a></span></p>
+</td></tr></table>
+<div class="rainbow-bar" role="presentation"></div>
+<h1 class="q">${esc(t.name)}: ${t.count} questions</h1>
+<p class="small">${legendText(data.E)}</p>
+<table id="qs" border="1" cellpadding="4" cellspacing="2">
+<colgroup><col class="w-n"><col><col class="w-c"><col class="w-len"><col class="w-c"></colgroup>
+<thead><tr><th>#</th><th>Question</th><th>Level</th><th>Length</th><th>Nature</th></tr></thead>
+<tbody>
+${list.map((q) => `<tr><td class="n">${q._num}</td><td class="q"><a href="${cfg.sharePages !== false ? `/q/${q.id}/` : `/#q-${q.id}`}">${questionHtml(q)}</a></td>${c(q._level)}${c(q._length)}${c(q._nature)}</tr>`).join('\n')}
+</tbody>
+</table>
+<p class="noprint">Other topics: ${used.filter((x) => x !== t).map((x) => `<a href="/topic/${x.slug}/">${esc(x.name)}</a>`).join(', ')}.</p>
+${footer(cfg, data.date)}`;
+  return page(ctx, {
+    path: `/topic/${t.slug}/`, title: `${t.name}: ${t.count} questions | ${cfg.title}`, description,
+    jsonld: {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage', url: `${base}/topic/${t.slug}/`, name: `${t.name} questions`, description, inLanguage: 'en-IN', isAccessibleForFree: true,
+      about: { '@type': 'Thing', name: t.name }, isPartOf: { '@id': `${base}/#website` },
+    },
+    og: { type: 'website', title: `${t.name}: ${t.count} questions` }, body,
+  });
+}
+
 function answerFragment(ctx, q) {
   const { cfg } = ctx;
   const nav = [
@@ -384,7 +418,7 @@ ${footer(cfg, date)}`;
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: cfg.title, item: `${base}/` },
-          { '@type': 'ListItem', position: 2, name: q.topic, item: `${base}/?topic=${q._topic.slug}` },
+          { '@type': 'ListItem', position: 2, name: q.topic, item: `${base}/topic/${q._topic.slug}/` },
           { '@type': 'ListItem', position: 3, name: clip(plain(q.question), 110), item: pageUrl },
         ],
       },
@@ -553,9 +587,9 @@ function studyInstructions(cfg, qs, topics, date, template) {
   });
 }
 
-function sitemap(cfg, qs, iso) {
+function sitemap(cfg, qs, topics, iso) {
   const base = cfg.baseUrl.replace(/\/$/, '');
-  const urls = ['/', ...qs.map((q) => `/q/${q.id}/`)];
+  const urls = ['/', ...topics.map((t) => `/topic/${t.slug}/`), ...qs.map((q) => `/q/${q.id}/`)];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map((u) => `<url><loc>${esc(base + u)}</loc><lastmod>${iso}</lastmod></url>`).join('\n')}
@@ -583,4 +617,4 @@ Sitemap: ${base}/sitemap.xml
 `;
 }
 
-module.exports = { indexPage, questionPage, answerFragment, notFoundPage, redirectPage, randomPage, sharePage, sitemap, robots, llmsTxt, llmsFullTxt, studyFiles, studyInstructions };
+module.exports = { indexPage, topicPage, questionPage, questionHtml, answerFragment, notFoundPage, redirectPage, randomPage, sharePage, sitemap, robots, llmsTxt, llmsFullTxt, studyFiles, studyInstructions };
