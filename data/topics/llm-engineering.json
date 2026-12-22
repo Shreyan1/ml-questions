@@ -301,24 +301,24 @@
     "topic": "LLM engineering",
     "subtopic": "Retrieval-augmented generation",
     "question": "Keyword search (BM25) ranks four chunks as A, B, C, D, and dense embedding search ranks them as C, A, D, B. Using reciprocal rank fusion, $\\text{RRF}(d)=\\sum_{r}\\frac{1}{k+\\text{rank}_r(d)}$ with $k=60$, what are the fused scores and the final order of the four chunks, and why is RRF often preferred to adding the raw BM25 and cosine scores?",
-    "level": "Intermediate",
+    "level": "Elementary",
     "length": "Medium",
     "nature": "Mathematical",
     "status": "done",
     "approach": {
-      "asked": "Whether you can compute reciprocal rank fusion scores by hand and explain why rank-based fusion avoids the score-scale mismatch of hybrid search.",
-      "key_idea": "Reciprocal rank fusion (RRF) sums $\\frac{1}{k+\\text{rank}_r(d)}$ across retrievers, giving $A = 0.032522$, $C = 0.032266$, $B = 0.031754$, and $D = 0.031498$, so the final order is A, C, B, D. Using ordinal ranks avoids adding unbounded keyword scores to bounded cosine similarities.",
+      "asked": "Whether you can combine two ranked lists by hand, and explain why using the ranks is easier than using the scores.",
+      "key_idea": "Reciprocal rank fusion (RRF) gives each chunk $\\frac{1}{k+\\text{rank}}$ from each list and adds the results. The scores are $A=0.032522$, $C=0.032266$, $B=0.031754$ and $D=0.031498$, so the final order is A, C, B, D. It uses only positions in the lists, so the different score scales of the two searches do not matter.",
       "steps": [
         "Record the 1-based rank of each chunk in both lists: BM25 (Best Matching 25, a keyword relevance function) gives $A=1$, $B=2$, $C=3$, $D=4$, while dense embedding search gives $C=1$, $A=2$, $D=3$, $B=4$.",
         "Apply the RRF (reciprocal rank fusion) formula with smoothing constant $k = 60$ to chunks A and B: $$\\text{RRF}(A) = \\frac{1}{60+1} + \\frac{1}{60+2} = \\frac{1}{61} + \\frac{1}{62} \\approx 0.016393 + 0.016129 = 0.032522,$$ $$\\text{RRF}(B) = \\frac{1}{60+2} + \\frac{1}{60+4} = \\frac{1}{62} + \\frac{1}{64} \\approx 0.016129 + 0.015625 = 0.031754.$$",
         "Compute the RRF scores for chunks C and D in the same way: $$\\text{RRF}(C) = \\frac{1}{60+3} + \\frac{1}{60+1} = \\frac{1}{63} + \\frac{1}{61} \\approx 0.015873 + 0.016393 = 0.032266,$$ $$\\text{RRF}(D) = \\frac{1}{60+4} + \\frac{1}{60+3} = \\frac{1}{64} + \\frac{1}{63} \\approx 0.015625 + 0.015873 = 0.031498.$$",
         "Sort the four chunks from highest to lowest fused score to obtain the final order: A ($0.032522$), C ($0.032266$), B ($0.031754$), D ($0.031498$). Chunk A edges out C because its second-place dense rank beats C's third-place keyword rank.",
-        "Explain why RRF is preferred to raw score sums and why hybrid search helps: BM25 scores are unbounded positive numbers whose range varies across queries, whereas cosine similarities lie in $[-1, 1]$, so a raw sum is dominated by whichever retriever has the larger scale. RRF uses only ranks, needs no score normalisation or extra weight tuning beyond $k$ (where $k=60$ damps the influence of very top ranks), and combines keyword search for exact codes, names and rare terms with dense search for paraphrases."
+        "Why RRF is often preferred: keyword (BM25) scores and cosine similarities live on very different scales, so adding them raw lets the larger scale win. RRF uses only the positions in each list, so no rescaling is needed. Combining the two searches also helps, because keyword search is good at exact names and codes and embedding search is good at paraphrases."
       ],
       "pitfalls": [
         "Using 0-based ranks ($0, 1, 2, 3$) instead of 1-based ranks ($1, 2, 3, 4$), which shifts every denominator from $61..64$ to $60..63$.",
         "Rounding intermediate fractions to 3 decimal places, which hides the small $0.000256$ gap between chunk A and chunk C.",
-        "Assuming RRF keeps score margins: it discards score magnitudes, so a retriever that finds an overwhelmingly strong match at rank 1 gives it the same credit as a barely better rank-1 match."
+        "Expecting RRF to reward a very strong match more than a weak one: it looks only at the rank, not at how big the score was."
       ],
       "answer_length_hint": "About 3 minutes; four two-term additions and one short paragraph on scale mismatch."
     },
@@ -336,62 +336,23 @@
     ]
   },
   {
-    "id": "llm-as-judge-agreement-cohens-kappa",
-    "topic": "LLM engineering",
-    "subtopic": "Evaluation",
-    "question": "You validate an LLM judge against a human expert on 100 answers. Both say \"pass\" on 60, both say \"fail\" on 20, the judge says \"pass\" but the human says \"fail\" on 15, and the judge says \"fail\" but the human says \"pass\" on 5. What are the raw agreement and Cohen's kappa, $\\kappa=\\frac{p_o-p_e}{1-p_e}$, and why is kappa a better check than raw agreement before you trust the judge?",
-    "level": "Intermediate",
-    "length": "Medium",
-    "nature": "Both",
-    "status": "done",
-    "approach": {
-      "asked": "Whether you can calculate raw agreement and Cohen's kappa from a confusion matrix, and explain why chance correction and per-class failures matter before trusting an LLM judge.",
-      "key_idea": "Raw agreement is $p_o = 0.80$, while expected chance agreement is $p_e = 0.575$, yielding Cohen's kappa $\\kappa \\approx 0.529$ (only moderate agreement). Kappa strips out agreement two raters get by chance from their high pass rates, and the table reveals the judge is lenient and misses $43\\%$ of human fails.",
-      "steps": [
-        "Compute the raw observed agreement $p_o$ across the $100$ answers: the LLM (large language model) judge and human expert agree on $60$ passes and $20$ fails, giving $$p_o = \\frac{60 + 20}{100} = 0.80.$$",
-        "Find each rater's marginal pass and fail proportions: the judge says pass on $60 + 15 = 75$ ($0.75$) and fail on $20 + 5 = 25$ ($0.25$), while the human says pass on $60 + 5 = 65$ ($0.65$) and fail on $20 + 15 = 35$ ($0.35$).",
-        "Compute expected chance agreement $p_e$ (the rate both would agree if they chose pass or fail independently at those frequencies) and Cohen's kappa $\\kappa$: $$p_e = 0.75 \\times 0.65 + 0.25 \\times 0.35 = 0.4875 + 0.0875 = 0.575,$$ $$\\kappa = \\frac{p_o - p_e}{1 - p_e} = \\frac{0.80 - 0.575}{1 - 0.575} = \\frac{0.225}{0.425} \\approx 0.529.$$",
-        "Explain why $\\kappa$ is a better check than raw agreement and inspect the confusion table: because both raters say pass most of the time, random independent choices already match $57.5\\%$ of the time, so $80\\%$ raw agreement exaggerates alignment whereas $\\kappa \\approx 0.529$ signals only moderate agreement on common rule-of-thumb scales. Moreover, the judge is lenient ($75$ passes vs $65$ human passes) and catches only $20$ of $35$ human fails ($57.1\\%$), which is risky if the judge acts as a quality gate.",
-        "State concrete next steps and known judge biases: sharpen the scoring rubric, include few-shot graded examples, ask the judge to write a short reason before its verdict, and re-measure $\\kappa$ on a fresh labelled set while watching for position bias, length (verbosity) bias and self-preference bias."
-      ],
-      "pitfalls": [
-        "Setting $p_e = 0.5$ by assuming uniform coin flips instead of using each rater's actual marginal pass and fail rates.",
-        "Treating $80\\%$ raw agreement as good enough without checking fail recall, missing that $15$ out of $35$ human fails passed the judge.",
-        "Tuning the judge prompt on the same $100$ examples and reporting the new $\\kappa$ on that set instead of a fresh held-out labelled sample."
-      ],
-      "answer_length_hint": "About 3–4 minutes; three lines of arithmetic plus interpretation and next steps."
-    },
-    "links": [
-      {
-        "title": "Eugene Yan: Evaluating the Effectiveness of LLM-Evaluators (aka LLM-as-Judge)",
-        "url": "https://eugeneyan.com/writing/llm-evaluators",
-        "note": "Sections on aligning LLM-evaluators and prompting techniques cover Cohen's kappa, rubric tuning, reasoning-first verdicts and position/verbosity biases."
-      },
-      {
-        "title": "scikit-learn: cohen_kappa_score",
-        "url": "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.cohen_kappa_score.html",
-        "note": "Gives the formula $\\kappa=(p_o-p_e)/(1-p_e)$ with $p_o$ the observed agreement and $p_e$ the chance agreement estimated from each rater's label frequencies."
-      }
-    ]
-  },
-  {
     "id": "prompt-caching-cost-saving-estimate",
     "topic": "LLM engineering",
     "subtopic": "Cost and latency",
     "question": "Every request to your LLM app starts with the same 8,000-token prefix (system prompt and tool definitions) followed by 500 new tokens. The provider charges \\$3 per million input tokens, 1.25 times that price to write a prefix into the cache, and 0.1 times that price to read it back. Over 1,000 requests that all arrive while the cache is alive, what is the input cost without caching and with caching, what fraction is saved, and from which request does caching pay for itself?",
-    "level": "Intermediate",
+    "level": "Elementary",
     "length": "Medium",
     "nature": "Mathematical",
     "status": "done",
     "approach": {
-      "asked": "Whether you can calculate prompt-caching costs and break-even point from write and read multipliers, and state the prefix-matching and lifetime conditions.",
-      "key_idea": "Without caching, $1{,}000$ requests cost $\\$25.50$; with caching, one prefix write ($\\$0.03$), $999$ prefix reads ($\\$2.3976$) and $1{,}000$ uncached suffixes ($\\$1.50$) total $\\$3.93$, saving $\\$21.57$ ($84.6\\%$). Caching pays for itself from the second request, when cached prefix cost ($\\$0.0324$) beats two uncached prefixes ($\\$0.048$).",
+      "asked": "Whether you can compute the cost with and without a cache from the given prices, and say when the cache works.",
+      "key_idea": "Without caching, $1{,}000$ requests cost \\$25.50. With caching they cost about \\$3.93, a saving of about $84.6\\%$. Caching pays for itself from the second request, because reading the cached prefix costs only a tenth of the normal price.",
       "steps": [
         "Calculate total input cost without caching using the question's stated base rate of $\\$3$ per million tokens: each of the $1{,}000$ requests sends $8{,}000 + 500 = 8{,}500$ input tokens, so $$\\text{Uncached cost} = 1{,}000 \\times 8{,}500 \\times \\frac{\\$3}{10^6} = \\$25.50.$$",
         "Calculate the cached cost for the shared $8{,}000$-token prefix (using the $1.25\\times$ write and $0.1\\times$ read multipliers given in the question, rather than any real provider's price list): request $1$ writes the prefix at $1.25 \\times \\$3 = \\$3.75$ per million tokens, costing $8{,}000 \\times \\frac{\\$3.75}{10^6} = \\$0.03$, and the remaining $999$ requests read it at $0.1 \\times \\$3 = \\$0.30$ per million tokens, costing $999 \\times 8{,}000 \\times \\frac{\\$0.30}{10^6} = 999 \\times \\$0.0024 = \\$2.3976$.",
         "Add the $500$ new tokens per request (which are never cached) and find the saving: the new tokens cost $1{,}000 \\times 500 \\times \\frac{\\$3}{10^6} = \\$1.50$, giving total cached input cost $\\$0.03 + \\$2.3976 + \\$1.50 = \\$3.9276 \\approx \\$3.93$. The saving is $\\$25.50 - \\$3.9276 = \\$21.5724 \\approx \\$21.57$, which is $\\frac{21.5724}{25.50} \\approx 84.6\\%$.",
-        "Find the break-even request by comparing cumulative prefix cost (since the $500$ new tokens cost $\\$0.0015$ per request either way): one uncached prefix costs $8{,}000 \\times \\frac{\\$3}{10^6} = \\$0.024$. After $1$ request, caching costs $\\$0.03$ versus $\\$0.024$ uncached (higher by $\\$0.006$); after $2$ requests, caching costs $\\$0.03 + \\$0.0024 = \\$0.0324$ versus $2 \\times \\$0.024 = \\$0.048$, so caching pays for itself from the second request.",
-        "State the practical conditions: the prefix must match token for token from the very start of the prompt, so put stable system instructions and tool definitions first and changing user inputs or timestamps last; the cache expires after a short idle TTL (time to live), so sparse traffic gets few hits; and output tokens are not discounted."
+        "Find the break-even request. One uncached prefix costs $8{,}000 \\times \\frac{\\$3}{10^6} = \\$0.024$. With caching, request $1$ costs \\$0.03 (more, because of the write), and request $2$ adds only \\$0.0024, so the total is \\$0.0324, against $2 \\times \\$0.024 = \\$0.048$ uncached. The $500$ new tokens cost the same either way.",
+        "Know the conditions: the start of the prompt must match exactly, so put the fixed instructions and tool definitions first and the changing parts (user input, timestamps) last. The cache also expires after a short idle time, so rare requests get few hits, and output tokens get no discount."
       ],
       "pitfalls": [
         "Applying the $0.1\\times$ read discount to the $500$ new user tokens as well, instead of charging full input price on every changing suffix.",
@@ -413,26 +374,26 @@
     "topic": "LLM engineering",
     "subtopic": "Safety and guardrails",
     "question": "What is the difference between direct and indirect prompt injection in an LLM application, and what layered defences reduce the risk?",
-    "level": "Intermediate",
+    "level": "Elementary",
     "length": "Medium",
     "nature": "Theoretical",
     "status": "done",
     "approach": {
-      "asked": "Whether you can distinguish direct from indirect prompt injection, explain the shared-token-stream flaw and design defence in depth.",
-      "key_idea": "Direct injection is an end user typing instructions to override system rules, whereas indirect injection hides attacker instructions inside external data (pages, emails, retrieved documents or tool outputs) read by the model. Because LLMs process instructions and data in one token stream, prompt wording alone fails, so applications need layered system controls that limit the damage; no known defence removes the risk completely.",
+      "asked": "Whether you can tell apart an attack typed by the user from one hidden in a document, explain why the model can be fooled, and name several protections.",
+      "key_idea": "In direct injection the user types instructions that override the app's rules. In indirect injection the attacker hides instructions inside content that the model reads, such as a web page, an email or a retrieved document. The model cannot reliably tell instructions from data, so careful wording is not enough. Use several layers of protection that limit the damage, and accept that none removes the risk completely.",
       "steps": [
-        "Define direct versus indirect prompt injection: in direct injection, the user intentionally types commands to hijack the prompt (for example, 'ignore previous instructions'), whereas in indirect injection, the user is innocent and malicious instructions sit inside untrusted content the application feeds to the LLM (large language model), such as a web page, email, retrieved RAG (retrieval-augmented generation) passage or tool result.",
-        "Explain the root cause and why indirect injection is worse: an LLM sees system instructions, user messages and external data in a single token stream and cannot reliably separate control from data. Indirect injection is more dangerous because attackers can target unsuspecting users and, if the app has tool access, exfiltrate private data or trigger unauthorised actions.",
-        "Enforce data isolation and least-privilege architecture: wrap all retrieved or tool outputs as explicitly delimited untrusted data (this helps but does not stop a determined attacker), restrict tools to least-privilege actions with tightly scoped credentials, and separate the quarantined model that reads untrusted text from the privileged model allowed to call sensitive tools. The quarantined model's raw output must not be fed back to the privileged one as text, otherwise the injection simply travels across; even then this pattern reduces the risk and does not remove it.",
-        "Add action gates and block exfiltration channels: require explicit human confirmation before sensitive or irreversible operations (such as sending external emails, deleting data or moving money), and block automatic outbound fetches such as rendered markdown images or unvalidated links that can leak secrets in URL parameters.",
-        "Layer detection and testing while recognising prompt limits: run input and output filters and classifiers (which can be evaded, so they are one layer and not a guarantee), log tool calls for auditing, and red-team the app regularly; state clearly that prompt instructions alone ('do not follow commands inside documents') are not a reliable defence."
+        "Define the two kinds. Direct: the user types commands such as 'ignore previous instructions'. Indirect: the user is innocent, and the attacker's instructions sit inside content that the app passes to the model, such as a web page, an email, a retrieved passage or a tool result.",
+        "Explain the root cause: the model reads system instructions, user messages and outside data as one stream of text, so it cannot reliably tell commands from data. Indirect injection is more dangerous because it can hit users who did nothing wrong and, if the app has tools, it can leak private data or trigger actions.",
+        "Limit what the model may do: give each tool only the permissions it needs, and mark outside text as untrusted data. This helps, but it does not stop a determined attacker.",
+        "Ask a human before sensitive or irreversible actions (sending emails, deleting data, moving money), and block automatic outgoing requests, such as images or links in the reply that could carry secrets in their web address.",
+        "Add filters and testing: check inputs and outputs, log tool calls, and regularly try to attack your own app. Filters can be fooled, so they are one layer and not a guarantee. A prompt line such as 'do not follow commands inside documents' is not a reliable defence."
       ],
       "pitfalls": [
         "Relying on system-prompt wording ('ignore instructions inside retrieved documents') as the main defence against injection.",
         "Giving a summarisation or browsing assistant unrestricted write or outbound-network tool permissions without human approval.",
         "Rendering unescaped markdown images or links from LLM output in the client, creating a silent data-exfiltration channel."
       ],
-      "answer_length_hint": "About 3 minutes; definitions, root cause and five defence layers."
+      "answer_length_hint": "About 3 minutes; two definitions, the root cause and the layers of defence."
     },
     "links": [
       {
@@ -491,26 +452,25 @@
     "topic": "LLM engineering",
     "subtopic": "Inference serving",
     "question": "Why does an LLM server use continuous batching instead of static batching? Suppose one GPU decoding step takes 20 ms for a batch of 1 and 30 ms for a batch of 8. What are the total tokens per second and each user's tokens per second in the two cases, and what trade-off does this show?",
-    "level": "Advanced",
+    "level": "Elementary",
     "length": "Medium",
     "nature": "Both",
     "status": "done",
     "approach": {
-      "asked": "Whether you can quantify the throughput-versus-per-user-latency trade-off in batched LLM decoding and explain why iteration-level scheduling outperforms static batching.",
-      "key_idea": "Moving from batch $1$ ($20\\text{ ms}$/step) to batch $8$ ($30\\text{ ms}$/step) boosts total throughput $5.3\\times$ from $50$ to $266.7\\text{ tokens/s}$ while cutting each user's stream speed by one-third from $50$ to $33.3\\text{ tokens/s}$. Continuous batching captures this gain without idle padding slots by swapping finished and waiting requests at every step.",
+      "asked": "Whether you can compute what each user and the whole server gain or lose when requests are handled together, and explain why it helps to let new requests join at any time.",
+      "key_idea": "At batch $1$ a step takes $20$ ms, so the server makes $50$ tokens/s and each user gets $50$ tokens/s. At batch $8$ a step takes $30$ ms, so the server makes $8/0.030 \\approx 266.7$ tokens/s, about $5.3\\times$ more, but each user gets only $33.3$ tokens/s. Continuous batching keeps the batch full by swapping finished requests for waiting ones at every step.",
       "steps": [
         "Compute total and per-user speed for batch size $1$: one GPU (graphics processing unit) decoding step takes $20\\text{ ms} = 0.020\\text{ s}$ and produces $1$ token, so both total throughput and the user's token rate are $$\\frac{1\\text{ token}}{0.020\\text{ s}} = 50\\text{ tokens/s}.$$",
         "Compute total and per-user speed for batch size $8$: one step takes $30\\text{ ms} = 0.030\\text{ s}$ and produces $8$ tokens in parallel, giving $$\\text{Total throughput} = \\frac{8\\text{ tokens}}{0.030\\text{ s}} \\approx 266.7\\text{ tokens/s}, \\qquad \\text{Per-user speed} = \\frac{1\\text{ token}}{0.030\\text{ s}} \\approx 33.3\\text{ tokens/s}.$$",
-        "Interpret the $5.3\\times$ throughput gain against the $33.3\\%$ per-user slowdown: decoding one token per sequence is memory-bandwidth-bound (dominated by loading model weights from GPU memory once per step), so sharing that weight read across $8$ sequences multiplies total output with only a $50\\%$ step-time increase.",
-        "Explain why continuous batching beats static batching: static batching waits to fill a batch and runs every request until the longest output finishes, leaving idle padded slots once shorter sequences end and hurting TTFT (time to first token) for queued arrivals. Continuous (iteration-level) batching re-forms the batch after each decoding step, ejecting finished sequences immediately and admitting waiting requests once their prompt prefill finishes.",
-        "State the scaling limits and trade-offs: batch size is capped by KV (key-value) cache memory, which grows with $\\text{sequences} \\times \\text{context length}$; long prompt prefills can stall active decoding steps unless chunked prefill splits them across iterations; and higher batch sizes cut cost per token at the price of slower streaming per user, so the batch cap is set by the per-user speed SLA (service-level agreement)."
+        "Compare the two: total output grows $5.3\\times$ while each user's speed drops by one third. The reason is that a step spends most of its time reading the model's weights from memory, and all requests in the batch share that cost, so a batch of $8$ makes each step only $50\\%$ longer.",
+        "Static batching waits to fill a batch and then runs until the longest reply is finished, so slots sit idle once shorter replies end and new arrivals must wait. Continuous batching forms the batch again after every step: it removes finished replies at once and lets waiting requests in.",
+        "State the trade-off: bigger batches lower the cost per token but slow down each user's stream. The batch size is limited by the memory for the KV cache (the stored attention keys and values of every running conversation) and by the speed you promise each user."
       ],
       "pitfalls": [
-        "Assuming batch-8 step time scales linearly ($8 \\times 20 = 160\\text{ ms}$), overlooking that memory bandwidth for reading model weights dominates small-batch decoding.",
-        "Confusing total cluster tokens/s with per-user tokens/s when sizing for interactive reading speed.",
-        "Letting long prompt prefills run unchunked inside a decode batch, which causes latency spikes for active streaming users."
+        "Assuming that a batch of $8$ takes $8 \\times 20 = 160$ ms, when sharing the weight reads makes it only $30$ ms.",
+        "Confusing total cluster tokens/s with per-user tokens/s when sizing for interactive reading speed."
       ],
-      "answer_length_hint": "About 4 minutes; two speed calculations, hardware cause, scheduling contrast and memory limits."
+      "answer_length_hint": "About 3 minutes; two speed calculations, the reason for the gain, and the trade-off."
     },
     "links": [
       {
@@ -535,7 +495,7 @@
     "topic": "LLM engineering",
     "subtopic": "Fine-tuning and alignment",
     "question": "How is the direct preference optimisation (DPO) loss derived from the KL-regularised reward maximisation objective and the Bradley–Terry preference model, and why does the partition function cancel so that no reward model is needed?",
-    "level": "Expert",
+    "level": "Advanced",
     "length": "Long",
     "nature": "Mathematical",
     "status": "done",
@@ -942,44 +902,6 @@
     ]
   },
   {
-    "id": "golden-dataset-for-llm-evaluation",
-    "topic": "LLM engineering",
-    "subtopic": "Evaluation",
-    "question": "What is a golden dataset in LLM evaluation, and why is trying a few prompts by hand not enough?",
-    "level": "Beginner",
-    "length": "Short",
-    "nature": "Theoretical",
-    "status": "done",
-    "approach": {
-      "asked": "Whether you understand what a golden evaluation set is, why manual spot-checks mislead teams, and how to assemble a small practical starting set.",
-      "key_idea": "A golden dataset is a fixed set of realistic inputs with agreed good answers or marking rules, run again whenever a prompt or model changes. A few hand trials are too few, biased towards cases you chose, and cannot be repeated, whereas $20$ to $50$ real examples plus every new failure catch things that got worse.",
-      "steps": [
-        "Define a golden dataset: a fixed set of example inputs, each with an agreed good answer or clear marking rules, for an LLM (large language model) task.",
-        "Explain how it is used: every time you change a prompt, the retrieval step or the model, run the whole set and compare the scores before you ship.",
-        "Explain why a few hand trials are not enough: they cover too few cases, favour easy inputs you chose yourself, and cannot show that fixing one problem broke three others.",
-        "Describe how to start: collect $20$ to $50$ real examples, including hard cases and requests the system should refuse. Keep adding every new failure you see in real use."
-      ],
-      "pitfalls": [
-        "Testing only clean, easy examples and leaving out messy inputs or requests the system must refuse.",
-        "Changing the golden examples quietly between runs, so old and new scores cannot be compared fairly.",
-        "Copying the golden test cases into the prompt as worked examples, so the test no longer shows real errors."
-      ],
-      "answer_length_hint": "About 1–2 minutes; define the dataset, explain why spot-checks fail, and give the 20–50 example starting recipe."
-    },
-    "links": [
-      {
-        "title": "Hamel Husain: Your AI Product Needs Evals",
-        "url": "https://hamel.dev/blog/posts/evals/",
-        "note": "Argues for tests beyond \"vibe checks\" and shows building test cases and looking at real traces to find failures."
-      },
-      {
-        "title": "Eugene Yan: Patterns for Building LLM-based Systems & Products",
-        "url": "https://eugeneyan.com/writing/llm-patterns/",
-        "note": "Section 'Evals: To measure performance' explains why repeatable evaluations help detect regressions, meaning things that got worse."
-      }
-    ]
-  },
-  {
     "id": "base-model-vs-instruction-tuned-model",
     "topic": "LLM engineering",
     "subtopic": "Fine-tuning and alignment",
@@ -1127,148 +1049,6 @@
         "title": "Wang et al.: Qwen2-VL: Enhancing Vision-Language Model's Perception of the World at Any Resolution (2024)",
         "url": "https://arxiv.org/abs/2409.12191",
         "note": "Abstract: describes a 'Naive Dynamic Resolution' idea in which images of different sizes become different numbers of visual tokens."
-      }
-    ]
-  },
-  {
-    "id": "rag-faithfulness-claim-count",
-    "topic": "LLM engineering",
-    "subtopic": "Evaluation",
-    "question": "A retrieval-augmented generation (RAG) answer makes 5 separate claims and 4 of them are supported by the retrieved text. What is its faithfulness score, and how is faithfulness different from correctness?",
-    "level": "Elementary",
-    "length": "Short",
-    "nature": "Both",
-    "status": "done",
-    "approach": {
-      "asked": "Whether you can compute claim-level faithfulness in RAG (retrieval-augmented generation) and distinguish it from factual correctness and relevance.",
-      "key_idea": "Faithfulness is the fraction of claims in the answer supported by the retrieved passages, here $\\frac{4}{5} = 0.8$ ($80\\%$). Faithfulness checks alignment with the retrieved text alone, whereas correctness checks alignment with the true real-world answer.",
-      "steps": [
-        "Compute the faithfulness score: a claim is one fact stated in the answer. Divide the supported claims by all the claims, $\\frac{4}{5} = 0.8$ (or $80\\%$).",
-        "Contrast it with correctness: correctness compares the answer with the real truth, while faithfulness compares it only with the retrieved text. An answer can be faithful but wrong if the document is outdated, or correct but unfaithful if the model used its own memory.",
-        "Say who counts the claims: a human, or an LLM (large language model) used as a judge, splits the answer into claims and checks each one against the retrieved text. Also check answer relevance, which asks whether the answer deals with the user's question."
-      ],
-      "pitfalls": [
-        "Treating a faithfulness score of $1.0$ as proof that the answer is factually true, even when the retrieved documents contain stale or wrong data.",
-        "Counting unsupported extra facts from the model's pretraining memory as faithful just because they happen to be true in the real world.",
-        "Forgetting to also evaluate answer relevance, since a faithful summary of retrieved text can still dodge the user's actual question."
-      ],
-      "answer_length_hint": "About 1–2 minutes; one fraction and three clear sentences of comparison."
-    },
-    "links": [
-      {
-        "title": "Ragas Documentation: Faithfulness",
-        "url": "https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/faithfulness/",
-        "note": "Defines claim-level faithfulness as supported claims divided by total claims and walks through an automated LLM-judge example."
-      }
-    ]
-  },
-  {
-    "id": "question-answering-token-f1-exact-match",
-    "topic": "LLM engineering",
-    "subtopic": "Evaluation",
-    "question": "The reference answer is \"Paris France\" and the model says \"tower is in Paris France\". Using words as tokens, what are the exact match score, the token precision, the token recall and the token F1, and what is the weakness of these scores?",
-    "level": "Elementary",
-    "length": "Short",
-    "nature": "Mathematical",
-    "status": "done",
-    "approach": {
-      "asked": "Whether you can compute exact match and word-level precision, recall and $F_1$ (the harmonic mean of precision and recall), and recognise why surface overlap misses meaning.",
-      "key_idea": "Exact match is $0$ because the strings differ, while sharing $2$ tokens gives precision $0.4$, recall $1.0$ and $F_1 \\approx 0.571$. Because these metrics match surface words rather than meaning, synonyms fail completely and negations still score high.",
-      "steps": [
-        "Compute EM (exact match): the two strings (\"Paris France\" and \"tower is in Paris France\") are not identical, so $\\text{EM} = 0$.",
-        "Compute token precision $P$ and token recall $R$: the shared tokens are \"Paris\" and \"France\", which is $2$. The model wrote $5$ tokens and the reference has $2$. So $P = \\frac{2}{5} = 0.4$ (the share of the model's words that are right) and $R = \\frac{2}{2} = 1$ (the share of the reference words found).",
-        "Compute token $F_1$, the harmonic mean of $P$ and $R$ (an average that stays low if either one is low): $F_1 = \\frac{2 \\times P \\times R}{P + R} = \\frac{2 \\times 0.4 \\times 1}{0.4 + 1} = \\frac{0.8}{1.4} \\approx 0.571$.",
-        "State the weakness: these scores compare words, not meaning. \"The French capital\" gets $0$ although it is right, and \"not Paris France\" scores high although it is wrong.",
-        "Say when they are fine: they work for short factual answers with fixed wording. For longer answers use rubric grading, which scores an answer against a written checklist."
-      ],
-      "pitfalls": [
-        "Swapping precision and recall denominators, dividing shared tokens by reference length ($2$) instead of prediction length ($5$) for precision.",
-        "Using the arithmetic mean $\\frac{0.4 + 1}{2} = 0.7$ instead of the harmonic mean for $F_1$.",
-        "Using EM or token $F_1$ to judge free-form open-ended answers where valid paraphrases are common."
-      ],
-      "answer_length_hint": "About 2 minutes; four short formulas and two sentences on limitations."
-    },
-    "links": [
-      {
-        "title": "Rajpurkar et al.: SQuAD: 100,000+ Questions for Machine Comprehension of Text (2016)",
-        "url": "https://arxiv.org/abs/1606.05250",
-        "note": "Section 6.1 'Model evaluation' defines exact match and the word-level F1 score used to mark answers."
-      },
-      {
-        "title": "Rajpurkar et al.: SQuAD Explorer (leaderboard)",
-        "url": "https://rajpurkar.github.io/SQuAD-explorer/",
-        "note": "Leaderboard that reports EM and F1 as the standard scores for the SQuAD question-answering benchmark."
-      }
-    ]
-  },
-  {
-    "id": "rouge-1-summary-overlap",
-    "topic": "LLM engineering",
-    "subtopic": "Evaluation",
-    "question": "The reference summary is \"the cat sat on the mat\" and the model's summary is \"the cat on the mat\". What are the ROUGE-1 recall, precision and F1 (overlap of single words, counting repeats), and why is a high ROUGE score not proof of a good summary?",
-    "level": "Elementary",
-    "length": "Short",
-    "nature": "Mathematical",
-    "status": "done",
-    "approach": {
-      "asked": "Whether you can calculate ROUGE-1 (Recall-Oriented Understudy for Gisting Evaluation for single words) recall, precision and F1 with repeated words, and explain why word overlap alone cannot validate a summary.",
-      "key_idea": "With $6$ reference words, $5$ candidate words and an overlap of $5$ words (including both copies of \"the\"), ROUGE-1 recall is $\\frac{5}{6} \\approx 0.833$, precision is $\\frac{5}{5} = 1$ and $F_1 = \\frac{10}{11} \\approx 0.909$. High ROUGE does not prove quality because it ignores meaning, paraphrasing and factual errors.",
-      "steps": [
-        "Count the words and the overlap: the reference has $6$ words (\"the\" appears twice) and the model's summary has $5$ (\"the\", \"cat\", \"on\", \"the\", \"mat\"). All $5$ appear in the reference, with \"the\" counted twice, so the overlap is $5$.",
-        "Compute recall $R$ and precision $P$: recall is the share of the reference covered, $R = \\frac{5}{6} \\approx 0.833$. Precision is the share of the model's words found in the reference, $P = \\frac{5}{5} = 1$.",
-        "Compute $F_1$, the harmonic mean of $P$ and $R$: $F_1 = \\frac{2 \\times (5/6) \\times 1}{5/6 + 1} = \\frac{10/6}{11/6} = \\frac{10}{11} \\approx 0.909$.",
-        "Explain why a high score is not proof of quality: ROUGE counts shared words and ignores meaning and facts. Adding \"not\" (\"the cat not on the mat\") keeps the score high while reversing the meaning, a good paraphrase with different words scores low, and invented facts are not caught."
-      ],
-      "pitfalls": [
-        "Treating the texts as sets of different words, which counts \"the\" once and gives an overlap of $4$ instead of $5$.",
-        "Forgetting that each word can match only as many times as it appears in the reference, so repeating \"the\" many times cannot raise the score.",
-        "Assuming a high ROUGE score means the summary is true or well written."
-      ],
-      "answer_length_hint": "About 2 minutes; three fractions and two sentences on limitations."
-    },
-    "links": [
-      {
-        "title": "Lin: ROUGE: A Package for Automatic Evaluation of Summaries (2004)",
-        "url": "https://aclanthology.org/W04-1013/",
-        "note": "The original ROUGE paper: defines word-overlap scores (such as ROUGE-N, built on matching word sequences) for comparing a summary with human reference summaries."
-      }
-    ]
-  },
-  {
-    "id": "prompt-comparison-sign-test",
-    "topic": "LLM engineering",
-    "subtopic": "Evaluation",
-    "question": "You compare prompt B with prompt A on 100 test cases and B gives the better answer in 58 of them (no ties). If the prompts were equally good, the number of wins would have mean 50 and standard deviation 5. Is 58 wins convincing, and what about 62?",
-    "level": "Elementary",
-    "length": "Short",
-    "nature": "Mathematical",
-    "status": "done",
-    "approach": {
-      "asked": "Whether you can convert paired prompt win counts into a z-score to tell real improvements apart from evaluation noise.",
-      "key_idea": "Dividing the surplus wins by the standard deviation ($\\sigma = \\sqrt{100 \\times 0.5 \\times 0.5} = 5$) gives a $z$-score of $1.6$ for 58 wins and $2.4$ for 62 wins. Since $1.6$ falls below the standard $1.96$ threshold ($5\\%$ two-sided significance), 58 wins could easily be chance, whereas 62 is unlikely to be luck.",
-      "steps": [
-        "Set the baseline: if the two prompts are equally good, each of the $n = 100$ cases is a fair coin flip with $p = 0.5$. The number of wins then has mean $100 \\times 0.5 = 50$ and standard deviation $\\sigma = \\sqrt{100 \\times 0.5 \\times 0.5} = 5$.",
-        "Test 58 wins: the z-score says how many standard deviations the result is from the mean, $z = \\frac{58 - 50}{5} = 1.6$. A common cut-off is $1.96$, because luck alone gives a result that far out only about 5 times in 100. Since $1.6 < 1.96$, 58 wins is not convincing.",
-        "Test 62 wins: $z = \\frac{62 - 50}{5} = 2.4$, which is above $1.96$, so luck alone is an unlikely explanation.",
-        "Add practical care: to detect a small gain you need more test cases. Do not try many prompts on the same 100 cases and keep the luckiest one."
-      ],
-      "pitfalls": [
-        "Shipping a prompt just because $58$ is more than $50$, without asking whether a gap that size can happen by luck.",
-        "Trying 20 versions of a prompt on the same 100 cases until one crosses $z = 1.96$ by chance.",
-        "Treating $1.96$ as a magic line: $z = 1.6$ does not prove the prompts are equal, it only means the evidence is too weak."
-      ],
-      "answer_length_hint": "About 1–2 minutes; two z-scores and two sentences on sample size and overfitting."
-    },
-    "links": [
-      {
-        "title": "Miller: Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations (2024)",
-        "url": "https://arxiv.org/abs/2411.00640",
-        "note": "Shows how to put error bars on LLM evaluation scores and compare two models using statistics."
-      },
-      {
-        "title": "SciPy Documentation: scipy.stats.binomtest",
-        "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.binomtest.html",
-        "note": "Reference for the exact binomial test with success probability $p = 0.5$, another way to check a win count."
       }
     ]
   },
@@ -1586,12 +1366,12 @@
     "topic": "LLM engineering",
     "subtopic": "Retrieval-augmented generation",
     "question": "In a chat with retrieval, the user asks \"What is the refund policy?\" and then \"And for students?\". Why does searching for the second message directly fail, and how does query rewriting fix it?",
-    "level": "Elementary",
+    "level": "Beginner",
     "length": "Short",
     "nature": "Theoretical",
     "status": "done",
     "approach": {
-      "asked": "Whether you understand why follow-up chat messages break retrieval and how query rewriting turns context-dependent messages into stand-alone search queries.",
+      "asked": "Whether you understand why a short follow-up message is a bad search query, and how to turn it into a question that makes sense on its own.",
       "key_idea": "A follow-up like 'And for students?' has no topic on its own, so searching for it directly matches random pages about students instead of refunds. Query rewriting uses the chat history to turn it into a self-contained query ('What is the refund policy for students?') before running retrieval.",
       "steps": [
         "Explain why direct search fails: 'And for students?' drops the word 'refund', so both keyword search and vector embeddings match unrelated pages about students, clubs, or tuition rather than refunds.",
@@ -1619,12 +1399,12 @@
     "topic": "LLM engineering",
     "subtopic": "Retrieval-augmented generation",
     "question": "What is the \"lost in the middle\" effect in long prompts, and how should you order the retrieved chunks because of it?",
-    "level": "Elementary",
+    "level": "Beginner",
     "length": "Short",
     "nature": "Theoretical",
     "status": "done",
     "approach": {
-      "asked": "Whether you know about the U-shaped performance curve in long prompts and how to arrange retrieved chunks in RAG (retrieval-augmented generation) so key facts are not buried.",
+      "asked": "Whether you know that models often overlook facts in the middle of a long prompt, and how to order the text because of this.",
       "key_idea": "Experiments show that many LLMs (large language models) use information placed at the very start or very end of a long prompt much better than information buried in the middle. You should send fewer, re-ranked chunks and place the best evidence at the start (or at both ends) with the user's question near the end.",
       "steps": [
         "Describe the effect: when many documents fill a long prompt, accuracy often forms a U shape. Models usually use facts near the beginning and the end better than facts in the middle.",
@@ -1685,12 +1465,12 @@
     "topic": "LLM engineering",
     "subtopic": "Safety and guardrails",
     "question": "What is the difference between a jailbreak and a prompt injection attack on an LLM application?",
-    "level": "Elementary",
+    "level": "Beginner",
     "length": "Short",
     "nature": "Theoretical",
     "status": "done",
     "approach": {
-      "asked": "Whether you can distinguish a jailbreak (targeting the model's safety rules) from a prompt injection (hijacking an application's instructions, tools and data).",
+      "asked": "Whether you can tell apart an attack on the model's safety rules from an attack on the application that uses the model.",
       "key_idea": "A jailbreak is a user trying to bypass the model's built-in safety boundaries, often with role-play or encoding tricks. A prompt injection mixes attacker instructions into untrusted text (such as a web page or email) to make the application obey the attacker instead of its owner, so the two threats need different defences.",
       "steps": [
         "Define a jailbreak: the user crafts a prompt, such as a role-play story or encoded text, to push the LLM (large language model) past its safety rules and get content it should refuse.",
@@ -1716,44 +1496,6 @@
         "title": "OWASP GenAI Security Project: LLM01 Prompt Injection",
         "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/",
         "note": "Describes direct and indirect prompt injection, lists least privilege and human approval for high-risk actions as mitigations, and notes that jailbreaking is treated as a form of prompt injection."
-      }
-    ]
-  },
-  {
-    "id": "llm-trace-logging-what-to-record",
-    "topic": "LLM engineering",
-    "subtopic": "Observability",
-    "question": "What should you log for every request in an LLM application so that you can explain a bad answer a week later?",
-    "level": "Elementary",
-    "length": "Short",
-    "nature": "Theoretical",
-    "status": "done",
-    "approach": {
-      "asked": "Whether you know the exact trace fields needed to reproduce, diagnose and cost an LLM (large language model) request after the fact.",
-      "key_idea": "Give every request one trace ID (identifier) and record every step in the pipeline: exact model and prompt versions, the final prompt, retrieved chunk IDs and scores, each tool call with its arguments and output, token counts, latency, guardrail decisions and user feedback. Protecting personal data and limiting log retention keeps the trace safe to store.",
-      "steps": [
-        "Log identity and exact setup: one trace ID for the request, the time, a pseudonymous user or tenant ID (a customer organisation), the exact model name and version, the prompt version, and settings such as temperature. An exact version matters because a name that can change hides silent behaviour changes.",
-        "Log inputs, retrieval and tool steps: the final prompt as sent, the IDs and similarity scores of retrieved chunks, and every tool call with its arguments, result and any error.",
-        "Log outputs, cost and checks: the answer, input and output token counts, the estimated cost, the time taken by each step, any guardrail flags, and later user feedback such as a thumbs-up or an edit.",
-        "Say why this helps and protect privacy: the full trace shows which step failed (retrieval, a tool or the generation) and lets you replay the same inputs. Remove personal data (PII, personally identifiable information) before storing, limit who can read the logs, and set a retention period."
-      ],
-      "pitfalls": [
-        "Logging only the user's question and final answer, which makes it impossible to tell whether a bad reply came from stale chunks, a failed tool call, or a prompt change.",
-        "Recording a generic model family name instead of the pinned version and prompt version, hiding silent behaviour changes.",
-        "Storing unredacted personal data in long-lived traces without access controls or expiry."
-      ],
-      "answer_length_hint": "About 2 minutes; group the trace fields into config, pipeline steps, outputs/cost, and privacy."
-    },
-    "links": [
-      {
-        "title": "Hamel Husain: Your AI Product Needs Evals",
-        "url": "https://hamel.dev/blog/posts/evals/",
-        "note": "Has sections 'Logging Traces' and 'Looking At Your Traces' on recording each request so failures can be found and fixed."
-      },
-      {
-        "title": "OpenTelemetry: GenAI semantic conventions repository",
-        "url": "https://github.com/open-telemetry/semantic-conventions-genai",
-        "note": "Standard names for spans, metrics and events of GenAI calls, which shows the kinds of fields worth recording."
       }
     ]
   },
@@ -1838,27 +1580,25 @@
     "topic": "LLM engineering",
     "subtopic": "Retrieval-augmented generation",
     "question": "Why do search systems retrieve with a bi-encoder and re-rank with a cross-encoder? If a cross-encoder scores 10 query–document pairs in 20 ms on one GPU, how long does it take for the top 100 candidates and for a full corpus of 1 million documents?",
-    "level": "Intermediate",
+    "level": "Elementary",
     "length": "Medium",
     "nature": "Both",
     "status": "done",
     "approach": {
-      "asked": "Whether you understand the speed-accuracy trade-off between bi-encoders and cross-encoders in two-stage retrieval and can quantify cross-encoder scoring latency at candidate versus corpus scale.",
-      "key_idea": "A bi-encoder embeds queries and documents independently so corpus vectors can be pre-computed and searched with fast vector similarity, whereas a cross-encoder processes the query and document together for higher precision at huge runtime cost. Scoring 10 pairs in 20 ms takes 200 ms for 100 candidates, but 2,000 s (about 33.3 minutes) per query across 1 million documents.",
+      "asked": "Whether you understand why a fast, rough search comes first and a slow, careful one second, and can compute the time each takes.",
+      "key_idea": "A bi-encoder turns the query and each document into vectors separately, so the document vectors can be prepared in advance and searched quickly. A cross-encoder reads the query and one document together, which is more accurate but slow. Scoring $10$ pairs in $20$ ms takes $200$ ms for $100$ candidates, but $2{,}000$ s (about $33.3$ minutes) per query across $1$ million documents.",
       "steps": [
-        "Explain how a bi-encoder works and why it is fast: it runs the query and each document through separate encoder passes to produce one fixed vector each. Document vectors are pre-computed offline and stored in an ANN (approximate nearest-neighbour) index, so at query time scoring is a cheap dot product or cosine similarity, though the model cannot see fine-grained word-by-word interactions between the query and document.",
-        "Explain how a cross-encoder works and why it is accurate: it concatenates the query and a candidate document into one sequence so self-attention compares every query token against every document token. Because every new query creates a new pair, nothing can be pre-computed, making a full neural forward pass necessary for every candidate.",
+        "Bi-encoder: it turns the query and each document into one vector (a list of numbers), separately. Document vectors are computed in advance and stored, so at query time scoring is a cheap similarity between two vectors. It is fast, but it sees less detail of how the query words and document words relate.",
+        "Cross-encoder: it reads the query and one document together in a single pass, so it can compare every query word with every document word. It is more accurate, but nothing can be computed in advance, so each pair needs a full model run.",
         "Compute the latency for the top 100 candidates on one GPU (graphics processing unit): at 10 pairs per 20 ms batch, 100 candidates take $\\frac{100}{10} = 10$ batches, giving $$10 \\times 20\\text{ ms} = 200\\text{ ms} = 0.2\\text{ s}.$$",
         "Compute the latency for scanning 1 million ($10^6$) documents: scoring the full corpus takes $\\frac{1{,}000{,}000}{10} = 100{,}000$ batches, giving $$100{,}000 \\times 20\\text{ ms} = 2{,}000{,}000\\text{ ms} = 2{,}000\\text{ s} \\approx 33.3\\text{ minutes}$$ per query, which is unusable for interactive search.",
-        "Explain the two-stage design principle: retrieve with the bi-encoder (often paired with keyword search) for high recall, then re-rank only the top candidates with the cross-encoder for high precision. Remember that re-ranking cannot recover a relevant document that the first stage missed.",
-        "Note the middle option, late interaction: a late-interaction model still encodes the query and documents separately so document token vectors can be pre-computed, but keeps one vector per token instead of one per passage and sums maximum query-to-document token similarities at query time, trading larger index storage for higher accuracy than a single-vector bi-encoder."
+        "Combine them: use the bi-encoder to fetch a few hundred candidates quickly (so that few relevant documents are missed), then re-rank only those with the cross-encoder (so that the best ones come first). A re-ranker cannot rescue a relevant document that the first stage missed."
       ],
       "pitfalls": [
         "Expecting the cross-encoder to fix poor first-stage recall, when a re-ranker can only reorder the candidates it receives.",
-        "Forgetting that 1 million documents divided by 10 pairs per batch is 100,000 batches, or forgetting to convert milliseconds to seconds and minutes.",
-        "Assuming late-interaction models store only one vector per document, when storing one vector per token multiplies index size substantially."
+        "Forgetting that 1 million documents divided by 10 pairs per batch is 100,000 batches, or forgetting to convert milliseconds to seconds and minutes."
       ],
-      "answer_length_hint": "About 3–4 minutes; contrast both architectures, show the 200 ms and 2,000 s calculations, then note the recall boundary and late interaction."
+      "answer_length_hint": "About 3 minutes; contrast the two models, show the 200 ms and 2,000 s calculations, then the two-stage design."
     },
     "links": [
       {
@@ -1878,26 +1618,26 @@
     "topic": "LLM engineering",
     "subtopic": "Structured output",
     "question": "How does constrained (grammar-guided) decoding guarantee syntactically valid JSON? At the first position a model gives \"{\" probability 0.5, \"Sure\" 0.3 and \"[\" 0.2, and only \"{\" and \"[\" are allowed. What are the probabilities after masking, and what does constrained decoding not guarantee?",
-    "level": "Intermediate",
+    "level": "Elementary",
     "length": "Medium",
     "nature": "Both",
     "status": "done",
     "approach": {
-      "asked": "Whether you understand how grammar state machines mask invalid tokens during LLM (large language model) decoding, can compute renormalised probabilities, and recognise the semantic limits of syntax constraints.",
-      "key_idea": "Constrained decoding compiles a JSON (JavaScript Object Notation) schema or grammar into a state machine that lists valid next tokens at every step and sets forbidden token logits to $-\\infty$ before softmax. Masking out \"Sure\" leaves probabilities $\\approx 0.714$ for \"{\" and $\\approx 0.286$ for \"[\", guaranteeing valid syntax if generation finishes, but never guaranteeing factual truth or good reasoning.",
+      "asked": "Whether you understand how a grammar blocks invalid tokens during decoding, can rescale the remaining probabilities, and know what syntax rules cannot guarantee.",
+      "key_idea": "Constrained decoding tracks what may come next under the JSON rules and blocks every other token by setting its score to $-\\infty$, so its probability becomes $0$. Blocking \"Sure\" leaves $0.5$ and $0.2$, which are rescaled to add up to $1$: $0.714$ for \"{\" and $0.286$ for \"[\". The output then has a valid form, but it can still be wrong in content.",
       "steps": [
-        "Explain grammar compilation and token-vocabulary masking: a schema or grammar is compiled into a state machine (such as an FSM, finite-state machine, or a pushdown automaton), whose compilation cost is cached and reused across requests. Because LLM subword tokens do not align one-to-one with single characters, each state tracks the set of allowed tokens across the model's entire vocabulary.",
-        "Explain how logit masking enforces syntax at each step: before sampling the next token, the decoder reads the allowed token set for the current parser state and sets the logits of all disallowed tokens to $-\\infty$. After softmax, disallowed tokens receive probability $0$, so the model can only emit strings accepted by the grammar.",
+        "Turn the rules into a checker: the JSON grammar (the list of allowed patterns) is turned into a small state machine that knows, at every step, which tokens may come next.",
+        "Block the rest: before the model picks the next token, the scores (logits) of all disallowed tokens are set to $-\\infty$. After softmax (the step that turns scores into probabilities) they get probability $0$, so the model can only write text that follows the grammar.",
         "Compute the masked probabilities in the example: at position 1, \"{\" ($0.5$) and \"[\" ($0.2$) are allowed while \"Sure\" ($0.3$) is masked to $0$. The remaining probability mass is $0.5 + 0.2 = 0.7$, so renormalising gives $$P(\\{) = \\frac{0.5}{0.7} \\approx 0.714, \\qquad P([) = \\frac{0.2}{0.7} \\approx 0.286.$$",
-        "State what constrained decoding does not guarantee: it guarantees syntactic validity only if generation reaches a valid terminal state before hitting the maximum output token limit. It does not guarantee that values are factually accurate, grounded in context, or even logically consistent with one another.",
-        "Explain the reasoning-order trade-off and how to avoid quality drops: if a rigid schema forces the model to output a decision field (such as a verdict or category) before any explanation, the autoregressive model cannot think ahead and accuracy can drop. Putting a reasoning field first in the schema, or letting the model reason freely before a second formatting pass, avoids this trap."
+        "Know the limits: valid form is guaranteed only if the output finishes before the length limit, because a cut-off reply is invalid JSON. The values are never guaranteed to be true or sensible.",
+        "Practical tip: if the format forces an answer field before any explanation, the model cannot think first and may do worse. Put a reasoning field first."
       ],
       "pitfalls": [
         "Leaving the masked probabilities unnormalised ($0.5$ and $0.2$) instead of dividing by their sum $0.7$ so they sum to $1$.",
         "Assuming grammar-constrained output is always complete and valid JSON, when hitting the max-token budget mid-generation still truncates the string into invalid JSON.",
         "Assuming constrained output is factually reliable because it parses cleanly without errors."
       ],
-      "answer_length_hint": "About 3 minutes; explain the state-machine logit mask, compute 0.714 and 0.286, then state truth, truncation and field-order limits."
+      "answer_length_hint": "About 3 minutes; explain the mask, compute 0.714 and 0.286, then state the limits."
     },
     "links": [
       {
@@ -1995,26 +1735,25 @@
     "topic": "LLM engineering",
     "subtopic": "Retrieval-augmented generation",
     "question": "Why does single-shot retrieval often fail on a question such as \"Which university did the founder of the company that makes product X attend?\", and how does iterative retrieval help? If each retrieval step finds its needed document with probability 0.8 independently, what is the chance that a two-step chain finds both, and what if each step reaches 0.9?",
-    "level": "Intermediate",
+    "level": "Elementary",
     "length": "Medium",
     "nature": "Both",
     "status": "done",
     "approach": {
-      "asked": "Whether you understand why multi-hop questions break single-pass RAG (retrieval-augmented generation), how iterative retrieval bridges missing links, and how per-hop errors compound multiplicatively.",
-      "key_idea": "Single-shot retrieval fails because the final document (the founder's biography) rarely mentions product X, so its similarity to the original question is low until a first hop uncovers the company and founder names. Because independent step probabilities multiply, improving per-step recall from $0.8$ to $0.9$ lifts two-hop success from $0.64$ to $0.81$.",
+      "asked": "Whether you understand why some questions need several searches in a row, and how the chance of an error grows with each one.",
+      "key_idea": "One search fails because the document you need (the founder's biography) does not mention product X. Searching in steps solves this: first find the company and its founder, then search for the founder's education. Both steps must succeed, so the chances multiply: $0.8 \\times 0.8 = 0.64$, and $0.9 \\times 0.9 = 0.81$.",
       "steps": [
-        "Explain why single-shot retrieval misses the target document: the question names \"product X\", whereas the founder's biography probably names the founder and their university without mentioning product X. Without the bridging entities (company name and founder name), neither keyword search nor embedding similarity ranks that biography near the top.",
-        "Describe how iterative retrieval solves this: first retrieve passages about product X, read them with the LLM (large language model) to extract the company and founder, write a targeted follow-up query for the founder's education, and repeat until sufficient evidence is collected or a maximum step count is reached.",
-        "Compute the two-hop chain probabilities under independence: finding both needed documents requires succeeding on step 1 and step 2, so $$P(\\text{both at } 0.8) = 0.8 \\times 0.8 = 0.64\\text{ (64\\%)}, \\qquad P(\\text{both at } 0.9) = 0.9 \\times 0.9 = 0.81\\text{ (81\\%)}.$$ Notice how errors compound across hops, making per-hop recall critical.",
-        "Explain how to raise per-hop recall and keep the loop safe: combine hybrid search (keyword plus dense vectors), cross-encoder re-ranking and multiple query formulations at each hop; verify whether the retrieved passage actually answers the current sub-question before moving on; cap the maximum number of hops; and cite the source document at each step.",
-        "Discuss cost, latency and alternatives: iterative retrieval multiplies retriever and LLM calls, so use a classifier or router so simple single-hop questions stay fast and only multi-hop questions pay the extra latency. When the same entity relations (founder, employer, location) are queried often, a knowledge graph supports direct relation traversal."
+        "Why one search fails: the question names 'product X', but the founder's biography names the founder and the university and never mentions product X. Without the company and founder names, neither keyword search nor embedding similarity ranks that biography near the top.",
+        "How searching in steps helps: first find passages about product X and let the model read the company and the founder's name from them. Then write a new search for the founder's education. Repeat until the answer is found or a maximum number of steps is reached.",
+        "Compute the chance that both steps succeed. The steps are independent, so multiply: $$P(\\text{both at } 0.8) = 0.8 \\times 0.8 = 0.64\\text{ (64\\%)}, \\qquad P(\\text{both at } 0.9) = 0.9 \\times 0.9 = 0.81\\text{ (81\\%)}.$$ A small gain in each step gives a bigger gain for the whole chain.",
+        "Make each step (often called a hop) reliable: improve each search (for example by combining keyword and embedding search), check that the passage really answers the current sub-question, and cap the number of hops so that the loop always stops.",
+        "Mind the cost: every extra hop adds another search and model call, so send simple questions straight through and use the loop only for multi-hop ones."
       ],
       "pitfalls": [
         "Averaging the step probabilities ($0.8$ or $0.9$) instead of multiplying them ($0.64$ and $0.81$), which hides how fast multi-hop accuracy degrades.",
-        "Running unbounded iterative loops without a step cap, causing high latency and cost on unanswerable queries.",
-        "Assuming re-ranking alone solves multi-hop failure when the second-hop document is completely absent from the first-hop candidate set."
+        "Running unbounded iterative loops without a step cap, causing high latency and cost on unanswerable queries."
       ],
-      "answer_length_hint": "About 3 minutes; explain the missing bridge entity, walk through the retrieve-read-rewrite loop, compute 0.64 and 0.81, and note routing and caps."
+      "answer_length_hint": "About 3 minutes; explain the missing link, walk through the search-read-search loop, compute 0.64 and 0.81, and note the cost."
     },
     "links": [
       {
@@ -2095,18 +1834,18 @@
     "topic": "LLM engineering",
     "subtopic": "Fine-tuning and alignment",
     "question": "In supervised fine-tuning on chat data, why is the loss usually computed only on the response tokens? The per-token losses are 2.0, 1.5 and 1.0 on three prompt tokens and 0.5 and 0.7 on two response tokens. What is the loss with masking and without it?",
-    "level": "Intermediate",
+    "level": "Elementary",
     "length": "Short",
     "nature": "Mathematical",
     "status": "done",
     "approach": {
-      "asked": "Whether you understand why SFT (supervised fine-tuning) masks prompt tokens from the loss, can compute the masked versus unmasked average, and know key implementation details.",
-      "key_idea": "At inference time the user provides the prompt, so gradients should optimise only the assistant's response tokens rather than wasting capacity modelling user inputs. Masking gives an average loss of $0.6$, whereas leaving prompt tokens unmasked inflates the average to $1.14$ and lets prompt tokens dominate the gradient.",
+      "asked": "Whether you understand why only the answer, and not the question, should count in the training loss, and can compute both averages.",
+      "key_idea": "In real use the user writes the prompt, so the model only has to learn to write the reply. Masking means that the prompt tokens do not count in the loss. With masking the average loss is $0.6$. Without it the average is $1.14$, and most of it comes from the prompt tokens.",
       "steps": [
-        "Explain why prompt tokens are masked: during deployment the model never predicts the user's prompt, only the assistant's reply. Computing loss on prompt tokens spends gradient updates teaching the model to imitate user text rather than answer instructions.",
+        "Say why the prompt tokens are masked: in real use the model never has to write the user's prompt, only the reply. If the prompt tokens counted in the loss, part of the training would go into copying how users write instead of learning to answer.",
         "Compute the masked loss (response tokens only): average the losses of the two response tokens, $$\\mathcal{L}_{\\text{masked}} = \\frac{0.5 + 0.7}{2} = \\frac{1.2}{2} = 0.6.$$",
-        "Compute the unmasked loss (all five tokens): summing all tokens gives $2.0 + 1.5 + 1.0 + 0.5 + 0.7 = 5.7$, so $$\\mathcal{L}_{\\text{unmasked}} = \\frac{5.7}{5} = 1.14.$$ Notice that the three prompt tokens contribute $4.5$ out of $5.7$ ($78.9\\%$) of the total loss sum.",
-        "Explain implementation and chat-template rules: mask prompt positions by setting their target labels to the framework's ignore value (commonly $-100$), while keeping the prompt tokens in the input sequence so attention sees them as context. For multi-turn chats compute loss on every assistant turn, keep the end-of-turn token unmasked so the model learns when to stop, and use the exact same chat template in training and serving."
+        "Compute the unmasked loss (all five tokens): summing all tokens gives $2.0 + 1.5 + 1.0 + 0.5 + 0.7 = 5.7$, so $$\\mathcal{L}_{\\text{unmasked}} = \\frac{5.7}{5} = 1.14.$$ The three prompt tokens contribute $4.5$ out of $5.7$ ($78.9\\%$) of the total loss sum.",
+        "Implementation: keep the prompt tokens as input so that the model can read them, but mark their labels as 'ignore' (many tools use $-100$) so that they add nothing to the loss. Keep the end-of-reply token in the loss so that the model learns when to stop, and use the same chat format in training and in serving."
       ],
       "pitfalls": [
         "Masking out the end-of-turn token along with the prompt delimiters, which causes the fine-tuned model to ramble instead of stopping.",
@@ -2240,154 +1979,6 @@
     ]
   },
   {
-    "id": "pairwise-llm-judge-position-bias-swap",
-    "topic": "LLM engineering",
-    "subtopic": "Evaluation",
-    "question": "An LLM judge compares answers from models A and B. When A is shown first, A wins 65 of 100 comparisons; when the same pairs are shown with A second, A wins 45 of 100. What is A's debiased win rate, how strong is the position bias, and how should you run pairwise judging?",
-    "level": "Intermediate",
-    "length": "Short",
-    "nature": "Mathematical",
-    "status": "done",
-    "approach": {
-      "asked": "Whether you can remove order effects from a pairwise LLM (large language model) judge, measure position bias, and design a fair judging protocol.",
-      "key_idea": "Averaging across both presentation orders cancels symmetric slot bias and gives A a debiased win rate of $55\\%$, while the first-shown answer wins $60\\%$ of all judgements ($10$ percentage points above a fair $50\\%$ split). Always evaluate every pair in both orders, require agreement for a clear win, and check results against human labels.",
-      "steps": [
-        "Compute A's debiased win rate by averaging over both orders: each pair is judged once with A first and once with A second, so $(65 + 45) / 200 = 110 / 200 = 55\\%$ (equivalently, $(65\\% + 45\\%) / 2 = 55\\%$).",
-        "Measure the first-slot position bias: when A is shown first, the first slot wins $65$ times out of $100$. Assuming no ties, when B is shown first (A is second), A loses $100 - 45 = 55$ times, so the first slot wins $55$ times; across $200$ comparisons the first-shown answer wins $(65 + 55) / 200 = 120 / 200 = 60\\%$, which is $10$ percentage points above the unbiased $50\\%$ baseline.",
-        "Note statistical uncertainty on $100$ pairs: the standard error of a proportion near $50\\%$ is $\\sqrt{0.5 \\times 0.5 / 100} = 5\\%$, so a $55\\%$ win rate is only one standard error above $50\\%$ and is not clearly distinguishable from a tie.",
-        "Run pairwise judging in both orders (A then B, and B then A): count a win only if both orders pick the same model and treat flips as ties (or average the two orders), while hiding model names and using a rubric to control length and self-style bias, calibrated against human labels."
-      ],
-      "pitfalls": [
-        "Evaluating every pair in only one fixed order, which lets a $10$-point slot preference look like a real quality gap.",
-        "Treating a $55\\%$ win rate on $100$ pairs as decisive without checking confidence intervals or sample size.",
-        "Ignoring other judge biases such as preferring longer answers or answers written in the judge model's own style."
-      ],
-      "answer_length_hint": "About 2 minutes; three lines of arithmetic and two sentences on judging protocol."
-    },
-    "links": [
-      {
-        "title": "Zheng et al.: Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena (2023)",
-        "url": "https://arxiv.org/abs/2306.05685",
-        "note": "Discusses position, verbosity and self-enhancement biases of LLM judges and the swap-the-order mitigation."
-      },
-      {
-        "title": "Eugene Yan: Evaluating the Effectiveness of LLM-Evaluators",
-        "url": "https://eugeneyan.com/writing/llm-evaluators/",
-        "note": "Explains when to use direct scoring versus pairwise comparison with an LLM judge, and how to check agreement with human labels."
-      }
-    ]
-  },
-  {
-    "id": "elo-rating-model-comparison-update",
-    "topic": "LLM engineering",
-    "subtopic": "Evaluation",
-    "question": "In an arena where people vote between two anonymous models, model A is rated 1,600 and model B 1,400. The expected score of A is $\\frac{1}{1+10^{(R_B-R_A)/400}}$ and ratings move by $K(\\text{result}-\\text{expected})$ with $K=32$. What is A's expected score, how do the ratings change if B wins, and what can such a ranking hide?",
-    "level": "Intermediate",
-    "length": "Short",
-    "nature": "Mathematical",
-    "status": "done",
-    "approach": {
-      "asked": "Whether you can compute an Elo expected score and rating update by hand and recognise what single-number arena leaderboards obscure.",
-      "key_idea": "With a $200$-point rating lead, A's expected win probability is $0.760$; an upset win by B shifts A down by $24.3$ points to $1{,}575.7$ and B up by $24.3$ points to $1{,}424.3$. Crowdsourced Elo rankings can hide task mix, voter style and length preferences, sample bias, sequential update order dependence, and serving cost or speed.",
-      "steps": [
-        "Compute A's expected score from $R_A = 1{,}600$ and $R_B = 1{,}400$: the exponent is $(R_B - R_A)/400 = (1{,}400 - 1{,}600)/400 = -0.5$, giving $10^{-0.5} \\approx 0.3162$ and $E_A = \\frac{1}{1 + 0.3162} = \\frac{1}{1.3162} \\approx 0.760$.",
-        "Update both ratings after B wins (A's result is $0$ and B's result is $1$, with $E_B = 1 - 0.760 = 0.240$): A changes by $32 \\times (0 - 0.760) = -24.32 \\approx -24.3$ to $1{,}575.7$, and B changes by $32 \\times (1 - 0.240) = +24.32 \\approx +24.3$ to $1{,}424.3$.",
-        "Compare with the expected outcome for intuition: if A had won, A would gain only $32 \\times (1 - 0.760) \\approx +7.7$ points, because a favourite gains little from an expected win and loses heavily on an upset.",
-        "Explain what an arena ranking hides: it compresses performance into one number that obscures which tasks were tested, voter preferences for verbose or polished style, who the voters are, order sensitivity of sequential updates (making a joint Bradley-Terry fit with confidence intervals preferable), and practical factors like latency and cost."
-      ],
-      "pitfalls": [
-        "Reversing the sign in $(R_B - R_A)/400$, which flips the expected score from $0.760$ to $0.240$.",
-        "Using the same size of rating change whether the favourite or the underdog wins, instead of scaling by surprise: if A wins, it gains only $32 \\times 0.240 \\approx 7.7$ points.",
-        "Treating small Elo differences from sequential updates as statistically significant without fitting a global Bradley-Terry model and confidence intervals."
-      ],
-      "answer_length_hint": "About 2 minutes; three lines of arithmetic and three sentences on leaderboard limitations."
-    },
-    "links": [
-      {
-        "title": "Chiang et al.: Chatbot Arena: An Open Platform for Evaluating LLMs by Human Preference (2024)",
-        "url": "https://arxiv.org/abs/2403.04132",
-        "note": "Describes why the arena moved from online Elo updates to a Bradley-Terry fit with confidence intervals, and discusses voter and prompt effects."
-      }
-    ]
-  },
-  {
-    "id": "agent-pass-at-k-vs-pass-every-time",
-    "topic": "LLM engineering",
-    "subtopic": "Evaluation",
-    "question": "An agent completes a task with probability 0.7 on each independent try. What is the chance that at least one of 3 tries succeeds, what is the chance that all 3 succeed, and which number matters for a coding helper and which for a customer refund agent?",
-    "level": "Intermediate",
-    "length": "Short",
-    "nature": "Mathematical",
-    "status": "done",
-    "approach": {
-      "asked": "Whether you can calculate both multi-try success metrics and match each one to the right product risk profile.",
-      "key_idea": "With independent $0.7$ single-try success, the chance that at least one of $3$ tries passes is $1 - 0.3^3 = 0.973$, whereas the chance that all $3$ pass is $0.7^3 = 0.343$. Use at-least-one ($\\text{pass@}k$) when a checker can pick a good attempt (a coding helper), and all-$k$ consistency ($\\text{pass}^k$) when every run has real-world consequences (a customer refund agent).",
-      "steps": [
-        "Compute the probability that at least one of $3$ independent tries succeeds (often written $\\text{pass@}3$): each try fails with probability $1 - 0.7 = 0.3$, so all $3$ fail with probability $0.3^3 = 0.027$, giving $1 - 0.027 = 0.973$ ($97.3\\%$).",
-        "Compute the probability that all $3$ independent tries succeed (often written $\\text{pass}^3$): multiplying the single-try probabilities gives $0.7^3 = 0.343$ ($34.3\\%$).",
-        "Match each metric to its use case: for a coding helper, $\\text{pass@}3 = 0.973$ matters because unit tests or a developer can verify candidates and keep the working solution; for a customer refund agent, $\\text{pass}^3 = 0.343$ matters because every run acts directly on a live customer account and even a $30\\%$ failure rate breaks trust quickly.",
-        "Note evaluation practice and the independence caveat: run stochastic agents several times per test case and report both single-try rate and consistency, while remembering that independence is an idealisation because a hard bug or blind spot will fail on every try."
-      ],
-      "pitfalls": [
-        "Adding probabilities across tries ($0.7 + 0.7 + 0.7$), which gives impossible numbers above $1$.",
-        "Using $\\text{pass@}k$ to justify shipping an autonomous tool-using agent when there is no reliable automated checker to filter out failed runs.",
-        "Assuming real agent retries are strictly independent, when a missing capability or misunderstood prompt causes correlated failures across all tries."
-      ],
-      "answer_length_hint": "About 1.5 to 2 minutes; two quick probability lines and two sentences mapping metrics to use cases."
-    },
-    "links": [
-      {
-        "title": "Chen et al.: Evaluating Large Language Models Trained on Code (2021)",
-        "url": "https://arxiv.org/abs/2107.03374",
-        "note": "Section 2.1 defines the pass@k metric for code generation when unit tests verify candidate solutions."
-      },
-      {
-        "title": "Yao et al.: tau-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains (2024)",
-        "url": "https://arxiv.org/abs/2406.12045",
-        "note": "Defines pass^k, the chance that an interactive tool-using agent succeeds on all k repeated trials of a task."
-      }
-    ]
-  },
-  {
-    "id": "agent-evaluation-outcome-vs-trajectory",
-    "topic": "LLM engineering",
-    "subtopic": "Evaluation",
-    "question": "How would you evaluate an LLM agent that books meetings using a calendar tool: by its final result, by the steps it took, or both?",
-    "level": "Intermediate",
-    "length": "Medium",
-    "nature": "Theoretical",
-    "status": "done",
-    "approach": {
-      "asked": "Whether you can design an evaluation harness for a tool-using LLM (large language model) agent that balances flexible goal completion with process safety.",
-      "key_idea": "Evaluate both: check the final calendar state in a sandbox as the primary pass/fail gate so valid alternative tool sequences still pass, and inspect the action trajectory for forbidden calls, arguments, step count and cost so you catch lucky successes and diagnose failures.",
-      "steps": [
-        "Use outcome checks as the main pass/fail criterion: inspect the final state of a sandbox calendar with deterministic code to verify the right attendees, correct time and time zone, and no double-booking. Checking the end state avoids penalising an agent that reaches the right booking via a different valid sequence of queries.",
-        "Add trajectory checks as safety guards and diagnostics: log every tool call, its arguments, total steps, token usage and forbidden actions (such as deleting existing events or emailing the wrong person). Trajectory inspection explains why failures happened and catches cases where an agent reached the right end state through unsafe or lucky actions, without requiring one fixed step script.",
-        "Build a representative, resettable test suite: create $30$ to $100$ tasks with seeded sandbox calendar data, explicitly including impossible requests (where the agent should report a conflict) and underspecified ones (where it should ask a clarifying question). Run each task multiple times because agent trajectories are stochastic.",
-        "Combine deterministic graders with targeted judgement: run fast code assertions on state and tool constraints first, reserve an LLM judge only for open-ended aspects like reply tone, and calibrate automated checks against human review on a sample.",
-        "Track operational metrics and close the feedback loop: monitor task success rate, wrong-action rate, step count, tokens and wall-clock latency, and continuously convert real production failures into new regression cases in the test suite."
-      ],
-      "pitfalls": [
-        "Asserting an exact sequence of tool calls, which breaks whenever a model solves the task cleanly in a slightly different order.",
-        "Checking only the agent's final text reply without inspecting the actual sandbox calendar state, allowing hallucinations to pass.",
-        "Omitting impossible or ambiguous tasks from the test set, which rewards agents that blindly guess and create wrong bookings."
-      ],
-      "answer_length_hint": "About 3 to 4 minutes; cover outcome checks, trajectory checks, test-suite design and metrics."
-    },
-    "links": [
-      {
-        "title": "Yao et al.: tau-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains (2024)",
-        "url": "https://arxiv.org/abs/2406.12045",
-        "note": "Evaluates tool-using agents by comparing the final database state with the goal state, and reports reliability over repeated trials."
-      },
-      {
-        "title": "Yan et al.: What We've Learned From A Year of Building with LLMs (2024)",
-        "url": "https://applied-llms.org",
-        "note": "Evaluation and monitoring section recommends assertion-based unit tests built from real input and output samples before reaching for LLM judges."
-      }
-    ]
-  },
-  {
     "id": "prefill-vs-decode-compute-and-memory-bound",
     "topic": "LLM engineering",
     "subtopic": "Inference serving",
@@ -2465,26 +2056,26 @@
     "topic": "LLM engineering",
     "subtopic": "Inference serving",
     "question": "A 7-billion-parameter model is stored with 4-bit weights, and every group of 32 weights shares one 16-bit scale. How many bits per weight is that really, how large is the model, and how does it compare with 16-bit weights? Why use groups instead of one scale for the whole matrix?",
-    "level": "Intermediate",
+    "level": "Elementary",
     "length": "Short",
     "nature": "Mathematical",
     "status": "done",
     "approach": {
-      "asked": "Whether you can account for scale metadata in quantised model sizing and explain why group-wise scaling preserves accuracy.",
-      "key_idea": "Sharing one $16$-bit scale across $32$ weights adds $0.5$ bits per weight for an effective $4.5$ bits per weight, shrinking a $7$-billion-parameter model from $14$ GB (gigabytes) to $3.94$ GB ($3.6$ times smaller). Small groups stop a single large outlier weight from coarsening the quantisation grid for an entire matrix.",
+      "asked": "Whether you can count all the bits that are stored, including the shared scales, and explain why small groups keep the weights more exact.",
+      "key_idea": "Each weight uses $4$ bits plus its share of the scale, $16/32 = 0.5$ bits, so $4.5$ bits in total. The model shrinks from $14$ GB (gigabytes) to about $3.94$ GB, about $3.6$ times smaller. With small groups, one unusually large weight spoils the precision of only its own $32$ weights and not of the whole matrix.",
       "steps": [
-        "Calculate effective bits per weight: each weight uses $4$ bits, and its share of the $16$-bit scale is $16 / 32 = 0.5$ bits, giving $4 + 0.5 = 4.5$ bits per weight.",
-        "Calculate the quantised model size (using decimal gigabytes, $10^9$ bytes): $7 \\times 10^9 \\times \\frac{4.5}{8} = 3.9375 \\times 10^9\\text{ bytes} \\approx 3.94\\text{ GB}$.",
-        "Compare with $16$-bit weights: at $16$ bits ($2$ bytes) per parameter, the model takes $7 \\times 10^9 \\times 2 = 14\\text{ GB}$, so the $4.5$-bit model is $\\frac{14}{3.94} \\approx 3.56$ (about $3.6$ times) smaller.",
-        "Explain why groups beat a single matrix-wide scale: one scale must cover the largest absolute weight in the matrix, so a single outlier forces wide quantisation steps that crush precision for normal weights. Group-wise scaling isolates outliers to $32$-weight blocks, trading a small metadata overhead (for instance, group size $16$ would cost $4 + 16/16 = 5$ bits per weight) for much better accuracy.",
-        "Note serving effects: smaller weights speed up memory-bandwidth-bound decoding because fewer bytes are read per token, though activations and the KV (key-value) cache remain unshrunk unless quantised separately, so always verify quality on your own evaluation tasks."
+        "Find the bits per weight. A scale is the number that turns the small stored integers back into real weights. Each weight uses $4$ bits, and its share of the $16$-bit scale is $16 / 32 = 0.5$ bits, so $4 + 0.5 = 4.5$ bits per weight.",
+        "Find the size of the model ($8$ bits are one byte, and $1$ GB is $10^9$ bytes): $7 \\times 10^9 \\times \\frac{4.5}{8} \\approx 3.94 \\times 10^9$ bytes, which is about $3.94$ GB.",
+        "Compare with $16$-bit weights ($2$ bytes each): $7 \\times 10^9 \\times 2$ bytes is $14$ GB, so the new model is $\\frac{14}{3.94} \\approx 3.6$ times smaller.",
+        "Say why groups help. With $4$ bits there are only $16$ possible values, and the scale must stretch them to cover the largest weight. With one scale for the whole matrix, a single very large weight makes the gaps between these values wide, and all normal weights are rounded badly. With groups, only the $32$ weights next to the large one suffer.",
+        "Check the result: rounding always loses some information, so test the smaller model on your own task before you use it."
       ],
       "pitfalls": [
-        "Forgetting the scale overhead and computing $7 \\times 10^9 \\times 4 / 8 = 3.5\\text{ GB}$ instead of $3.94\\text{ GB}$.",
-        "Assuming $4$-bit weight quantisation also shrinks the KV cache or activations by $3.6\\times$, when those tensors stay at higher precision unless compressed separately.",
-        "Choosing very large group sizes to save a fraction of a bit without checking for accuracy drops caused by weight outliers."
+        "Forgetting the scales, which gives $7 \\times 10^9 \\times 4 / 8 = 3.5$ GB instead of $3.94$ GB.",
+        "Dividing by $4$ bits because the weights are \"4-bit\" when you compare with $16$ bits. The true ratio is $16/4.5$, not $16/4$.",
+        "Choosing very large groups to save a fraction of a bit without checking whether the answers get worse."
       ],
-      "answer_length_hint": "About 2 minutes; three lines of arithmetic and two sentences on outliers and decode speed."
+      "answer_length_hint": "About 2 minutes; three lines of arithmetic and two sentences on large weights."
     },
     "links": [
       {
@@ -2577,25 +2168,25 @@
     "topic": "LLM engineering",
     "subtopic": "Cost and latency",
     "question": "A task uses a large model with a 3,000-token few-shot prompt plus 200 tokens of input and 200 tokens of output per request, at \\$3 per million input and \\$15 per million output tokens. A fine-tuned small model needs only the 200 input tokens and 200 output tokens, at \\$0.50 and \\$2. What does each request cost, and after how many requests does a one-off \\$1,210 spent on fine-tuning and testing pay back?",
-    "level": "Intermediate",
+    "level": "Elementary",
     "length": "Short",
     "nature": "Mathematical",
     "status": "done",
     "approach": {
-      "asked": "Whether you can compare per-request token economics against upfront fine-tuning cost and recognise the operational caveats around breakeven.",
-      "key_idea": "At the token prices given in the question, the large model costs \\$0.0126 per request versus \\$0.0005 for the fine-tuned small model, saving \\$0.0121 per request and paying back \\$1,210 after $100{,}000$ requests. The breakeven holds only if the small model matches test-set quality and accounts for retraining, hosting minimums and prefix caching.",
+      "asked": "Whether you can compare the cost per request of two options, and work out when a one-off cost pays for itself.",
+      "key_idea": "The large model costs \\$0.0126 per request and the small one \\$0.0005, so each request saves \\$0.0121. The \\$1,210 is paid back after $100{,}000$ requests. This counts only if the small model answers as well as the large one.",
       "steps": [
-        "Compute the large model's cost per request (using the prices given in the question): total input is $3{,}000 + 200 = 3{,}200$ tokens, costing $3{,}200 \\times \\frac{\\$3}{10^6} = \\$0.0096$, plus $200$ output tokens costing $200 \\times \\frac{\\$15}{10^6} = \\$0.0030$, for a total of \\$0.0126 per request.",
-        "Compute the fine-tuned small model's cost per request: $200$ input tokens cost $200 \\times \\frac{\\$0.50}{10^6} = \\$0.0001$, and $200$ output tokens cost $200 \\times \\frac{\\$2}{10^6} = \\$0.0004$, for a total of \\$0.0005 per request.",
-        "Find the payback volume: the per-request saving is $\\$0.0126 - \\$0.0005 = \\$0.0121$, so recovering the upfront \\$1,210 takes $\\frac{\\$1{,}210}{\\$0.0121} = 100{,}000$ requests.",
-        "State practical caveats: this breakeven is valid only if the fine-tuned model matches the large model's accuracy on a held-out test set, and ignores recurring re-tuning when requirements shift, minimum GPU (graphics processing unit) hosting fees if self-hosted, and prompt prefix caching, which would cut the large model's repeated $3{,}000$-token input cost first."
+        "Large model: the few-shot prompt (a prompt that contains worked examples) is sent every time, so the input is $3{,}000 + 200 = 3{,}200$ tokens, which cost $3{,}200 \\times \\frac{\\$3}{10^6} = \\$0.0096$. The $200$ output tokens cost $200 \\times \\frac{\\$15}{10^6} = \\$0.0030$. Together that is \\$0.0126 per request.",
+        "Small model: $200$ input tokens cost $200 \\times \\frac{\\$0.50}{10^6} = \\$0.0001$, and $200$ output tokens cost $200 \\times \\frac{\\$2}{10^6} = \\$0.0004$. Together that is \\$0.0005 per request.",
+        "Find when it pays back: each request saves $\\$0.0126 - \\$0.0005 = \\$0.0121$, so earning back the \\$1,210 takes $\\frac{\\$1{,}210}{\\$0.0121} = 100{,}000$ requests.",
+        "Name what could change the answer. The small model must be as accurate as the large one on test cases it has not seen. You may have to fine-tune again when the task changes. And if the provider gives a discount for a prompt that repeats (prompt caching), the large model becomes much cheaper too."
       ],
       "pitfalls": [
-        "Forgetting to include the $3{,}000$ few-shot prompt tokens in the large model's input total ($3{,}200$ tokens, not $200$).",
-        "Treating token breakeven as sufficient without verifying that the smaller fine-tuned model preserves task quality.",
-        "Overlooking prompt prefix caching on the static $3{,}000$-token block, which can drastically lower the large model's cost without any training."
+        "Forgetting the $3{,}000$ prompt tokens in the input of the large model ($3{,}200$ tokens, not $200$).",
+        "Looking only at the cost and not checking that the small model still does the task well.",
+        "Forgetting that a discount for the repeated $3{,}000$ tokens could cut the cost of the large model without any training."
       ],
-      "answer_length_hint": "About 2 minutes; three lines of arithmetic and two sentences on quality and caching caveats."
+      "answer_length_hint": "About 2 minutes; three lines of arithmetic and two sentences on what could change the answer."
     },
     "links": [
       {
@@ -2615,26 +2206,26 @@
     "topic": "LLM engineering",
     "subtopic": "Prompting",
     "question": "What is context engineering, and how does it differ from prompt engineering? An agent has a 100,000-token context window, uses 8,000 tokens for instructions and tools, keeps 12,000 free for output, and each step adds 4,000 tokens of tool results. After how many steps is the window full, and what do you do then?",
-    "level": "Intermediate",
+    "level": "Elementary",
     "length": "Medium",
     "nature": "Both",
     "status": "done",
     "approach": {
-      "asked": "Whether you can distinguish context engineering from prompt engineering, budget an agent's context window, and apply overflow mitigation techniques.",
-      "key_idea": "Prompt engineering crafts the wording of instructions, whereas context engineering manages everything placed in the model's window at each step and what is omitted. With $80{,}000$ tokens left after instructions, tools and output headroom, $4{,}000$-token steps fill the window in $20$ steps, so you compact history, offload tool outputs or isolate work in sub-agents before hitting the limit.",
+      "asked": "Whether you can tell the two terms apart, compute when the window is full, and say what to do before that happens.",
+      "key_idea": "Prompt engineering is about how you word the instructions. Context engineering is about everything the model gets to read at each step, and what you leave out. Here $80{,}000$ tokens are left for the steps, so the window is full after $20$ steps. Before that, shorten the history, store results outside the window, or give parts of the work to a second agent.",
       "steps": [
-        "Distinguish the two terms: prompt engineering is writing and tuning the wording of instructions and examples, while context engineering is deciding the entire state the model sees on every turn (system instructions, tool schemas, conversation history, retrieved passages, tool outputs and external memory) and what gets filtered out.",
-        "Compute the step limit: subtract the fixed $8{,}000$ instruction/tool tokens and $12{,}000$ reserved output tokens from the $100{,}000$-token window, leaving $100{,}000 - 8{,}000 - 12{,}000 = 80{,}000$ tokens for step history. At $4{,}000$ tokens per step, the window fills after $80{,}000 / 4{,}000 = 20$ steps.",
-        "Trigger mitigation early (around $70\\%$ to $80\\%$ full, roughly steps $14$ to $16$): waiting until $100\\%$ risks hard truncation and quality decay, because models often lose track of mid-context details well before the token limit.",
-        "Use compaction and pruning: summarise older turns into a structured state keeping key decisions, open tasks and exact identifiers (keeping references to raw logs because summaries drop detail), and drop or shorten old bulky tool results while re-fetching them on demand if needed.",
-        "Offload state and isolate sub-tasks: write persistent notes to external memory (such as files or a scratchpad store) and hand self-contained sub-tasks to a sub-agent with a fresh context window that returns only a brief summary."
+        "Explain the two terms. Prompt engineering means writing good instructions and examples. Context engineering means choosing everything the model reads at each step: the instructions, the list of tools, the conversation so far, documents that were looked up and results of tools. The context window is the most text the model can read at once.",
+        "Compute the number of steps. Take away the fixed parts: $100{,}000 - 8{,}000 - 12{,}000 = 80{,}000$ tokens are left. Each step adds $4{,}000$, so the window is full after $80{,}000 / 4{,}000 = 20$ steps.",
+        "Act early, for example when the window is $70\\%$ to $80\\%$ full. Models often start to overlook details in a long text before the limit is reached, and you still need some room to write a summary.",
+        "Shorten what is there: replace old steps by a short summary that keeps the decisions, the open tasks and exact names and numbers. Remove long old tool results that the agent can fetch again.",
+        "Move things out: write notes to a file and read them back when needed, or give a separate part of the work to a second agent that starts with an empty window and returns only a short result."
       ],
       "pitfalls": [
-        "Forgetting to subtract the $12{,}000$-token output reserve, which overstates capacity as $92{,}000 / 4{,}000 = 23$ steps and cuts off generation.",
-        "Waiting until the window hits $100\\%$ before compacting, when attention quality degrades earlier and leaves no room for the compaction prompt.",
-        "Letting summaries discard exact file paths, IDs or error codes, forcing the agent to guess or repeat earlier work."
+        "Forgetting the $12{,}000$ tokens kept free for output. That gives $92{,}000 / 4{,}000 = 23$ steps, and the answer could then be cut off.",
+        "Waiting until the window is completely full, when there is no room left even for writing the summary.",
+        "Letting the summary drop exact file names, numbers or error messages, so that the agent has to guess them later."
       ],
-      "answer_length_hint": "About 3 to 4 minutes; define both terms, show the $20$-step calculation, and explain early compaction and offloading."
+      "answer_length_hint": "About 3 minutes; define both terms, compute the 20 steps, and say what to do before the window is full."
     },
     "links": [
       {
@@ -2654,7 +2245,7 @@
     "topic": "LLM engineering",
     "subtopic": "Inference serving",
     "question": "On a shared GPU, users are streaming tokens with a 25 ms decoding step when a new 8,000-token prompt arrives. Prefill runs at 10,000 tokens per second. How long do the streaming users freeze if the prompt is processed in one go, what changes if it is split into 500-token chunks, one per decoding step, and what is the cost of chunking?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Medium",
     "nature": "Both",
     "status": "done",
@@ -2693,7 +2284,7 @@
     "topic": "LLM engineering",
     "subtopic": "Inference serving",
     "question": "Why do some LLM serving systems run prefill and decode on different GPUs? If the key-value (KV) cache of a 4,000-token prompt takes 640 MB and the link between machines moves 25 GB per second, how long does the hand-over take, and when is this design not worth it?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Medium",
     "nature": "Both",
     "status": "done",
@@ -2732,26 +2323,26 @@
     "topic": "LLM engineering",
     "subtopic": "Inference serving",
     "question": "A user returns to a chat after 10 minutes. The key-value (KV) cache of the 8,000-token history (4 GB) was moved to CPU memory, which can be read at 25 GB per second. The GPU can prefill 10,000 tokens per second. Is it faster to reload or to recompute, and what decides which caches to keep where?",
-    "level": "Advanced",
+    "level": "Elementary",
     "length": "Medium",
     "nature": "Both",
     "status": "done",
     "approach": {
-      "asked": "Whether you can compare KV (key-value) cache reloading against GPU (graphics processing unit) recomputation quantitatively and design a tiered caching and routing policy.",
-      "key_idea": "Reloading $4\\text{ GB}$ from CPU (central processing unit) memory at $25\\text{ GB/s}$ takes $160\\text{ ms}$, which is $5\\times$ faster than recomputing $8{,}000$ tokens on the GPU ($800\\text{ ms}$) and leaves GPU compute free. Both scale linearly with token count at moderate lengths, so bandwidth, cache size per token and prefill speed decide which tier wins.",
+      "asked": "Whether you can compare the time to load saved work with the time to do it again, and give a simple rule for what to keep.",
+      "key_idea": "Reloading $4$ GB at $25$ GB/s takes $160$ ms, while recomputing $8{,}000$ tokens at $10{,}000$ tokens/s takes $800$ ms. Reloading is $5\\times$ faster here, so reload. It would lose only if the link were slower than about $5$ GB/s. Keep the most used caches in the fastest memory.",
       "steps": [
         "Compute the reload time from CPU memory: at $25\\text{ GB/s}$ (the bandwidth given in the question), transferring $4\\text{ GB}$ takes $\\frac{4}{25} = 0.16\\text{ s} = 160\\text{ ms}$.",
-        "Compute the recomputation time on the GPU: at $10{,}000$ tokens per second, prefilling $8{,}000$ tokens takes $\\frac{8{,}000}{10{,}000} = 0.8\\text{ s} = 800\\text{ ms}$. Reloading is $5\\times$ faster and avoids tying up GPU matrix compute.",
-        "Compare per-token scaling and slow-storage crossover: the KV cache size is $\\frac{4\\text{ GB}}{8{,}000} = 0.5\\text{ MB}$ per token, so reloading costs $\\frac{0.5\\text{ MB}}{25{,}000\\text{ MB/s}} = 20\\ \\mu\\text{s}$ per token versus $\\frac{1\\text{ s}}{10{,}000} = 100\\ \\mu\\text{s}$ per token to recompute. Both scale linearly with length here, so the winner depends on link bandwidth, bytes per token and prefill throughput rather than length; the break-even bandwidth is $\\frac{0.5\\text{ MB}}{100\\ \\mu\\text{s}} = 5\\text{ GB/s}$. From a slower disk at, say, $2\\text{ GB/s}$, reloading takes $\\frac{4}{2} = 2\\text{ s}$ ($2{,}000\\text{ ms}$) and loses to recomputing.",
-        "Design the tiering and eviction policy: place hot entries in GPU high-bandwidth memory, warm entries in CPU memory and cold entries on local solid-state disks, evicting with LRU (least recently used) while pinning shared prefixes (such as long system prompts) longest.",
-        "Specify routing, cache keys and KV size drivers: route returning chat requests to the replica holding their prefix cache, and key cache blocks by both the token prefix hash and the tenant (customer) identity, so that private text is never shared across customers; only public prefixes such as a common system prompt should be shared. Note that cache bytes per token depend on layer count, key-value heads, head dimension and precision, so GQA (grouped-query attention) and KV quantisation directly cut transfer time."
+        "Compute the recomputation time on the GPU: at $10{,}000$ tokens per second, prefilling (reading the text again to rebuild the cache) $8{,}000$ tokens takes $\\frac{8{,}000}{10{,}000} = 0.8\\text{ s} = 800\\text{ ms}$. Reloading is $5\\times$ faster and leaves the GPU free for other work.",
+        "Find the break-even speed: the cache is $\\frac{4\\text{ GB}}{8{,}000}=0.5$ MB per token, and recomputing a token takes $100\\ \\mu\\text{s}$, so reloading wins whenever the link reads faster than $\\frac{0.5\\text{ MB}}{100\\ \\mu\\text{s}}=5$ GB/s. From a slow disk at $2$ GB/s, reloading takes $\\frac{4}{2}=2$ s, which is slower than recomputing.",
+        "Keep caches in tiers: the most used in the GPU's fast memory, less used ones in CPU memory, and old ones on disk. When space runs out, remove the least recently used first, and keep shared prefixes such as a long system prompt the longest.",
+        "Send a returning user to the machine that holds their cache. Never share one customer's cached text with another, because a faster reply could reveal that someone else already sent the same text."
       ],
       "pitfalls": [
         "Sharing cached KV blocks across all users by token prefix alone: the reused values are correct, but a faster reply can reveal that someone else already sent the same private text.",
         "Offloading caches to slow network or disk storage without checking whether reload latency exceeds GPU recomputation time.",
         "Ignoring sticky or prefix-aware load balancing, which forces cache misses when a returning user lands on a different worker."
       ],
-      "answer_length_hint": "About 3–4 minutes; compare 160 ms against 800 ms, check per-token scaling and disk crossover, then outline tiering and routing."
+      "answer_length_hint": "About 3 minutes; compare 160 ms with 800 ms, find the break-even speed, then outline the tiers and routing."
     },
     "links": [
       {
@@ -2815,7 +2406,7 @@
     "topic": "LLM engineering",
     "subtopic": "Reasoning and test-time compute",
     "question": "A model solves a hard problem with probability 0.3 per sample. You draw 8 independent samples. What is the chance that at least one is correct? A verifier accepts a correct answer with probability 0.9 and a wrong one with probability 0.2, and you return the first accepted answer. How often is the returned answer right, and what limits test-time compute?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Medium",
     "nature": "Mathematical",
     "status": "done",
@@ -2854,26 +2445,24 @@
     "topic": "LLM engineering",
     "subtopic": "Reasoning and test-time compute",
     "question": "What is the difference between an outcome reward model and a process reward model for step-by-step reasoning? A process model gives the five steps of a solution the scores 0.99, 0.95, 0.40, 0.90 and 0.90. What are the product and the minimum, and what do they tell you that an outcome score cannot?",
-    "level": "Advanced",
+    "level": "Elementary",
     "length": "Medium",
     "nature": "Both",
     "status": "done",
     "approach": {
-      "asked": "Whether you can distinguish outcome-level and step-level reward modelling, compute product and minimum aggregations, and weigh the practical trade-offs of process supervision.",
-      "key_idea": "An ORM (outcome reward model) gives one score to the whole solution, trained on whether the final answer is right, whereas a PRM (process reward model) scores every intermediate step. On these five steps the product is about $0.305$ and the minimum is $0.40$ at step 3, which points to the step where the reasoning most likely went wrong, so a search can resample from there.",
+      "asked": "Whether you can tell an outcome reward model from a process reward model, compute the product and minimum of step scores, and say what step scores show.",
+      "key_idea": "An outcome reward model (ORM) gives one score to the whole solution, based on the final answer. A process reward model (PRM) scores every step. Here the product of the step scores is about $0.305$ and the minimum is $0.40$ at step 3, which shows where the reasoning probably went wrong, something one outcome score cannot show.",
       "steps": [
-        "Compare ORM and PRM: an ORM is trained on whether the final result is right, which is cheap to label from an answer key, but it gives one signal for many steps and can reward flawed reasoning that happens to reach the right answer. A PRM assigns a correctness score to each intermediate step, guiding tree search and catching invalid derivations.",
+        "Compare the two: an ORM checks only the final answer, which is cheap to label, but it can reward bad reasoning that luckily reaches the right answer. A PRM scores each step, so it can catch a wrong step.",
         "Compute the product of the five step scores: $0.99 \\times 0.95 \\times 0.40 \\times 0.90 \\times 0.90 = 0.9405 \\times 0.40 \\times 0.81 = 0.3047 \\approx 0.305$.",
-        "Find the minimum step score and interpret both numbers: the minimum is $0.40$ at step 3. If each score is read as the probability that the step is right given the earlier ones, the product estimates a chance of about $30\\%$ that the whole solution is right, and the minimum names the weakest step. An outcome score can only say that the whole solution looks doubtful. With the step scores, a search can keep steps 1 and 2 and resample from step 3. Note also that multiplying probabilities penalises longer solutions, while the minimum does not.",
-        "Discuss supervision cost and risks: PRMs require step-level labels from human annotators or automated Monte Carlo rollouts (completing the solution many times from each step to estimate success rate), step segmentation boundaries are somewhat arbitrary, and step scorers can suffer reward hacking.",
-        "Note when outcome rewards suffice: in domains with reliable automatic checks (such as unit tests, compilers or exact symbolic maths graders), reinforcement learning with outcome rewards alone is often simpler and avoids step-scorer gaming."
+        "Find the minimum, $0.40$ at step 3. If each score is the chance that its step is right, the product says that the whole solution is right only about $30\\%$ of the time, and the minimum points to the weakest step. An outcome score can only say that the solution looks doubtful. With step scores, a search can keep steps 1 and 2 and try step 3 again.",
+        "Mention the cost: a PRM needs labels for every step, which are expensive to make. When a reliable automatic check exists, such as unit tests, outcome rewards alone are often enough."
       ],
       "pitfalls": [
-        "Treating product aggregation as unbiased across different solution lengths, when multiplying probabilities below $1$ naturally down-weights valid long chains.",
         "Confusing ORM and PRM label requirements: PRM requires step-level correctness labels or expensive rollout estimation, not just final answer keys.",
         "Assuming a PRM always beats outcome-based RL (reinforcement learning) even when exact deterministic outcome verifiers exist."
       ],
-      "answer_length_hint": "About 3–4 minutes; contrast ORM and PRM, compute 0.305 and 0.40 at step 3, then cover search, costs and risks."
+      "answer_length_hint": "About 3 minutes; contrast ORM and PRM, compute 0.305 and 0.40 at step 3, then note the cost."
     },
     "links": [
       {
@@ -2893,7 +2482,7 @@
     "topic": "LLM engineering",
     "subtopic": "Fine-tuning and alignment",
     "question": "In group relative policy optimisation (GRPO), several answers are sampled for one prompt and each answer's advantage is $(r_i-\\bar r)/\\sigma_r$ within the group. For rewards 1, 0, 0 and 1, what are the advantages? What happens when all four answers are right, and why does this remove the need for a value network?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Medium",
     "nature": "Mathematical",
     "status": "done",
@@ -2927,26 +2516,27 @@
     "topic": "LLM engineering",
     "subtopic": "Retrieval-augmented generation",
     "question": "A model can read 200,000 tokens, enough for the whole manual. Should you paste in the manual or use retrieval? With input at \\$3 per million tokens, what does one question cost with all 200,000 tokens, with 4,000 retrieved tokens, and with the whole manual read from a prompt cache at one tenth of the price?",
-    "level": "Advanced",
+    "level": "Elementary",
     "length": "Medium",
     "nature": "Both",
     "status": "done",
     "approach": {
-      "asked": "Whether you can calculate the per-query input costs of long-context prompting, prompt caching and retrieval, and weigh quality, freshness and architecture trade-offs.",
-      "key_idea": "Using the \\$3 per million tokens rate given in the question, pasting all 200,000 tokens costs \\$0.60 per query, retrieving 4,000 tokens costs \\$0.012 ($50\\times$ cheaper), and reading the cached 200,000-token manual at one-tenth price costs \\$0.06 ($5\\times$ more than retrieval). Choose based on corpus size, update frequency, permissions, citation needs and empirical accuracy.",
+      "asked": "Whether you can compute the cost of one question in three set-ups, and name reasons other than cost for choosing one.",
+      "key_idea": "One question costs \\$0.60 with the whole manual, \\$0.012 with $4{,}000$ retrieved tokens and \\$0.06 with the manual read from a cache. Retrieval is the cheapest. The whole manual is simpler to build and is better for questions about the whole text.",
       "steps": [
-        "Compute the three input costs using the \\$3 per million tokens rate given in the question: pasting the full $200{,}000$ tokens costs $200{,}000 \\times \\frac{\\$3}{1{,}000{,}000} = \\$0.60$ per question.",
-        "Compute retrieval and cached long-context costs: retrieving $4{,}000$ tokens costs $4{,}000 \\times \\frac{\\$3}{1{,}000{,}000} = \\$0.012$ ($50\\times$ cheaper than uncached full context). Reading the $200{,}000$-token manual from a prompt cache at one-tenth price (\\$0.30 per million tokens) costs $200{,}000 \\times \\frac{\\$0.30}{1{,}000{,}000} = \\$0.06$, still $5\\times$ more than retrieval. Any charge for writing the cache, or for refilling it after it expires, comes on top.",
-        "Identify when long context wins: a single stable manual that fits comfortably inside the window, whole-document questions (global summaries, cross-chapter comparisons), no retrieval step that could miss the relevant passage, and less to build.",
-        "Identify when RAG (retrieval-augmented generation) wins: corpora larger than the context window, documents updated frequently, per-user document permissions, exact page or section citations, and strict cost or TTFT (time to first token) budgets at high query volume.",
-        "Consider quality degradation and hybrid designs: pasting 200,000 tokens can still lose accuracy when distractors crowd the prompt or facts sit in the middle of the context. A hybrid approach retrieves whole relevant sections or documents and lets the long context read them cleanly; decide by benchmarking both on the same question set segmented by question type."
+        "Whole manual: $200{,}000$ tokens at \\$3 per million cost $200{,}000 \\times \\frac{\\$3}{1{,}000{,}000} = \\$0.60$ per question.",
+        "Retrieval means first searching the manual and sending only the passages that fit the question. Here $4{,}000 \\times \\frac{\\$3}{1{,}000{,}000} = \\$0.012$ per question, which is $50$ times cheaper.",
+        "Cache: the provider keeps the manual ready and charges one tenth of the price for reading it again, so $\\$0.60 / 10 = \\$0.06$ per question. That is still $5$ times more than retrieval, and storing the manual in the cache may cost extra.",
+        "When to paste in the manual: it is short enough to fit, it rarely changes, and the questions are about the whole text, such as \"summarise all safety rules\". There is no search step that could miss the right passage.",
+        "When to use retrieval: there are more documents than fit, they change often, some users may not see all of them, or you must show the exact page of the source.",
+        "Test before you decide: models can overlook facts in the middle of a very long text, and a search can miss a passage. Try both on the same set of real questions."
       ],
       "pitfalls": [
-        "Assuming prompt caching removes the cost gap: 200,000 cached tokens (\\$0.06) still cost $5\\times$ as much as 4,000 uncached retrieved tokens (\\$0.012), before any cache-write charge.",
-        "Assuming larger context windows automatically solve accuracy, ignoring 'lost in the middle' and distractor effects.",
-        "Choosing purely by token price without checking update frequency, access control or whether queries need whole-document synthesis."
+        "Thinking that a cache makes the two equal: \\$0.06 is still $5$ times as much as \\$0.012.",
+        "Assuming that a model that can read $200{,}000$ tokens also notices every fact in them.",
+        "Choosing by price only, without asking how often the manual changes and who may read it."
       ],
-      "answer_length_hint": "About 3–4 minutes; calculate \\$0.60, \\$0.012 and \\$0.06, then compare quality, permissions and hybrid retrieval."
+      "answer_length_hint": "About 3 minutes; three costs, when to use each one, and one sentence on testing."
     },
     "links": [
       {
@@ -3006,79 +2596,6 @@
     ]
   },
   {
-    "id": "correcting-llm-judge-pass-rate",
-    "topic": "LLM engineering",
-    "subtopic": "Evaluation",
-    "question": "An LLM judge passes 70% of a system's answers. On human-labelled data the judge passes 90% of truly good answers and wrongly passes 20% of bad ones. What is the estimated true pass rate, how is the formula derived, and when is the correction unreliable?",
-    "level": "Advanced",
-    "length": "Medium",
-    "nature": "Mathematical",
-    "status": "done",
-    "approach": {
-      "asked": "Whether you can derive and apply the Rogan-Gladen correction to debias an imperfect LLM (large language model) judge's pass rate and diagnose when the estimator breaks down.",
-      "key_idea": "By total probability, $p_{\\text{obs}} = \\text{TPR}\\cdot q + (1 - \\text{TNR})(1 - q)$, which solves to $q = \\frac{p_{\\text{obs}} + \\text{TNR} - 1}{\\text{TPR} + \\text{TNR} - 1}$, where TPR is true-positive rate and TNR is true-negative rate. Here $q = \\frac{0.7 - 0.2}{0.9 - 0.2} \\approx 0.714$, and the correction becomes unreliable when $\\text{TPR} + \\text{TNR}$ is near $1$ or calibration data is small or mismatched.",
-      "steps": [
-        "Set up the law of total probability: let $q$ be the true pass rate and $p_{\\text{obs}} = 0.70$ be the judge's observed pass rate. The judge has sensitivity $\\text{TPR} = 0.90$, FPR (false-positive rate) $= 0.20$ and specificity $\\text{TNR} = 1 - \\text{FPR} = 0.80$. Observed passes are good answers correctly passed plus bad answers wrongly passed, so $p_{\\text{obs}} = \\text{TPR}\\cdot q + (1 - \\text{TNR})(1 - q)$.",
-        "Derive the estimator by solving for $q$: expanding gives $p_{\\text{obs}} = (\\text{TPR} + \\text{TNR} - 1)q + (1 - \\text{TNR})$, so $q = \\frac{p_{\\text{obs}} + \\text{TNR} - 1}{\\text{TPR} + \\text{TNR} - 1} = \\frac{p_{\\text{obs}} - \\text{FPR}}{\\text{TPR} - \\text{FPR}}$.",
-        "Plug in the numbers: $q = \\frac{0.70 + 0.80 - 1}{0.90 + 0.80 - 1} = \\frac{0.70 - 0.20}{0.90 - 0.20} = \\frac{0.50}{0.70} \\approx 0.714$ ($71.4\\%$). Notice that $0.70$ looks close to $0.714$ only because false negatives and false positives nearly cancel here; if the true rate were $0.30$, the judge would report $0.9(0.30) + 0.2(0.70) = 0.41$ ($41\\%$).",
-        "Explain when the correction is unreliable: first, if the judge is weak so $\\text{TPR} + \\text{TNR}$ is close to $1$, dividing by a tiny denominator amplifies noise (even here noise scales by $\\frac{1}{0.7} \\approx 1.43\\times$). Second, if the human-labelled calibration set is small or drawn from a different task distribution, TPR and TNR estimates are noisy or wrong.",
-        "Warn about system comparisons and uncertainty reporting: if a judge favours one system's style or length, TPR and TNR differ across models, so they must be calibrated per system rather than shared; always clip estimates to $[0, 1]$ and report confidence intervals reflecting uncertainty in both $p_{\\text{obs}}$ and the judge's error rates."
-      ],
-      "pitfalls": [
-        "Concluding that this judge needs no correction because $70\\%$ is close to $71.4\\%$: the two kinds of error nearly cancel only near this pass rate.",
-        "Reusing one calibration set's TPR and TNR across two different candidate systems when the judge has style or verbosity bias.",
-        "Reporting a point estimate without clipping to $[0, 1]$ or omitting uncertainty from the small human-labelled calibration set."
-      ],
-      "answer_length_hint": "About 3–4 minutes; derive the formula, compute 0.714, then cover denominator amplification, distribution shift and per-system calibration."
-    },
-    "links": [
-      {
-        "title": "Fiedler: Bias and Uncertainty in LLM-as-a-Judge Estimation (2026)",
-        "url": "https://arxiv.org/abs/2605.06939",
-        "note": "Studies this correction (the Rogan-Gladen estimator) for LLM judges, and shows how sharing calibration across models can reverse a comparison."
-      }
-    ]
-  },
-  {
-    "id": "benchmark-contamination-detection",
-    "topic": "LLM engineering",
-    "subtopic": "Evaluation",
-    "question": "A model scores very highly on a public benchmark, but poorly on your own similar questions. How would you test whether the benchmark leaked into its training data, and how do you build an evaluation that stays trustworthy?",
-    "level": "Advanced",
-    "length": "Medium",
-    "nature": "Theoretical",
-    "status": "done",
-    "approach": {
-      "asked": "Whether you know forensic checks for benchmark contamination in both open and black-box models, recognise false positives, and can design leak-resistant evaluations.",
-      "key_idea": "Check for leakage using corpus overlap, perturbation sensitivity, temporal cut-off splits, verbatim completion and ordering-likelihood tests, noting that no single test is conclusive proof. Keep evaluations trustworthy by holding back private product-derived test sets, rotating fresh or generated items, limiting evaluation runs and decontaminating fine-tuning data.",
-      "steps": [
-        "Check training data and temporal boundaries: if pre-training or fine-tuning corpora are accessible, scan for long $n$-gram overlaps (runs of $n$ identical consecutive tokens) with the benchmark. If the training data is not available, split benchmark items published before and after the model's training cut-off date and check for a sharp score drop on post-cut-off items.",
-        "Run perturbation and completion probes: evaluate paraphrased, renumbered or choice-reordered versions of the benchmark items to see if accuracy collapses under surface changes, and prompt the model with truncated benchmark prefixes to see whether it completes exact dataset phrasing.",
-        "Use likelihood and cross-benchmark comparisons: if the model reports token probabilities, compare its log-likelihood on the original wording and item order with that on paraphrased or shuffled versions, and check whether the score diverges sharply from closely matched private or uncontaminated benchmarks.",
-        "Interpret results cautiously: no single signal proves contamination on its own, because high public scores can also reflect format familiarity, prompt tuning or genuine differences in question difficulty between public items and your internal set.",
-        "Build a trustworthy evaluation pipeline: maintain a private test set never sent to logging endpoints that train on traffic, schedule regular item refreshes alongside programmatically generated variants with verified answers, sample tasks from real product usage, restrict repeated tuning against the test set, report confidence intervals and decontaminate your own fine-tuning datasets."
-      ],
-      "pitfalls": [
-        "Treating a single contaminated-looking probe (such as high accuracy on a public test) as definitive proof without ruling out format familiarity or difficulty differences.",
-        "Evaluating a private benchmark through an API tier that retains prompts for future training, leaking your own test set.",
-        "Hill-climbing repeatedly on one static test set, which overfits prompts and hyperparameters even without pre-training leakage."
-      ],
-      "answer_length_hint": "About 4 minutes; list five contamination checks, note alternative explanations, then outline leak-resistant evaluation practices."
-    },
-    "links": [
-      {
-        "title": "Oren et al.: Proving Test Set Contamination in Black Box Language Models (2023)",
-        "url": "https://arxiv.org/abs/2310.17623",
-        "note": "Tests whether the benchmark in its original order is far more likely than shuffled orders, using token probabilities but no weights or training data."
-      },
-      {
-        "title": "Golchin and Surdeanu: Time Travel in LLMs: Tracing Data Contamination in Large Language Models (2023)",
-        "url": "https://arxiv.org/abs/2308.08493",
-        "note": "Prompts the model with the first part of a dataset item and checks whether it completes the rest exactly or nearly exactly."
-      }
-    ]
-  },
-  {
     "id": "llm-version-upgrade-migration-plan",
     "topic": "LLM engineering",
     "subtopic": "Reliability",
@@ -3127,7 +2644,7 @@
     "topic": "LLM engineering",
     "subtopic": "Long context",
     "question": "A model with rotary position embeddings (RoPE) was trained on 4,096 tokens, and you want it to handle 16,384. Why does it fail if you only feed longer inputs, and how does position interpolation help? To which effective position does token 10,000 move, and what is the drawback?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Medium",
     "nature": "Both",
     "status": "done",
@@ -3171,26 +2688,26 @@
     "topic": "LLM engineering",
     "subtopic": "Fine-tuning and alignment",
     "question": "What is a task vector, and how can two fine-tuned models be merged without training? With base weights $(1,2)$, model A $(1.4,2)$ and model B $(1,1.6)$, what is the merged model when both task vectors are added with weight 1, and when does merging fail?",
-    "level": "Advanced",
+    "level": "Elementary",
     "length": "Medium",
     "nature": "Both",
     "status": "done",
     "approach": {
-      "asked": "Whether you can define task vectors, compute a task-arithmetic merge by hand (contrasting it with weight averaging), and identify when merging succeeds or interferes.",
-      "key_idea": "A task vector is the weight delta from a shared base checkpoint, $\\tau = \\theta_{\\text{fine}} - \\theta_{\\text{base}}$. Here $\\tau_A = (0.4, 0)$ and $\\tau_B = (0, -0.4)$, so adding both with weight $1$ gives $(1.4, 1.6)$ (whereas averaging weights gives $(1.2, 1.8)$); merging fails across different bases or when updates interfere with conflicting signs.",
+      "asked": "Whether you can say what a task vector is, combine two of them by hand, and say when this works well or badly.",
+      "key_idea": "A task vector is the change that fine-tuning made to the weights: $\\tau=\\theta_{\\text{fine}}-\\theta_{\\text{base}}$. Here $\\tau_A=(0.4,0)$ and $\\tau_B=(0,-0.4)$, so adding both to the base gives $(1.4,1.6)$. Merging works when both models started from the same base and their changes do not clash.",
       "steps": [
         "Define a task vector and compute $\\tau_A, \\tau_B$: subtracting the base weights $\\theta_{\\text{base}} = (1, 2)$ from each fine-tuned model gives $\\tau_A = (1.4, 2) - (1, 2) = (0.4, 0)$ and $\\tau_B = (1, 1.6) - (1, 2) = (0, -0.4)$.",
         "Merge both task vectors with weight $1$: adding them back to the base model gives $\\theta_{\\text{merged}} = \\theta_{\\text{base}} + 1\\cdot\\tau_A + 1\\cdot\\tau_B = (1, 2) + (0.4, 0) + (0, -0.4) = (1.4, 1.6)$. Notice that simple weight averaging $\\frac{1}{2}(\\theta_A + \\theta_B) = (1.2, 1.8)$ would halve both task vectors and dilute each skill.",
-        "Explain when task arithmetic works: it works best when the models are fine-tuned from exactly the same base checkpoint, stay close enough to it to share a low-loss region, and have nearly orthogonal task vectors. Here $\\tau_A \\cdot \\tau_B = 0.4 \\times 0 + 0 \\times (-0.4) = 0$, so the two changes do not touch each other.",
-        "Explain when merging fails and how to mitigate interference: merging breaks if models come from different bases or architectures, used large learning rates that pushed them into separate basins, or exhibit sign conflicts on the same weights (destructive interference). Trimming tiny weight changes, keeping for each weight only the changes that agree with the sign of larger total size, and tuning scaling coefficients $\\lambda_A, \\lambda_B$ on validation data help.",
-        "Note uses and post-merge evaluation: task arithmetic cheaply combines capabilities (and negating a task vector weakens unwanted behaviours), but you must evaluate all target tasks plus safety regressions after every merge."
+        "When merging works: both models must start from exactly the same base model, and their changes should touch different weights. Here $\\tau_A$ changes only the first weight and $\\tau_B$ only the second, so they do not clash.",
+        "When it fails: the models have different bases, or two changes push the same weight in opposite directions and cancel each other. You can then scale each task vector down and tune the scales on validation data.",
+        "Check every task after merging, including safety, because merging can quietly hurt one of them."
       ],
       "pitfalls": [
         "Giving the plain average of $\\theta_A$ and $\\theta_B$, which is $(1.2, 1.8)$ and corresponds to weight $0.5$ on each task vector, when the question asks for weight $1$, which gives $(1.4, 1.6)$.",
         "Attempting to merge checkpoints trained from different pre-trained bases or with mismatched architectures.",
         "Evaluating only one task after merging and missing interference or safety degradation on the other capabilities."
       ],
-      "answer_length_hint": "About 3 minutes; compute (0.4, 0), (0, -0.4) and (1.4, 1.6), then cover orthogonality, interference and validation."
+      "answer_length_hint": "About 3 minutes; compute (0.4, 0), (0, -0.4) and (1.4, 1.6), then explain when merging works and fails."
     },
     "links": [
       {
@@ -3210,26 +2727,25 @@
     "topic": "LLM engineering",
     "subtopic": "Safety and guardrails",
     "question": "A watermark secretly splits the vocabulary at each step into a \"green\" list holding a fraction $\\gamma=0.25$ of the tokens and slightly favours green tokens. A 200-token text contains 90 green tokens. What is the z-score $\\frac{G-\\gamma T}{\\sqrt{T\\gamma(1-\\gamma)}}$, what does it mean, and why is a 40-token text with 16 green tokens much less convincing?",
-    "level": "Advanced",
+    "level": "Elementary",
     "length": "Medium",
     "nature": "Mathematical",
     "status": "done",
     "approach": {
-      "asked": "Whether you can compute and interpret the green-list watermark $z$-score, explain how statistical power scales with $\\sqrt{T}$, and state the practical limits of text watermarking.",
-      "key_idea": "For $200$ tokens with $90$ green tokens and $\\gamma = 0.25$, the expected count is $50$ with standard deviation $6.124$, giving $z \\approx 6.53$ (a false-alarm probability far below one in a million). On $40$ tokens with $16$ green tokens, $z \\approx 2.19$, which happens by chance in roughly $1$ to $3\\%$ of unmarked texts. At a fixed green share, $z$ grows as $\\sqrt{T}$, so short texts give weak evidence.",
+      "asked": "Whether you can compute and interpret the watermark $z$-score and explain why short texts give weak evidence.",
+      "key_idea": "With $T=200$ tokens we expect $\\gamma T=50$ green tokens by chance, with a typical spread of $6.12$. Seeing $90$ gives $z\\approx6.53$, which almost never happens in unmarked text. For $40$ tokens with $16$ green, $z\\approx2.19$, which happens in roughly $1$ to $3\\%$ of unmarked texts, so it is weak evidence. At a fixed green share, $z$ grows like $\\sqrt{T}$.",
       "steps": [
         "Compute the $z$-score for the 200-token text ($T = 200$, $G = 90$, $\\gamma = 0.25$): under the null hypothesis of unmarked text, the expected green count is $\\gamma T = 0.25 \\times 200 = 50$, and the standard deviation is $\\sqrt{T\\gamma(1 - \\gamma)} = \\sqrt{200 \\times 0.25 \\times 0.75} = \\sqrt{37.5} \\approx 6.124$. Thus $z = \\frac{90 - 50}{6.124} \\approx 6.53$.",
-        "Interpret $z \\approx 6.53$: $90$ green tokens sits more than $6.5$ standard deviations above the unmarked mean, so far fewer than one in a million unmarked texts would score this high. The text almost certainly carries the watermark, provided the green counts of different tokens are roughly independent.",
-        "Compute and interpret the 40-token text ($T = 40$, $G = 16$): the expected count is $0.25 \\times 40 = 10$ and the standard deviation is $\\sqrt{40 \\times 0.25 \\times 0.75} = \\sqrt{7.5} \\approx 2.739$, giving $z = \\frac{16 - 10}{2.739} \\approx 2.19$. The normal approximation puts the chance of $z \\ge 2.19$ in unmarked text at about $1.4\\%$; the exact binomial probability of $16$ or more green tokens is about $2.6\\%$. Either way, checking 1,000 human texts of this length would wrongly flag about $14$ to $26$ of them.",
-        "Explain the $\\sqrt{T}$ scaling: for any fixed green token fraction $p = G/T > \\gamma$, $z = \\frac{(p - \\gamma)T}{\\sqrt{T\\gamma(1 - \\gamma)}} = \\frac{p - \\gamma}{\\sqrt{\\gamma(1 - \\gamma)}}\\sqrt{T}$, so statistical confidence grows with $\\sqrt{T}$ and short passages carry weak evidence.",
-        "Explain detection mechanics and real-world limitations: the green list at each step is seeded by a hash of the previous token(s) and a secret key, so the detector needs the key and the tokeniser, not the model. The limits: thorough paraphrasing or translation replaces the tokens and removes most of the signal; low-entropy text (such as code or quotes, where the next token is nearly forced) leaves little room to favour green tokens; repeated phrases break the independence assumption; and finding no watermark does not prove that a person wrote the text."
+        "Interpret $z \\approx 6.53$: $90$ green tokens is more than $6.5$ standard deviations above the unmarked mean, so far fewer than one in a million unmarked texts would score this high. The text almost certainly carries the watermark.",
+        "Compute the $40$-token text ($T = 40$, $G = 16$): the expected count is $0.25 \\times 40 = 10$ and the standard deviation is $\\sqrt{40 \\times 0.25 \\times 0.75} = \\sqrt{7.5} \\approx 2.739$, so $z = \\frac{16 - 10}{2.739} \\approx 2.19$. About $1.4\\%$ to $2.6\\%$ of unmarked texts score this high, so checking $1{,}000$ human texts of this length would wrongly flag about $14$ to $26$ of them.",
+        "Why length matters: for a fixed share of green tokens, the top of the formula grows like $T$ and the bottom like $\\sqrt{T}$, so $z$ grows like $\\sqrt{T}$. Short texts therefore give weak evidence.",
+        "Know the limits: paraphrasing or translating replaces the tokens and removes the signal; code or quotes, where the next token is almost forced, leave little room to favour green tokens; and finding no watermark does not prove that a person wrote the text."
       ],
       "pitfalls": [
         "Judging solely by the raw green share ($45\\%$ vs $40\\%$) instead of standardising by $\\sqrt{T\\gamma(1 - \\gamma)}$.",
-        "Treating a failed watermark check as proof that text was written by a human rather than unwatermarked or paraphrased.",
-        "Counting repeated $n$-grams as independent draws, which artificially inflates $z$-scores on repetitive text."
+        "Treating a failed watermark check as proof that text was written by a human rather than unwatermarked or paraphrased."
       ],
-      "answer_length_hint": "About 3–4 minutes; compute z = 6.53 and z = 2.19, show root-T scaling, then cover hash seeding and failure modes."
+      "answer_length_hint": "About 3 minutes; compute z = 6.53 and z = 2.19, show the root-T scaling, then give the limits."
     },
     "links": [
       {
@@ -3244,7 +2760,7 @@
     "topic": "LLM engineering",
     "subtopic": "Fine-tuning and alignment",
     "question": "When a small student model learns from a large teacher, what is the difference between minimising the forward KL divergence $\\mathrm{KL}(p\\,\\|\\,q)$ and the reverse $\\mathrm{KL}(q\\,\\|\\,p)$, with teacher $p$ and student $q$? For $p=(0.5,0.5,0)$, how do the students $q_1=(0.4,0.4,0.2)$ and $q_2=(0.9,0.1,0)$ compare under forward KL and under reverse KL?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Medium",
     "nature": "Mathematical",
     "status": "done",
@@ -3283,7 +2799,7 @@
     "topic": "LLM engineering",
     "subtopic": "Fine-tuning and alignment",
     "question": "Best-of-$N$ sampling draws $N$ answers from a model $\\pi$ and returns the one with the highest reward. Assuming no ties in reward, why is $\\mathrm{KL}(\\pi_{\\text{BoN}}\\,\\|\\,\\pi)=\\ln N-\\frac{N-1}{N}$, whatever the reward function is, and what is its value for $N=4$ and $N=16$?",
-    "level": "Expert",
+    "level": "Advanced",
     "length": "Long",
     "nature": "Mathematical",
     "status": "done",
@@ -3324,7 +2840,7 @@
     "topic": "LLM engineering",
     "subtopic": "Decoding settings",
     "question": "Why does adding independent Gumbel noise $g_i=-\\ln(-\\ln u_i)$ to the log-probabilities and taking the largest, $\\arg\\max_i(\\ln p_i+g_i)$, give an exact sample from the distribution $p$, and how can this be used to make sampling reproducible?",
-    "level": "Expert",
+    "level": "Advanced",
     "length": "Medium",
     "nature": "Mathematical",
     "status": "done",
@@ -3366,7 +2882,7 @@
     "topic": "LLM engineering",
     "subtopic": "Fine-tuning and alignment",
     "question": "A proxy reward is $\\hat r=r+\\varepsilon$, where the true reward $r\\sim\\mathcal N(0,\\sigma_r^2)$ and the error $\\varepsilon\\sim\\mathcal N(0,\\sigma_\\varepsilon^2)$ are independent. What is $\\mathbb E[r\\mid\\hat r=x]$, and how much true reward does best-of-16 by the proxy gain when $\\sigma_r=\\sigma_\\varepsilon=1$, given that the expected maximum of 16 standard normals is 1.766? What changes if the error has heavy tails?",
-    "level": "Expert",
+    "level": "Advanced",
     "length": "Medium",
     "nature": "Mathematical",
     "status": "done",
@@ -3411,7 +2927,7 @@
     "topic": "LLM engineering",
     "subtopic": "Structured output",
     "question": "Grammar masking renormalises the next-token probabilities at every step. Why is the result in general not the model's distribution conditioned on the output being valid? How does a model that starts with $a$ (0.9) or $b$ (0.1), and then continues validly with probability 0.01 after $a$ and 1 after $b$, show this, and how can you correct it?",
-    "level": "Expert",
+    "level": "Advanced",
     "length": "Medium",
     "nature": "Mathematical",
     "status": "done",
@@ -3448,53 +2964,11 @@
     ]
   },
   {
-    "id": "prediction-powered-estimate-llm-judge",
-    "topic": "LLM engineering",
-    "subtopic": "Evaluation",
-    "question": "You have LLM-judge scores $f(X)$ on $N=10{,}000$ answers and human labels $Y$ on another $n=400$. Why is $\\hat\\theta=\\frac1N\\sum f(\\tilde X_i)+\\frac1n\\sum(Y_j-f(X_j))$ an unbiased estimate of the human pass rate even if the judge is biased, and what is its variance? The judge passes 74%, and on the 400 labelled answers humans pass 5 points fewer than the judge and disagree with it on 15%. What are the estimate and its standard error, and how does this compare with using the 400 labels alone?",
-    "level": "Expert",
-    "length": "Long",
-    "nature": "Mathematical",
-    "status": "done",
-    "approach": {
-      "asked": "Whether you can prove that the PPI (prediction-powered inference) estimator is unbiased, derive its variance, compute its SE (standard error) from a disagreement rate, and measure the gain over labels alone.",
-      "key_idea": "Taking expectations cancels $\\mathbb{E}[f(X)]$ between the average over the $N$ unlabelled answers and the correction term $\\frac{1}{n}\\sum(Y_j - f(X_j))$, leaving $\\mathbb{E}[Y]$ whatever the judge's bias. The estimate is $0.74 - 0.05 = 0.69$ with SE $0.0197$, against $0.0231$ for the labels alone: an interval about $15\\%$ narrower, worth roughly $38\\%$ more human labels.",
-      "steps": [
-        "Prove unbiasedness and state the assumptions. Let $Y = 1$ if a human passes the answer and $0$ otherwise, so the human pass rate is $\\mathbb{E}[Y]$. Assume the $N$ unlabelled answers $\\tilde X_i$ and the $n$ labelled pairs $(X_j, Y_j)$ are independent draws from the same distribution of answers, and that the judge $f$ is fixed in advance (not tuned on those $n$ labels). By linearity of expectation, $$\\mathbb{E}[\\hat\\theta] = \\mathbb{E}[f(\\tilde X)] + \\mathbb{E}[Y - f(X)] = \\mathbb{E}[f(X)] + \\mathbb{E}[Y] - \\mathbb{E}[f(X)] = \\mathbb{E}[Y],$$ so any systematic judge bias cancels exactly.",
-        "Derive the variance. The mean of $N$ independent draws has variance $\\mathrm{Var}(f(X))/N$, the mean of the $n$ independent differences has variance $\\mathrm{Var}(Y - f(X))/n$, and the two samples are independent of each other, so the variances add: $$\\mathrm{Var}(\\hat\\theta) = \\frac{\\mathrm{Var}(f(X))}{N} + \\frac{\\mathrm{Var}(Y - f(X))}{n}.$$",
-        "Compute the point estimate $\\hat\\theta$: the judge pass rate is $0.74$ and on the $n=400$ labelled answers the average difference $Y_j - f(X_j)$ is $-0.05$ (5 percentage points fewer human passes than judge passes), so $$\\hat\\theta = 0.74 - 0.05 = 0.69\\ (69\\%).$$",
-        "Compute both variance terms: since $f(X) \\in \\{0,1\\}$ with pass rate $0.74$, $\\mathrm{Var}(f(X)) = 0.74 \\times 0.26 = 0.1924$, giving $\\frac{\\mathrm{Var}(f(X))}{N} = \\frac{0.1924}{10{,}000} = 1.924 \\times 10^{-5}$. On the labelled set, $Y - f(X) \\in \\{-1, 0, +1\\}$, so $(Y - f(X))^2 = 1$ whenever human and judge disagree ($15\\%$ of cases) and $0$ when they agree; hence $\\mathbb{E}[(Y - f(X))^2] = 0.15$ and $$\\mathrm{Var}(Y - f(X)) = \\mathbb{E}[(Y - f(X))^2] - (\\mathbb{E}[Y - f(X)])^2 = 0.15 - (-0.05)^2 = 0.1475,$$ giving $\\frac{\\mathrm{Var}(Y - f(X))}{n} = \\frac{0.1475}{400} = 3.6875 \\times 10^{-4}$.",
-        "Find the SE of $\\hat\\theta$: adding both terms gives $\\mathrm{Var}(\\hat\\theta) \\approx 0.1924 \\times 10^{-4} + 3.6875 \\times 10^{-4} \\approx 3.880 \\times 10^{-4}$, so $$\\mathrm{SE}(\\hat\\theta) = \\sqrt{3.880 \\times 10^{-4}} \\approx 0.0197,$$ or $1.97$ percentage points. Almost all of it comes from the $400$ labels, not from the $10{,}000$ judge scores.",
-        "Compare with the $400$ human labels alone. Taking the pass rate as $0.69$, their mean has variance $\\frac{0.69 \\times 0.31}{400} = \\frac{0.2139}{400} = 5.3475 \\times 10^{-4}$ and $$\\mathrm{SE}_{\\text{labels}} = \\sqrt{5.3475 \\times 10^{-4}} \\approx 0.0231.$$ The PPI interval is $1 - \\frac{0.0197}{0.0231} \\approx 15\\%$ narrower. The variance ratio is $\\frac{5.3475}{3.880} \\approx 1.378$, so labels alone would need about $1.378 \\times 400 \\approx 551$ labels, roughly $38\\%$ more, to match. Even with unlimited judge scores ($N \\to \\infty$) the ratio could only reach $\\frac{0.2139}{0.1475} \\approx 1.45$.",
-        "Say when it helps. Ignoring the small $1/N$ term, PPI beats labels alone only when $\\mathrm{Var}(Y - f(X)) < \\mathrm{Var}(Y)$, which is the same as $2\\,\\mathrm{Cov}(Y, f(X)) > \\mathrm{Var}(f(X))$: the judge may be biased, but it must track the humans. A noisy judge can make the variance larger. The safeguard is a weight $\\lambda$ on the judge, $\\hat\\theta_\\lambda = \\frac{\\lambda}{N}\\sum f(\\tilde X_i) + \\frac{1}{n}\\sum(Y_j - \\lambda f(X_j))$, which is unbiased for every fixed $\\lambda$ and gives labels alone at $\\lambda = 0$. Choosing $\\lambda$ to minimise the estimated variance is therefore never worse than labels alone in large samples."
-      ],
-      "pitfalls": [
-        "Tuning the judge prompt on the same $n$ answers that are used for the correction $\\frac{1}{n}\\sum(Y_j - f(X_j))$: the judge then looks better on those answers than elsewhere, and the estimate is no longer unbiased.",
-        "Drawing the $N$ unlabelled answers and the $n$ labelled answers from different prompt distributions (for example, easy versus hard queries), which prevents $\\mathbb{E}[f(\\tilde X)]$ and $\\mathbb{E}[f(X)]$ from cancelling.",
-        "Confusing the disagreement rate $\\mathbb{P}(Y \\neq f(X)) = 0.15$ with $\\mathrm{Var}(Y - f(X))$ by forgetting to subtract the squared bias $(-0.05)^2$.",
-        "Reporting the judge's $74\\%$ with its tiny standard error $\\sqrt{0.1924/10{,}000} \\approx 0.0044$: that is precise about the judge's pass rate, not about the human one."
-      ],
-      "answer_length_hint": "One page; 6 to 8 minutes for the proof, the variance, both standard errors and the comparison."
-    },
-    "links": [
-      {
-        "title": "Angelopoulos et al.: Prediction-Powered Inference (2023)",
-        "url": "https://arxiv.org/abs/2301.09633",
-        "note": "Section 1.3 defines this estimator for a mean, notes that it is unbiased, gives its confidence interval and compares the width with the labels-only interval."
-      },
-      {
-        "title": "Angelopoulos, Duchi and Zrnic: PPI++: Efficient Prediction-Powered Inference (2023)",
-        "url": "https://arxiv.org/abs/2311.01453",
-        "note": "Section 6 (\"Power tuning\") derives the best weight $\\lambda$ on the predictions, which makes the estimator never worse than labels alone in large samples."
-      }
-    ]
-  },
-  {
     "id": "random-hyperplane-hashing-collision-probability",
     "topic": "LLM engineering",
     "subtopic": "Embeddings and vector search",
     "question": "In random-hyperplane hashing, a vector's hash bit is the sign of its dot product with a random Gaussian vector. Why do two vectors at angle $\\theta$ get the same bit with probability $1-\\theta/\\pi$? With 8 bits per table and 20 independent tables, what is the chance that two vectors at $60^\\circ$ and two vectors at $10^\\circ$ collide in at least one table?",
-    "level": "Expert",
+    "level": "Intermediate",
     "length": "Medium",
     "nature": "Mathematical",
     "status": "done",
@@ -3616,7 +3090,7 @@
     "topic": "LLM engineering",
     "subtopic": "Mixed precision",
     "question": "Both fp16 and bf16 use 16 bits per number. Why is bf16 usually easier to train a large model with, even though it is less precise?",
-    "level": "Beginner",
+    "level": "Elementary",
     "length": "Short",
     "nature": "Theoretical",
     "status": "done",
@@ -3642,44 +3116,6 @@
         "title": "Kalamkar et al.: A Study of BFLOAT16 for Deep Learning Training (2019)",
         "url": "https://arxiv.org/abs/1905.12322",
         "note": "The abstract reports that bfloat16 training reaches accuracy comparable to fp32 on several kinds of model without retuning hyper-parameters."
-      }
-    ]
-  },
-  {
-    "id": "multiple-choice-letter-vs-option-likelihood-scoring",
-    "topic": "LLM engineering",
-    "subtopic": "Evaluation harnesses",
-    "question": "A benchmark has multiple-choice questions with options A to D. What are two ways of deciding which option a language model \"chose\", and why can the two give different accuracies?",
-    "level": "Beginner",
-    "length": "Short",
-    "nature": "Theoretical",
-    "status": "done",
-    "approach": {
-      "asked": "Whether you know the two common ways of scoring multiple choice and why their numbers cannot be compared directly.",
-      "key_idea": "One way asks the model to write the answer letter; the other compares the probability the model gives to each option's text. They measure different abilities, so the same model can score differently.",
-      "steps": [
-        "Letter answering (generative): put all options in the prompt and read which letter the model writes. This needs a model that follows the format, so a small base model may score near chance (25% for four options).",
-        "Likelihood scoring: compute the probability the model gives to each option's text as a continuation of the question, and pick the highest. This works for any model, because it never asks the model to follow instructions.",
-        "Say why they differ: likelihood scoring prefers short or common wording, so harnesses often divide by length; letter answering also depends on option order and on how well the model handles the format.",
-        "Conclude that you must state the protocol with every number, and only compare models scored the same way."
-      ],
-      "pitfalls": [
-        "Comparing a letter-answering score for one model with a likelihood score for another as if they were the same benchmark.",
-        "Forgetting that raw likelihood favours short options unless it is length-normalised.",
-        "Reporting a benchmark score without saying how many examples were shown in the prompt."
-      ],
-      "answer_length_hint": "About 2 minutes; describe both protocols, then why the numbers differ."
-    },
-    "links": [
-      {
-        "title": "EleutherAI: lm-evaluation-harness (open-source repository)",
-        "url": "https://github.com/EleutherAI/lm-evaluation-harness",
-        "note": "The README describes a framework for few-shot evaluation and lists loglikelihood and multiple_choice request types."
-      },
-      {
-        "title": "Brown et al.: Language Models are Few-Shot Learners (2020)",
-        "url": "https://arxiv.org/abs/2005.14165",
-        "note": "The paper describes how few-shot prompts are given and how multiple-choice tasks are scored for a language model."
       }
     ]
   },
@@ -3757,7 +3193,7 @@
     "topic": "LLM engineering",
     "subtopic": "Memorisation and copyright",
     "question": "How can you test whether a language model has memorised a passage from its training data, and why does a model being able to continue a famous quotation not prove it memorised a specific document?",
-    "level": "Beginner",
+    "level": "Elementary",
     "length": "Short",
     "nature": "Theoretical",
     "status": "done",
@@ -3868,38 +3304,6 @@
     ]
   },
   {
-    "id": "unbiased-pass-at-k-estimator-numeric",
-    "topic": "LLM engineering",
-    "subtopic": "Code evaluation",
-    "question": "For one coding problem you draw $n=10$ samples and $c=3$ pass the tests. The unbiased estimator is $\\text{pass@}k=1-\\binom{n-c}{k}/\\binom{n}{k}$. What is pass@2, and what would the naive estimate $1-(1-c/n)^k$ give?",
-    "level": "Elementary",
-    "length": "Short",
-    "nature": "Mathematical",
-    "status": "done",
-    "approach": {
-      "asked": "Whether you can evaluate the unbiased pass@k formula and say why the naive version is biased.",
-      "key_idea": "$\\text{pass@}2=1-21/45=0.533$, while the naive $1-0.7^2=0.51$ is biased low. It is the chance that at least one of 2 samples drawn from the pool passes.",
-      "steps": [
-        "Here $n-c=7$ samples fail. $\\binom{7}{2}=21$ and $\\binom{10}{2}=45$.",
-        "$\\text{pass@}2=1-21/45=1-0.4667=0.5333$. This is the chance that two distinct samples chosen from the 10 contain at least one pass.",
-        "Naive: $1-(1-0.3)^2=1-0.49=0.51$. It treats the 10 results as endless draws with replacement, so it can pick the same sample twice. In general this plug-in estimate is biased low, and here it is below 0.5333.",
-        "Use $n\\gg k$ in practice: with $n=k$ the estimate is very noisy."
-      ],
-      "pitfalls": [
-        "Using the naive formula and thinking it is the same as the unbiased one.",
-        "Drawing only $n=k$ samples per problem, which gives a very noisy estimate."
-      ],
-      "answer_length_hint": "About 2 minutes; two binomials, one subtraction, one comparison."
-    },
-    "links": [
-      {
-        "title": "Chen et al.: Evaluating Large Language Models Trained on Code (2021)",
-        "url": "https://arxiv.org/abs/2107.03374",
-        "note": "The abstract shows that repeated sampling raises the solve rate, which is the motivation for the pass@k measure."
-      }
-    ]
-  },
-  {
     "id": "training-run-energy-and-carbon-estimate",
     "topic": "LLM engineering",
     "subtopic": "Energy and cost",
@@ -3973,46 +3377,6 @@
         "title": "Lee et al.: Deduplicating Training Data Makes Language Models Better (2021)",
         "url": "https://arxiv.org/abs/2107.06499",
         "note": "The abstract shows that removing repeated and near-duplicate text reduces verbatim memorisation and lets models reach similar or better accuracy in fewer steps."
-      }
-    ]
-  },
-  {
-    "id": "multiple-choice-length-normalised-likelihood-flip",
-    "topic": "LLM engineering",
-    "subtopic": "Evaluation harnesses",
-    "question": "For a question, option A has total log-probability $-4.2$ over 6 tokens and 14 characters, and option B has $-5.0$ over 12 tokens and 40 characters. Which option is picked by raw sum, per-token mean and per-character mean, and why do harnesses report several of these?",
-    "level": "Intermediate",
-    "length": "Medium",
-    "nature": "Mathematical",
-    "status": "done",
-    "approach": {
-      "asked": "Whether you understand how length normalisation can flip the chosen option and why harnesses report several variants.",
-      "key_idea": "The raw sum picks A, while the per-token and per-character means pick B. The scoring variant therefore changes the answer, so the variant must be stated.",
-      "steps": [
-        "Raw log-probability sum: A has $-4.2$ and B has $-5.0$, and the higher (less negative) is better, so A is picked.",
-        "Per-token mean: A $=-4.2/6=-0.70$, B $=-5.0/12=-0.417$, so B is picked.",
-        "Per-character mean: A $=-4.2/14=-0.30$, B $=-5.0/40=-0.125$, so B is picked.",
-        "Why they differ: every extra token multiplies in another probability below 1, so a raw sum punishes long options. The per-token mean removes that, but depends on the tokeniser (how text is cut into tokens). The per-character mean does not depend on the tokeniser.",
-        "A third variant divides the option's probability given the question by its probability without the question (unconditional or PMI scoring, where PMI is pointwise mutual information). It rewards options that the question made more likely rather than options that are simply short or common.",
-        "Because one model can score differently under each variant, report the variant used and keep it fixed when comparing models."
-      ],
-      "pitfalls": [
-        "Comparing two models scored with different normalisations.",
-        "Choosing the variant after seeing which one favours your model.",
-        "Assuming the per-token mean is tokeniser independent."
-      ],
-      "answer_length_hint": "About 3 minutes; three small divisions, then the reason for reporting several variants."
-    },
-    "links": [
-      {
-        "title": "EleutherAI: lm-evaluation-harness (open-source repository)",
-        "url": "https://github.com/EleutherAI/lm-evaluation-harness",
-        "note": "The README describes a framework for few-shot evaluation and lists loglikelihood and multiple_choice request types."
-      },
-      {
-        "title": "Brown et al.: Language Models are Few-Shot Learners (2020)",
-        "url": "https://arxiv.org/abs/2005.14165",
-        "note": "The paper describes how few-shot prompts are given and how multiple-choice tasks are scored for a language model."
       }
     ]
   },
@@ -4107,46 +3471,6 @@
         "title": "Stanford CS336: Assignment 5 handout",
         "url": "https://raw.githubusercontent.com/stanford-cs336/assignment5-alignment/master/cs336_spring2025_assignment5_alignment.pdf",
         "note": "Past assignment: the problems 'Think about length normalization' and 'Effect of length normalization' compare the same two choices, first by reasoning and then in a training run."
-      }
-    ]
-  },
-  {
-    "id": "evaluation-harness-prompt-and-few-shot-order-sensitivity",
-    "topic": "LLM engineering",
-    "subtopic": "Evaluation harnesses",
-    "question": "A model scores 62% on a benchmark with one fixed few-shot prompt and 55% when the same five examples are shown in another order. How would you design a comparison between two models that is not decided by such choices?",
-    "level": "Advanced",
-    "length": "Medium",
-    "nature": "Theoretical",
-    "status": "done",
-    "approach": {
-      "asked": "Whether you can design a comparison of two models that is robust to prompt choices.",
-      "key_idea": "A score belongs to a model and a prompt together. Evaluate both models on many prompt variants fixed in advance, compare them paired on the same variants and questions, and check whether the ranking is stable.",
-      "steps": [
-        "Treat a single prompt's score as one noisy sample of a quantity that depends on the prompt as well as the model. The gap from 62% to 55% on one reordering shows the size of the noise.",
-        "Build a set of prompt variants: example order, which examples are used, instruction wording, option format and separators. Fix the set before seeing any results.",
-        "Run both models on every variant and compare them paired: same questions and same variants. Report the mean and spread across variants, and use a paired test or a bootstrap (resampling) over both questions and prompts to get an uncertainty.",
-        "Check rank stability: if the order of the two models flips across variants, the gap is not real.",
-        "Do not tune the prompt for one model only; a tuned prompt overfits the test set. If each model gets its own best prompt, say so.",
-        "Report the scoring protocol (letter or likelihood, normalisation), shot count and chat template, because these also move scores by several points."
-      ],
-      "pitfalls": [
-        "Reporting the single best prompt for one model and a default prompt for the other.",
-        "Using a fixed order of examples and calling the result the model's ability.",
-        "Ignoring uncertainty over questions as well as prompts."
-      ],
-      "answer_length_hint": "About 4 minutes; why one prompt is a sample, the design, then rank stability and reporting."
-    },
-    "links": [
-      {
-        "title": "Lu et al.: Fantastically Ordered Prompts and Where to Find Them (2021)",
-        "url": "https://arxiv.org/abs/2104.08786",
-        "note": "The abstract shows that the order of few-shot examples alone can move performance from near state of the art to near chance."
-      },
-      {
-        "title": "EleutherAI: lm-evaluation-harness (open-source repository)",
-        "url": "https://github.com/EleutherAI/lm-evaluation-harness",
-        "note": "The README describes a framework for few-shot evaluation and lists loglikelihood and multiple_choice request types."
       }
     ]
   },

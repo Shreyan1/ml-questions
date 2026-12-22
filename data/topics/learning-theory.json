@@ -2215,7 +2215,7 @@
     "topic": "Learning theory",
     "subtopic": "VC dimension",
     "question": "A set of points is shattered if the classifiers in a class can produce every possible yes/no labelling of it. To show that the VC dimension is at least 3, must every set of 3 points be shattered, or is one set enough?",
-    "level": "Beginner",
+    "level": "Elementary",
     "length": "Short",
     "nature": "Theoretical",
     "status": "done",
@@ -2410,7 +2410,7 @@
     "topic": "Learning theory",
     "subtopic": "Mistake-bound model",
     "question": "A prize lies under one of 100 cups. In each round someone points at a cup, you guess whether the prize is there, and then you are told the truth. If you always go with the majority of the cups that are still possible, how many wrong guesses can you make at most?",
-    "level": "Elementary",
+    "level": "Beginner",
     "length": "Short",
     "nature": "Both",
     "status": "done",
@@ -2449,7 +2449,7 @@
     "topic": "Learning theory",
     "subtopic": "Parity functions",
     "question": "A lamp has 10 switches. Some unknown subset of them is connected, and the lamp is on exactly when an odd number of connected switches are up. How many wirings are possible, how many tests do you need if you may choose the switch settings, and what is the VC dimension if each wiring is seen as a rule from switch settings to on or off?",
-    "level": "Elementary",
+    "level": "Intermediate",
     "length": "Medium",
     "nature": "Both",
     "status": "done",
@@ -2604,8 +2604,8 @@
     "topic": "Learning theory",
     "subtopic": "Online learning and regret",
     "question": "An online learner makes at most $M$ mistakes on any sequence labelled by some rule in the class. You run it once over $T$ independent random examples and keep the hypothesis it had before a randomly chosen round. Why is the expected true error at most $M/T$, and what does this give for $M=100$ and $T=5{,}000$?",
-    "level": "Intermediate",
-    "length": "Short",
+    "level": "Advanced",
+    "length": "Medium",
     "nature": "Both",
     "status": "done",
     "approach": {
@@ -2623,7 +2623,7 @@
         "Testing a hypothesis on an example that was already used to update it. The example is then no longer fresh, and step 2 fails.",
         "Using the bound when the examples depend on each other or when no rule in the class labels all of them correctly. In the second case one works with the regret $R_T$ (extra loss compared with the best fixed rule): for a convex loss, the averaged hypothesis has expected excess risk at most $R_T/T$ if the expected regret is at most $R_T$."
       ],
-      "answer_length_hint": "About 2 minutes; three lines of derivation, the 2% calculation, and one sentence on what an expectation does not promise."
+      "answer_length_hint": "About 3 minutes; three lines of derivation, the 2% calculation, and one sentence on what an expectation does not promise."
     },
     "links": [
       {
@@ -2643,7 +2643,7 @@
     "topic": "Learning theory",
     "subtopic": "Mistake-bound model",
     "question": "Winnow learns an OR of $r$ out of $n$ yes/no features. It starts with all weights 1 and predicts yes when the weights of the active features sum to at least $n$. After a missed yes it doubles the active weights, after a false yes it halves them. Why does it make at most $3r\\lceil\\log_2n\\rceil+2$ mistakes, and what is this for $r=3$, $n=1000$?",
-    "level": "Intermediate",
+    "level": "Advanced",
     "length": "Medium",
     "nature": "Mathematical",
     "status": "done",
@@ -2802,7 +2802,7 @@
     "topic": "Learning theory",
     "subtopic": "Sample compression",
     "question": "A learner's output is fixed by at most $k$ of its $m$ training examples and is correct on all the others. How do you prove that, with probability at least $1-\\delta$, its error is at most $\\frac{k\\ln m+\\ln(1/\\delta)}{m-k}$, and what is this for learning an interval from $m=1000$ examples with $\\delta=0.05$?",
-    "level": "Advanced",
+    "level": "Expert",
     "length": "Medium",
     "nature": "Mathematical",
     "status": "done",
@@ -2844,7 +2844,7 @@
     "topic": "Learning theory",
     "subtopic": "VC dimension",
     "question": "The classifiers $h_\\omega(x)=\\mathbb 1[\\sin(\\omega x)>0]$ on the real line have a single parameter $\\omega$. How do you show that their VC dimension is infinite, and what does this say about counting parameters?",
-    "level": "Advanced",
+    "level": "Expert",
     "length": "Medium",
     "nature": "Mathematical",
     "status": "done",

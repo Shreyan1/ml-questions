@@ -3901,7 +3901,7 @@
     "topic": "Sequence models and transformers",
     "subtopic": "Decoding",
     "question": "A translation model gives the end token probability $0.01$ as the very first token, and gives each of the 21 tokens (20 words and the end token) of a good translation probability $0.8$. Which output does the model consider more probable, the empty one or the good one, why can a wider beam make the translations worse, and is this a search error or a model error?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Medium",
     "nature": "Both",
     "status": "done",

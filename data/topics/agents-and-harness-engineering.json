@@ -42,26 +42,26 @@
     "topic": "Agents and harness engineering",
     "subtopic": "Agents and tools",
     "question": "What is the ReAct (reason and act) loop of an LLM agent, and what stop conditions does it need? If each step of an agent succeeds with probability 0.95 independently, what is the chance that a 10-step task and a 20-step task finish with no error, and what does this say about agent design?",
-    "level": "Intermediate",
+    "level": "Elementary",
     "length": "Medium",
     "nature": "Both",
     "status": "done",
     "approach": {
-      "asked": "Whether you can describe the ReAct agent loop and its safety stop conditions, and quantify why compounding step failures shape agent design.",
-      "key_idea": "A ReAct (reason and act) agent alternates Thought, Action and Observation until a stop condition ends the run. With independent $0.95$ per-step success, a $10$-step task finishes cleanly with probability $0.95^{10} \\approx 0.599$ ($59.9\\%$) and a $20$-step task with $0.95^{20} \\approx 0.358$ ($35.8\\%$), motivating short, verified workflows.",
+      "asked": "Whether you can describe how an agent works in a loop, say what must stop it, and show how small chances of error add up over many steps.",
+      "key_idea": "A ReAct (reason and act) agent repeats three things until a stop rule ends the run: think, call a tool, read the result. If each step succeeds with probability $0.95$, then $10$ steps all succeed with probability $0.95^{10} \\approx 0.599$ and $20$ steps with $0.95^{20} \\approx 0.358$. Long chains fail often, so keep agent tasks short and checked.",
       "steps": [
-        "Explain the ReAct (reason and act) loop: the LLM (large language model) reads the task goal and execution history, generates a reasoning Thought, and picks an Action (a structured tool call); the application runs the tool, appends the resulting Observation to the history, and repeats the cycle until the model produces a final answer.",
-        "List the essential stop conditions: stop when a final answer is returned, when a maximum step limit is reached, when a token or money budget runs out, when a wall-clock timeout expires, when loop detection flags repeated identical tool calls, or when a human approval gate pauses before irreversible actions.",
-        "Compute the error-free completion probability under the simplified assumption of independent steps with success probability $p = 0.95$: all steps must succeed, so $$P_{10} = 0.95^{10} \\approx 0.599 \\;(59.9\\%), \\qquad P_{20} = 0.95^{20} \\approx 0.358 \\;(35.8\\%).$$ In practice, errors are often worse than independent because one bad observation corrupts later steps.",
-        "Compare with higher per-step reliability to see the leverage: raising per-step success from $0.95$ to $0.99$ lifts a $20$-step task from $35.8\\%$ to $0.99^{20} \\approx 0.818$ ($81.8\\%$), showing how severely long chains amplify small error rates.",
-        "State the design consequences: decompose tasks to keep chains short, raise per-step reliability with strict tool schemas and clear prompts, add validation checks (such as schema validation or tests) after steps so errors are caught and retried locally, checkpoint intermediate state, and prefer a deterministic fixed workflow over an open-ended agent whenever the sequence of steps is known."
+        "Describe the loop. The model (an LLM, a large language model) reads the goal and everything that has happened so far, writes a Thought, and picks an Action, which is a call to a tool. The program runs the tool and adds the Observation (the tool's result) to the history. This repeats until the model gives a final answer.",
+        "List the stop conditions, so that the loop cannot run for ever: a final answer, a maximum number of steps, a limit on tokens or money, a time limit, a check for the same tool call repeated again and again, and a pause to ask a human before anything that cannot be undone.",
+        "Work out the chance of no error. Every step must succeed, so multiply the chances: $0.95^{10} \\approx 0.599$ (about $60\\%$) for $10$ steps and $0.95^{20} \\approx 0.358$ (about $36\\%$) for $20$ steps. This uses the question's assumption that the steps are independent.",
+        "See what a small improvement does: with $0.99$ per step, $20$ steps succeed with probability $0.99^{20} \\approx 0.818$ (about $82\\%$). A small gain per step gives a big gain over a long task.",
+        "Draw the design lessons: split the task into few steps, check the result of each step (for example by running a test) and retry only the step that failed, and use a fixed workflow instead of an open-ended agent when you already know the steps."
       ],
       "pitfalls": [
-        "Using linear subtraction ($1 - 20 \\times 0.05 = 0$) instead of exponentiating $0.95^{20} \\approx 0.358$.",
-        "Running an agent without a step cap, budget limit or repeated-call detector, allowing infinite loops.",
-        "Using an autonomous agent loop for a fixed, predictable pipeline where a deterministic workflow is faster, cheaper and far more reliable."
+        "Subtracting instead of multiplying: $1 - 20 \\times 0.05 = 0$ is wrong, because the chance is $0.95^{20} \\approx 0.358$.",
+        "Running an agent with no step limit, budget limit or repeated-call check, so that it can loop for ever.",
+        "Using an open-ended agent for a fixed, predictable job, where a plain workflow is faster, cheaper and more reliable."
       ],
-      "answer_length_hint": "About 3–4 minutes; loop stages, stop conditions, two powers and five design rules."
+      "answer_length_hint": "About 3 minutes; the loop, the stop rules, two powers and the design lessons."
     },
     "links": [
       {
@@ -152,13 +152,13 @@
     "topic": "Agents and harness engineering",
     "subtopic": "Agents and tools",
     "question": "5 AI applications each need to use 8 tools. How many separate integrations are needed if every pair is connected by custom code, and how many if applications and tools all speak one standard protocol such as the Model Context Protocol (MCP)?",
-    "level": "Elementary",
+    "level": "Beginner",
     "length": "Short",
     "nature": "Both",
     "status": "done",
     "approach": {
-      "asked": "Whether you can quantify the $M \\times N$ versus $M + N$ integration reduction of a shared tool protocol and explain what MCP (Model Context Protocol) actually handles.",
-      "key_idea": "Custom pairwise connectors require $5 \\times 8 = 40$ integrations, whereas a shared standard like MCP (Model Context Protocol) needs only $5 + 8 = 13$ (one client per application and one server per tool). MCP standardises discovery and calling between app and tool, while the LLM (large language model) still handles tool selection via function calling.",
+      "asked": "Whether you can count the connections with and without a shared standard, and say what the standard does and does not do.",
+      "key_idea": "With custom code, every application needs its own connection to every tool: $5 \\times 8 = 40$. With one shared standard, each application and each tool learns it once: $5 + 8 = 13$. The standard only connects them. The language model still decides which tool to use.",
       "steps": [
         "Count custom integrations: each of the $5$ applications needs its own connector for each of the $8$ tools, so $5 \\times 8 = 40$ separate integrations.",
         "Count protocol-based integrations: each application needs one MCP client and each tool needs one MCP server, so $5 + 8 = 13$ in total.",
@@ -913,7 +913,7 @@
     "topic": "Agents and harness engineering",
     "subtopic": "LLM functions",
     "question": "Why do agent tools often save a session as a file with one JSON message per line, added at the end, instead of rewriting one big JSON file after each message?",
-    "level": "Elementary",
+    "level": "Beginner",
     "length": "Short",
     "nature": "Theoretical",
     "status": "done",
@@ -923,16 +923,15 @@
       "steps": [
         "Compare the work: with one JSON (JavaScript Object Notation) message per line, saving means adding a single line. With one big file, every save writes the whole conversation again.",
         "Compare a crash: while a line is being added, only that last line can be cut off. While the big file is being rewritten, a crash can leave half a file and lose everything.",
-        "Load the file line by line and skip a line that was cut off. If a tool call has no result because the program stopped too early, add a result that says 'interrupted', since many servers reject a call without a result.",
-        "Handle a shortened conversation: when old messages are replaced by a summary (called compaction), add one record that holds the new conversation. The loader then continues from the latest such record.",
+        "Load the file line by line. If a crash cut off the last line, skip that line instead of refusing to open the session.",
         "Protect the file: it can hold private text and code, so only its owner should be able to read it."
       ],
       "pitfalls": [
         "Refusing to load the whole session because the last line is cut off, instead of skipping that line.",
-        "Telling the model that an interrupted tool call failed: it may have finished before the crash, so the model should check.",
+        "Rewriting the whole file after every message, which gets slower as the conversation grows.",
         "Leaving the file readable by every user of the computer."
       ],
-      "answer_length_hint": "About 2 minutes; speed, crash safety, two repairs when loading, and privacy."
+      "answer_length_hint": "About 1 minute; speed, crash safety, loading, and privacy."
     },
     "links": [
       {
@@ -991,7 +990,7 @@
     "topic": "Agents and harness engineering",
     "subtopic": "LLM functions",
     "question": "A project has an instruction file in its root folder and another in `web/`. An agent starts work in `web/`. In which order should the two be put into the prompt, and what should happen if they are too long together?",
-    "level": "Elementary",
+    "level": "Beginner",
     "length": "Short",
     "nature": "Theoretical",
     "status": "done",
@@ -1411,7 +1410,7 @@
     "topic": "Agents and harness engineering",
     "subtopic": "Agent memory",
     "question": "An assistant's memory says \"Lives in Mumbai\". The user now says \"I moved to Pune last month\". What are the four things a memory system can do with new information, and which is right here?",
-    "level": "Elementary",
+    "level": "Beginner",
     "length": "Short",
     "nature": "Theoretical",
     "status": "done",
@@ -1528,27 +1527,27 @@
     "topic": "Agents and harness engineering",
     "subtopic": "Harness engineering",
     "question": "An agent's context is nearly full. What is the difference between clearing old tool results and compacting the conversation into a summary, and in which order would you use them?",
-    "level": "Intermediate",
+    "level": "Elementary",
     "length": "Medium",
     "nature": "Theoretical",
     "status": "done",
     "approach": {
-      "asked": "Whether you can tell apart clearing old tool results (cheap and recoverable) from model-written compaction (costly and lossy), and use them in the right order.",
-      "key_idea": "Clearing replaces old tool outputs with short notes, needs no model call and leaves the agent's reasoning untouched; the output can be fetched again if it is needed. Compaction asks an LLM (large language model) to summarise older messages, which frees more space but costs a call and loses detail. Clear first, in batches, and compact only if the context is still too large.",
+      "asked": "Whether you can tell apart clearing old tool results (cheap, can be fetched again) from writing a summary (costs a model call, loses detail), and use them in the right order.",
+      "key_idea": "Clearing replaces old tool outputs with a short note. It is quick, loses no reasoning, and the output can be fetched again. Compaction asks the model to summarise old messages. It frees more space, but it costs a model call and loses detail. So clear first, and compact only if the context is still too full.",
       "steps": [
-        "Define clearing old tool results: replace bulky past outputs (long file reads, search logs) with a short note such as \"output of read_file(a.py) removed, call again if needed\". This needs no model call, cannot introduce a wrong statement, and keeps the agent's reasoning and decisions. It is reversible as long as the tool can be called again, although a file may have changed since the first read.",
-        "Define compaction and its trade-offs: send older turns to the model to produce a condensed summary, then replace those turns with the summary. Compaction frees tokens from both conversation text and tool calls, but it costs an extra model call, drops fine details, and risks introducing errors or omissions into the summary.",
-        "State the order and why: clear old tool results first, because in a coding or research session they are usually most of the tokens, so clearing alone often brings the context back within its limit without losing any reasoning. Run compaction only if the context is still too full.",
-        "Explain batching: providers commonly cache the longest identical start of a prompt, so changing an early tool result breaks the cache from that position onwards. Clearing one result on every turn would break it on every turn. Clear many old results at once when usage crosses a threshold, so that the cache survives on most turns.",
-        "List what must be protected: the system prompt, the user's requests, the most recent tool results needed for the current step, and outputs that cannot be fetched again (such as the reply to an action that must not be repeated).",
-        "Describe what a good compaction summary must preserve: include the user's goal, key architectural or task decisions, files read or modified, errors encountered so far, and the concrete next step so the agent can continue without repeating failed work."
+        "Clearing: replace a bulky old output (a long file read, a search log) with a short note such as \"output of read_file(a.py) removed, call again if needed\". It needs no model call and keeps the agent's reasoning. It can be undone by calling the tool again, though the file may have changed since.",
+        "Compaction: send the older messages to the model, ask for a short summary, and replace those messages with it. It frees more space, but it costs an extra model call, and the summary can leave out details or get one wrong.",
+        "Order: clear first, because old tool outputs are usually most of the tokens in a coding or research session. Clearing alone often brings the context under its limit with nothing lost. Compact only if it is still too full.",
+        "Clear in batches: the server saves its work on the start of the prompt, so changing an old result forces it to redo everything after that point. Clearing one result every turn would do that every turn, so wait until the context passes a limit and clear many results at once.",
+        "Protect what must stay: the system prompt, the user's requests, the latest tool results needed for the current step, and outputs that cannot be fetched again, such as the reply to an action that must not be repeated.",
+        "Make the summary useful: it should keep the user's goal, the main decisions, the files read or changed, the errors so far, and the next step, so that the agent does not repeat failed work."
       ],
       "pitfalls": [
-        "Compacting the whole history immediately when clearing old file reads would have freed enough space without losing any reasoning.",
-        "Clearing one old tool result on every single turn, which repeatedly shifts the prompt prefix and breaks prompt caching on every request.",
-        "Dropping recent tool outputs or results that cannot be fetched again, which forces the agent to guess or to repeat an action that should happen only once."
+        "Compacting the whole history straight away, when clearing old file reads would have freed enough space without losing any reasoning.",
+        "Clearing one old tool result on every turn, which breaks the server's saved work on every request.",
+        "Dropping recent results, or results that cannot be fetched again, which forces the agent to guess or to repeat an action that should happen only once."
       ],
-      "answer_length_hint": "About 3 to 4 minutes; compare both mechanisms, state the clear-then-compact order, and cover cache batching, protected items and summary contents."
+      "answer_length_hint": "About 3 minutes; compare both, give the order, then batching, protected items and summary contents."
     },
     "links": [
       {
@@ -1573,26 +1572,26 @@
     "topic": "Agents and harness engineering",
     "subtopic": "Harness engineering",
     "question": "A coding agent solves a task with probability 0.6 per attempt, and a test suite tells it reliably whether it succeeded. With up to 3 attempts, what are the success rate and the expected number of attempts, and why is a check inside the loop worth more than a longer prompt?",
-    "level": "Intermediate",
+    "level": "Elementary",
     "length": "Medium",
     "nature": "Mathematical",
     "status": "done",
     "approach": {
-      "asked": "Whether you can compute multi-attempt success probability and expected cost under early stopping, and explain why executable feedback inside the loop beats static prompt padding.",
-      "key_idea": "With independent probability $p = 0.6$ per try and up to 3 attempts, the success rate is $1 - 0.4^3 = 0.936$ ($93.6\\%$) and the expected number of attempts is $1 + 0.4 + 0.16 = 1.56$. A check inside the loop turns silent failures into concrete error messages that steer the next attempt, rather than asking the model to guess better upfront.",
+      "asked": "Whether you can work out the chance of success and the average number of attempts when an agent may try again, and say why real test results help more than a longer prompt.",
+      "key_idea": "With success probability $0.6$ per attempt and up to $3$ attempts, the agent succeeds with probability $1 - 0.4^3 = 0.936$ and uses $1 + 0.4 + 0.16 = 1.56$ attempts on average. A check inside the loop tells the agent whether it succeeded and what went wrong, which a longer prompt cannot do.",
       "steps": [
-        "Compute the success rate over up to 3 independent attempts: let $p = 0.6$ be the single-attempt success probability and $1 - p = 0.4$ the failure probability. The agent fails overall only if all 3 attempts fail, so $$\\mathbb{P}(\\text{success}) = 1 - (1 - p)^3 = 1 - 0.4^3 = 1 - 0.064 = 0.936\\text{ (or }93.6\\%\\text{)}.$$",
-        "Compute the expected number of attempts $N$ when stopping on the first success: attempt 1 always runs (probability $1$), attempt 2 runs only if attempt 1 failed (probability $0.4$), and attempt 3 runs only if attempts 1 and 2 both failed (probability $0.4^2 = 0.16$). Summing these probabilities gives $$\\mathbb{E}[N] = 1 + 0.4 + 0.16 = 1.56\\text{ attempts}.$$ (Equivalently, $1(0.6) + 2(0.4 \\times 0.6) + 3(0.4^2) = 0.6 + 0.48 + 0.48 = 1.56$.)",
-        "Explain why an in-loop check beats a longer prompt: a longer prompt only offers advice before any failure occurs. Without a check the agent would not even know whether to stop or try again, so the gain from $0.6$ to $0.936$ would be lost. By contrast, a verifier inside the loop turns an unknown mistake into concrete feedback (stack traces, failing assertions, compiler lines) so later attempts are conditioned on real diagnostics and can outperform independent random retries, though an agent anchored on a wrong hypothesis can also do worse than independent retries.",
-        "Order checks from cheapest and fastest to slowest: run formatting, type checking and linting first to catch syntax or type errors quickly, then run unit and integration tests or execute the program, and use a second LLM (large language model) reviewer only for semantic checks that code cannot verify.",
-        "State the limits of automated checks and how to guard against them: tests only check what they cover, so a weak or incomplete test suite gives false confidence. Also protect test files from edits by the agent (via read-only mounts or harness checks), because an agent optimising for passing checks may otherwise weaken or delete assertions."
+        "Success rate. The agent fails overall only if all $3$ attempts fail. One attempt fails with probability $1 - 0.6 = 0.4$, so the success rate is $1 - 0.4^3 = 1 - 0.064 = 0.936$, or $93.6\\%$.",
+        "Expected number of attempts, stopping at the first success. Attempt $1$ always runs. Attempt $2$ runs only if attempt $1$ failed (probability $0.4$). Attempt $3$ runs only if both failed (probability $0.4^2 = 0.16$). Adding these gives $1 + 0.4 + 0.16 = 1.56$ attempts.",
+        "Why a check beats a longer prompt: a longer prompt gives advice before anything has gone wrong. A check inside the loop tells the agent whether it succeeded, so it knows when to stop or try again, and it shows the real error (a failing test, a compiler message) to learn from. Without a check, the gain from $0.6$ to $0.936$ is lost, because the agent cannot tell a failure from a success.",
+        "Run the cheap checks first: formatting, type checks and linting (automatic style and error checks), then the tests. Use a second model as a reviewer only for things that code cannot check.",
+        "Know the limits: tests only check what they cover, so a weak test suite gives false confidence. Do not let the agent edit the tests, or it may weaken them just to pass."
       ],
       "pitfalls": [
-        "Charging all 3 attempts when computing cost ($3$ instead of $1.56$), forgetting that the loop stops as soon as the verifier reports a pass.",
-        "Assuming real retries are strictly independent: diagnostic error text usually raises later success probability, while getting stuck in a bad approach can lower it.",
-        "Letting the coding agent modify the verification tests themselves, which turns a reliable oracle into a gameable metric."
+        "Counting all $3$ attempts as the cost ($3$ instead of $1.56$), forgetting that the loop stops at the first success.",
+        "Assuming that retries are always independent: the error message usually helps the next try, but an agent can also get stuck on a bad idea.",
+        "Letting the agent edit the tests that check it, so that the check can no longer be trusted."
       ],
-      "answer_length_hint": "About 3 to 4 minutes; show the two calculations ($0.936$ and $1.56$), explain error feedback, and list check ordering and limits."
+      "answer_length_hint": "About 3 minutes; two calculations ($0.936$ and $1.56$), then why checks help and their limits."
     },
     "links": [
       {
@@ -1651,22 +1650,22 @@
     "topic": "Agents and harness engineering",
     "subtopic": "Harness engineering",
     "question": "An agent has 60 tools whose definitions take 300 tokens each. Instead, the harness sends a one-line index of 20 tokens per tool and loads full definitions only on request. If a session needs 5 tools, how many tokens of definitions are in each request with and without this, and what are the drawbacks?",
-    "level": "Intermediate",
+    "level": "Elementary",
     "length": "Short",
     "nature": "Mathematical",
     "status": "done",
     "approach": {
-      "asked": "Whether you can calculate the per-request token savings of deferred tool loading and weigh them against latency, cache and discovery costs.",
-      "key_idea": "Sending all $60$ full definitions costs $18{,}000$ tokens per request, while a one-line index of all $60$ plus $5$ loaded definitions costs $1{,}200 + 1{,}500 = 2{,}700$ tokens, which is $85\\%$ less. The drawbacks are an extra round to load a tool, tools that are never found because their one line is vague, a broken prompt cache after each load, and small models that forget to load.",
+      "asked": "Whether you can work out how many tokens are saved by loading tools only when needed, and name what this costs you.",
+      "key_idea": "Sending all $60$ full definitions costs $18{,}000$ tokens per request. A one-line index of all $60$ plus $5$ loaded definitions costs $1{,}200 + 1{,}500 = 2{,}700$ tokens, which is $85\\%$ less. The drawbacks are an extra step to load a tool, tools that are never found because their line is vague, and saved work that is lost after each load.",
       "steps": [
         "Compute the baseline without deferred loading: $60\\text{ tools} \\times 300\\text{ tokens/tool} = 18{,}000\\text{ tokens}$ of tool definitions in every request.",
         "Compute the total with deferred loading: the index uses $60 \\times 20 = 1{,}200\\text{ tokens}$ and the $5$ loaded tools add $5 \\times 300 = 1{,}500\\text{ tokens}$, giving $2{,}700\\text{ tokens}$ once all $5$ are loaded. This saves $18{,}000 - 2{,}700 = 15{,}300\\text{ tokens}$, or $\\frac{15{,}300}{18{,}000} = 85\\%$. Fewer full definitions also make it easier to choose the right tool.",
-        "List the drawbacks: loading costs an extra round before the tool can run; a vague one-line description means that the tool is never found; and smaller models may forget to load a tool before calling it. Each load also changes the tool list, which usually comes first in the prompt, so the prompt cache breaks from that point. Adding new definitions at the end of the list keeps at least the earlier definitions reusable.",
+        "List the drawbacks: loading a tool takes an extra round before it can run. A vague one-line description means that the tool is never found. Smaller models may forget to load a tool before calling it. Each load also changes the tool list at the start of the prompt, so the server must redo its saved work (its cache) from that point on. Adding new definitions at the end of the list keeps the earlier ones reusable.",
         "Give the standard mitigation: keep the few most frequently used core tools (such as file read, edit and shell) loaded in full from turn 1, and defer only specialised or rarely used tools."
       ],
       "pitfalls": [
-        "Omitting the $1{,}200$-token index cost when computing the deferred total and reporting $1{,}500$ tokens instead of $2{,}700$.",
-        "Inserting new definitions in the middle of the tool list, or loading tools one by one through the session: each change makes the server process everything after it again."
+        "Leaving out the $1{,}200$-token index when computing the deferred total, and reporting $1{,}500$ tokens instead of $2{,}700$.",
+        "Inserting new definitions in the middle of the tool list, which makes the server process everything after it again."
       ],
       "answer_length_hint": "About 2 minutes; show $18{,}000$ vs $2{,}700$ tokens ($85\\%$ saving), three drawbacks, and keeping core tools loaded."
     },
@@ -1893,7 +1892,7 @@
     "topic": "Agents and harness engineering",
     "subtopic": "LLM functions",
     "question": "A function replaces old tool results by a 100-character note. It protects the 2 most recent results, skips results under 200 characters, and does nothing unless it saves at least 2,000 characters. The results have, from oldest to newest, 5,000, 150, 8,000, 3,000 and 2,000 characters. Which are cleared and how many characters are saved? What if the limit for the total saving were 15,000?",
-    "level": "Intermediate",
+    "level": "Elementary",
     "length": "Short",
     "nature": "Mathematical",
     "status": "done",
@@ -1904,8 +1903,8 @@
         "Remove what may not be touched: the two newest results ($3{,}000$ and $2{,}000$) are protected, because the model is probably still working with them. The result of $150$ characters is skipped, because $150 < 200$; replacing it would save only $150 - 100 = 50$ characters.",
         "Add up the savings of the rest. Each cleared result is replaced by a note of $100$ characters, so $$(5{,}000 - 100) + (8{,}000 - 100) = 4{,}900 + 7{,}900 = 12{,}800\\text{ characters}.$$",
         "Compare with the minimum saving: $12{,}800 \\ge 2{,}000$, so both are cleared. If the minimum were $15{,}000$, then $12{,}800 < 15{,}000$, so the function changes nothing and saves $0$ characters.",
-        "Explain the minimum: servers of LLMs (large language models) can reuse the work done on an earlier prompt only up to the first character that differs (prompt caching). Each edit to an old message makes everything after it be processed again, so edit rarely and in one go.",
-        "Explain the note: it names the tool and its arguments, so the model can call the tool again if it needs the output. A second run changes nothing, because the $100$-character notes are below the $200$-character limit. Tools whose output cannot be fetched again should be excluded."
+        "Explain the minimum saving: servers can reuse the work they did on an earlier prompt, but only up to the first character that changed (prompt caching). Editing an old message makes everything after it be processed again, so a small saving is not worth an edit.",
+        "Explain the note: it names the tool and its arguments, so the model can call the tool again if it needs the output. Running the function a second time changes nothing, because the notes are shorter than $200$ characters. Tools whose output cannot be fetched again should not be cleared."
       ],
       "pitfalls": [
         "Forgetting the note: $5{,}000 + 8{,}000 = 13{,}000$ is the text removed, not the saving.",
@@ -2213,27 +2212,27 @@
     "topic": "Agents and harness engineering",
     "subtopic": "Agent memory",
     "question": "How would you test an assistant's long-term memory? On 100 questions about earlier sessions, the right memory was retrieved for 80, and the assistant answered 72 of these 80 correctly and 2 of the other 20. What are the retrieval recall, the answer accuracy given retrieval and the overall accuracy, and which part should you improve first?",
-    "level": "Intermediate",
+    "level": "Elementary",
     "length": "Medium",
     "nature": "Both",
     "status": "done",
     "approach": {
-      "asked": "Whether you can separate retrieval from reading numerically to locate the main bottleneck and design a complete long-term memory evaluation.",
+      "asked": "Whether you can separate two causes of wrong answers (the memory was not found, or it was misread), see which one matters more, and plan a good test.",
       "key_idea": "Retrieval recall is $80\\%$, answer accuracy given retrieval is $90\\%$, and overall accuracy is $74\\%$. Perfect retrieval would lift the overall figure to $90\\%$ ($+16$ percentage points), while perfect reading would lift it only to $82\\%$ ($+8$ points), so improve retrieval, or the writing of memories behind it, first.",
       "steps": [
-        "Compute the three metrics to isolate search quality from reading comprehension: out of $100$ questions, retrieval recall is $\\frac{80}{100} = 80\\%$, answer accuracy given retrieval is $\\frac{72}{80} = 90\\%$, and overall accuracy (adding the $2$ lucky or guessed answers out of the $20$ misses) is $\\frac{72 + 2}{100} = 74\\%$.",
-        "Ask what each fix could gain at best. If the right memory were found for all $100$ questions and the $90\\%$ reading rate stayed the same, $90$ answers would be right: $+16$ percentage points over $74\\%$. If reading were perfect but retrieval stayed the same, the $80$ retrieved questions plus the $2$ lucky ones would be right: $82\\%$, or $+8$ points. Retrieval, or the writing step behind it, offers twice the gain.",
-        "Diagnose the $20$ retrieval misses separately: inspect each missed question to see whether the fact was never written, written wrongly or ambiguously, or stored properly but missed by search, since each cause needs a different fix.",
-        "Cover five core question types in the test suite: single-fact recall, multi-session reasoning across several conversations, updated facts (where new information supersedes old), temporal questions, and unanswerable questions where no memory applies so the assistant must say it does not know.",
-        "Measure side effects and cost: how often memories are used in chats where they do not belong, the extra prompt tokens, and the extra delay.",
-        "Build the test set from synthetic dialogues that span several sessions, where the right answers are known by construction, plus real conversations from users who have agreed, which contain the messy wording that synthetic ones lack."
+        "Compute the three numbers out of $100$ questions. Retrieval recall is $\\frac{80}{100} = 80\\%$. Answer accuracy given retrieval is $\\frac{72}{80} = 90\\%$. Overall accuracy also counts the $2$ correct answers among the $20$ misses (lucky guesses): $\\frac{72 + 2}{100} = 74\\%$.",
+        "Ask what each fix could gain at best. With perfect retrieval, the $90\\%$ reading rate would give $90$ right answers out of $100$, which is $+16$ points. With perfect reading but the same retrieval, the $80$ retrieved questions and the $2$ lucky ones would be right, giving $82\\%$, which is $+8$ points. Retrieval is worth twice as much, so improve it first.",
+        "Look at the $20$ misses one by one: was the fact never saved, saved wrongly, or saved but not found by the search? Each cause needs a different fix.",
+        "Build the test set with different kinds of question: a single fact, facts spread over several sessions, facts that were updated, questions about time, and questions with no answer in memory, where the assistant should say that it does not know.",
+        "Also measure side effects: memories used where they do not belong, extra prompt length and extra delay.",
+        "Make the questions from made-up chats over several sessions, where the right answers are known, and from real chats of users who agreed."
       ],
       "pitfalls": [
-        "Reporting only the $74\\%$ overall accuracy, which hides whether errors come from missing memories or LLM (large language model) reading mistakes.",
-        "Assuming all $20$ retrieval misses are vector-search failures without checking whether the memory extractor ever wrote those facts.",
-        "Leaving out questions with no answer in memory and chats that need no memory, which hides invented memories and memories used in the wrong place."
+        "Reporting only the $74\\%$ overall accuracy, which hides whether the errors come from missing memories or from reading mistakes.",
+        "Assuming that all $20$ misses are search failures without checking whether the fact was ever saved.",
+        "Leaving out questions with no answer in memory, which hides invented memories and memories used in the wrong place."
       ],
-      "answer_length_hint": "Half a page; 3 to 4 minutes covering the arithmetic, bottleneck comparison and test suite design."
+      "answer_length_hint": "About 3 minutes; the three numbers, the comparison of fixes, and the test design."
     },
     "links": [
       {
@@ -2293,7 +2292,7 @@
     "topic": "Agents and harness engineering",
     "subtopic": "Agent memory",
     "question": "An agent gives a memory the strength $e^{-t/S}$ after $t$ days without use, with $S=5$ days, and drops it when the strength is below 0.2. Each use resets $t$ to 0 and doubles $S$. How long does an unused memory live, and how long does it live after being used once and twice?",
-    "level": "Intermediate",
+    "level": "Elementary",
     "length": "Short",
     "nature": "Mathematical",
     "status": "done",
@@ -2327,7 +2326,7 @@
     "topic": "Agents and harness engineering",
     "subtopic": "Agent memory",
     "question": "What is an agent skill, and why is it loaded in stages? An agent has 30 skills; each has a 50-token name and description and 3,000 tokens of instructions. How many tokens are used at the start, after loading one skill, and if everything were loaded, and what makes a good description?",
-    "level": "Intermediate",
+    "level": "Elementary",
     "length": "Medium",
     "nature": "Both",
     "status": "done",
@@ -2367,27 +2366,27 @@
     "topic": "Agents and harness engineering",
     "subtopic": "Harness engineering",
     "question": "To reduce approval prompts, a classifier decides which agent actions run without asking. In 10,000 actions, 0.5% are harmful. The classifier flags 90% of harmful actions and 4% of harmless ones. How many actions are flagged, what share of the flags are truly harmful, how many harmful ones slip through, and how should the system use this classifier?",
-    "level": "Advanced",
+    "level": "Elementary",
     "length": "Medium",
     "nature": "Mathematical",
     "status": "done",
     "approach": {
-      "asked": "Whether you can apply the base-rate calculation to an agent safety classifier and design layered defences around its false positives and missed attacks.",
-      "key_idea": "Out of $10{,}000$ actions, $443$ are flagged ($45$ harmful and $398$ harmless), giving a precision of $45/443 \\approx 10.2\\%$ while letting $5$ harmful actions run unprompted. Flagging cuts prompts by about $96\\%$ to reduce approval fatigue, so the classifier is useful as a filter only when backed by deterministic deny rules, sandboxing, checkpoints and mandatory prompts on irreversible actions.",
+      "asked": "Whether you can count true and false alarms when harmful actions are rare, and say what other protection is needed.",
+      "key_idea": "Out of $10{,}000$ actions, $50$ are harmful. The classifier flags $45$ of them and $398$ harmless ones, so $443$ are flagged and only $45/443 \\approx 10.2\\%$ of the flags are real. $5$ harmful actions still slip through. So use the classifier to cut the number of questions asked, but keep strict rules, a sandbox and a mandatory question for actions that cannot be undone.",
       "steps": [
         "Split the $10{,}000$ actions by ground truth: $0.5\\%$ are harmful, giving $10{,}000 \\times 0.005 = 50$ harmful actions and $10{,}000 - 50 = 9{,}950$ harmless actions.",
         "Count the flagged actions: the classifier flags $90\\%$ of harmful actions ($50 \\times 0.90 = 45$ true positives) and $4\\%$ of harmless actions ($9{,}950 \\times 0.04 = 398$ false positives), so $45 + 398 = 443$ actions are flagged in total.",
-        "Compute precision and misses: the share of flags that are truly harmful is $\\frac{45}{443} \\approx 0.1016$, or $10.2\\%$, while $50 - 45 = 5$ harmful actions slip through without asking. Because harmful actions are rare (a $0.5\\%$ base rate), even a $4\\%$ false-positive rate makes about $90\\%$ of the flags false alarms ($398$ of $443$). Of the $10{,}000 - 443 = 9{,}557$ actions that run without asking, $5$ are harmful, about $0.05\\%$ instead of $0.5\\%$.",
-        "Explain why flagging still helps and why it is never enough alone: cutting approval prompts from $10{,}000$ to $443$ (a $\\frac{10{,}000 - 443}{10{,}000} \\approx 95.6\\%$, or roughly $96\\%$, reduction) combats approval fatigue, where users click yes without reading. However, because $5$ harmful actions still execute automatically, the classifier must never be the only defence: hard deny rules run first, a sandbox enforced by the OS (operating system) or a container limits the damage, irreversible actions always ask, and checkpoints allow undo.",
-        "Specify operating rules for the classifier: set the flag threshold by weighing possible damage rather than counting actions (a lower threshold misses less but asks more), evaluate only the user's original request and the proposed action (never untrusted text the agent read, which may contain prompt injections), fail closed (ask the user whenever the classifier errors or times out), and treat the $90\\%$ as a measurement on past actions, not a guarantee, because attackers adapt to a fixed detector."
+        "Compute the share of flags that are truly harmful: $\\frac{45}{443} \\approx 0.102$, or $10.2\\%$. About $90\\%$ of the flags ($398$ of $443$) are false alarms, because harmful actions are so rare. Also, $50 - 45 = 5$ harmful actions slip through without any question.",
+        "Say why flagging still helps: only $443$ of $10{,}000$ actions need a question, about $96\\%$ fewer. Fewer questions means that users do not get tired and click yes without reading.",
+        "Say why it cannot be the only defence, since $5$ harmful actions still run on their own. Also use fixed deny rules that run first, a sandbox (an isolated space that limits the damage), a question before any action that cannot be undone, and checkpoints so that changes can be undone. If the classifier fails or times out, ask the user. Show it only the user's request and the action, never web pages or files that the agent has read, because they may contain instructions that trick it."
       ],
       "pitfalls": [
-        "Confusing the $90\\%$ true-positive rate with precision and assuming $90\\%$ of flagged actions are harmful instead of $10.2\\%$.",
-        "Dropping the sandbox or hard deny rules because the classifier catches $90\\%$ of bad actions, leaving the system exposed to the $5$ actions that slip through.",
-        "Feeding untrusted web pages or file contents into the classifier prompt, letting injected text persuade the classifier to approve a dangerous call.",
-        "Failing open when the classifier times out or throws an error instead of defaulting to an explicit user prompt."
+        "Confusing the $90\\%$ catch rate with the share of flags that are harmful, which is only $10.2\\%$.",
+        "Removing the sandbox or the deny rules because the classifier catches $90\\%$, which leaves the $5$ missed actions unguarded.",
+        "Showing the classifier untrusted web pages or file contents, whose hidden instructions could persuade it to approve a dangerous action.",
+        "Allowing the action when the classifier errors or times out, instead of asking the user."
       ],
-      "answer_length_hint": "About 3 to 4 minutes; show the confusion-matrix counts, the 10.2% precision and 5 misses, then cover layered safety controls."
+      "answer_length_hint": "About 3 minutes; the counts, the $10.2\\%$ precision and the $5$ misses, then the extra safety layers."
     },
     "links": [
       {
@@ -2447,7 +2446,7 @@
     "topic": "Agents and harness engineering",
     "subtopic": "Harness engineering",
     "question": "Four coding agents work at once on one repository. Why should each have its own git worktree, and what can still go wrong at merge time? If 80% of the work can be split evenly between the agents and 20% (planning and merging) cannot, what is the largest speed-up?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Medium",
     "nature": "Both",
     "status": "done",
@@ -2486,26 +2485,26 @@
     "topic": "Agents and harness engineering",
     "subtopic": "Harness engineering",
     "question": "When is a multi-agent system better than one agent? One agent uses 100,000 tokens on a research task; an orchestrator with 5 workers uses 60,000 itself and 80,000 per worker. How many times more tokens is that, and what must be true for it to be worth it?",
-    "level": "Advanced",
+    "level": "Elementary",
     "length": "Medium",
     "nature": "Both",
     "status": "done",
     "approach": {
-      "asked": "Whether you can quantify the token overhead of multi-agent orchestration and judge when parallel decomposition beats a single agent.",
+      "asked": "Whether you can compute how many more tokens several agents use, and say when that is worth paying for.",
       "key_idea": "The orchestrator and five workers consume $60{,}000 + 5 \\times 80{,}000 = 460{,}000$ tokens, which is $4.6\\times$ the single-agent cost. This is worth paying when the task splits into wide, independent sub-tasks, the material is too large for one context window or time matters, and the value of a better answer exceeds the extra cost.",
       "steps": [
-        "Compute the token multiplier: the orchestrator uses $60{,}000$ tokens and the $5$ workers use $5 \\times 80{,}000 = 400{,}000$ tokens, totalling $60{,}000 + 400{,}000 = 460{,}000$ tokens. Dividing by the single agent's $100{,}000$ tokens gives $\\frac{460{,}000}{100{,}000} = 4.6$, so it uses $4.6$ times as many tokens.",
-        "State when multi-agent orchestration pays off: sub-tasks must be wide and largely independent (such as researching many unrelated sources in parallel), total retrieved material would overflow or clutter one context window, lower wall-clock latency is valuable, and the gain in answer quality justifies paying $4.6\\times$ in token cost.",
-        "State when a single agent is better: tasks with tightly coupled sequential dependencies or heavy shared state (such as much coding work), where splitting work forces agents to guess interfaces and make conflicting assumptions.",
-        "Specify clean multi-agent design and failure guards: the orchestrator gives each worker a crisp goal, token/round budget, output schema and scope boundaries to avoid overlap; workers return concise cited findings; and one agent synthesises the final output. Guard against duplicated searches, lost context at hand-overs, error amplification across agents, and runaway sub-agent spawning (cap depth and worker count).",
-        "Follow the evaluation discipline: try improving one agent with better tools or a fixed workflow first, and benchmark single-agent versus multi-agent designs on the same tasks under an equal total token budget."
+        "Compute the token multiplier: the orchestrator (the lead agent) uses $60{,}000$ tokens and the $5$ workers use $5 \\times 80{,}000 = 400{,}000$, so the total is $460{,}000$. Dividing by the single agent's $100{,}000$ gives $\\frac{460{,}000}{100{,}000} = 4.6$ times as many tokens.",
+        "Say when several agents pay off: the sub-tasks are wide and mostly independent (for example, reading many unrelated sources at once), the material is too big for one context window, speed matters, and a better answer is worth $4.6$ times the tokens.",
+        "Say when one agent is better: when the steps depend closely on each other or share a lot of state, as in much coding work. Split agents then have to guess each other's choices, and they clash.",
+        "Design it carefully: the orchestrator gives each worker a clear goal, a token budget and a boundary, the workers return short findings with sources, and one agent writes the final answer. Cap the number of workers and how deeply they can start others, so that spending cannot run away.",
+        "Test it fairly: first try to improve one agent with better tools or a fixed workflow, then compare one agent and several agents on the same tasks with the same total token budget."
       ],
       "pitfalls": [
-        "Comparing a multi-agent run using $460{,}000$ tokens against a single-agent run using $100{,}000$ tokens and attributing the quality gain to architecture rather than extra compute.",
-        "Splitting tightly coupled coding work across independent workers that invent incompatible assumptions and waste tokens reconciling them.",
-        "Allowing workers to spawn sub-workers without strict depth and count caps, causing runaway token spend."
+        "Comparing $460{,}000$ tokens against $100{,}000$ and crediting the better answer to the design, when the extra tokens may be the reason.",
+        "Splitting tightly linked coding work across workers that make clashing assumptions and waste tokens sorting them out.",
+        "Letting workers start sub-workers with no limit on depth or number, so that token spending runs away."
       ],
-      "answer_length_hint": "About 3 to 4 minutes; show the 4.6x token calculation, contrast wide independent vs coupled tasks, and give design controls."
+      "answer_length_hint": "About 3 minutes; the $4.6\\times$ token calculation, wide against linked tasks, and the design controls."
     },
     "links": [
       {
@@ -2564,7 +2563,7 @@
     "topic": "Agents and harness engineering",
     "subtopic": "Harness engineering",
     "question": "You add a to-do list tool to your agent and the pass rate on 50 tasks goes from 60% to 68%. How would you decide whether the tool really helps?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Medium",
     "nature": "Both",
     "status": "done",
@@ -2603,7 +2602,7 @@
     "topic": "Agents and harness engineering",
     "subtopic": "Harness engineering",
     "question": "A task needs $n$ steps in a row, each succeeding independently with probability $p$. Without checkpoints a failed step sends the agent back to the start; with checkpoints only the failed step is repeated. Why are the expected numbers of steps $\\frac{p^{-n}-1}{1-p}$ and $\\frac{n}{p}$, and what are they for $n=20$ with $p=0.95$ and $p=0.9$?",
-    "level": "Expert",
+    "level": "Intermediate",
     "length": "Medium",
     "nature": "Mathematical",
     "status": "done",
@@ -2644,7 +2643,7 @@
     "topic": "Agents and harness engineering",
     "subtopic": "Harness engineering",
     "question": "After each compaction an agent's prompt holds $s$ tokens, every round adds $a$ tokens and re-sends the whole prompt, and a compaction costs the equivalent of $C$ input tokens. If the harness compacts every $k$ rounds, why is the average cost per round $s+\\frac{a(k+1)}{2}+\\frac{C}{k}$, which $k$ minimises it, and what is it for $a=2{,}000$ and $C=100{,}000$?",
-    "level": "Expert",
+    "level": "Intermediate",
     "length": "Medium",
     "nature": "Mathematical",
     "status": "done",
@@ -2763,7 +2762,7 @@
     "topic": "Agents and harness engineering",
     "subtopic": "LLM functions",
     "question": "A second model decides whether an agent's next action may run without asking. Why should this checker see the user's messages and the action, but not the web pages and tool results the agent has read or the agent's own explanation?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Medium",
     "nature": "Theoretical",
     "status": "done",
@@ -2810,7 +2809,7 @@
     "topic": "Agents and harness engineering",
     "subtopic": "LLM functions",
     "question": "You test an LLM-based function on a real model and it passes 3 out of 3 runs. How likely is that if its true pass rate is only 80%? If you see 30 passes in 30 runs, what can you say about the failure rate, and how should such functions be tested?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Medium",
     "nature": "Mathematical",
     "status": "done",
@@ -2851,21 +2850,20 @@
     "topic": "Agents and harness engineering",
     "subtopic": "LLM functions",
     "question": "A model returns four tool calls in one reply: read a file (2 s), search the code (3 s), edit the file (1 s) and run the tests (10 s). Which may run at the same time, what is the total time run one by one and with safe parallelism, and what rules should the harness apply?",
-    "level": "Advanced",
+    "level": "Elementary",
     "length": "Medium",
     "nature": "Both",
     "status": "done",
     "approach": {
-      "asked": "Whether you can schedule concurrent and mutating tool calls without race conditions, compute the resulting latency saving, and specify the surrounding harness rules.",
+      "asked": "Whether you can see which tool calls depend on each other, compute the time saved by running the others together, and state simple rules for doing this safely.",
       "key_idea": "Only the read and the search can run together, because neither changes anything and both come before the edit. The edit must wait for them, and the tests must wait for the edit. So the time falls from $16$ s to $3 + 1 + 10 = 14$ s: the longest dependent chain sets the limit, not the number of calls.",
       "steps": [
         "One by one: $2 + 3 + 1 + 10 = 16$ s.",
         "In parallel where it is safe: reading ($2$ s) and searching ($3$ s) only read, so together they take $\\max(2, 3) = 3$ s. The edit ($1$ s) changes the file, so it runs alone after them. The tests ($10$ s) must see the edited file, so they run last. Total: $3 + 1 + 10 = 14$ s, a saving of $2$ s.",
-        "Rule for scheduling: mark each tool as read-only or writing. Run neighbouring read-only calls together, and run each writing call alone, in the order the model gave. If the edit came before the read in the list, the read would have to wait, because the model expects to see the new content. Treat the tests as writing, since they can create files.",
-        "Rule for the results: return exactly one result per call, with its call ID (identifier), in the order of the calls, whichever finished first. The model can then match each result to its request, and the same run gives the same history.",
-        "Rule for failures: return the error of the failed call and decide what depends on it. If the edit failed, mark the tests as \"not run\", because a pass on the old code would be misleading.",
-        "Rule for approval and stopping: ask for all needed approvals before the group starts, so that it does not halt halfway. If the user cancels, stop every running call and still record a \"cancelled\" result for each one.",
-        "Rule for limits: cap the number of parallel calls (rate limits of outside services) and the total size of the results, since they all enter the context together. A model often sends calls together as if they were independent, so say in the tool descriptions which ones may be combined."
+        "Scheduling rule: mark each tool as read-only or writing. Run neighbouring read-only calls together, and run each writing call alone, in the order the model gave. Count the tests as writing, since they can create files.",
+        "Rule for the results: return exactly one result per call, each with its call ID (identifier), in the order of the calls, however they finished. The model can then match each result to its request.",
+        "Rule for failures and stops: if the edit fails, return its error and mark the tests as \"not run\", because a pass on the old code would mislead. Ask for all approvals before the group starts. If the user cancels, stop every running call and record \"cancelled\" for each.",
+        "Rule for limits: cap the number of parallel calls and the total size of the results, since all results go into the context together. Say in the tool descriptions which tools may run together."
       ],
       "pitfalls": [
         "Running all four at once: the read may see the file before or after the edit, and the tests may run on half-edited code.",
@@ -2938,7 +2936,7 @@
     "topic": "Agents and harness engineering",
     "subtopic": "LLM functions",
     "question": "An agent loop makes at most $R$ model calls. The first prompt has $P$ tokens, each reply has at most $g$ tokens and each round's tool results at most $c$ tokens. Prove that the loop ends and that the total input is at most $RP+\\frac{R(R-1)}{2}(g+c)$ tokens. What is this for $R=20$, $P=5{,}000$, $g=500$ and $c=2{,}000$, and what does compaction at a prompt limit $W$ change?",
-    "level": "Expert",
+    "level": "Intermediate",
     "length": "Medium",
     "nature": "Mathematical",
     "status": "done",
@@ -3147,7 +3145,7 @@
     "topic": "Agents and harness engineering",
     "subtopic": "Agent memory",
     "question": "How would you prove that the memory feature of an assistant really helps users? In a test, answers rated \"good\" are 70% with memory and 64% without when the question depends on the past (20% of questions), and 80% with memory and 81% without for the other 80%. What is the overall effect, and what does this tell you?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Medium",
     "nature": "Both",
     "status": "done",
@@ -3233,7 +3231,7 @@
     "topic": "Agents and harness engineering",
     "subtopic": "Agent memory",
     "question": "Suppose each memory is needed at random times with its own unknown rate $\\lambda$, and across memories $\\lambda$ has a Gamma prior with shape $\\alpha$ and rate $\\beta$. After $n$ uses in time $T$, why is the expected future need rate $\\frac{n+\\alpha}{T+\\beta}$, and why does this suggest a power-law rather than an exponential decay of priority? What are the rates for $\\alpha=1$, $\\beta=1$ day with $n=3$ after $T=9$ days, and after $T=39$ days with no further use?",
-    "level": "Expert",
+    "level": "Advanced",
     "length": "Long",
     "nature": "Mathematical",
     "status": "done",
@@ -3269,7 +3267,7 @@
     "topic": "Agents and harness engineering",
     "subtopic": "Agent memory",
     "question": "An agent summarises its history, later summarises that summary, and so on. Use the data processing inequality to show that information about the original can only go down. If each compaction keeps any given fact with probability 0.9 independently, what share of facts survives 5 and 10 compactions, and what design follows?",
-    "level": "Expert",
+    "level": "Advanced",
     "length": "Medium",
     "nature": "Mathematical",
     "status": "done",
@@ -3462,44 +3460,6 @@
     ]
   },
   {
-    "id": "one-recorded-path-versus-checking-the-final-state",
-    "topic": "Agents and harness engineering",
-    "subtopic": "Agent evaluation",
-    "question": "A spreadsheet agent is tested by comparing its commands with one expert's recorded list of 12 commands. The agent fills in all the totals correctly with 5 different commands and gets a score of zero. What is wrong with this test, and what should the test check instead?",
-    "level": "Beginner",
-    "length": "Short",
-    "nature": "Theoretical",
-    "status": "done",
-    "approach": {
-      "asked": "Whether you can explain why scoring an agent against one recorded solution is unfair, and how checking the result fixes it.",
-      "key_idea": "The test rewards copying the expert, not doing the task. Most tasks can be done in several correct ways, so the test should look at the finished spreadsheet: are the totals right, and is everything else unchanged?",
-      "steps": [
-        "Say what is wrong. The expert's 12 commands are one way to do the task, and the agent found a shorter one. The test marks a correct result as a failure because it checks the route, not the goal.",
-        "Check the final state instead. Open the finished file and ask: do the total cells hold the right values, and are all the other cells unchanged? Any route that gets there passes.",
-        "Start every run from a fresh copy of the file. Otherwise the changes of one run help or hurt the next one.",
-        "Make the check hard to fool. An agent could type the totals in as fixed numbers. So change one input cell after the run and see whether the totals change with it."
-      ],
-      "pitfalls": [
-        "Thinking that a check of the final state cannot be fooled. Test the result in more than one way.",
-        "Accepting every route. A forbidden shortcut, such as deleting a protected sheet, should still count as a failure, so record or limit the actions too.",
-        "Checking only the cells that should change, and missing damage elsewhere in the file."
-      ],
-      "answer_length_hint": "About 1 minute; the problem, the better check and one way to fool it."
-    },
-    "links": [
-      {
-        "title": "Yao et al.: tau-bench, a benchmark for tool-agent-user interaction (2024)",
-        "url": "https://arxiv.org/abs/2406.12045",
-        "note": "Abstract says the evaluation compares the database state at the end of a conversation with the annotated goal state."
-      },
-      {
-        "title": "Zhou et al.: WebArena, a realistic web environment for building autonomous agents (2023)",
-        "url": "https://arxiv.org/abs/2307.13854",
-        "note": "Abstract describes web tasks in a reproducible environment, evaluated for functional correctness of the result."
-      }
-    ]
-  },
-  {
     "id": "when-an-agent-should-hand-over-to-a-person",
     "topic": "Agents and harness engineering",
     "subtopic": "Harness engineering",
@@ -3581,7 +3541,7 @@
     "topic": "Agents and harness engineering",
     "subtopic": "Planning and search",
     "question": "An agent uses A* search to find the cheapest way to turn a scanned form into a database record. The moves and their costs in cents are Scan to Text 2, Text to Fields 3, Fields to Record 4, Text to Record 10, Scan to Draft 6 and Draft to Record 1. A language model supplies the estimate $h$ of the cost still to come, which is 0 everywhere except $h(\\text{Draft}) = 5$. Which path does A* return, which path would it return with $h = 0$ everywhere, and why do they differ?",
-    "level": "Elementary",
+    "level": "Intermediate",
     "length": "Medium",
     "nature": "Mathematical",
     "status": "done",
@@ -3726,7 +3686,7 @@
     "topic": "Agents and harness engineering",
     "subtopic": "Multi-agent coordination",
     "question": "Two delivery agents move along a line: agent A starts at position 0 and agent B at position 10. Tasks at positions 4 and 6 are announced one after the other, and each agent bids its extra travel distance to add the task to its route (a contract-net auction, lowest bid wins). Who wins each task, what are the total distance and the finishing time (longest single route), and how does this compare with giving A the task at 4 and B the task at 6?",
-    "level": "Intermediate",
+    "level": "Elementary",
     "length": "Medium",
     "nature": "Mathematical",
     "status": "done",
@@ -3761,12 +3721,12 @@
     "topic": "Agents and harness engineering",
     "subtopic": "Multi-agent coordination",
     "question": "Seven judge agents rank three candidate answers: 3 judges rank A > B > C, 2 rank B > C > A and 2 rank C > B > A. Who wins under plurality, who wins under the Borda count (2 points for first, 1 for second, 0 for third), and is there a Condorcet winner?",
-    "level": "Intermediate",
+    "level": "Elementary",
     "length": "Medium",
     "nature": "Mathematical",
     "status": "done",
     "approach": {
-      "asked": "Whether you can compute winners under plurality and Borda scoring and test for a Condorcet winner.",
+      "asked": "Whether you can count votes under two different rules, compare the candidates in pairs, and see that the rule can change the winner.",
       "key_idea": "Plurality picks A with 3 of 7 first places. Borda gives A 6, B 9, C 6, so B wins. B also beats A (4 to 3) and C (5 to 2) in head-to-head votes, so B is the Condorcet winner. The rule changes the outcome.",
       "steps": [
         "Plurality counts first places only: A has 3, B has 2, C has 2. So A wins, with less than half of the 7 votes.",
@@ -3833,80 +3793,6 @@
         "title": "MITRE CWE-367: Time-of-check time-of-use (TOCTOU) race condition",
         "url": "https://cwe.mitre.org/data/definitions/367.html",
         "note": "Describes the gap between checking a resource and using it, which a link swap can exploit."
-      }
-    ]
-  },
-  {
-    "id": "benchmark-noise-and-flaws-for-a-coding-agent",
-    "topic": "Agents and harness engineering",
-    "subtopic": "Agent evaluation",
-    "question": "On a benchmark of 300 coding tasks scored by hidden tests, agent X passes 45% and agent Y passes 49%. Is Y clearly better, and which flaws of the benchmark and of its scoring could make the numbers misleading?",
-    "level": "Advanced",
-    "length": "Medium",
-    "nature": "Both",
-    "status": "done",
-    "approach": {
-      "asked": "Whether you can test a benchmark gap against sampling noise and name the weaknesses in tasks and scoring that can mislead.",
-      "key_idea": "The gap of 4 points has a standard error of about 4.1 points, so $z\\approx 0.98$: not significant. Y is not clearly better. Weak or flaky tests, agent access to the tests, contamination and one lucky run can also distort the scores.",
-      "steps": [
-        "Noise in one score. The standard error of 45% on 300 tasks is $\\sqrt{0.45\\times 0.55/300}\\approx 0.029$, about 2.9 points, so a 95% interval is about $\\pm 5.6$ points.",
-        "Noise in the gap. $\\text{SE}_{\\text{diff}} = \\sqrt{0.45\\times 0.55/300 + 0.49\\times 0.51/300}\\approx 0.041$, which is 4.1 points. The gap of 4 points gives $z = 0.04/0.041\\approx 0.98$, well below 1.96. So Y is not clearly better.",
-        "Do better statistics. The formula above treats the two scores as independent, but both agents ran the same 300 tasks. A paired comparison of the per-task results is usually sharper. Run several attempts per task and report a confidence interval. With independent scores, a gap of 4 points would need about 1,200 tasks to reach $z = 1.96$.",
-        "Flaws of scoring: weak tests accept wrong patches, flaky tests change between runs, and the agent may edit or read the tests or the repository history.",
-        "Flaws of tasks: tasks public in the training data (contamination), ambiguous task text, and results from one lucky run.",
-        "Report cost and time as well, for example cost per solved task."
-      ],
-      "pitfalls": [
-        "Ranking agents by a gap smaller than the noise.",
-        "Treating the benchmark score as the product's pass rate. The tasks may not look like your own.",
-        "Reporting accuracy alone and ignoring cost."
-      ],
-      "answer_length_hint": "About 4 minutes; the noise calculation and a list of flaws."
-    },
-    "links": [
-      {
-        "title": "Miller: Adding error bars to evals, a statistical approach to language model evaluations (2024)",
-        "url": "https://arxiv.org/abs/2411.00640",
-        "note": "Abstract explains how to analyse evaluation data, measure the difference between two models and plan an evaluation experiment."
-      },
-      {
-        "title": "Kapoor et al.: AI agents that matter (2024)",
-        "url": "https://arxiv.org/abs/2407.01502",
-        "note": "Abstract lists shortcomings of agent benchmarks, including a focus on accuracy without cost."
-      }
-    ]
-  },
-  {
-    "id": "simulated-users-for-testing-a-support-agent",
-    "topic": "Agents and harness engineering",
-    "subtopic": "Agent evaluation",
-    "question": "You test a support agent with a language model playing the customer. In simulation 80% of simulated customers are cooperative (agent success 95%) and 20% are impatient (success 60%), but real logs show 40% cooperative and 60% impatient. What success rate should you expect in production, and how would you check and improve the simulator?",
-    "level": "Advanced",
-    "length": "Medium",
-    "nature": "Both",
-    "status": "done",
-    "approach": {
-      "asked": "Whether you can reweight simulated results to the real mix of users and criticise the simulator itself.",
-      "key_idea": "The simulated success is $0.8\\times 0.95 + 0.2\\times 0.60 = 0.88$. Reweighting by the real mix gives $0.4\\times 0.95 + 0.6\\times 0.60 = 0.74$, so the simulation overstates production by 14 points. A simulated user is itself a model, usually too polite and too clear.",
-      "steps": [
-        "Simulated overall success: $0.8\\times 0.95 + 0.2\\times 0.60 = 0.76 + 0.12 = 0.88$.",
-        "Reweight by the real mix, assuming the success rate of each type carries over to real users: $0.4\\times 0.95 + 0.6\\times 0.60 = 0.38 + 0.36 = 0.74$. Expect about 74% in production, so the simulation overstates it by $0.88 - 0.74 = 0.14$, 14 points.",
-        "Check the simulator against real logs: conversation length, how often users interrupt or correct themselves, how often details are incomplete or wrong, and the kinds of failure.",
-        "Improve it with personas (impatient, vague, multilingual, adversarial), vary the random seed and temperature, and run several conversations per scenario.",
-        "Reweighting only fixes the mix of known types. A user type the simulator never plays remains untested, so add a limited live trial or a shadow run."
-      ],
-      "pitfalls": [
-        "Quoting the simulated 88% as the expected production result.",
-        "Trusting a simulator without comparing it to real conversations.",
-        "Running one conversation per scenario, which hides the variation between runs."
-      ],
-      "answer_length_hint": "About 3 minutes; two weighted averages and a short list of checks."
-    },
-    "links": [
-      {
-        "title": "Yao et al.: tau-bench, a benchmark for tool-agent-user interaction (2024)",
-        "url": "https://arxiv.org/abs/2406.12045",
-        "note": "Abstract describes a benchmark where a language model plays the user in dynamic conversations with an agent, and notes the agents' inconsistency over repeated trials."
       }
     ]
   },

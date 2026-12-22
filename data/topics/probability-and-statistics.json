@@ -3673,7 +3673,7 @@
     "topic": "Probability and statistics",
     "subtopic": "Sampling distributions",
     "question": "The heights of 100 randomly chosen students have a standard deviation of 10 cm. What is the standard error of their mean height, how does it differ from the standard deviation, and which of the two gets smaller if you measure 400 students?",
-    "level": "Beginner",
+    "level": "Elementary",
     "length": "Short",
     "nature": "Both",
     "status": "done",

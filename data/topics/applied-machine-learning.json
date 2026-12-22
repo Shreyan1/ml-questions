@@ -231,14 +231,14 @@
     "id": "mape-vs-mae-forecast-error-numeric",
     "topic": "Applied machine learning",
     "subtopic": "Forecasting metrics",
-    "question": "Actual daily sales were 100, 50 and 10 units, and the forecasts were 110, 40 and 20. What are the MAE (mean absolute error) and the MAPE (mean absolute percentage error), and what two weaknesses of MAPE does this example show?",
+    "question": "Actual daily sales were 100, 50 and 10 units, and the forecasts were 110, 40 and 20. What are the MAE (mean absolute error) and the MAPE (mean absolute percentage error), which weakness of MAPE does this example show, and which other weakness does it have?",
     "level": "Elementary",
     "length": "Short",
     "nature": "Mathematical",
     "status": "done",
     "approach": {
       "asked": "Whether you can compute MAE and MAPE on a small forecast series and recognise MAPE's low-volume sensitivity and asymmetry.",
-      "key_idea": "With actuals $(100, 50, 10)$ and forecasts $(110, 40, 20)$, each day misses by $10$ units, giving $\\text{MAE} = 10$ units and $\\text{MAPE} \\approx 43.3\\%$. This shows that MAPE gives much higher weight to misses on low-volume days (and breaks at zero) and penalises over-forecasts far more than under-forecasts.",
+      "key_idea": "With actuals $(100, 50, 10)$ and forecasts $(110, 40, 20)$, each day misses by $10$ units, giving $\\text{MAE} = 10$ units and $\\text{MAPE} \\approx 43.3\\%$. This shows that MAPE gives much more weight to misses on low-volume days (and breaks at zero). Its other weakness is that it can punish a forecast that is too high far more than one that is too low.",
       "steps": [
         "Compute MAE (mean absolute error): the absolute errors $|y_i - \\hat{y}_i|$ are $|100 - 110| = 10$, $|50 - 40| = 10$, and $|10 - 20| = 10$, so $$\\text{MAE} = \\frac{10 + 10 + 10}{3} = 10\\text{ units}.$$",
         "Compute MAPE (mean absolute percentage error): divide each absolute error by the actual sales ($10/100 = 10\\%$, $10/50 = 20\\%$, $10/10 = 100\\%$) and average them: $$\\text{MAPE} = \\frac{10\\% + 20\\% + 100\\%}{3} = \\frac{130\\%}{3} \\approx 43.3\\%.$$",
@@ -466,26 +466,25 @@
     "topic": "Applied machine learning",
     "subtopic": "Hyperparameter tuning",
     "question": "How does successive halving tune hyperparameters? Starting with 27 configurations trained for 1 epoch each, and at every round keeping the best third and training them for three times as many epochs as in the previous round (count each round's epochs separately), how many rounds are there, how many epochs are spent in total, and how does that compare with training all 27 configurations for 27 epochs?",
-    "level": "Intermediate",
+    "level": "Elementary",
     "length": "Medium",
     "nature": "Mathematical",
     "status": "done",
     "approach": {
-      "asked": "Whether you understand the iterative eliminate-and-promote budget schedule of successive halving, can count its total compute, and know its main failure mode.",
-      "key_idea": "Successive halving allocates a small budget to many configurations, drops the weakest two thirds each round, and concentrates epochs on survivors. Here it runs for $4$ rounds spending $27$ epochs per round, $108$ epochs in total, which is about $14.8\\%$ of the $729$ epochs of full training ($6.75\\times$ cheaper).",
+      "asked": "Whether you understand the idea of dropping weak settings early, can count the training epochs it needs, and know its main risk.",
+      "key_idea": "Try many settings for a short time, keep the best third, and give those three times as much training. Repeat until one is left. Here that takes $4$ rounds of $27$ epochs each, so $108$ epochs in total. Training all $27$ settings fully would take $729$ epochs, $6.75$ times as many.",
       "steps": [
-        "Explain the core idea: instead of training every hyperparameter configuration to completion, evaluate many candidates on a small budget, prune the worst performers after each round, and give the surviving fraction a larger budget.",
+        "Explain the idea: hyperparameters are settings you choose before training, such as the learning rate. One choice of all settings is a configuration. Do not train every configuration to the end. Train all of them briefly, drop the weakest, and spend the saved time on the rest.",
         "Trace the four rounds (stopping when one configuration remains, counting each round's epochs separately): Round 1 trains $27$ configurations $\\times\\, 1\\text{ epoch} = 27$ epochs and keeps the best $27 / 3 = 9$; Round 2 trains $9 \\times 3 = 27$ epochs and keeps $3$; Round 3 trains $3 \\times 9 = 27$ epochs and keeps $1$; Round 4 trains $1 \\times 27 = 27$ epochs.",
         "Sum the rounds and compare with full training: there are $4$ rounds spending $27 \\times 4 = 108$ epochs in total (notice every round costs the same $27$ epochs). Training all $27$ configurations for $27$ epochs takes $27 \\times 27 = 729$ epochs, so successive halving uses $\\frac{108}{729} = \\frac{4}{27} \\approx 14.8\\%$ of the budget, or $6.75\\times$ fewer epochs.",
-        "Note checkpoint resuming: if surviving configurations resume from saved checkpoints rather than restarting from epoch $0$ each round, the total epoch count is even lower.",
-        "Explain the main risk and how Hyperband fixes it: a configuration that improves slowly at first (for example, one with a small learning rate) may look weak after $1$ epoch and be discarded before it overtakes faster-starting candidates. Hyperband hedges against this by running several successive-halving brackets with different starting budgets and candidate counts."
+        "Know the main risk: a configuration that starts slowly (for example, one with a small learning rate) may look weak after $1$ epoch and be dropped before it would have won. A method called Hyperband reduces this risk by running several rounds of halving with different starting budgets."
       ],
       "pitfalls": [
-        "Stopping at Round 3 instead of Round 4, leaving $3$ candidates trained to $9$ epochs rather than $1$ winner trained to $27$ epochs.",
-        "Assuming successive halving works well for every hyperparameter without checking whether early validation curves correlate with final performance.",
-        "Adding round budgets incorrectly by forgetting that the number of configurations shrinks by $1/3$ at the same rate that epochs per configuration grow by $3\\times$."
+        "Stopping at Round 3 instead of Round 4, which leaves $3$ candidates trained for $9$ epochs rather than $1$ winner trained for $27$ epochs.",
+        "Assuming that successive halving works for every hyperparameter, without checking that early results predict the final results.",
+        "Forgetting that each round keeps only a third of the configurations while the epochs per configuration triple, which is why every round costs the same $27$ epochs."
       ],
-      "answer_length_hint": "About 3 minutes; list the four rounds, show 108 vs 729 epochs (14.8% or 6.75x less), and mention slow starters and Hyperband."
+      "answer_length_hint": "About 3 minutes; the four rounds, $108$ against $729$ epochs, and the slow-starter risk."
     },
     "links": [
       {
@@ -505,7 +504,7 @@
     "topic": "Applied machine learning",
     "subtopic": "Labels and feedback",
     "question": "In conversion prediction a purchase can arrive days after the click. Why does this delayed feedback bias a model trained on fresh data, and how do you trade off freshness against label correctness? If the true conversion rate is 5% and 60% of conversions arrive within 1 day, what conversion rate does the model see when labels are cut off after 1 day?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Medium",
     "nature": "Both",
     "status": "done",
@@ -539,26 +538,26 @@
     "topic": "Applied machine learning",
     "subtopic": "Causal and uplift modelling",
     "question": "What is uplift modelling, and why is it different from predicting who will buy? A randomised campaign gives, for segment A, a 30% purchase rate with the offer and 28% without, and for segment B, 12% with the offer and 4% without. What is the uplift of each segment, which segment should get the offer, and how does the two-model approach estimate uplift?",
-    "level": "Advanced",
+    "level": "Elementary",
     "length": "Medium",
     "nature": "Both",
     "status": "done",
     "approach": {
-      "asked": "Whether you understand the difference between response prediction and incremental causal uplift, can compute segment uplift to make a targeting decision, and know the two-model estimator's limits.",
-      "key_idea": "Uplift modelling estimates the causal effect $\\tau(x) = P(\\text{buy} \\mid \\text{offer}, x) - P(\\text{buy} \\mid \\text{no offer}, x)$ rather than baseline purchase likelihood. Segment B has $8$ percentage points of uplift ($80$ extra buys per $1{,}000$ offers) versus $2$ points ($20$ per $1{,}000$) for segment A, so target B even though A buys more overall.",
+      "asked": "Whether you can tell customers who would buy anyway from customers whom the offer persuades, and use simple subtraction to decide who gets it.",
+      "key_idea": "Uplift modelling estimates how much the offer changes the chance of buying: the rate with the offer minus the rate without it, not just who is likely to buy. Segment B has uplift $12\\% - 4\\% = 8$ points and A only $30\\% - 28\\% = 2$ points, so send the offer to B even though A buys more.",
       "steps": [
-        "Define uplift and contrast it with response modelling: uplift is the incremental change in outcome caused by an action, $\\tau(x) = P(\\text{buy} \\mid \\text{offer}, x) - P(\\text{buy} \\mid \\text{no offer}, x)$. Customers fall into four groups: persuadables (buy only if given the offer), sure things (buy anyway), lost causes (never buy), and those put off by the offer; response models target sure things, whereas uplift models isolate persuadables.",
+        "Define uplift: the extra chance of buying that the offer causes, which is the purchase rate with the offer minus the rate without it. A model that only predicts who will buy picks customers who would have bought anyway. Uplift finds the customers whom the offer actually persuades.",
         "Compute the uplift for each segment: for segment A, $\\text{uplift}_A = 30\\% - 28\\% = 2\\text{ percentage points}$ ($0.02$, or $20$ extra purchases per $1{,}000$ offers). For segment B, $\\text{uplift}_B = 12\\% - 4\\% = 8\\text{ percentage points}$ ($0.08$, or $80$ extra purchases per $1{,}000$ offers).",
-        "Make the targeting decision: send the offer to segment B. Although segment A buys far more often overall ($30\\%$ vs $12\\%$), almost all of A would buy without the offer, so a standard purchase-propensity model would pick A and waste discounts.",
-        "Explain the two-model approach and its data requirement: using a randomised campaign (or carefully adjusted observational data, because one person is never observed both with and without the offer), fit one predictive model $\\hat{\\mu}_1(x)$ on treated users and a second model $\\hat{\\mu}_0(x)$ on control users, then score uplift as $\\hat{\\tau}(x) = \\hat{\\mu}_1(x) - \\hat{\\mu}_0(x)$.",
-        "Note its weakness and how uplift models are evaluated: subtracting two noisy predictions can amplify error when the true uplift is small relative to baseline rates, so direct uplift methods (such as class transformation or uplift trees) often perform better. Because individual uplift is unobservable, evaluate on a held-out randomised test set using uplift or Qini curves."
+        "Make the targeting decision: send the offer to segment B. Although segment A buys far more often overall ($30\\%$ vs $12\\%$), almost all of A would buy without the offer, so a model that only predicts who will buy would pick A and waste the discounts.",
+        "Explain the two-model approach: use data from a randomised campaign (offers given by chance). Train one model on customers who got the offer and another on customers who did not. For a new customer, the uplift estimate is the first model's purchase chance minus the second's.",
+        "Note its weakness: subtracting two noisy predictions gives a noisy answer when the true uplift is small. Check an uplift model on a randomised test set by comparing groups, not with ordinary accuracy, because nobody is seen both with and without the offer."
       ],
       "pitfalls": [
-        "Targeting segment A because its treated purchase rate ($30\\%$) is higher than segment B's ($12\\%$), confusing propensity to buy with incremental treatment effect.",
-        "Training the two models on historical non-randomised campaigns where offers went to loyal or active users, which conflates selection bias with treatment uplift.",
-        "Trying to evaluate an uplift model with standard accuracy or AUC (area under the receiver operating characteristic curve) on purchase labels instead of uplift or Qini curves on randomised data."
+        "Targeting segment A because its purchase rate with the offer ($30\\%$) is higher than B's ($12\\%$), which confuses buying with being persuaded.",
+        "Training on past campaigns where the offers went to loyal customers, which mixes up the customers' habits with the effect of the offer.",
+        "Judging an uplift model by ordinary accuracy on purchases instead of on a randomised test set."
       ],
-      "answer_length_hint": "About 3 to 4 minutes; define causal uplift, calculate 2 vs 8 percentage points, pick B, and critique the two-model estimator."
+      "answer_length_hint": "About 3 minutes; define uplift, compute $2$ and $8$ points, pick B, and explain the two-model idea."
     },
     "links": [
       {
@@ -1633,23 +1632,23 @@
     "topic": "Applied machine learning",
     "subtopic": "Forecasting metrics",
     "question": "The mean absolute scaled error (MASE) divides a forecast's mean absolute error by that of the one-step naive forecast on the training data. Training sales are 10, 14, 12 and 16; on the test days the actual values are 15 and 18 and the forecasts 13 and 17. What is the MASE, how do you read it, and why is it better than MAPE for products with zero sales?",
-    "level": "Intermediate",
+    "level": "Elementary",
     "length": "Short",
     "nature": "Mathematical",
     "status": "done",
     "approach": {
-      "asked": "Whether you can calculate MASE (mean absolute scaled error) by hand, interpret its scale, and explain why it avoids the failures of MAPE (mean absolute percentage error).",
-      "key_idea": "On the training series, the one-step naive forecast has MAE (mean absolute error) $\\frac{4+2+4}{3} \\approx 3.333$, while the test MAE is $\\frac{2+1}{2} = 1.5$, giving $\\text{MASE} = 0.45$. Values below $1$ mean smaller error than the in-sample naive baseline, and MASE stays well-defined at zero sales because it divides by the training naive error rather than individual actuals.",
+      "asked": "Whether you can compute MASE (mean absolute scaled error) by hand, say what a value below or above 1 means, and explain why it still works when sales are zero.",
+      "key_idea": "The naive forecast predicts each day's value as the previous day's. On the training data its average error is $\\frac{4+2+4}{3} \\approx 3.333$, and the model's average error on the test days is $\\frac{2+1}{2} = 1.5$. So $\\text{MASE} = 1.5 / 3.333 = 0.45$. A value below $1$ beats the naive forecast, and MASE works with zero sales because it never divides by one day's sales.",
       "steps": [
-        "Compute the in-sample one-step naive MAE: the naive forecast predicts $\\hat{y}_t = y_{t-1}$, giving absolute errors $|14 - 10| = 4$, $|12 - 14| = 2$ and $|16 - 12| = 4$ on the training steps, so $\\text{MAE}_{\\text{naive, train}} = \\frac{4 + 2 + 4}{3} = \\frac{10}{3} \\approx 3.333$.",
+        "Find the naive error on the training data. The naive forecast for each day is the previous day's value, so the errors are $|14 - 10| = 4$, $|12 - 14| = 2$ and $|16 - 12| = 4$. There are $3$ such errors, so their average is $\\frac{4 + 2 + 4}{3} = \\frac{10}{3} \\approx 3.333$.",
         "Compute the test MAE: on the two test days, absolute errors are $|15 - 13| = 2$ and $|18 - 17| = 1$, giving $\\text{MAE}_{\\text{test}} = \\frac{2 + 1}{2} = 1.5$.",
-        "Divide to get MASE and interpret it: $\\text{MASE} = \\frac{1.5}{10/3} = \\frac{4.5}{10} = 0.45$. Because $0.45 < 1$, the model's test error is less than half ($45\\%$) of the training one-step naive error; caution that for multi-step horizons values above $1$ are not automatically poor, since multi-step forecasts are harder than one-step naive.",
-        "Compare MASE with MAPE on zero sales and cross-product scoring: MAPE averages $\\frac{|y_t - \\hat{y}_t|}{|y_t|}$, which divides by zero whenever $y_t = 0$, explodes for near-zero values and penalises over-forecasts more heavily than under-forecasts. MASE scales by a single positive constant from the training data (failing only if all training values are identical), handles zeros cleanly, is symmetric and lets you compare products of different volumes (scaling by seasonal naive error $|y_t - y_{t-m}|$ when data are seasonal)."
+        "Divide: $\\text{MASE} = \\frac{1.5}{10/3} = \\frac{4.5}{10} = 0.45$. This is below $1$, so the model's error is less than half of the naive forecast's training error. A value above $1$ would mean that the model is worse than the naive forecast.",
+        "Compare with MAPE (mean absolute percentage error), which divides each error by that day's actual sales. If sales are $0$ this is a division by zero, and tiny sales give huge percentages. MASE divides by one fixed number from the training data, so zero-sales days cause no problem and products of different sizes can be compared."
       ],
       "pitfalls": [
-        "Dividing the test MAE by the naive error on the test set instead of on the training set, which changes the definition of MASE.",
-        "Dividing the $3$ training naive differences by $4$ (the number of training points) instead of $3$ (the number of one-step differences).",
-        "Treating $\\text{MASE} > 1$ on a long multi-step horizon as proof of a broken model, forgetting that the denominator is an easier 1-step-ahead benchmark."
+        "Dividing the test error by the naive error on the test set instead of on the training set, which changes the definition of MASE.",
+        "Dividing the $3$ training differences by $4$ (the number of training points) instead of $3$ (the number of differences).",
+        "Reading MASE as a percentage error. It is a ratio to the naive forecast's error."
       ],
       "answer_length_hint": "Under 2 minutes; show the naive MAE (3.333), test MAE (1.5), MASE = 0.45 and the comparison with MAPE."
     },
@@ -1671,27 +1670,27 @@
     "topic": "Applied machine learning",
     "subtopic": "Forecasting",
     "question": "Holt's method keeps a level $\\ell_t=\\alpha y_t+(1-\\alpha)(\\ell_{t-1}+b_{t-1})$ and a trend $b_t=\\beta(\\ell_t-\\ell_{t-1})+(1-\\beta)b_{t-1}$. With $\\alpha=0.5$, $\\beta=0.4$, $\\ell_0=100$ and $b_0=10$, what are the level and trend after observing 114 and then 120, and what is the forecast 3 steps ahead?",
-    "level": "Intermediate",
+    "level": "Elementary",
     "length": "Medium",
     "nature": "Mathematical",
     "status": "done",
     "approach": {
-      "asked": "Whether you can step through Holt's double exponential smoothing equations by hand, produce a multi-step linear forecast, and know its extensions and parameter fitting.",
-      "key_idea": "Updating level and trend through $y_1 = 114$ and $y_2 = 120$ gives $\\ell_1 = 112, b_1 = 10.8$ and then $\\ell_2 = 121.4, b_2 = 10.24$, so the 3-step-ahead forecast is $121.4 + 3 \\times 10.24 = 152.12$. Because projecting a straight-line trend indefinitely often over-forecasts, practical versions add a damping factor $\\phi < 1$ and, for seasonal series, a third equation (Holt-Winters).",
+      "asked": "Whether you can put numbers into two given formulas step by step and use the result to forecast three steps ahead.",
+      "key_idea": "Updating the level and trend through $y_1 = 114$ and $y_2 = 120$ gives $\\ell_1 = 112$, $b_1 = 10.8$ and then $\\ell_2 = 121.4$, $b_2 = 10.24$, so the 3-step-ahead forecast is $121.4 + 3 \\times 10.24 = 152.12$. A straight-line trend rarely continues for long, so real forecasts often damp the trend.",
       "steps": [
         "Update level at $t = 1$ with $y_1 = 114$: the prior forecast is $\\ell_0 + b_0 = 100 + 10 = 110$, so $\\ell_1 = 0.5 \\times 114 + 0.5 \\times 110 = 57 + 55 = 112$.",
         "Update trend at $t = 1$: the observed level change is $\\ell_1 - \\ell_0 = 112 - 100 = 12$, giving $b_1 = 0.4 \\times 12 + 0.6 \\times 10 = 4.8 + 6 = 10.8$.",
         "Update level at $t = 2$ with $y_2 = 120$: the one-step forecast from $t=1$ is $\\ell_1 + b_1 = 112 + 10.8 = 122.8$, so $\\ell_2 = 0.5 \\times 120 + 0.5 \\times 122.8 = 60 + 61.4 = 121.4$.",
         "Update trend at $t = 2$: the level change is $\\ell_2 - \\ell_1 = 121.4 - 112 = 9.4$, giving $b_2 = 0.4 \\times 9.4 + 0.6 \\times 10.8 = 3.76 + 6.48 = 10.24$.",
         "Compute the 3-step-ahead forecast from $t = 2$: project the current level along the current slope for $h = 3$ steps, $\\hat{y}_{2+3|2} = \\ell_2 + 3 b_2 = 121.4 + 3 \\times 10.24 = 121.4 + 30.72 = 152.12$.",
-        "Note damping, seasonality and parameter fitting: extending a constant slope $b_t$ forever is unrealistic at long horizons, so damped Holt multiplies the trend by $0 < \\phi < 1$ at each future step ($\\ell_t + (\\phi + \\phi^2 + \\dots + \\phi^h)b_t$); seasonal patterns add a third seasonal equation (Holt-Winters); and $\\alpha, \\beta$ (with initial states $\\ell_0, b_0$) are fitted by minimising one-step-ahead errors such as SSE (sum of squared errors) on training data."
+        "Note a limit: a straight-line trend for ever is unrealistic for far-ahead forecasts, so a damped version shrinks the trend gradually, and seasonal data adds a third equation (Holt-Winters). The values of $\\alpha$ and $\\beta$ are chosen to make the past one-step forecast errors small."
       ],
       "pitfalls": [
         "Using $y_t - y_{t-1}$ instead of $\\ell_t - \\ell_{t-1}$ inside the trend update $b_t$, which forgets that Holt's trend tracks the smoothed level change.",
         "Forgetting to add $b_{t-1}$ to $\\ell_{t-1}$ inside the $(1 - \\alpha)(\\ell_{t-1} + b_{t-1})$ term, which drops the prior trend from the level forecast.",
         "Multiplying $b_2$ by $2$ instead of $3$ for the 3-step forecast $\\hat{y}_{2+3|2}$."
       ],
-      "answer_length_hint": "About 3 to 4 minutes; show the t=1 and t=2 updates clearly, then the 3-step forecast and brief notes on damping and fitting."
+      "answer_length_hint": "About 3 minutes; show the $t=1$ and $t=2$ updates, then the 3-step forecast and a note on damping."
     },
     "links": [
       {
@@ -1831,26 +1830,25 @@
     "topic": "Applied machine learning",
     "subtopic": "Labels and feedback",
     "question": "In a yes/no test set 5% of the labels are wrong at random. A model has a true accuracy of 95%, with errors independent of the label errors. What accuracy will you measure, what would a perfect model score, and why does this matter when comparing two models?",
-    "level": "Intermediate",
+    "level": "Elementary",
     "length": "Short",
     "nature": "Mathematical",
     "status": "done",
     "approach": {
-      "asked": "Whether you can calculate how random test-set label noise caps and compresses measured accuracy, and explain why clean test labels matter more than clean training labels.",
-      "key_idea": "With $5\\%$ random binary label noise and independent errors, measured accuracy is $0.95 \\times 0.95 + 0.05 \\times 0.05 = 0.905$ ($90.5\\%$) and a perfect model caps at $95\\%$. Noise compresses true model differences by a factor of $1 - 2(0.05) = 0.9$, while real-world errors cluster on hard items and can favour models that imitate labeller habits.",
+      "asked": "Whether you can work out how wrong labels in a test set change the score you measure, and why this matters when you compare models.",
+      "key_idea": "The measured accuracy is $0.95 \\times 0.95 + 0.05 \\times 0.05 = 0.905$, so $90.5\\%$. A perfect model would score only $95\\%$, because it disagrees with the $5\\%$ wrong labels. Label noise also squeezes the gaps between models, so clean test labels matter.",
       "steps": [
-        "Compute measured accuracy for the $95\\%$ model: let $\\eta = 0.05$ be the label error rate and $a = 0.95$ be true accuracy. Because errors are independent on a binary task, the prediction agrees with the recorded label when both are right or both are wrong: $$a_{\\text{meas}} = a(1 - \\eta) + (1 - a)\\eta = 0.95 \\times 0.95 + 0.05 \\times 0.05 = 0.9025 + 0.0025 = 0.905\\ (90.5\\%).$$",
-        "Compute the perfect-model ceiling: setting $a = 1$ gives $a_{\\text{meas}} = 1(1 - 0.05) + 0(0.05) = 0.95$ ($95\\%$), since an oracle disagrees with the $5\\%$ wrong labels.",
-        "Show how noise compresses gaps between models: a $99\\%$ true-accuracy model measures $0.99 \\times 0.95 + 0.01 \\times 0.05 = 0.941$ ($94.1\\%$). The true $4$-point gap ($0.99 - 0.95$) shrinks to $0.941 - 0.905 = 0.036$ ($3.6$ points), scaled by $(1 - 2\\eta) = 0.9$.",
-        "Explain real-world bias beyond random noise: real annotation errors sit disproportionately on hard or ambiguous examples rather than occurring uniformly at random, so a model that mimics the labellers' mistakes can score higher than a more accurate model.",
-        "Mitigate the issue: audit and relabel test items where strong models disagree with the recorded label, and report the estimated noise level; moderate label noise is far more tolerable in training data than in the test set."
+        "Measured accuracy of the $95\\%$ model. On a yes/no task the model agrees with the recorded label in two ways: both are right ($0.95 \\times 0.95 = 0.9025$) or both are wrong ($0.05 \\times 0.05 = 0.0025$, where the model matches a wrong label by chance). Total: $0.9025 + 0.0025 = 0.905$, or $90.5\\%$.",
+        "A perfect model is always right, so it agrees only with the $95\\%$ of labels that are correct. The best possible score is $95\\%$.",
+        "Noise squeezes differences. A model with true accuracy $99\\%$ measures $0.99 \\times 0.95 + 0.01 \\times 0.05 = 0.941$. The true gap of $4$ points ($99\\% - 95\\%$) shrinks to $94.1\\% - 90.5\\% = 3.6$ points, so real differences look smaller than they are.",
+        "Clean the test set: re-check the items where good models disagree with the label, and report how noisy the labels are. Noisy training labels hurt less than noisy test labels."
       ],
       "pitfalls": [
-        "Subtracting $5\\%$ directly from $95\\%$ to get $90\\%$, forgetting that a wrong model prediction on a mislabelled binary item flips back into an apparent agreement ($+0.05 \\times 0.05 = +0.0025$).",
-        "Treating $95\\%$ on a $5\\%$-noisy test set as leaving $5$ points of headroom, when $95\\%$ is already the ceiling under independent errors.",
-        "Spending the whole annotation budget cleaning training data while leaving test labels noisy and unverified."
+        "Subtracting $5\\%$ from $95\\%$ to get $90\\%$, forgetting that two wrongs also agree ($0.05 \\times 0.05 = 0.0025$).",
+        "Thinking that $95\\%$ on a $5\\%$-noisy test set leaves $5$ points of room to improve, when $95\\%$ is already the best possible score.",
+        "Spending the whole labelling effort on cleaning the training data while the test labels stay noisy."
       ],
-      "answer_length_hint": "About 2 minutes; four short lines of arithmetic plus two sentences on model comparison and test-set cleaning."
+      "answer_length_hint": "About 2 minutes; four short lines of arithmetic and two sentences on comparing models and cleaning the test set."
     },
     "links": [
       {
@@ -2019,24 +2017,24 @@
     "topic": "Applied machine learning",
     "subtopic": "Feature engineering",
     "question": "A neural network for tabular data has a feature \"shop\" with 5,000 values. Compare the first-layer parameters for a one-hot input to a hidden layer of 256 units and for a 32-dimensional embedding followed by the same layer. What does the embedding give besides fewer parameters?",
-    "level": "Intermediate",
+    "level": "Elementary",
     "length": "Short",
     "nature": "Mathematical",
     "status": "done",
     "approach": {
-      "asked": "Whether you can compare parameter counts between one-hot encoding and an embedding layer and explain the representation and practical benefits of embeddings.",
-      "key_idea": "A one-hot input into $256$ hidden units uses $5{,}000 \\times 256 = 1{,}280{,}000$ weights, whereas a $32$-dimensional embedding plus the hidden projection uses $5{,}000 \\times 32 + 32 \\times 256 = 168{,}192$ weights ($7.6\\times$ fewer). Factorising the weight matrix to rank $32$ enables fast index lookups, maps similar shops near each other and yields vectors reusable in other models.",
+      "asked": "Whether you can count the weights for both designs, and say what else an embedding (a short list of learned numbers for each value) gives you.",
+      "key_idea": "A one-hot input into $256$ hidden units needs $5{,}000 \\times 256 = 1{,}280{,}000$ weights. A $32$-dimensional embedding needs $5{,}000 \\times 32 + 32 \\times 256 = 168{,}192$ weights, about $7.6$ times fewer. An embedding also puts similar shops close together and can be reused in other models.",
       "steps": [
-        "Count one-hot parameters: connecting $5{,}000$ one-hot inputs directly to $256$ hidden units requires $5{,}000 \\times 256 = 1{,}280{,}000$ weights (biases add $256$ parameters in both designs and cancel in the comparison).",
+        "Count the one-hot weights: $5{,}000$ inputs connected directly to $256$ hidden units need $5{,}000 \\times 256 = 1{,}280{,}000$ weights. (Biases are the same in both designs, so leave them out.)",
         "Count embedding parameters and ratio: a $32$-dimensional embedding table has $5{,}000 \\times 32 = 160{,}000$ weights, and projecting $32$ dimensions into $256$ units adds $32 \\times 256 = 8{,}192$ weights, giving $160{,}000 + 8{,}192 = 168{,}192$ total weights, which is $\\frac{1{,}280{,}000}{168{,}192} \\approx 7.61$ times fewer.",
-        "Explain the algebraic link and extra benefits: multiplying a one-hot vector by a $5{,}000 \\times 256$ matrix is replaced by a low-rank product of rank $32$. Beyond saving parameters, an embedding is a fast $O(1)$ row lookup, places similar shops close together in vector space, and produces dense vectors you can reuse as features in other models (including boosted trees).",
-        "Handle rare and unseen categories: shops with few rows receive sparse gradient updates, so collapse rare shops into an 'other' bucket, use hashing, or include shop attributes (such as region or size), and always reserve an index for unseen shops.",
-        "Choose and regularise the dimension: values around $8$ to $64$ are a practical starting range; larger dimensions overfit rare shops unless regularised with weight decay or dropout."
+        "Say what else the embedding gives: it is a quick table lookup, shops that behave alike end up with similar vectors (lists of $32$ numbers), and these vectors can be reused as inputs to other models.",
+        "Deal with rare shops: a shop with few rows gets little training, so group rare shops into an \"other\" value, and keep a value for shops never seen before.",
+        "Pick the size: a few tens ($8$ to $64$) is a common starting range. Too large a size can overfit the rare shops."
       ],
       "pitfalls": [
-        "Counting only the $5{,}000 \\times 32 = 160{,}000$ embedding weights and omitting the $32 \\times 256 = 8{,}192$ weights of the following hidden layer.",
-        "Giving every rare shop ID its own embedding row with no 'other' or unknown fallback, leaving rare and unseen categories poorly estimated.",
-        "Setting the embedding dimension too high on limited tabular data, which loses the regularising benefit of the low-rank bottleneck."
+        "Counting only the $160{,}000$ embedding weights and leaving out the $8{,}192$ weights of the hidden layer after it.",
+        "Giving every rare shop its own embedding row with no \"other\" or unknown value, so rare and unseen shops are handled badly.",
+        "Setting the embedding size too high on a small dataset, which overfits."
       ],
       "answer_length_hint": "About 2 minutes; three lines of parameter arithmetic and two short points on benefits and rare categories."
     },
@@ -2098,26 +2096,26 @@
     "topic": "Applied machine learning",
     "subtopic": "Recommendation",
     "question": "Maximal marginal relevance picks the next item by $\\lambda\\,\\text{rel}(i)-(1-\\lambda)\\max_{j\\in S}\\text{sim}(i,j)$, where $S$ is the set already chosen. With $\\lambda=0.5$, relevance A 0.9, B 0.85, C 0.5, and similarities sim(A,B) = 0.9, sim(A,C) = 0.1, which two items are shown, and why not simply the two most relevant?",
-    "level": "Intermediate",
+    "level": "Elementary",
     "length": "Medium",
     "nature": "Mathematical",
     "status": "done",
     "approach": {
-      "asked": "Whether you can apply MMR (maximal marginal relevance) step by step to balance relevance against redundancy, and identify the trade-off parameter range and evaluation concerns.",
-      "key_idea": "Item A is chosen first as the most relevant ($0.9$), then item C beats B under $\\lambda = 0.5$ ($0.20$ versus $-0.025$) because B is nearly a duplicate of A ($\\text{sim}(A,B) = 0.9$). Showing A and B wastes a slot on near-identical content, whereas MMR trades relevance for novelty as controlled by $\\lambda$ (B only wins when $\\lambda > 16/23 \\approx 0.696$).",
+      "asked": "Whether you can use the given formula to choose items that are relevant but not copies of each other, and explain why that helps the user.",
+      "key_idea": "Item A is chosen first as the most relevant ($0.9$). Then C beats B ($0.20$ against $-0.025$ at $\\lambda = 0.5$), because B is almost a copy of A ($\\text{sim}(A,B) = 0.9$). Showing A and B would waste a slot on near-identical content, so MMR shows A and C.",
       "steps": [
         "Pick the first item when $S = \\emptyset$: there are no already-chosen items to compare against, so MMR selects the item with the highest relevance $\\text{rel}(i)$. Comparing $0.9$ (A), $0.85$ (B) and $0.5$ (C), we pick A first, giving $S = \\{A\\}$.",
         "Score the remaining candidates at $\\lambda = 0.5$: substitute $\\text{rel}(i)$ and $\\text{sim}(i,A)$ into $\\lambda\\,\\text{rel}(i) - (1-\\lambda)\\max_{j\\in S}\\text{sim}(i,j)$. For B: $0.5 \\times 0.85 - 0.5 \\times 0.9 = 0.425 - 0.45 = -0.025$. For C: $0.5 \\times 0.5 - 0.5 \\times 0.1 = 0.25 - 0.05 = 0.20$.",
         "Select the second item and explain why not A and B: because $0.20 > -0.025$, C is selected second, so the shown pair is A and C. Although B has high individual relevance ($0.85$), its $0.9$ similarity to A means it adds little new information or variety for a user who already sees A (for instance, two near-duplicate articles or products).",
-        "Interpret the trade-off parameter $\\lambda$ and find the crossover threshold: $\\lambda = 1$ gives pure relevance ranking (no diversity penalty), while smaller $\\lambda$ penalises similarity more heavily. B beats C only when $0.85\\lambda - 0.9(1-\\lambda) > 0.5\\lambda - 0.1(1-\\lambda)$, which simplifies to $0.35\\lambda > 0.8(1-\\lambda)$, or $1.15\\lambda > 0.8$, giving $\\lambda > \\frac{0.8}{1.15} \\approx 0.696$.",
-        "Note practical properties and online evaluation: MMR is a greedy reranker, which makes it fast and cheap over a small top-$K$ candidate list from an earlier retrieval stage, provided $\\text{rel}(i)$ and $\\text{sim}(i,j)$ are normalised onto comparable scales. Always measure diversity changes with online experiments, because higher diversity can slightly reduce immediate clicks while possibly improving longer-term satisfaction and return visits."
+        "Say what $\\lambda$ does: $\\lambda = 1$ ranks by relevance alone, and a smaller $\\lambda$ penalises similarity more. B would beat C only if $\\lambda$ were above about $0.7$, so at $0.5$ novelty counts enough to push B out.",
+        "Mention practice: MMR is a quick way to rerank a short list of candidates. Relevance and similarity should be on similar scales (for example both between $0$ and $1$), so that $\\lambda$ means what you expect. Test with real users, because more variety may cost a few clicks now but help in the long run."
       ],
       "pitfalls": [
-        "Applying the similarity penalty when selecting the very first item, or forgetting that $\\max_{j\\in S}\\text{sim}(i,j)$ only compares against items already in $S$.",
-        "Feeding uncalibrated relevance scores (such as logits on $[-5, 5]$) alongside cosine similarities on $[0, 1]$, which silently distorts the meaning of $\\lambda$.",
-        "Evaluating a diversity reranker purely with offline click metrics on historical logs, which tends to penalise exploration and miss gains in user retention."
+        "Applying the similarity penalty when choosing the very first item, when there are no chosen items yet to compare with.",
+        "Mixing relevance scores on a wide scale (such as $-5$ to $5$) with similarities between $0$ and $1$, which changes what $\\lambda$ means.",
+        "Judging a diversity reranker only on old click logs, which favour the familiar and miss long-term gains."
       ],
-      "answer_length_hint": "About 3–4 minutes; show the step-by-step arithmetic for A, B and C, find the $\\lambda$ threshold, and discuss scaling and online metrics."
+      "answer_length_hint": "About 3 minutes; the arithmetic for A, B and C, what $\\lambda$ does, and testing with users."
     },
     "links": [
       {
@@ -2243,24 +2241,25 @@
     "topic": "Applied machine learning",
     "subtopic": "Metrics",
     "question": "Product X has 5 positive ratings out of 5, product Y has 90 out of 100 (the lower ends are 0.57 for X and 0.83 for Y). Why is it a mistake to rank by the average, and what does ranking by the lower end of a 95% Wilson interval give?",
-    "level": "Intermediate",
+    "level": "Elementary",
     "length": "Short",
     "nature": "Mathematical",
     "status": "done",
     "approach": {
-      "asked": "Whether you understand why raw positive rates mislead with small counts, how the Wilson lower bound fixes this, and what new cold-start bias it introduces.",
-      "key_idea": "Raw averages put X ($5/5 = 100\\%$) above Y ($90/100 = 90\\%$) even though $5$ ratings carry high uncertainty. Ranking by the 95% Wilson lower bound penalises small sample sizes, giving $0.566$ ($\\approx 0.57$) for X and $0.826$ ($\\approx 0.83$) for Y so Y ranks first, though you should pair it with exploration so new items can earn votes.",
+      "asked": "Whether you understand why an average from very few ratings can mislead, how a cautious lower estimate fixes this, and what problem it creates for new items.",
+      "key_idea": "Ranking by average puts X ($5/5 = 100\\%$) above Y ($90/100 = 90\\%$), although $5$ ratings are very little evidence. The lower end of the $95\\%$ Wilson interval is $0.57$ for X and $0.83$ for Y. It is a cautious estimate that punishes small samples, so Y ranks first. New items then need some extra exposure so that they can collect ratings.",
       "steps": [
-        "Explain why raw average ranking fails: product X has $100\\%$ positive ratings versus $90\\%$ for Y, but $5$ trials are weak evidence; a true quality of $70\\%$ or $80\\%$ could easily produce $5/5$ by chance, so sorting by $\\hat{p}$ floods the top ranks with low-sample items.",
-        "Apply the 95% Wilson lower bound ($z = 1.96$): the formula is $$w^- = \\frac{\\hat{p} + \\frac{z^2}{2n} - z\\sqrt{\\frac{\\hat{p}(1-\\hat{p})}{n} + \\frac{z^2}{4n^2}}}{1 + \\frac{z^2}{n}}.$$ For X ($\\hat{p}=1, n=5$), $\\hat{p}(1-\\hat{p})=0$, so the square root simplifies to $\\frac{z}{2n}$ and cancels the $\\frac{z^2}{2n}$ term: $$w^-_X = \\frac{1}{1 + \\frac{z^2}{n}} = \\frac{1}{1 + \\frac{1.96^2}{5}} = \\frac{1}{1 + \\frac{3.8416}{5}} \\approx \\frac{1}{1.7683} \\approx 0.566,$$ matching the given $0.57$, while Y ($\\hat{p}=0.9, n=100$) gives $w^-_Y \\approx 0.826$ (given $0.83$), placing Y above X.",
-        "Note the cold-start trade-off and alternatives: because Wilson scoring is conservative, brand-new items with $0$ or few ratings stay near the bottom and never get impressions unless you add controlled exploration (such as Thompson sampling or reserved new-item slots); a Bayesian average with a prior (for example $(k + \\alpha)/(n + \\alpha + \\beta)$, such as $(5 + 9)/(5 + 10) \\approx 0.93$ or a lower-rated prior) is another common shrinkage method, and fake or brigaded ratings still require separate fraud filtering."
+        "Why the average misleads: $5$ out of $5$ could easily happen by luck for a product whose true positive rate is only $70\\%$ or $80\\%$. With $100$ ratings, $90\\%$ is much more trustworthy. Ranking by average would fill the top with items that have very few ratings.",
+        "Use the interval: a $95\\%$ confidence interval is a range that probably contains the true positive rate. With few ratings the range is wide, so its lower end is low: $0.57$ for X. With many ratings the range is narrow, so Y's lower end stays high at $0.83$. Ranking by the lower end puts Y above X.",
+        "Note the catch: a brand-new item with $0$ or few ratings stays near the bottom, so nobody sees it and it cannot collect ratings. Fix this by reserving some slots for new items.",
+        "Another option is a Bayesian average, which pulls small samples towards the typical rating. Neither method stops fake reviews, which need separate checks."
       ],
       "pitfalls": [
-        "Using the standard Wald interval $\\hat{p} - z\\sqrt{\\hat{p}(1-\\hat{p})/n}$, which collapses to $1 - 0 = 1$ when $\\hat{p}=1$ and fails completely at small $n$ or $100\\%$ ratings.",
-        "Using a pure lower confidence bound in production without an exploration mechanism, which starves new products of traffic.",
-        "Treating statistical sample-size shrinkage as a defence against coordinated fake positive reviews."
+        "Ranking by the raw average, which puts items with very few ratings at the top.",
+        "Using the lower bound with no way for new items to be shown, so they never get ratings.",
+        "Thinking that this stops fake positive reviews: it only deals with small samples."
       ],
-      "answer_length_hint": "About 2 minutes; show X's simplified Wilson calculation ($0.566$), state the ranking ($Y$ over $X$), and note exploration and Bayesian priors."
+      "answer_length_hint": "About 2 minutes; why averages mislead, the lower ends ($0.57$ and $0.83$), the ranking, and the new-item problem."
     },
     "links": [
       {
@@ -2275,25 +2274,25 @@
     "topic": "Applied machine learning",
     "subtopic": "Data preparation",
     "question": "Customer behaviour changes over time, so you weight training rows by $0.5^{\\text{age}/h}$ with a half-life of $h=30$ days. What weights do rows from today, 30 days and 90 days ago get, and how do you choose $h$?",
-    "level": "Intermediate",
+    "level": "Elementary",
     "length": "Short",
     "nature": "Mathematical",
     "status": "done",
     "approach": {
-      "asked": "Whether you can evaluate exponential decay weights, link half-life to effective sample size and the bias-variance trade-off, and tune $h$ without temporal leakage.",
-      "key_idea": "With $h = 30$, rows from today, 30 days ago and 90 days ago receive weights $1$, $0.5$ and $0.125$. Assuming constant daily volume, the total effective weight is about $h / \\ln 2 \\approx 43$ days of data, so choosing $h$ via forward time-based validation balances variance (too small $h$ discards data) against bias (too large $h$ keeps stale behaviour).",
+      "asked": "Whether you can compute the weights from the formula, say what a short or a long half-life does, and choose $h$ by testing on later data.",
+      "key_idea": "With $h = 30$, rows from today, $30$ days ago and $90$ days ago get weights $1$, $0.5$ and $0.125$. Choose $h$ by training on the past and testing on the days after it: too small an $h$ throws away useful data, and too large an $h$ keeps behaviour that is out of date.",
       "steps": [
         "Compute the three weights using $w(\\text{age}) = 0.5^{\\text{age}/30}$: today ($\\text{age}=0$) gives $0.5^{0/30} = 1$; $30$ days ago gives $0.5^{30/30} = 0.5$; $90$ days ago gives $0.5^{90/30} = 0.5^3 = 0.125$.",
-        "Relate $h$ to effective sample size and bias-variance: if daily traffic is roughly uniform, integrating or summing the geometric series over past days gives an effective dataset size of roughly $\\frac{h}{\\ln 2} \\approx \\frac{30}{0.693} \\approx 43$ days' worth of unweighted rows. A very short half-life shrinks effective sample size and increases variance, whereas a very long half-life adds bias when preferences shift.",
-        "Tune $h$ using time-based validation: train on data up to cut-off date $t$ and evaluate on the immediately following window (for example days $t+1$ to $t+14$) across candidate values such as $h \\in \\{15, 30, 60, 120, \\infty\\}$ (where $\\infty$ means unweighted), or compare against a hard sliding window.",
-        "Account for seasonality separately: exponential decay down-weights last year's holiday season even when it is far more informative than last month, so pair recency weights with explicit seasonal or calendar features (such as month, day-of-week or holiday indicators)."
+        "See the trade-off: a short half-life leaves little usable data, so the model is noisier. A long half-life keeps old rows at nearly full weight, so the model follows old behaviour after customers have changed. With steady daily volume, a half-life of $30$ days is worth about $43$ days of unweighted data.",
+        "Choose $h$ with time-based validation: train on data up to a date, test on the next $14$ days, and try several values such as $15$, $30$, $60$ and $120$ days, and no weighting at all. Pick the one with the best test score.",
+        "Remember the seasons: decay lowers the weight of last year's holiday season even though it may be very informative, so add calendar features such as month or holiday."
       ],
       "pitfalls": [
-        "Tuning $h$ with random $k$-fold cross-validation instead of forward time splits, which lets the model train on rows from after the ones it is tested on and gives over-optimistic scores.",
-        "Relying on recency decay alone to capture annual seasonality, which suppresses relevant patterns from 12 months ago ($0.5^{365/30} \\approx 0.0002$).",
-        "Forgetting to scale regularisation or learning rates when sample weights lower the total effective weight of the training set."
+        "Choosing $h$ with random cross-validation, which lets the model train on rows from after the test rows and gives scores that are too good.",
+        "Relying on decay to learn yearly patterns: a row from $12$ months ago gets a weight of only about $0.0002$.",
+        "Choosing $h$ by feel instead of testing several values on later data."
       ],
-      "answer_length_hint": "About 2 minutes; give the three weights ($1$, $0.5$, $0.125$), effective sample size ($\\approx 43$ days), time-split tuning and seasonality."
+      "answer_length_hint": "About 2 minutes; the three weights ($1$, $0.5$, $0.125$), the trade-off, time-split tuning and seasons."
     },
     "links": [
       {
@@ -2313,25 +2312,25 @@
     "topic": "Applied machine learning",
     "subtopic": "Forecasting",
     "question": "A shop open from 8:00 to 20:00 sold all its 40 units of a product by noon. Usually 40% of the daily demand comes before noon. What was the likely demand, and what happens over time if you train a forecast on raw sales?",
-    "level": "Intermediate",
+    "level": "Elementary",
     "length": "Medium",
     "nature": "Both",
     "status": "done",
     "approach": {
-      "asked": "Whether you recognise stockout-censored observations, can recover latent demand from an intraday profile, and understand the downward replenishment spiral and its fixes.",
-      "key_idea": "Observed sales are right-censored at stock ($\\text{sales} = \\min(\\text{demand}, \\text{stock})$), so selling $40$ units when $40\\%$ of demand normally arrives by noon implies a likely daily demand of $40 / 0.4 = 100$ units. Training future forecasts on raw sales ($40$) biases predictions downward, causing smaller reorders, earlier stockouts and a self-reinforcing downward spiral.",
+      "asked": "Whether you see that sales are not the same as demand when the shelf is empty, can estimate the real demand, and can explain why forecasts then get worse and worse.",
+      "key_idea": "The shop sold out by noon, so its sales of $40$ only show how much stock it had, not how much customers wanted. If $40\\%$ of demand normally comes before noon, demand was about $40 / 0.4 = 100$ units. A forecast trained on raw sales learns too little, orders less, sells out earlier, and the problem gets worse.",
       "steps": [
-        "Estimate likely demand using the intraday profile: because $40\\%$ ($0.4$) of daily demand usually occurs between 8:00 and noon, $40$ units sold before noon implies total daily demand $D \\approx \\frac{40}{0.4} = 100$ units ($60$ units of unmet demand after noon). Recording $40$ treats censored sales as true demand.",
-        "Explain the censoring mechanism and downward spiral: observed sales equal $\\min(\\text{demand}, \\text{available stock})$, which is right-censored whenever stock runs out. If you retrain a demand model on raw sales, the model underpredicts demand, the shop orders even fewer units next cycle, stockouts happen earlier in the day, and recorded sales drop further in a feedback loop.",
-        "Handle censored days during training: log beginning-of-day inventory and exact stockout timestamps so you can distinguish zero demand from zero stock, then either impute uncensored demand using the intraday sales profile (as above) or train with a censored likelihood (such as a Tobit or survival loss treating stockout days as $D \\ge 40$). Dropping stockout days introduces selection bias towards low-demand days.",
-        "Evaluate carefully and watch for substitution: evaluate forecast accuracy on days with sufficient inventory (or against recovered demand) rather than raw sales on censored days, and note that when one item stocks out, customers often substitute a similar item, artificially inflating that substitute's observed sales."
+        "Estimate the demand with the daytime profile: $40\\%$ ($0.4$) of a day's demand usually comes before noon, and $40$ units sold before noon, so the whole day's demand was about $\\frac{40}{0.4} = 100$ units. About $60$ units of demand went unmet. Recording $40$ treats cut-off sales as true demand.",
+        "Explain the problem: sales are the smaller of demand and stock, so when stock runs out the data are cut off (\"censored\"). If you train on raw sales, the forecast is too low, the shop orders less, stock runs out even earlier, and the next sales figure is lower still. This is a downward spiral.",
+        "Handle it in training: record the stock at the start of the day and the time of any stockout, so that you can tell \"no demand\" from \"no stock\". Then either estimate the missing demand with the daytime profile, as above, or use a method that knows demand was at least $40$. Do not simply delete stockout days, because that keeps mostly quiet days and underestimates demand.",
+        "Evaluate carefully: judge the forecast on days with enough stock, or against the estimated demand. Remember too that when one item sells out, customers may buy a similar item, which raises that item's sales."
       ],
       "pitfalls": [
-        "Training directly on raw POS (point-of-sale) quantities without joining inventory or stockout flags, which silently bakes stockouts into the target.",
-        "Deleting every day that had a stockout from the training set, which skews the remaining sample toward unusually quiet days and still underestimates demand.",
-        "Ignoring cross-product substitution during stockouts, which causes forecasts to over-order the substitute product once the missing item returns."
+        "Training on raw till (point-of-sale) quantities without joining the stock or stockout records.",
+        "Deleting every day with a stockout, which leaves mostly quiet days and still underestimates demand.",
+        "Ignoring substitution: a similar item's sales may look too high on days when the first item was missing."
       ],
-      "answer_length_hint": "About 3 minutes; compute $100$ units, trace the censoring feedback spiral, and cover logging, likelihood/imputation and substitution."
+      "answer_length_hint": "About 3 minutes; compute $100$ units, explain the downward spiral, and cover stock records, estimating demand and substitution."
     },
     "links": [
       {
@@ -2418,7 +2417,7 @@
     "topic": "Applied machine learning",
     "subtopic": "Forecasting",
     "question": "Separate models forecast 100 for a company's total sales and 60 and 50 for its two regions, which do not add up. What do bottom-up and least-squares reconciliation give, and why reconcile at all?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Medium",
     "nature": "Mathematical",
     "status": "done",
@@ -2453,7 +2452,7 @@
     "topic": "Applied machine learning",
     "subtopic": "Experimentation",
     "question": "What is interleaving, why can it compare two ranking models with far less traffic than an A/B test, and what can it not tell you?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Medium",
     "nature": "Theoretical",
     "status": "done",
@@ -2487,7 +2486,7 @@
     "topic": "Applied machine learning",
     "subtopic": "Causal and uplift modelling",
     "question": "A discount was given to 80 of 100 heavy buyers and to 20 of 100 light buyers. Average spending was 50 with and 45 without it for heavy buyers, and 15 with and 10 without for light buyers. What does a naive comparison say, what do you get by inverse propensity weighting, and which assumptions are needed?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Medium",
     "nature": "Mathematical",
     "status": "done",
@@ -2522,7 +2521,7 @@
     "topic": "Applied machine learning",
     "subtopic": "Forecasting",
     "question": "You train a regression on $\\ln(\\text{price})$ with squared error and predict by $e^{\\hat y}$. Why are the predictions too low on average, and by what factor if the errors on the log scale are normal with $\\sigma=0.8$? How do you correct it, and when should you not?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Medium",
     "nature": "Mathematical",
     "status": "done",
@@ -2556,7 +2555,7 @@
     "topic": "Applied machine learning",
     "subtopic": "Recommendation",
     "question": "A conversion model is trained only on clicked items but used to score all shown items. Why is this a problem, and how does modelling $P(\\text{click and buy}\\mid\\text{shown})=P(\\text{click})\\times P(\\text{buy}\\mid\\text{click})$ over all shown items help? What is the score of an item with a click rate of 4% and a conversion rate after click of 5%?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Medium",
     "nature": "Both",
     "status": "done",
@@ -2590,7 +2589,7 @@
     "topic": "Applied machine learning",
     "subtopic": "Recommendation",
     "question": "LinUCB scores an arm by $\\hat\\theta^\\top x+\\alpha\\sqrt{x^\\top A^{-1}x}$ with $A=I+\\sum xx^\\top$ and $\\hat\\theta=A^{-1}\\sum r\\,x$. Arm 1 has been shown twice for the context $(1,0)$ with rewards 1 and 0; arm 2 has never been shown. With $\\alpha=1$ and the context $(1,0)$, which arm is chosen, and why?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Medium",
     "nature": "Mathematical",
     "status": "done",
@@ -2625,7 +2624,7 @@
     "topic": "Applied machine learning",
     "subtopic": "Experimentation",
     "question": "A logging policy showed banner A with probability 0.8 and B with 0.2. In 1,000 visits A was shown 800 times with 80 clicks and B 200 times with 30 clicks. What does inverse propensity scoring estimate for a new policy that shows each with probability 0.5, and why does the estimate get unreliable for policies far from the logging one?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Medium",
     "nature": "Mathematical",
     "status": "done",
@@ -2665,7 +2664,7 @@
     "topic": "Applied machine learning",
     "subtopic": "Model choice",
     "question": "Why do gradient-boosted trees still often match or beat neural networks on tabular data, and in which situations would you choose a neural network?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Medium",
     "nature": "Theoretical",
     "status": "done",
@@ -2699,7 +2698,7 @@
     "topic": "Applied machine learning",
     "subtopic": "Recommendation",
     "question": "A factorisation machine models all feature pairs by $\\sum_{i<j}\\langle v_i,v_j\\rangle x_ix_j$. Show that this can be computed in time linear in the number of non-zero features, and check it for $x=(1,1,0,1)$ with one-dimensional factors $v=(1,2,5,3)$. Why does it work on sparse data where a full pair-weight matrix fails?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Medium",
     "nature": "Mathematical",
     "status": "done",
@@ -2739,25 +2738,25 @@
     "topic": "Applied machine learning",
     "subtopic": "Monitoring",
     "question": "An error rate is normally 0.10. A CUSUM monitor keeps $S_t=\\max(0,\\,S_{t-1}+x_t-0.10-0.01)$ and raises an alarm when $S_t>0.08$. The next four daily error rates are 0.11, 0.13, 0.14 and 0.15. When does it alarm, and why is it better at finding small lasting shifts than a limit on single days?",
-    "level": "Advanced",
+    "level": "Elementary",
     "length": "Medium",
     "nature": "Mathematical",
     "status": "done",
     "approach": {
-      "asked": "Whether you can step through a tabular CUSUM (cumulative sum) monitor by hand and explain why accumulating deviations detects small persistent drift faster than single-day thresholds.",
-      "key_idea": "Starting from $S_0 = 0$ and subtracting $0.10 + 0.01 = 0.11$ each day gives $S_1 = 0$, $S_2 = 0.02$, $S_3 = 0.05$, and $S_4 = 0.09 > 0.08$, triggering an alarm on day 4. CUSUM accumulates repeated small positive residuals across days, catching sustained drifts well below a single-day control limit.",
+      "asked": "Whether you can keep a running total by hand, and explain why it notices a small lasting change that a limit on single days misses.",
+      "key_idea": "Each day add $x_t - 0.11$ to a running total $S$ and never let it go below $0$. This gives $S_1 = 0$, $S_2 = 0.02$, $S_3 = 0.05$ and $S_4 = 0.09 > 0.08$, so the alarm sounds on day 4. The total adds up small repeated excesses, so it catches a small shift that lasts, which a limit on single days would miss.",
       "steps": [
-        "Set up the daily update: the baseline error rate is $\\mu_0 = 0.10$ and the slack (reference allowance) is $k = 0.01$, so each day adds $x_t - 0.11$ to $S_{t-1}$ and clamps below at $0$ (starting from $S_0 = 0$).",
+        "Set up the update: the normal rate is $0.10$, and $0.01$ is a small allowance (the \"slack\") so that ordinary noise does not build up. Each day, take the old total, add the day's error rate, subtract $0.10 + 0.01 = 0.11$, and use $0$ if the result is negative. Start from $S_0 = 0$.",
         "Compute $S_t$ across the four days: on day 1 ($x_1 = 0.11$), $S_1 = \\max(0,\\, 0 + 0.11 - 0.11) = 0$. On day 2 ($x_2 = 0.13$), $S_2 = \\max(0,\\, 0 + 0.13 - 0.11) = 0.02$. On day 3 ($x_3 = 0.14$), $S_3 = \\max(0,\\, 0.02 + 0.14 - 0.11) = 0.05$. On day 4 ($x_4 = 0.15$), $S_4 = \\max(0,\\, 0.05 + 0.15 - 0.11) = 0.09$.",
         "Check the alarm condition: since $S_4 = 0.09 > 0.08$, the CUSUM monitor raises an alarm on day 4.",
-        "Explain why CUSUM beats single-day limits on small lasting shifts: if the daily standard deviation is, say, $0.02$, a $3\\sigma$ single-day limit sits at $0.10 + 3(0.02) = 0.16$, so none of the four days ($0.11$ to $0.15$) would have fired. CUSUM adds the small excesses up, while the slack pulls the sum back towards $0$ on normal days. For normal daily noise and a lasting rise of $0.02$, the average wait for an alarm is about $8$ days with these CUSUM settings and about $44$ days with the $0.16$ limit. The price is more false alarms: about one in $340$ normal days against one in $740$.",
-        "Explain parameter tuning and post-alarm actions: the slack $k = 0.01$ is typically chosen as half of the smallest shift worth detecting (here targeting a $0.02$ rise), and the threshold $h = 0.08$ trades detection delay against false-alarm frequency (measured by average run length). After an alarm on day 4, trace back to the last time $S_t$ was $0$ (day 1): the shift most likely began just after it, around day 2. Investigate the cause, then reset $S_t = 0$.",
-        "Note monitoring prerequisites: tracking error rate requires ground-truth labels; when labels arrive late, apply CUSUM to input feature means or prediction score statistics instead. Remove predictable seasonal patterns (such as weekday-weekend cycles) first, and standardise daily rates when sample volumes vary across days."
+        "Compare with a single-day limit. Suppose the daily noise (standard deviation) is $0.02$. A common limit is the normal rate plus three standard deviations: $0.10 + 3 \\times 0.02 = 0.16$. None of the four days ($0.11$ to $0.15$) reaches it, so that rule stays silent, while the running total has already raised an alarm.",
+        "Say what to do next: after an alarm, look back to the last day when $S$ was $0$ (day 1). The shift probably began just after that, around day 2. Investigate the cause, then reset $S$ to $0$. The slack is usually about half of the smallest shift you care about, and the threshold $0.08$ trades quick alarms against false ones.",
+        "Note a practical point: the error rate needs true labels. If labels arrive late, apply the same method to the input features or to the model's scores. Remove regular patterns such as weekday and weekend differences first."
       ],
       "pitfalls": [
-        "Forgetting the $\\max(0, \\cdot)$: without it, a long run of good days builds up a large negative sum, and a real shift must first cancel that before it can raise an alarm.",
-        "Confusing the slack $k = 0.01$ with the target shift itself; $k$ is normally half the target shift so that a shift of $+0.02$ adds $+0.01$ per day on average.",
-        "Running CUSUM directly on unstandardised error rates when daily traffic varies sharply, which gives low-volume noisy days undue chance to trigger alarms."
+        "Forgetting to use $0$ as the floor: without it, a long run of good days builds up a large negative total, and a real shift would first have to cancel it.",
+        "Mixing up the slack $0.01$ with the shift to detect. The slack is about half of the shift, so a $+0.02$ shift adds about $+0.01$ per day.",
+        "Using raw error rates when the number of daily cases varies a lot: small days are noisy and can raise false alarms."
       ],
       "answer_length_hint": "About 3 minutes; compute $S_1=0, S_2=0.02, S_3=0.05, S_4=0.09$ (alarm on day 4), then explain slack, threshold and preprocessing."
     },
@@ -2818,7 +2817,7 @@
     "topic": "Applied machine learning",
     "subtopic": "Survival and churn",
     "question": "In the Cox model the hazard is $h(t\\mid x)=h_0(t)e^{\\beta x}$. How is the partial likelihood obtained without knowing $h_0$, and what is the estimate of $\\beta$ for three customers of whom the one with $x=0$ leaves first, the one with $x=1$ leaves second, and another with $x=0$ is censored last?",
-    "level": "Expert",
+    "level": "Advanced",
     "length": "Long",
     "nature": "Mathematical",
     "status": "done",
@@ -2863,7 +2862,7 @@
     "topic": "Applied machine learning",
     "subtopic": "Causal and uplift modelling",
     "question": "In a randomised experiment with treatment $W\\in\\{0,1\\}$ given with probability $e$, define $Z=Y\\,\\frac{W-e}{e(1-e)}$. How do you prove that $\\mathbb E[Z\\mid X=x]$ equals the uplift $\\tau(x)$, what does this let you do, and why is the estimate noisy?",
-    "level": "Expert",
+    "level": "Advanced",
     "length": "Medium",
     "nature": "Mathematical",
     "status": "done",
@@ -2902,7 +2901,7 @@
     "topic": "Applied machine learning",
     "subtopic": "Recommendation",
     "question": "A two-tower retrieval model is trained with a softmax over the items in the batch, where item $j$ appears as a negative with probability proportional to $q_j$. Why must $\\ln q_j$ be subtracted from each logit to recover the full softmax, and what goes wrong for popular items if you forget it?",
-    "level": "Expert",
+    "level": "Advanced",
     "length": "Long",
     "nature": "Mathematical",
     "status": "done",
@@ -2947,7 +2946,7 @@
     "topic": "Applied machine learning",
     "subtopic": "Labels and feedback",
     "question": "Binary labels are flipped with known probabilities: a true $+1$ becomes $-1$ with probability $\\rho_+$ and a true $-1$ becomes $+1$ with probability $\\rho_-$, where $\\rho_++\\rho_-<1$. How do you prove that $\\tilde\\ell(t,y)=\\frac{(1-\\rho_{-y})\\ell(t,y)-\\rho_y\\ell(t,-y)}{1-\\rho_+-\\rho_-}$ has the clean loss as its expectation, and what is its value for a noisy label $+1$, prediction 0.9 and 20% noise on both sides with log loss?",
-    "level": "Expert",
+    "level": "Advanced",
     "length": "Medium",
     "nature": "Mathematical",
     "status": "done",
@@ -3167,7 +3166,7 @@
     "topic": "Applied machine learning",
     "subtopic": "Text and image pipelines",
     "question": "You have only 500 labelled photos of healthy and diseased leaves. Why is training a large image network from scratch a poor first choice, and what would you try first?",
-    "level": "Beginner",
+    "level": "Elementary",
     "length": "Short",
     "nature": "Theoretical",
     "status": "done",
@@ -3445,7 +3444,7 @@
     "topic": "Applied machine learning",
     "subtopic": "Class imbalance",
     "question": "You oversample the 100 positives by making three extra copies of each (400 rows) and only then run random 5-fold cross-validation. For a positive row in a validation fold, what is the probability that at least one of its copies is in the training folds, and what does this do to the score?",
-    "level": "Intermediate",
+    "level": "Elementary",
     "length": "Medium",
     "nature": "Both",
     "status": "done",
@@ -3484,7 +3483,7 @@
     "topic": "Applied machine learning",
     "subtopic": "Model choice",
     "question": "You train the same network with 25 different random seeds. Every copy has a true accuracy of 0.90, and each is scored on 900 validation examples; treat the scores as independent normals with standard deviation $\\sqrt{0.9\\times0.1/900}=0.01$. The largest of 25 independent standard normal values is about 1.97 on average. About what accuracy will the best seed show, what accuracy will it have in use, and what should you report?",
-    "level": "Intermediate",
+    "level": "Elementary",
     "length": "Medium",
     "nature": "Both",
     "status": "done",
@@ -3497,7 +3496,7 @@
         "In use the winner has its true accuracy, about $0.90$. The extra 2 points were luck in the validation set, and new examples do not repeat that luck.",
         "See what controls the size of this bonus. It grows slowly with the number of tries: about $1.54$ standard deviations for 10 seeds, $1.97$ for 25 and $2.51$ for 100. It shrinks with the square root of the number of examples: 3,600 examples would halve it.",
         "Report honestly: give the mean and the standard deviation over all 25 seeds. If you must ship one copy, score it once on test data that played no part in the choice.",
-        "Name the simplification: all copies are scored on the same examples and make similar mistakes, so their scores move together and the real bonus is smaller than 2 points. Real seeds also differ a little in true accuracy, so picking the best is not useless; only its winning score is too good."
+        "Remember the simplification: all copies are scored on the same examples, so their scores move together and the real bonus is a little smaller than $2$ points."
       ],
       "pitfalls": [
         "Reporting the winner's validation score as the accuracy to expect in use.",
@@ -3593,7 +3592,7 @@
     "topic": "Applied machine learning",
     "subtopic": "Recommendation",
     "question": "A recommender is evaluated by hiding a random 20% of each user's interactions and measuring hit rate at 10. Why can this overstate real performance, how would you evaluate instead, and which baseline must you include?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Medium",
     "nature": "Theoretical",
     "status": "done",
@@ -3628,7 +3627,7 @@
     "topic": "Applied machine learning",
     "subtopic": "Validation",
     "question": "A churn data set has one row per customer per month for two years, and many customers appear in many months. Why can neither a random row split nor a split by customer alone give an honest estimate, and how would you design the split?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Medium",
     "nature": "Theoretical",
     "status": "done",
@@ -3668,7 +3667,7 @@
     "topic": "Applied machine learning",
     "subtopic": "Gradient-boosted trees in practice",
     "question": "A boosted-tree model reaches near zero training loss while validation loss starts rising after 300 of 2,000 trees. Which settings do you change (learning rate, number of trees, depth, minimum leaf weight, row and column subsampling, penalties), in what order, and what would you watch?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Medium",
     "nature": "Theoretical",
     "status": "done",
@@ -3708,7 +3707,7 @@
     "topic": "Applied machine learning",
     "subtopic": "Search relevance",
     "question": "Relevance judgements for a search test collection were made only for documents returned in the top 10 by the old system, and unjudged documents are counted as not relevant. Why does this bias the comparison, and how would you fix the evaluation?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Medium",
     "nature": "Theoretical",
     "status": "done",

@@ -2322,7 +2322,7 @@
     "topic": "Reinforcement learning",
     "subtopic": "Deep Q-networks",
     "question": "Why does a deep Q-network (DQN) use an experience replay buffer and a separate target network?",
-    "level": "Elementary",
+    "level": "Intermediate",
     "length": "Short",
     "nature": "Theoretical",
     "status": "done",
@@ -3720,25 +3720,25 @@
     "topic": "Reinforcement learning",
     "subtopic": "Practice",
     "question": "What is domain randomisation, and why does training in many slightly wrong simulations help a robot in the real world?",
-    "level": "Elementary",
+    "level": "Beginner",
     "length": "Short",
     "nature": "Theoretical",
     "status": "done",
     "approach": {
-      "asked": "Whether you understand how randomising simulator physics and visuals bridges the simulation-to-reality gap for robotics.",
-      "key_idea": "Domain randomisation varies simulator parameters such as mass, friction, delays, lighting and camera position at the start of every training episode. Because the policy cannot overfit to one exact simulator, the real robot looks like just another variation inside the training range.",
+      "asked": "Whether you understand why practising in many different simulated worlds helps a robot in the real one.",
+      "key_idea": "Domain randomisation means that every practice run in the simulator uses slightly different settings, such as weight, friction, delay or lighting. The robot cannot learn the quirks of one simulator by heart, so it learns behaviour that works in all of them. The real world is then just one more variation.",
       "steps": [
-        "Define domain randomisation: at every training episode in simulation, physical and visual properties such as object masses, surface friction, actuator delays, lighting and camera pose are sampled from chosen ranges rather than held fixed.",
-        "Explain why slightly wrong simulations help in reality: if the simulator uses one fixed set of guesses, the policy exploits simulator quirks and fails on a real robot. Training across many imperfect variations forces the policy to handle uncertainty, so the real world behaves like one more sample from the training family.",
-        "Explain how to set the ranges: ranges that are too narrow still leave the real robot outside what the policy saw, while ranges that are too wide produce an overly timid policy or stop learning from converging. Measure rough real-world bounds first and widen the randomisation step by step as performance holds.",
-        "Note real-world testing precautions: even after successful randomised training, deploy on the physical robot gradually under strict safety limits (speed, torque and workspace bounds) to catch unmodelled effects."
+        "Say what it is: a robot learns in a simulator (a computer model of the world). Before every practice run, settings such as the weight of objects, the friction of the floor, the delay of the motors, the lighting and the camera position are drawn at random from chosen ranges.",
+        "Say why wrong simulations help: no simulator is exactly right. If the robot practises in only one, it learns tricks that work only there and fails in reality. If it practises in many different ones, only behaviour that works in all of them survives, and that is likely to work on the real robot too.",
+        "Choose the ranges with care. If they are too narrow, the real world may lie outside them. If they are too wide, the task becomes too hard, or the robot becomes overcautious. Measure the real values roughly, start with small ranges around them and widen them step by step.",
+        "Test the real robot slowly at first, with limits on speed and force, because the simulator can still miss something."
       ],
       "pitfalls": [
-        "Thinking domain randomisation requires making the simulator perfectly match the real robot's physics, when its goal is robustness across a range that covers the real robot.",
-        "Setting huge random ranges from the start, which can make the task unsolvable or force an excessively conservative policy.",
-        "Skipping physical safety limits during the first real-robot tests on the assumption that simulation success guarantees safe hardware behaviour."
+        "Thinking that the goal is a perfect simulator. The goal is a robot that copes with a whole range of worlds, including the real one.",
+        "Using huge ranges from the start, which can make the task impossible to learn.",
+        "Skipping the safety limits in the first real tests because everything worked in the simulator."
       ],
-      "answer_length_hint": "About 2 minutes; define randomisation, explain transfer, range tuning and safety."
+      "answer_length_hint": "About 2 minutes; what it is, why it helps, and how to choose the ranges."
     },
     "links": [
       {
@@ -4066,18 +4066,18 @@
     "topic": "Reinforcement learning",
     "subtopic": "Markov decision processes",
     "question": "An agent walks on a grid of 20 cells and starts with 10 coins; some moves cost a coin, and the episode ends when the coins run out. Why is the cell alone not a valid state, what is a valid state, and how many states are there?",
-    "level": "Intermediate",
+    "level": "Elementary",
     "length": "Short",
     "nature": "Both",
     "status": "done",
     "approach": {
-      "asked": "Whether you recognise when a history-dependent resource or running total breaks the Markov property and know how to augment the state space.",
-      "key_idea": "Being in the same cell with 1 coin versus 9 coins leads to different termination rules and different optimal actions, so the grid cell alone is not Markov. Augmenting the state to the pair $(c, k)$ of current cell $c$ and remaining coins $k$ restores the Markov property and gives $20 \\times 11 = 220$ states (or $201$ if all $20$ zero-coin terminal states are merged into one).",
+      "asked": "Whether you notice when the agent needs to know something about the past, such as a total so far, and can add it to the state.",
+      "key_idea": "The same cell with $1$ coin or $9$ coins left has a different future (a coin-costing move ends the episode when only $1$ coin is left), so the cell alone is not a valid state. Use the pair $(c, k)$ of cell and remaining coins. This gives $20 \\times 11 = 220$ states, or $201$ if all the zero-coin states are merged into one end state.",
       "steps": [
-        "Explain why the cell alone fails the Markov property: a state $S_t$ is Markov only if future transitions, rewards and termination depend solely on $S_t$ and action $A_t$. Two visits to the same cell with $1$ coin left versus $9$ coins left face different futures (a coin-costing move ends the episode with $1$ coin left, so the agent must act cautiously rather than boldly).",
-        "Construct a valid Markov state: include the remaining coin count in the state by defining $S_t = (c_t, k_t)$, where $c_t \\in \\{1, \\dots, 20\\}$ is the grid cell and $k_t \\in \\{0, 1, \\dots, 10\\}$ is the remaining coins. The Bellman equation then operates over $(c, k)$ pairs.",
+        "Explain why the cell alone fails: a valid (Markov) state must hold everything that decides what can happen next: transitions, rewards and when the episode ends. Two visits to the same cell with $1$ coin left versus $9$ coins left face different futures, because a coin-costing move ends the episode with $1$ coin left, so the agent must act cautiously.",
+        "Construct a valid state: include the remaining coins by defining $S_t = (c_t, k_t)$, where $c_t \\in \\{1, \\dots, 20\\}$ is the grid cell and $k_t \\in \\{0, 1, \\dots, 10\\}$ is the number of coins left. Everything that matters for the future is now in $(c, k)$.",
         "Count the states: there are $20$ cells and $11$ coin levels ($0$ through $10$), giving $20 \\times 11 = 220$ states. Since every state with $k = 0$ is terminal, those $20$ states can alternatively be merged into one absorbing terminal state, leaving $20 \\times 10 + 1 = 201$ states.",
-        "State the general design rule and cost: anything from past history that affects future rewards, transition probabilities or episode termination belongs in the state (such as remaining time in a finite horizon or whether a key has been picked up). The trade-off is a larger state space ($11\\times$ larger here), so keep only variables that actually affect the future."
+        "General rule: anything from the past that affects the future (remaining time, a key already picked up) belongs in the state. The cost is a bigger state space, $11\\times$ larger here, so add only what matters."
       ],
       "pitfalls": [
         "Counting $10$ coin values ($1$ to $10$) instead of $11$ ($0$ to $10$), which omits the terminal zero-coin state(s) and gives $200$.",
@@ -5163,14 +5163,14 @@
     "id": "rl-model-errors-grow-along-a-rollout",
     "topic": "Reinforcement learning",
     "subtopic": "Model-based RL",
-    "question": "A learned model of the environment makes a position error of 0.01 in one step, and every further step multiplies the existing error by 1.2. How large is the error after 5, 10 and 20 steps, and how do practical methods get value from an imperfect model?",
+    "question": "A learned model of the environment makes a position error of 0.01 in one step, and every further step multiplies the existing error by 1.2. How large is the error after 5, 10 and 20 further steps, and how do practical methods get value from an imperfect model?",
     "level": "Intermediate",
     "length": "Medium",
     "nature": "Mathematical",
     "status": "done",
     "approach": {
       "asked": "Whether you can quantify compounding rollout error in a learned dynamics model and explain practical model-based RL (reinforcement learning) techniques that avoid model exploitation.",
-      "key_idea": "Because each predicted state feeds into the next prediction, error compounds exponentially as $0.01 \\times 1.2^k$, reaching $0.025$ after $5$ steps, $0.062$ after $10$ steps and $0.383$ after $20$ steps. Practical methods avoid long ungrounded rollouts by branching short rollouts from real states, replanning at every step with MPC (model predictive control), using ensembles to detect uncertainty, and bootstrapping with a learned value function.",
+      "key_idea": "Because each predicted state feeds into the next prediction, error compounds exponentially as $0.01 \\times 1.2^k$, reaching $0.025$ after $5$ further steps, $0.062$ after $10$ and $0.383$ after $20$. Practical methods avoid long ungrounded rollouts by branching short rollouts from real states, replanning at every step with MPC (model predictive control), using ensembles to detect uncertainty, and bootstrapping with a learned value function.",
       "steps": [
         "Compute the compounding error after $k$ further steps, $e_k = 0.01 \\times 1.2^k$, because each further step multiplies the first error by $1.2$: $$e_5 = 0.01 \\times 1.2^5 \\approx 0.02488 \\approx 0.025,$$ $$e_{10} = 0.01 \\times 1.2^{10} \\approx 0.06192 \\approx 0.062,$$ $$e_{20} = 0.01 \\times 1.2^{20} \\approx 0.38338 \\approx 0.383.$$ This follows only the first error; if every step also adds a fresh error of its own, the total is larger.",
         "Explain why this breaks naive planning: in a long simulated rollout (a trajectory imagined with the model), predicted states drift away from the training distribution, and each step feeds distorted inputs into the next. Worse, a planner or policy actively seeks out regions where the learned model happens to be wrongly optimistic, a failure mode called model exploitation.",
@@ -5787,7 +5787,7 @@
     "topic": "Reinforcement learning",
     "subtopic": "Safe RL",
     "question": "Policy A earns 10 with cost 4, and policy B earns 6 with cost 1. The expected cost may be at most 2. What mixture is best, what does it earn, and what is the Lagrange multiplier? What does this say about safe reinforcement learning?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Medium",
     "nature": "Mathematical",
     "status": "done",
@@ -5827,7 +5827,7 @@
     "topic": "Reinforcement learning",
     "subtopic": "Deep Q-networks",
     "question": "Distributional reinforcement learning predicts probabilities for fixed return values, here 0, 5 and 10. The next state has probability 0.5 on 0 and 0.5 on 10; the reward is 1 and $\\gamma=0.9$. Where do these values move, how are they projected back onto the three points, and is the mean kept?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Medium",
     "nature": "Mathematical",
     "status": "done",
@@ -5862,7 +5862,7 @@
     "topic": "Reinforcement learning",
     "subtopic": "Actor–critic",
     "question": "Many workers collect data with a slightly old policy. For one step with reward 1, $\\gamma=0.9$, $V(s)=1$, $V(s')=2$ and a probability ratio of 3, what is the one-step corrected value target with the full ratio and with the ratio cut at 1, and what is the price of cutting?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Medium",
     "nature": "Mathematical",
     "status": "done",
@@ -6612,7 +6612,7 @@
     "topic": "Reinforcement learning",
     "subtopic": "Partial observability",
     "question": "Why is the optimal finite-horizon value of a partially observable problem a piecewise linear and convex function of the belief? For two hidden states and three plans with values $(10,0)$, $(0,10)$ and $(6,6)$ in the two states, which plan is best for the beliefs 0.5 and 0.8 in the first state, and where do the choices change?",
-    "level": "Expert",
+    "level": "Advanced",
     "length": "Medium",
     "nature": "Mathematical",
     "status": "done",

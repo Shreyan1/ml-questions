@@ -3318,7 +3318,7 @@
     "topic": "Unsupervised learning",
     "subtopic": "Principal component analysis",
     "question": "Three ripe mangoes weigh 200 g, 300 g and 400 g and all have softness 6. Three unripe mangoes also weigh 200 g, 300 g and 400 g, but have softness 5. If PCA (principal component analysis) keeps only one component, can you still tell ripe from unripe, and why?",
-    "level": "Beginner",
+    "level": "Elementary",
     "length": "Short",
     "nature": "Both",
     "status": "done",

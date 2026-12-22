@@ -2351,25 +2351,24 @@
     "topic": "Foundations",
     "subtopic": "Missing data",
     "question": "Half of a population earns 30 (thousand) and half earns 90. Low earners answer a survey with probability $0.9$ and high earners with probability $0.3$. What is the true mean, what mean do you compute from the respondents only, and why is this bias not fixed by collecting more data?",
-    "level": "Intermediate",
+    "level": "Elementary",
     "length": "Short",
     "nature": "Mathematical",
     "status": "done",
     "approach": {
-      "asked": "Whether you can calculate complete-case selection bias under MNAR (missing not at random) data and explain why larger samples cannot cure it.",
-      "key_idea": "The true population mean is $60$ (thousand), whereas respondents alone yield $45$ (thousand), a bias of $-15$ (thousand). Because missingness depends on the unobserved income itself (MNAR), surveying more people under the same mechanism only estimates the biased value $45$ more precisely.",
+      "asked": "Whether you can calculate the bias that comes from who answers a survey when answering depends on income, and explain why a larger sample cannot cure it.",
+      "key_idea": "The true mean is $60$ (thousand), but the mean of the people who answered is only $45$ (thousand), because low earners answer much more often. A bigger survey with the same habits only measures the wrong number $45$ more precisely.",
       "steps": [
         "Compute the true population mean from the 50/50 split: $0.5 \\times 30 + 0.5 \\times 90 = 15 + 45 = 60$ (thousand).",
-        "Find the population shares that respond so we can weight respondents properly: low earners contribute $0.5 \\times 0.9 = 0.45$ of the population and high earners contribute $0.5 \\times 0.3 = 0.15$, giving a total response rate of $0.45 + 0.15 = 0.60$.",
-        "Compute the respondent-only (complete-case) mean by conditioning on answering: $\\frac{0.45 \\times 30 + 0.15 \\times 90}{0.60} = \\frac{13.5 + 13.5}{0.60} = \\frac{27}{0.60} = 45$ (thousand), which has a bias of $45 - 60 = -15$ (thousand).",
-        "Explain why more data fails and what is needed instead: response probability depends directly on the unobserved income (MNAR), so a larger survey only narrows the variance around $45$ without shifting its expectation; fixing the bias requires external information such as known subgroup response rates, follow-up sampling of non-responders, or an explicit model of missingness. (By contrast, under MAR, missing at random, where response depends only on observed covariates, weighting by $1/P(\\text{respond} \\mid \\text{observed covariates})$ removes the bias.)"
+        "Find how many people answer. Low earners who answer are $0.5 \\times 0.9 = 0.45$ of the population, and high earners who answer are $0.5 \\times 0.3 = 0.15$. Together $0.45 + 0.15 = 0.60$ of the population answers.",
+        "Compute the mean of the people who answered: $\\frac{0.45 \\times 30 + 0.15 \\times 90}{0.60} = \\frac{13.5 + 13.5}{0.60} = \\frac{27}{0.60} = 45$ (thousand). That is $15$ (thousand) too low.",
+        "Why more data does not help: whether people answer depends on their income itself, so every extra survey is biased in the same way. A bigger sample makes the estimate $45$ steadier, but it does not move it towards $60$. To fix it you need outside information, such as how often each income group usually answers."
       ],
       "pitfalls": [
-        "Believing that collecting a bigger survey sample automatically removes selection bias, when sample size only shrinks variance.",
-        "Averaging the response probabilities or applying $0.9$ and $0.3$ without dividing by the total response rate $0.60$.",
-        "Confusing MNAR with MAR (missing at random), where inverse-probability weighting using observed features can correct complete-case estimates."
+        "Believing that a bigger survey removes the bias. More answers only reduce the random error.",
+        "Averaging the response probabilities or applying $0.9$ and $0.3$ without dividing by the total response rate $0.60$."
       ],
-      "answer_length_hint": "About 2 minutes; three lines of arithmetic and two sentences on MNAR bias."
+      "answer_length_hint": "About 2 minutes; three lines of arithmetic and two sentences on why more data does not help."
     },
     "links": [
       {
@@ -2428,25 +2427,25 @@
     "topic": "Foundations",
     "subtopic": "Curse of dimensionality",
     "question": "For a ball of radius 1 in $d$ dimensions, volume scales as $r^d$. What fraction of the volume lies in the outer shell between radius $0.95$ and $1$ for $d=2,10$ and $100$, and what does this say about where uniformly spread data lies?",
-    "level": "Intermediate",
+    "level": "Elementary",
     "length": "Short",
     "nature": "Mathematical",
     "status": "done",
     "approach": {
-      "asked": "Whether you can compute how high-dimensional volume concentrates in a thin surface shell and interpret what that means for uniform data and local methods.",
-      "key_idea": "The outer shell fraction is $1 - 0.95^d$, which rises from $0.0975$ in $d=2$ to $0.401$ in $d=10$ and $0.994$ in $d=100$. In high dimensions, uniformly spread points sit almost entirely near the boundary with almost nothing near the centre, starving local averaging methods of nearby neighbours.",
+      "asked": "Whether you can compute how much of a ball lies near its surface when there are many dimensions, and say what this means for data.",
+      "key_idea": "The share of the volume in the outer shell is $1 - 0.95^d$. It is $0.0975$ for $d=2$, $0.401$ for $d=10$ and $0.994$ for $d=100$. So with many dimensions, evenly spread points lie almost all near the surface, and almost none lie near the centre.",
       "steps": [
-        "Write the outer shell fraction using volume scaling $V_d(r) = c_d r^d$: the inner ball of radius $0.95$ holds a fraction $0.95^d / 1^d = 0.95^d$ of the unit ball's volume, so the outer shell between $0.95$ and $1$ holds $1 - 0.95^d$.",
+        "Find the share inside. Volume scales as $r^d$, so the inner ball of radius $0.95$ holds $0.95^d$ of the volume of the full ball (radius $1$). The outer shell holds the rest, $1 - 0.95^d$.",
         "Evaluate $1 - 0.95^d$ for each dimension: for $d = 2$, $1 - 0.95^2 = 1 - 0.9025 = 0.0975$ ($9.75\\%$); for $d = 10$, $1 - 0.95^{10} \\approx 1 - 0.5987 = 0.4013 \\approx 0.401$ ($40.1\\%$); for $d = 100$, $1 - 0.95^{100} \\approx 1 - 0.00592 = 0.9941 \\approx 0.994$ ($99.4\\%$).",
-        "Interpret what this means for uniform data: in 100 dimensions, $99.4\\%$ of uniformly distributed points lie within $5\\%$ of the outer surface and almost none lie near the centre, so local neighbourhoods around interior points are empty unless sample size grows exponentially with $d$.",
-        "Note the real-data caveat: this geometric breakdown assumes data fills the $d$-dimensional ball uniformly, whereas real images, text and sensor data often lie near a much lower-dimensional manifold (surface), which is why learning still works."
+        "Say what this means: in $100$ dimensions, $99.4\\%$ of evenly spread points lie in the thin outer shell. The space is so large that points are also far from each other. Methods that compare a point with its close neighbours, such as nearest neighbours, then find no close ones.",
+        "Add one caution: real data is not spread evenly in all directions. Images, for example, follow patterns, so they fill only a small part of the space. That is why learning still works."
       ],
       "pitfalls": [
-        "Relying on 2D or 3D intuition where most of a ball's volume feels safely inside rather than at the skin.",
+        "Trusting the picture from two dimensions, where most of a disc lies well inside and not near the edge.",
         "Forgetting to subtract $0.95^d$ from $1$, which gives the inner core fraction instead of the outer shell fraction.",
         "Concluding that learning in 100 dimensions is impossible in practice, forgetting that real data rarely fills all dimensions uniformly."
       ],
-      "answer_length_hint": "About 2 minutes; one formula, three evaluated numbers and two sentences on locality and manifolds."
+      "answer_length_hint": "About 2 minutes; one formula, three numbers and two sentences on what they mean."
     },
     "links": [
       {
@@ -2466,7 +2465,7 @@
     "topic": "Foundations",
     "subtopic": "Bias and variance",
     "question": "Samples $x_1,\\dots,x_n$ have mean $\\mu$ and variance $\\sigma^2$. For the shrunken estimator $c\\bar x$ with $0\\le c\\le1$, how do you derive its mean squared error, find the best $c$, and show for $\\mu=1,\\sigma=2,n=16$ that the biased estimator beats $\\bar x$?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Medium",
     "nature": "Mathematical",
     "status": "done",
@@ -2545,26 +2544,24 @@
     "topic": "Foundations",
     "subtopic": "Comparing models fairly",
     "question": "Model A is tested on 100 easy and 900 hard cases, and model B on 900 easy and 100 hard. A gets 95/100 easy and 540/900 hard; B gets 810/900 easy and 50/100 hard. Which is better on each type, which looks better overall, and what should you do?",
-    "level": "Advanced",
+    "level": "Elementary",
     "length": "Medium",
     "nature": "Both",
     "status": "done",
     "approach": {
-      "asked": "Whether you can spot Simpson's paradox in unbalanced model evaluations and propose fair comparison methods.",
-      "key_idea": "Model A beats Model B on both easy cases ($95\\%$ vs $90\\%$) and hard cases ($60\\%$ vs $50\\%$), yet Model B looks far better overall ($86.0\\%$ vs $63.5\\%$) because B was tested mostly on easy cases while A was tested mostly on hard cases. Always evaluate both models on the same test set, or compare per stratum and re-weight to a shared case mix.",
+      "asked": "Whether you can see why a model can win in every group and still lose in the total, and compare the models fairly.",
+      "key_idea": "A beats B on easy cases ($95\\%$ vs $90\\%$) and on hard cases ($60\\%$ vs $50\\%$), yet B looks better overall ($86.0\\%$ vs $63.5\\%$). The reason is that B was tested mostly on easy cases and A mostly on hard ones. Compare the models on the same test set, or one case type at a time.",
       "steps": [
-        "Compare the two models within each difficulty stratum: on easy cases, Model A scores $95/100 = 95\\%$ versus Model B's $810/900 = 90\\%$; on hard cases, Model A scores $540/900 = 60\\%$ versus Model B's $50/100 = 50\\%$, so A wins on both subsets.",
-        "Compute the pooled overall accuracies to see the reversal: Model A gets $(95 + 540) / (100 + 900) = 635 / 1{,}000 = 63.5\\%$, whereas Model B gets $(810 + 50) / (900 + 100) = 860 / 1{,}000 = 86.0\\%$.",
-        "Diagnose why the ranking flips (Simpson's paradox): A's test set is $90\\%$ hard cases while B's is $90\\%$ easy cases, so pooled accuracy confounds model quality with test-set difficulty.",
-        "State what to do for a fair comparison: ideally evaluate both models on the exact same shared test set (paired comparison); if only stratified counts are available, compare inside each stratum or re-weight both models' stratum accuracies to a common production case mix (for instance, on a $50\\%/50\\%$ mix, A scores $0.5 \\times 95\\% + 0.5 \\times 60\\% = 77.5\\%$ versus B's $0.5 \\times 90\\% + 0.5 \\times 50\\% = 70.0\\%$).",
-        "Note the sample-size and confounding caveats: stratified comparison and re-weighting still require enough cases in each subgroup to keep variance low (here the smaller strata have $100$ cases, giving standard errors of roughly $2\\%$ to $5\\%$) and assume no hidden differences within the \"easy\" or \"hard\" labels."
+        "Compare the models on each type of case. Easy: A scores $95/100 = 95\\%$ and B scores $810/900 = 90\\%$. Hard: A scores $540/900 = 60\\%$ and B scores $50/100 = 50\\%$. So A is better on both types.",
+        "Compute the overall scores: A gets $(95 + 540) / 1{,}000 = 63.5\\%$ and B gets $(810 + 50) / 1{,}000 = 86.0\\%$. Now B looks better.",
+        "Say why the order flips (this is called Simpson's paradox): $90\\%$ of A's cases are hard, while $90\\%$ of B's cases are easy. The overall score mixes two things, how good the model is and how easy its cases were.",
+        "The fix: test both models on the same set of cases. If you only have the counts, compare inside each case type, or give both models the same mix of easy and hard cases. For a $50\\%/50\\%$ mix, A scores $0.5 \\times 95\\% + 0.5 \\times 60\\% = 77.5\\%$ and B scores $0.5 \\times 90\\% + 0.5 \\times 50\\% = 70.0\\%$."
       ],
       "pitfalls": [
-        "Comparing headline accuracy numbers across models evaluated on different test sets with different subgroup mixes.",
-        "Choosing Model B based on its $86\\%$ aggregate score when it actually loses in every subgroup.",
-        "Applying re-weighting blindly when some strata have tiny sample counts or when difficulty labels themselves are inconsistent across datasets."
+        "Comparing the overall scores of models that were tested on different mixes of cases.",
+        "Choosing model B because of its $86\\%$, although it loses on both types of case."
       ],
-      "answer_length_hint": "About 3 minutes; compute stratum and overall rates, identify Simpson's paradox, and give the shared-test-set and re-weighting fixes."
+      "answer_length_hint": "About 3 minutes; work out the rates for each case type and overall, name the paradox, and give the fix."
     },
     "links": [
       {

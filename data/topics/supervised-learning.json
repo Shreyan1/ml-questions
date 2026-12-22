@@ -5138,18 +5138,18 @@
     "topic": "Supervised learning",
     "subtopic": "Linear regression",
     "question": "What is multicollinearity in linear regression, and how does the variance inflation factor $\\text{VIF}_j=\\frac{1}{1-R_j^2}$ measure it? If regressing feature $x_1$ on the other features gives $R_1^2=0.9$, what is its VIF, by what factor does the standard error of its coefficient grow, and what can you do about it?",
-    "level": "Intermediate",
+    "level": "Elementary",
     "length": "Medium",
     "nature": "Both",
     "status": "done",
     "approach": {
-      "asked": "Whether you understand how collinear features inflate coefficient uncertainty, how VIF (variance inflation factor) quantifies that inflation, and how to handle it in practice.",
-      "key_idea": "Multicollinearity means one feature is nearly a linear combination of the others, so the data cannot separate their individual effects and coefficient variances grow by $\\text{VIF}_j=\\frac{1}{1-R_j^2}$. With $R_1^2=0.9$, $\\text{VIF}_1=10$, the coefficient standard error grows by $\\sqrt{10}\\approx 3.16$, and common remedies include dropping redundant features, ridge regression, or PCA (principal component analysis).",
+      "asked": "Whether you understand why features that say nearly the same thing make the coefficients uncertain, how VIF (variance inflation factor) measures this, and what to do about it.",
+      "key_idea": "Multicollinearity means that a feature is almost a mix of the other features, so the data cannot separate their effects and the uncertainty of the coefficients grows by $\\text{VIF}_j=\\frac{1}{1-R_j^2}$. With $R_1^2=0.9$, $\\text{VIF}_1=10$ and the standard error of the coefficient grows by $\\sqrt{10}\\approx 3.16$. Common remedies are dropping or combining features and using ridge regression.",
       "steps": [
-        "Define multicollinearity and its effect: it occurs when one input feature is (nearly) a linear combination of the other features, making $X^\\top X$ (where $X$ is the feature matrix) close to singular. As a result, OLS (ordinary least squares) cannot cleanly tell the correlated features apart: coefficient estimates have high variance and can flip signs when a few rows change, even though predictions on similar data remain accurate.",
-        "Explain what $\\text{VIF}_j=\\frac{1}{1-R_j^2}$ measures: $R_j^2$ is the $R$-squared from an auxiliary linear regression of feature $x_j$ on all the remaining features. Because the variance of the estimated coefficient $\\hat\\beta_j$ is $\\operatorname{Var}(\\hat\\beta_j)=\\frac{\\sigma^2}{(n-1)\\operatorname{Var}(x_j)}\\cdot\\frac{1}{1-R_j^2}$ (where $\\sigma^2$ is the noise variance and $n$ is the sample size), $\\text{VIF}_j$ is the exact factor by which collinearity multiplies coefficient variance compared with an uncorrelated feature.",
+        "Define it: one input feature is (nearly) a combination of the others, for example a height in centimetres next to the same height in inches. Ordinary least squares (OLS) then cannot tell the correlated features apart, so the coefficients are unstable and can flip sign when a few rows change, even though predictions stay accurate.",
+        "Explain VIF: regress feature $x_j$ on all the other features and take the $R^2$ of that fit, called $R_j^2$ (the share of $x_j$ that the others explain). The variance of the coefficient of $x_j$ is multiplied by $\\frac{1}{1-R_j^2}$ compared with a feature that overlaps with no other, so VIF is exactly that factor.",
         "Compute the VIF and standard-error factor for $R_1^2=0.9$: $\\text{VIF}_1=\\frac{1}{1-0.9}=10$. Since standard error is the square root of variance, the standard error of $\\hat\\beta_1$ grows by $\\sqrt{10}\\approx 3.16$. As a rule of thumb, a VIF above $5$ or $10$ signals serious multicollinearity.",
-        "State practical remedies: drop or merge redundant features (for example, keep one representative feature or combine them into a ratio), collect more varied data where the features vary independently, use ridge regression ($L_2$ regularisation, which adds a penalty $\\lambda$ to the small eigenvalues of $X^\\top X$ to stabilise the inverse), or apply PCA (principal component analysis) to construct orthogonal components.",
+        "State the remedies: drop or merge redundant features (for example keep one, or use their ratio), collect data in which the features vary independently, or use ridge regression, which adds a penalty on large coefficients and so steadies them.",
         "Highlight the key distinction: multicollinearity harms coefficient interpretation, confidence intervals, and hypothesis tests on individual predictors, not prediction accuracy on new inputs drawn from the same distribution."
       ],
       "pitfalls": [
@@ -5157,7 +5157,7 @@
         "Assuming multicollinearity biases OLS coefficients or ruins predictions on similar data; OLS remains unbiased, and only the variance of individual weights blows up.",
         "Checking only pairwise correlations between two features, which misses multicollinearity where one feature is a linear combination of three or more others (which VIF catches)."
       ],
-      "answer_length_hint": "About 3–4 minutes; define multicollinearity, show the VIF and $\\sqrt{10}$ calculation, and list remedies."
+      "answer_length_hint": "About 3 minutes; define multicollinearity, show the VIF and $\\sqrt{10}$ calculation, and list the remedies."
     },
     "links": [
       {
@@ -5251,7 +5251,7 @@
     "topic": "Supervised learning",
     "subtopic": "Classification",
     "question": "Three classifiers were trained on the same data with two features, and their decision boundaries (the lines where the predicted class changes) were drawn: (1) one slanted straight line, (2) a staircase made only of horizontal and vertical pieces, (3) a jagged line of many short slanted pieces that bends around single points. Which boundary came from logistic regression, which from a decision tree and which from 1-nearest neighbour, and what gives each one away?",
-    "level": "Beginner",
+    "level": "Elementary",
     "length": "Short",
     "nature": "Theoretical",
     "status": "done",
@@ -6094,7 +6094,7 @@
     "topic": "Supervised learning",
     "subtopic": "Kernel methods",
     "question": "An SVM with the RBF kernel $e^{-\\gamma\\lVert x-z\\rVert^2}$ is tuned on standardised features with 1,000 validation points. Training / validation errors are: $(C=1,\\gamma=0.001)$: 21% / 22%; $(C=100,\\gamma=0.001)$: 11% / 12%; $(C=1,\\gamma=0.1)$: 6% / 9%; $(C=100,\\gamma=0.1)$: 1% / 10%; $(C=1,\\gamma=10)$: 0% / 31%. What does each result tell you about the model, and which settings would you try next?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Medium",
     "nature": "Both",
     "status": "done",
@@ -6218,7 +6218,7 @@
     "topic": "Supervised learning",
     "subtopic": "Ensembles",
     "question": "You bag a 1-nearest-neighbour classifier for two classes: each of $B$ copies is trained on a bootstrap sample ($n$ draws with replacement from the $n$ training points), and the copies vote. Assume there are no ties in distance. Why does the bagged classifier agree with the original one as $B$ grows, and why does the same procedure help deep decision trees?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Medium",
     "nature": "Both",
     "status": "done",

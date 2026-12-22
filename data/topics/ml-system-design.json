@@ -1537,26 +1537,26 @@
     "topic": "ML system design",
     "subtopic": "LLM systems",
     "question": "An LLM cascade sends every request to a small model costing \\$0.001 and escalates to a large model costing \\$0.02 when a confidence check fails, which happens on 25% of requests. The small model's accepted answers are 92% correct and the large model's answers on escalated requests are 96% correct. What are the expected cost and accuracy of the cascade, and how do they compare with always using the large model at 96% accuracy?",
-    "level": "Intermediate",
+    "level": "Elementary",
     "length": "Medium",
     "nature": "Mathematical",
     "status": "done",
     "approach": {
-      "asked": "Whether you can evaluate an LLM (large language model) cascade's expected cost, accuracy, and latency trade-offs, and understand what determines cascade quality in production.",
+      "asked": "Whether you can compute the average cost and accuracy when a cheap model tries first and a strong one helps out, and say what this depends on.",
       "key_idea": "Every request pays $\\$0.001$ for the small model and $25\\%$ also pay $\\$0.02$ for the large model, giving an expected cost of $\\$0.006$ ($70\\%$ cheaper than always calling the large model). Combining the $75\\%$ accepted replies at $92\\%$ accuracy with the $25\\%$ escalated replies at $96\\%$ accuracy yields $93\\%$ overall accuracy, $3$ percentage points below the large model.",
       "steps": [
         "Compute expected cost per request: every request pays $\\$0.001$, and the $25\\%$ escalated fraction ($0.25$) adds $\\$0.02$, so $\\text{Cost} = \\$0.001 + 0.25 \\times \\$0.02 = \\$0.001 + \\$0.005 = \\$0.006$. Compared with always using the large model at $\\$0.02$, this saves $\\frac{0.02 - 0.006}{0.02} = 70\\%$.",
         "Compute expected accuracy: $75\\%$ of requests stop at the small model ($92\\%$ accurate) and $25\\%$ use the large model ($96\\%$ accurate), giving $\\text{Accuracy} = 0.75 \\times 0.92 + 0.25 \\times 0.96 = 0.69 + 0.24 = 0.93$, or $93\\%$. This trails the always-large baseline ($96\\%$) by $3$ percentage points.",
         "Analyse the latency impact: the $75\\%$ of requests resolved by the small model finish faster than calling the large model, whereas the $25\\%$ escalated requests suffer sequential latency from calling both models plus the confidence check.",
         "Explain what decides cascade success: everything hinges on the confidence check (such as token log-probabilities, a lightweight verifier, or schema checks). A lax check lets wrong small-model answers pass and drags down the $92\\%$ accepted accuracy, whereas an overly strict check escalates too often and erases the $70\\%$ cost saving.",
-        "Note practical caveats and the router alternative: escalated queries are typically the hardest ones, so in live traffic the large model may score below its overall $96\\%$ average on that slice; measure both on real logs. An alternative is a pre-call router that predicts which model to call upfront, avoiding double calls on hard prompts at the risk of misrouting. Evaluate both by sweeping the escalation threshold on a labelled set to plot the cost-accuracy Pareto curve."
+        "Mention a caveat: the escalated requests are the hardest ones, so on real traffic the large model may score below its overall $96\\%$ on that slice. Measure both models on real logs."
       ],
       "pitfalls": [
         "Assuming only $75\\%$ of requests pay for the small model when computing cost; in a cascade, every request calls the small model first.",
         "Using the large model's overall benchmark accuracy on the escalated slice without checking how it performs specifically on the harder $25\\%$ of queries.",
         "Forgetting to account for sequential latency on escalated requests or the compute cost of running the confidence check itself."
       ],
-      "answer_length_hint": "About 3 to 4 minutes; show expected cost and accuracy, then discuss latency, verifier quality, and cost-accuracy curves."
+      "answer_length_hint": "About 3 minutes; show the expected cost and accuracy, then discuss latency, the confidence check and one caveat."
     },
     "links": [
       {
@@ -2175,7 +2175,7 @@
     "topic": "ML system design",
     "subtopic": "Case studies",
     "question": "How would you design a system that forecasts tomorrow's electricity use of an office building for every hour? The \"same hour last week\" forecast is off by 12 kWh per hour on average, and your model by 9. By how many percent is it better, and how do you test it fairly?",
-    "level": "Elementary",
+    "level": "Intermediate",
     "length": "Medium",
     "nature": "Both",
     "status": "done",
@@ -2751,7 +2751,7 @@
     "topic": "ML system design",
     "subtopic": "Case studies",
     "question": "How would you design a system that estimates the selling price of a house for a listing website? The typical (median) relative error of a simple baseline, the average price per square metre in the district times area, is 18%. If your model reaches 9%, what range do you show for a house estimated at 200,000, and why show a range?",
-    "level": "Elementary",
+    "level": "Intermediate",
     "length": "Medium",
     "nature": "Both",
     "status": "done",
@@ -2831,21 +2831,20 @@
     "topic": "ML system design",
     "subtopic": "Serving",
     "question": "In the simplest queue model (random arrivals, one server, M/M/1) the average time in the system is $\\frac{1}{\\mu-\\lambda}$, with $\\mu$ the service rate and $\\lambda$ the arrival rate. For a model server that can do 100 requests per second, what is the average time at 50, 90 and 99 requests per second, and what does this mean for capacity planning?",
-    "level": "Intermediate",
+    "level": "Elementary",
     "length": "Medium",
     "nature": "Mathematical",
     "status": "done",
     "approach": {
-      "asked": "Whether you can compute the average delay in an M/M/1 queue as the load rises, and turn the steep growth into safe capacity rules.",
+      "asked": "Whether you can use a given formula to see how waiting time grows as a server gets busier, and turn this into a safe limit.",
       "key_idea": "With $\\mu = 100$ requests per second (10 ms of service per request), the average time in the system is 20 ms at 50 requests per second, 100 ms at 90 and 1,000 ms at 99. Close to full use there is almost no free time to clear the backlog left by random bursts, so plan for about 60–70% use at peak, scale out on load or queue length rather than on errors, and cap the queue.",
       "steps": [
         "Find the time without any waiting, as the baseline: a server with $\\mu = 100$ requests per second needs $1/\\mu = 1/100\\text{ s} = 10\\text{ ms}$ (milliseconds) per request on average.",
         "Put the three arrival rates into $W = \\frac{1}{\\mu - \\lambda}$, where $W$ is the average time in the system (waiting plus service). At $\\lambda = 50$: $W = \\frac{1}{100 - 50} = 0.02\\text{ s} = 20\\text{ ms}$. At $\\lambda = 90$: $W = \\frac{1}{100 - 90} = 0.1\\text{ s} = 100\\text{ ms}$. At $\\lambda = 99$: $W = \\frac{1}{100 - 99} = 1\\text{ s} = 1{,}000\\text{ ms}$, which is 100 times the service time.",
-        "Explain the shape: call $\\rho = \\lambda/\\mu$ the utilisation (the share of time the server is busy). Requests arrive at random, so bursts sometimes come faster than the server can work, and the backlog can only shrink in the idle share $1 - \\rho$. The waiting part is $W - \\frac{1}{\\mu} = \\frac{\\rho}{\\mu(1-\\rho)}$: 10 ms at 50%, 90 ms at 90% and 990 ms at 99%.",
-        "Look at the slow requests too, because users notice them: in M/M/1 (served in order of arrival) the 99th percentile, p99, is $\\ln(100) \\approx 4.6$ times the average. That is about 92 ms, 461 ms and 4,605 ms at the three rates.",
-        "Turn this into a capacity rule: plan for about 60–70% use at the daily peak, where the average is still only $\\frac{1}{100-60} = 25$ to $\\frac{1}{100-70} \\approx 33\\text{ ms}$. This leaves room for bursts and for losing a machine. Add servers when utilisation or queue length rises, not when errors appear, because by then the queue is already long.",
-        "Use the hardware better and protect it: servers that share one queue wait less than servers with separate queues, because no server is idle while another has a backlog. For example, two such servers sharing one queue at 90% use average about 53 ms instead of 100 ms. Also limit the queue length and reject extra requests early (load shedding), so that the server does not work on requests whose callers have given up.",
-        "State the assumptions: M/M/1 means memoryless (exponentially distributed) gaps between arrivals, memoryless service times and 1 server. With constant service times (M/D/1) the waiting part is half as large. A GPU (graphics processing unit) that serves requests in batches behaves differently again, so confirm the safe load with a load test."
+        "Explain the shape: let $\\rho=\\lambda/\\mu$ be the utilisation (the share of time the server is busy). Requests arrive at random, so bursts sometimes come faster than the server can work, and the backlog can only shrink while the server is idle, which is the share $1-\\rho$. Near full use that share is tiny, so the waiting explodes. The waiting part is $W-\\frac{1}{\\mu}$: 10 ms at 50%, 90 ms at 90% and 990 ms at 99%.",
+        "Turn this into a capacity rule: plan for about 60–70% use at the daily peak, where the average is still only $\\frac{1}{100-60}=25$ ms to $\\frac{1}{100-70}\\approx 33$ ms. This leaves room for bursts and for losing a machine.",
+        "Add servers when utilisation or queue length starts to rise, not when errors appear, because by then the queue is already long. Also limit the queue length and reject extra requests early, so that the server does not waste time on requests whose callers have given up.",
+        "State the assumptions: M/M/1 means random (memoryless) gaps between arrivals, random service times and one server. A real GPU (graphics processing unit) server that works in batches behaves differently, so confirm the safe load with a load test."
       ],
       "pitfalls": [
         "Taking the 10 ms service time as the response time: at 95% use the average response is already $\\frac{1}{100-95} = 0.2\\text{ s} = 200\\text{ ms}$.",
@@ -2993,7 +2992,7 @@
     "id": "experiment-bucketing-by-hash",
     "topic": "ML system design",
     "subtopic": "Experimentation platform",
-    "question": "How does an experimentation platform decide, without storing anything, which users see version B, and why should the hash include the experiment's name? If 1,000,000 users are split 50/50 at random, how large a difference in group sizes is normal (standard deviation of one group's size)?",
+    "question": "How does an experimentation platform decide, without storing anything, which users see version B, and why should the hash include the experiment's name? If 1,000,000 users are split 50/50 at random, by how much does the size of group B normally vary (its standard deviation)?",
     "level": "Intermediate",
     "length": "Medium",
     "nature": "Both",
@@ -3036,7 +3035,7 @@
     "topic": "ML system design",
     "subtopic": "Distributed training",
     "question": "One training step needs 200 ms of GPU work on a batch of 512 images. A CPU worker prepares 160 images per second. How many workers keep the GPU busy, what is the GPU's use with 8 workers, and what else can you do?",
-    "level": "Intermediate",
+    "level": "Elementary",
     "length": "Medium",
     "nature": "Mathematical",
     "status": "done",
@@ -3046,19 +3045,16 @@
       "steps": [
         "Find how fast the GPU consumes data: 512 images in $200\\text{ ms} = 0.2\\text{ s}$ is $\\frac{512}{0.2} = 2{,}560$ images per second. One worker prepares 160 per second, so $\\frac{2{,}560}{160} = 16$ workers are needed. This leaves no margin, so in practice take a few more if the machine has the CPU cores.",
         "Compute the GPU's use with 8 workers: they supply $8 \\times 160 = 1{,}280$ images per second, so a batch takes $\\frac{512}{1{,}280} = 0.4\\text{ s} = 400\\text{ ms}$. If loading runs in the background while the GPU works, the slower of the two sets the pace, so a step takes 400 ms and the GPU is busy for $\\frac{200}{400} = 50\\%$ of it.",
-        "Note what happens without overlap: if the GPU waits while each batch is loaded and only then computes, a step takes $400 + 200 = 600\\text{ ms}$ and use falls to $\\frac{200}{600} \\approx 33\\%$. Prefetching (preparing the next batches during the current step) brings this back to 50%, but it cannot go beyond the average speed of the workers.",
+        "Note what happens without overlap: if the GPU waits while each batch loads and only then computes, a step takes $400 + 200 = 600\\text{ ms}$ and use falls to about $33\\%$. Preparing the next batch during the current step (prefetching) brings it back to $50\\%$, but no further.",
         "Confirm the cause before changing anything: train for a few steps on one batch that is already in the GPU's memory. If the step drops to about 200 ms, the input pipeline is the limit.",
-        "Check the storage and the network too: if an image file has, for example, 110 kB (kilobytes), the job must read $2{,}560 \\times 110\\text{ kB} \\approx 282\\text{ MB}$ (megabytes) per second. More workers do not help if the disk or network cannot deliver this.",
-        "Make loading cheaper: store the images in a few large files instead of millions of small ones, resize them once in advance, cache the data in memory or on a local disk, use cheaper random changes to the images (augmentation), or decode and augment on the GPU.",
-        "Look at other causes if loading is fast enough: very small batches, frequent logging that makes the GPU wait, or waiting for slower GPUs in multi-GPU training also lower the GPU's use."
+        "Make loading cheaper: store the images in a few large files instead of millions of small ones, resize them once in advance, cache the data in memory or on a fast local disk, or add workers if the machine has spare CPU cores. Also check that the disk or network can deliver $2{,}560$ images per second: at $110$ kB per image that is about $282$ MB per second."
       ],
       "pitfalls": [
         "Adding the 200 ms and the 400 ms although loading and training overlap: with background loading, the slower of the two sets the step time.",
         "Expecting prefetching alone to fix a steady shortage: it smooths out short delays, but 1,280 images per second stays 1,280.",
-        "Starting more workers than the machine has CPU cores or memory for, which can slow all of them down.",
         "Blaming data loading for every case of low GPU use without the test on one repeated batch."
       ],
-      "answer_length_hint": "Half a page; 3–4 minutes for the worker count, the 50% result, the test and the fixes."
+      "answer_length_hint": "About 4 minutes; the worker count, the 50% result, the test and the fixes."
     },
     "links": [
       {
@@ -3246,7 +3242,7 @@
     "topic": "ML system design",
     "subtopic": "Distributed training",
     "question": "A training run on many GPUs fails on average every 24 hours, and saving a checkpoint takes 5 minutes. Why is the best time between checkpoints about $\\sqrt{2CM}$, with $C$ the saving time and $M$ the mean time between failures, what is it here, and what share of time is lost?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Medium",
     "nature": "Mathematical",
     "status": "done",
@@ -3330,7 +3326,7 @@
     "topic": "ML system design",
     "subtopic": "Serving",
     "question": "A chat service runs 8 LLM servers. On each turn 6,000 of the 8,000 prompt tokens are the same as in the previous turn and may still be in the cache of the server that handled it. How many tokens must be prefilled on average with random routing and with sticky routing, and why not always route to the server with the cache?",
-    "level": "Advanced",
+    "level": "Intermediate",
     "length": "Medium",
     "nature": "Both",
     "status": "done",
@@ -3372,7 +3368,7 @@
     "topic": "ML system design",
     "subtopic": "Serving",
     "question": "Derive the average response time $\\frac{1}{\\mu-\\lambda}$ of an M/M/1 queue from the balance equations and Little's law, and show that the response time is exponentially distributed. For a model server with $\\mu=100$ and $\\lambda=80$ requests per second, what are the mean and the 99th percentile, and how do they change at $\\lambda=90$?",
-    "level": "Expert",
+    "level": "Advanced",
     "length": "Long",
     "nature": "Mathematical",
     "status": "done",
@@ -3415,7 +3411,7 @@
     "topic": "ML system design",
     "subtopic": "Case studies",
     "question": "How would you design a nearest-neighbour search over 1 billion 768-dimensional embeddings with 10,000 queries per second, 95% recall at 10 and a p99 latency of 50 ms? How much memory do the raw 32-bit vectors need, how much with 96-byte product-quantisation codes plus 8-byte ids, and how do sharding and re-ranking fit together?",
-    "level": "Expert",
+    "level": "Advanced",
     "length": "Long",
     "nature": "Both",
     "status": "done",
@@ -3463,7 +3459,7 @@
     "topic": "ML system design",
     "subtopic": "Case studies",
     "question": "How would you design a short-video recommender whose model learns from what users did a few minutes ago? How do you handle the data path, label delay, model updates, and consistency between training and serving, and how do you stop a bad update from reaching all users?",
-    "level": "Expert",
+    "level": "Advanced",
     "length": "Long",
     "nature": "Theoretical",
     "status": "done",
@@ -3506,7 +3502,7 @@
     "topic": "ML system design",
     "subtopic": "Case studies",
     "question": "How would you design an LLM inference platform that serves many internal products from three regions, survives the loss of one region and keeps GPU costs under control? If peak demand is 600 GPUs in total and is spread equally over three regions, how many GPUs per region are needed to survive the loss of one, how much is idle in normal times, and how can the spare capacity be used?",
-    "level": "Expert",
+    "level": "Advanced",
     "length": "Long",
     "nature": "Both",
     "status": "done",
@@ -4693,7 +4689,7 @@
     "topic": "ML system design",
     "subtopic": "Distributed data processing",
     "question": "A MapReduce job adds up the daily sales of each shop and has 10 reduce workers. A new rule sends every shop whose name starts with A to M to worker 1 and every other shop to worker 2, and each of the two gets half of the data. Are the totals still correct, is there more work to do, and about how much longer does the reduce stage take than with an even split over all 10 workers?",
-    "level": "Beginner",
+    "level": "Elementary",
     "length": "Short",
     "nature": "Theoretical",
     "status": "done",
@@ -4890,7 +4886,7 @@
     "topic": "ML system design",
     "subtopic": "Distributed data processing",
     "question": "A training set of web pages is spread over many machines, and many pages were downloaded several times on different dates. How can one MapReduce job keep only the newest copy of each page address?",
-    "level": "Beginner",
+    "level": "Elementary",
     "length": "Short",
     "nature": "Theoretical",
     "status": "done",
@@ -5201,7 +5197,7 @@
     "id": "bounded-staleness-when-stragglers-rotate",
     "topic": "ML system design",
     "subtopic": "Distributed training",
-    "question": "Eight workers train against a parameter server. In every iteration each worker is, independently with probability 0.1, slow (2 s instead of 1 s). What is the mean iteration time with fully synchronous updates and with fully asynchronous updates, ignoring communication, and why would a permanently slow worker give much smaller gains?",
+    "question": "Eight workers train against a parameter server. In every iteration each worker is, independently with probability 0.1, slow (2 s instead of 1 s). What is the mean iteration time with fully synchronous updates and with fully asynchronous updates, ignoring communication? If fast workers may lead the slowest one by only a few iterations, why would a permanently slow worker give much smaller gains?",
     "level": "Intermediate",
     "length": "Medium",
     "nature": "Mathematical",
@@ -5420,22 +5416,20 @@
     "topic": "ML system design",
     "subtopic": "Cost and trade-offs",
     "question": "A housing association uses a language model to sort 800 repair requests a day by urgency; each request has 600 input tokens and gets a 50-token answer. A hosted model costs \\$1 per million input tokens and \\$4 per million output tokens. An own server costs \\$12,000 over 4 years plus \\$90 a month for power and \\$240 a month of staff time, and it handles one request per second. What does each option cost per month, at what volume do they break even, and what besides cost could change the decision?",
-    "level": "Advanced",
-    "length": "Long",
+    "level": "Elementary",
+    "length": "Medium",
     "nature": "Both",
     "status": "done",
     "approach": {
       "asked": "Whether you can compare the monthly cost of a pay-per-token service with that of an own server, find the break-even volume, and weigh the qualities that a cost figure does not show.",
       "key_idea": "At today's volume the hosted model costs about \\$19 a month (\\$0.0008 per request) and the own server \\$580. They break even only at 725,000 requests a month, about 30 times today's volume. So cost speaks for the hosted model, and only something else, such as the privacy of the tenants, can justify the server.",
       "steps": [
-        "Volume: $800\\times 30 = 24{,}000$ requests a month. Input: $24{,}000\\times 600 = 14.4$ million tokens. Output: $24{,}000\\times 50 = 1.2$ million tokens.",
-        "Hosted cost, using the prices given in the question: $14.4\\times 1 + 1.2\\times 4 = 14.40 + 4.80 = \\$19.20$ a month. Per request that is $19.20/24{,}000 = \\$0.0008$.",
+        "Volume and hosted cost: $800\\times 30 = 24{,}000$ requests a month, so $14.4$ million input tokens and $1.2$ million output tokens. With the prices in the question, $14.4\\times 1 + 1.2\\times 4 = 14.40 + 4.80 = \\$19.20$ a month, which is $19.20/24{,}000 = \\$0.0008$ per request.",
         "Own server: \\$12,000 over 48 months is \\$250 a month. With \\$90 for power and \\$240 for staff time the total is \\$580 a month, however many requests arrive.",
-        "Break-even: $580/0.0008 = 725{,}000$ requests a month, about 24,200 a day or 30 times today's volume. One server could handle that, since 24,200 s is only 28% of a day. Without staff time the figure would be $340/0.0008 = 425{,}000$, still about 18 times today's volume.",
-        "Privacy. The requests hold names, addresses and sometimes health details. If the rules forbid sending them to another company, the own server costs about $580 - 19 = \\$561$ a month more, and that is the price of keeping the data inside. A cheaper way may be to remove personal details before sending.",
-        "Quality. What matters most is that an urgent case, such as a gas leak, is never marked as \"can wait\". Test both models on the same few hundred labelled requests and compare the share of urgent cases found. Keep a plain keyword rule for words like \"gas\" as a safety net with either model.",
-        "Operations. The hosted model can be unreachable or change its version, so keep a fixed test set and a fallback to manual sorting. The own server needs someone to repair it, and the association carries that risk itself.",
-        "Recommendation: start with the hosted model, with personal details removed. Look at the decision again if the volume grows more than tenfold (break-even is at 30 times), if the rules on tenant data change, or if the hosted model misses urgent cases."
+        "Break-even: $580/0.0008 = 725{,}000$ requests a month, about 30 times today's volume. One server could handle that, since about 24,200 requests a day at one per second take only 28% of a day.",
+        "Privacy: the requests hold names, addresses and sometimes health details. If the rules forbid sending them to another company, the own server costs about $580 - 19 = \\$561$ a month more, and that is the price of keeping the data inside. A cheaper way may be to remove personal details before sending.",
+        "Quality: what matters most is that an urgent case, such as a gas leak, is never marked as \"can wait\". Test both models on the same few hundred labelled requests and compare the share of urgent cases found. Keep a plain keyword rule for words like \"gas\" as a safety net with either model.",
+        "Reliability and advice: a hosted model can be unreachable or change its version, so keep a fixed test set and a fallback to manual sorting; an own server needs someone to repair it. Start with the hosted model, with personal details removed, and look again if the volume grows tenfold, if the rules on tenant data change, or if it misses urgent cases."
       ],
       "pitfalls": [
         "Assuming that owning is cheaper because each extra request costs almost nothing. The fixed \\$580 must first be spread over enough requests.",
@@ -5443,7 +5437,7 @@
         "Comparing cost only. One missed gas leak matters more than the whole monthly bill.",
         "Treating the prices as fixed. They are given in the question, and real prices change."
       ],
-      "answer_length_hint": "About 8 minutes; the cost of each side, the break-even and the other factors."
+      "answer_length_hint": "About 5 minutes; the cost of each side, the break-even and the other factors."
     },
     "links": [
       {
@@ -5463,7 +5457,7 @@
     "topic": "ML system design",
     "subtopic": "Distributed data processing",
     "question": "A job has $n$ independent tasks whose running times are exponential with mean $1/\\lambda$. How do you prove that the expected time until all tasks finish is $H_n/\\lambda$ with $H_n = 1 + 1/2 + \\dots + 1/n$, and what does this imply for $n = 100$ and for launching backup copies of the last tasks?",
-    "level": "Expert",
+    "level": "Advanced",
     "length": "Medium",
     "nature": "Mathematical",
     "status": "done",

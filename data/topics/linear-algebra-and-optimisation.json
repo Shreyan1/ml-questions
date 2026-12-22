@@ -3410,27 +3410,26 @@
     "topic": "Linear algebra and optimisation",
     "subtopic": "Coordinate descent",
     "question": "How does coordinate descent minimise a function? For $f(x,y)=x^2+y^2+xy-3x$ starting at $(0,0)$, what are the iterates after two full sweeps (update $x$ by exact minimisation, then $y$), and what is the true minimiser?",
-    "level": "Intermediate",
+    "level": "Elementary",
     "length": "Medium",
     "nature": "Mathematical",
     "status": "done",
     "approach": {
-      "asked": "Whether you can run exact coordinate descent by hand on a coupled quadratic and explain when the method works well or struggles.",
-      "key_idea": "Coordinate descent cycles through the variables, minimising over one variable at a time while holding the others fixed. Starting from $(0, 0)$, two sweeps give $(1.5, -0.75)$ and $(1.875, -0.9375)$, shrinking the distance to the true minimiser $(2, -1)$ (where $f = -3$) by a factor of $4$ per sweep.",
+      "asked": "Whether you can improve one variable at a time by hand, and say when this method works well or slowly.",
+      "key_idea": "Coordinate descent changes one variable at a time, choosing its best value while the others stay fixed, and repeats. From $(0,0)$, one sweep gives $(1.5,-0.75)$ and two sweeps give $(1.875,-0.9375)$. The true minimiser is $(2,-1)$, and each sweep cuts the distance to it by a factor of $4$.",
       "steps": [
-        "Explain the method and find the one-dimensional update rules: coordinate descent holds all variables except one fixed, solves the resulting one-dimensional minimisation, and cycles through coordinates. Setting partial derivatives of $f(x, y) = x^2 + y^2 + xy - 3x$ to zero gives $$\\frac{\\partial f}{\\partial x} = 2x + y - 3 = 0 \\implies x = \\frac{3 - y}{2}, \\qquad \\frac{\\partial f}{\\partial y} = 2y + x = 0 \\implies y = -\\frac{x}{2},$$ and both second derivatives equal $2 > 0$, confirming each is a unique minimum.",
+        "Idea: freeze all variables but one and set its derivative to zero. For $f(x,y)=x^2+y^2+xy-3x$, $\\frac{\\partial f}{\\partial x}=2x+y-3=0$ gives $x=\\frac{3-y}{2}$, and $\\frac{\\partial f}{\\partial y}=2y+x=0$ gives $y=-\\frac{x}{2}$. Each is a minimum, because the second derivative is $2>0$.",
         "Run sweep 1 from $(0, 0)$ (where $f(0, 0) = 0$): first update $x_1 = \\frac{3 - 0}{2} = 1.5$, then update $y_1 = -\\frac{1.5}{2} = -0.75$. At $(1.5, -0.75)$, $f(1.5, -0.75) = 2.25 + 0.5625 - 1.125 - 4.5 = -2.8125$.",
         "Run sweep 2 from $(1.5, -0.75)$: first update $x_2 = \\frac{3 - (-0.75)}{2} = 1.875$, then update $y_2 = -\\frac{1.875}{2} = -0.9375$. At $(1.875, -0.9375)$, $f(1.875, -0.9375) = 3.515625 + 0.87890625 - 1.7578125 - 5.625 = -2.98828125 \\approx -2.9883$.",
-        "Find the true minimiser and check the convergence rate: solving $2x + y = 3$ and $x + 2y = 0$ gives $x = -2y$, so $-4y + y = 3$, giving $y^* = -1$ and $x^* = 2$, with $f(2, -1) = 4 + 1 - 2 - 6 = -3$. Notice the error in $x$ goes $2 \\to 0.5 \\to 0.125$, shrinking by a factor of $4$ each sweep.",
-        "Explain why coordinate descent is popular in ML (machine learning): each one-dimensional update is cheap and requires no learning rate, making it the standard solver for the lasso (least absolute shrinkage and selection operator), where each coordinate problem has a closed-form soft-thresholding update.",
-        "Note the convergence caveat: coordinate descent converges reliably on smooth convex functions like this quadratic (and convex functions whose non-smooth part separates across coordinates, like the lasso), but it can get stuck on non-smooth functions with coupled kinks and slows down when variables are strongly correlated."
+        "Find the true minimiser by setting both derivatives to zero at once: $2x+y=3$ and $x+2y=0$ give $x=-2y$, so $-3y=3$, $y^*=-1$ and $x^*=2$, with $f(2,-1)=4+1-2-6=-3$. The error in $x$ goes $2 \\to 0.5 \\to 0.125$, so it shrinks by a factor of $4$ per sweep.",
+        "Why it is used: each one-variable step is cheap and needs no learning rate. It works well on smooth bowl-shaped functions like this one, but it can be slow when the variables are strongly tied together."
       ],
       "pitfalls": [
         "Using the stale value $x_0 = 0$ instead of the newly updated $x_1 = 1.5$ when computing $y_1$ inside sweep 1.",
         "Forgetting to drop the $-3x$ term when differentiating with respect to $y$, or keeping it as a constant inside $\\partial f / \\partial y$.",
-        "Assuming coordinate descent converges for every convex function: when a non-smooth term couples the variables (such as $|x - y|$), axis-aligned moves can stall at a point that is not the minimiser."
+        "Assuming it always converges to the minimum: on some non-smooth functions it can stall at a point that is not the minimiser."
       ],
-      "answer_length_hint": "About 4 minutes; derive the two update formulas, compute two sweeps and the true minimiser, then note lasso and caveats."
+      "answer_length_hint": "About 4 minutes; derive the two update formulas, compute two sweeps and the true minimiser."
     },
     "links": [
       {
@@ -3649,7 +3648,7 @@
     "topic": "Linear algebra and optimisation",
     "subtopic": "Linear programming",
     "question": "A snack stall sells $x$ plates of samosas and $y$ plates of pakoras (in hundreds). Its limits on oil and time allow every point inside the four-sided shape with corners $(0,0)$, $(4,0)$, $(2,2)$ and $(0,3)$, and the profit is $3x + 4y$. Why is it enough to check the corners, and which corner is best?",
-    "level": "Beginner",
+    "level": "Elementary",
     "length": "Short",
     "nature": "Both",
     "status": "done",
@@ -3922,7 +3921,7 @@
     "topic": "Linear algebra and optimisation",
     "subtopic": "Eigenvalues and eigenvectors",
     "question": "A city has 400 shared bikes at stations A and B. Every day 15% of the bikes at A end up at B, and 25% of the bikes at B end up at A. How do you write one day as a matrix, how many bikes are at each station in the long run, and how far from that is station A after 5 days if all bikes start at B?",
-    "level": "Elementary",
+    "level": "Intermediate",
     "length": "Medium",
     "nature": "Mathematical",
     "status": "done",
@@ -4002,7 +4001,7 @@
     "topic": "Linear algebra and optimisation",
     "subtopic": "Second-order methods",
     "question": "Two training records have the same feature $x = 1$ but opposite labels, so the average logistic loss is $f(w) = \\log(1 + e^w) - w/2$. What does Newton's method do from $w_0 = 2$ and from $w_0 = 3$, although $f$ is convex with minimum at $w = 0$, and how do you repair it?",
-    "level": "Intermediate",
+    "level": "Advanced",
     "length": "Medium",
     "nature": "Mathematical",
     "status": "done",
@@ -4165,7 +4164,7 @@
     "topic": "Linear algebra and optimisation",
     "subtopic": "Stochastic optimisation",
     "question": "You fit one number $w$ to two targets, 1 and 5, with the loss $(w - a)^2$ on one randomly chosen target $a$ per step. With a constant step $\\eta$ ($0<\\eta<1$), what is the long-run variance of $w$ around the optimum $w^* = 3$, what is it for $\\eta = 0.1$ and $\\eta = 0.01$, and when would the noise disappear completely?",
-    "level": "Intermediate",
+    "level": "Advanced",
     "length": "Medium",
     "nature": "Mathematical",
     "status": "done",
